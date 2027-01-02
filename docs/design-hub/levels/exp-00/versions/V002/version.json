@@ -1,0 +1,17 @@
+{
+  "version": "V002",
+  "title": "外围旋回路线，南北对峙",
+  "status": "historical_preview",
+  "source_html_sha256": "87421675cb008df413f438898770a11da770f1fdba0b3f06e55010016bae1d10",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

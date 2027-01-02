@@ -1,0 +1,1199 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>《弹壳风暴2》UI 风格规范 · 棱镜线框（Prism Wireframe）</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>《弹壳风暴2》UI 风格规范 · 棱镜线框（Prism Wireframe）</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（13项）</summary><ul class="toc"><li><a href="#弹壳风暴2ui-风格规范--棱镜线框prism-wireframe">《弹壳风暴2》UI 风格规范 · 棱镜线框（Prism Wireframe）</a></li><li><a href="#0-一句话定义">0. 一句话定义</a></li><li><a href="#1-风格定位与设计哲学">1. 风格定位与设计哲学</a></li><li><a href="#2-色彩系统uipaletteprism_">2. 色彩系统（UIPalette.PRISM_*）</a></li><li><a href="#3-线条与括号本风格的签名元素">3. 线条与括号（本风格的签名元素）</a></li><li><a href="#4-排版规范">4. 排版规范</a></li><li><a href="#5-组件规范">5. 组件规范</a></li><li><a href="#6-动效规范">6. 动效规范</a></li><li><a href="#7-布局规范">7. 布局规范</a></li><li><a href="#8-验收契约守护清单改造全程必须保持">8. 验收契约守护清单（改造全程必须保持）</a></li><li><a href="#9-已落地界面两批">9. 已落地界面（两批）</a></li><li><a href="#10-本批的边界与未接管项">10. 本批的边界与未接管项</a></li><li><a href="#11-反面清单改版时必须删除的遗留">11. 反面清单（改版时必须删除的遗留）</a></li></ul></details><p class="source">来源：docs/v0.1/design/UI风格规范_棱镜线框.md</p><a id="弹壳风暴2ui-风格规范-棱镜线框prism-wireframe"></a><h1 id="弹壳风暴2ui-风格规范--棱镜线框prism-wireframe">《弹壳风暴2》UI 风格规范 · 棱镜线框（Prism Wireframe）</h1>
+<ul>
+<li><strong>规范代号</strong>：<code>PRISM-WIREFRAME</code></li>
+<li><strong>冻结日期</strong>：2026-10-16（第一批定标）/ 2026-10-17（第二批全站推广）</li>
+<li><strong>状态</strong>：<strong>生效中</strong>（取代 <code>逃离鸭科夫UI风格对标参考与关键词库.md</code> 第 6 章提出的「深蓝圆角胶囊风」）；除业主明确划出的 4 项（包裹 / 装备 / 仓库 / 远征情报室 3D 全息城市，见 §10.1）外，<strong>全站界面均已接管</strong></li>
+<li><strong>代码唯一真源</strong>：
+<ul>
+<li>色彩 Token → <code>src/ui/UIPalette.gd</code>（<code>PRISM_*</code> 段）</li>
+<li>样式工厂 → <code>src/ui/UIStyleFactory.gd</code>（<code>make_prism_*</code> / <code>apply_prism_*</code> / <code>attach_prism_*</code> / <code>prism_normalize_*</code> / <code>apply_prism_tree</code> 段）</li>
+<li>动效底座 → <code>src/ui/UIFX.gd</code>（<code>prism_stagger_in</code> / <code>prism_sweep</code> / <code>pop_in_modal</code> / <code>switch_page_fade</code>）</li>
+</ul></li>
+<li><strong>关联文档</strong>：<a href="UI%E4%B8%8EUX%E5%85%A8%E5%B1%80%E8%AE%BE%E8%AE%A1%E5%8F%8A%E5%85%A8%E7%95%8C%E9%9D%A2%E6%B8%85%E5%8D%95.html">UI与UX全局设计及全界面清单</a>、<a href="%E9%80%83%E7%A6%BB%E9%B8%AD%E7%A7%91%E5%A4%ABUI%E9%A3%8E%E6%A0%BC%E5%AF%B9%E6%A0%87%E5%8F%82%E8%80%83%E4%B8%8E%E5%85%B3%E9%94%AE%E8%AF%8D%E5%BA%93.html">逃离鸭科夫UI风格对标参考与关键词库</a>（已降级为<strong>素材参考库</strong>）</li>
+</ul>
+<hr>
+<h2 id="0-一句话定义">0. 一句话定义</h2>
+<blockquote>
+<p><strong>在明亮低多边形实景之上，只画白线与白字；不画卡片，不画渐变，不画辉光。</strong> 结构感来自「贯穿细线 + 四角括号选框」，层级感来自「宽字距大写弱标签 / 近白大字强数值」的两级排印。</p>
+</blockquote>
+<hr>
+<h2 id="1-风格定位与设计哲学">1. 风格定位与设计哲学</h2>
+<h3 id="11-为什么是线框而不是卡片">1.1 为什么是「线框」而不是「卡片」</h3>
+<p>上一轮（鸭科夫方向）走的是"磨砂深板岩色面板 + 圆角 + 内发光"的<strong>实体容器</strong>路线。它在俯视角、以背包为主体的游戏里成立，但在《弹壳风暴2》的<strong>第一人称向下探索</strong>语境下暴露出三个硬伤：</p>
+<table>
+<thead>
+<tr class="header">
+<th>问题</th>
+<th>表现</th>
+<th>线框方案的解法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>遮挡实景</td>
+<td>大块深色面板压住 3D 场景，玩家看不到身边动静</td>
+<td>底衬 alpha 压到 <code>0.40~0.46</code>，且<strong>大面积不加底衬</strong>，只留线</td>
+</tr>
+<tr class="even">
+<td>视觉噪音</td>
+<td>每块面板都带边框+圆角+投影，一屏四五个面板就"糊"</td>
+<td>取消面板边框与投影；**一屏只有一到两个"括号选框"**作为视觉重心</td>
+</tr>
+<tr class="odd">
+<td>与美术气质打架</td>
+<td>圆角软壳 vs 硬边低多边形建筑</td>
+<td>全方角（radius <code>0~2</code>）、<code>0</code> 描边宽度的硬线；与场景的直线几何同构</td>
+</tr>
+</tbody>
+</table>
+<h3 id="12-三条不可违反的铁律">1.2 三条不可违反的铁律</h3>
+<ol type="1">
+<li><strong>不画实心卡片。</strong> 任何区域都不得以"实色大矩形 + 四边完整边框"的形式出现。区域靠 <strong>1px 白线</strong> 或 <strong>四角括号（L 形折角）</strong> 界定，必要时叠一层 <strong>alpha ≤ 0.50</strong> 的极淡底衬。</li>
+<li><strong>零辉光、零渐变、零投影堆叠。</strong> 所有 <code>StyleBoxFlat</code> 的 <code>shadow_size</code> 一律为 <code>0</code>；禁止 <code>corner_radius &gt; 2</code>；禁止线性/径向渐变。枪械构建的局部全息表现（§6.1）及角色天赋的中央成长网络（§6.2）为窄范围例外，不改变全站总则。</li>
+<li><strong>两级排印。</strong> 同一屏内，信息只能是两类之一 —— <strong>钢蓝小号弱标签</strong>（大写 + 宽字距）或 <strong>近白大字号强数值</strong>。中间态（中灰、中等字号、无字距）视为违规。</li>
+</ol>
+<hr>
+<h2 id="2-色彩系统uipaletteprism_">2. 色彩系统（<code>UIPalette.PRISM_*</code>）</h2>
+<h3 id="21-令牌全表">2.1 令牌全表</h3>
+<table>
+<thead>
+<tr class="header">
+<th>Token</th>
+<th>值（RGBA）</th>
+<th>语义</th>
+<th>典型用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PRISM_DIM</code></td>
+<td><code>(0.031, 0.055, 0.086, 0.58)</code></td>
+<td>冷蓝压暗</td>
+<td>模态层全屏遮罩（<strong>不是纯黑</strong>，保留实景冷调）</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_SURFACE</code></td>
+<td><code>(0.055, 0.086, 0.129, 0.42)</code></td>
+<td>极淡底衬</td>
+<td>HUD 卡、面板底层</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_SURFACE_SOLID</code></td>
+<td><code>(0.043, 0.071, 0.110, 0.72)</code></td>
+<td>加厚底衬</td>
+<td>模态面板、需要压过实景的层</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_LINE</code></td>
+<td><code>(1, 1, 1, 0.86)</code></td>
+<td>主线</td>
+<td>焦点括号、强调竖条</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_LINE_SOFT</code></td>
+<td><code>(1, 1, 1, 0.34)</code></td>
+<td>次线</td>
+<td>常驻 HUD 卡描边、贯穿细线</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_LINE_FAINT</code></td>
+<td><code>(1, 1, 1, 0.14)</code></td>
+<td>弱线</td>
+<td>分隔线、次要括号</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_TEXT</code></td>
+<td><code>(0.949, 0.965, 0.984)</code></td>
+<td>近白正文</td>
+<td>强数值、按钮字</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_LABEL</code></td>
+<td><code>(0.545, 0.643, 0.784)</code></td>
+<td>钢蓝标签</td>
+<td>小号弱标签（对应 <code>ARENA</code> / <code>THEME</code>）</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_TEXT_FAINT</code></td>
+<td><code>(0.404, 0.482, 0.600)</code></td>
+<td>极弱说明</td>
+<td>提示行、脚注</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_INK</code></td>
+<td><code>(0.043, 0.071, 0.110)</code></td>
+<td>深墨</td>
+<td>实心白钮上的文字、白键帽上的字、勾选块上的对勾</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_ACCENT</code></td>
+<td><code>(0.310, 0.659, 1.0)</code></td>
+<td>天蓝强调</td>
+<td>进度条填充、激活态读数</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_EPIC</code></td>
+<td><code>(0.720, 0.545, 1.0)</code></td>
+<td>史诗紫</td>
+<td><strong>稀有度专用</strong>第二强调色（背包 / 图鉴 / 命运卡）。见 §5.10 D：稀有度是必须可区分的语义色，蓝紫同槽会让分级失效</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_DANGER</code></td>
+<td><code>(1.0, 0.420, 0.353)</code></td>
+<td>平红危险</td>
+<td>不可逆操作（<code>确认撤退</code> / <code>确认退出</code> / 复位存档）</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_WARN</code></td>
+<td><code>(1.0, 0.741, 0.290)</code></td>
+<td>琥珀警告</td>
+<td>需要留意但非毁灭性的确认（<code>确认进入</code> 隔离间）</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_OK</code></td>
+<td><code>(0.376, 0.878, 0.588)</code></td>
+<td>青绿成功</td>
+<td>成功态（<strong>静止态不得使用</strong>，避免"永远成功"的假象）</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_HP_RED</code></td>
+<td><code>(0.925, 0.196, 0.227)</code></td>
+<td>血量红</td>
+<td>主 HUD 血条填充（满足验收契约 <code>r &gt; 0.75 &amp;&amp; g &lt; 0.25</code>）</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_HP_BG</code></td>
+<td><code>(0.086, 0.106, 0.137, 0.72)</code></td>
+<td>血条槽</td>
+<td>血条背景</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_KEYCAP_BG</code></td>
+<td><code>(0.949, 0.965, 0.984)</code></td>
+<td>白方键帽底</td>
+<td>快捷键提示块</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_KEYCAP_TEXT</code></td>
+<td><code>(0.043, 0.071, 0.110)</code></td>
+<td>键帽深字</td>
+<td>键帽文字</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_PRIMARY_BG</code></td>
+<td><code>(0.949, 0.965, 0.984)</code></td>
+<td>主行动实心底</td>
+<td>主行动钮静止态</td>
+</tr>
+<tr class="odd">
+<td><code>PRISM_PRIMARY_BG_HOVER</code></td>
+<td><code>(1, 1, 1)</code></td>
+<td>主行动悬停</td>
+<td>主行动钮悬停</td>
+</tr>
+<tr class="even">
+<td><code>PRISM_PRIMARY_BG_PRESS</code></td>
+<td><code>(0.780, 0.816, 0.867)</code></td>
+<td>主行动按下</td>
+<td>主行动钮按下</td>
+</tr>
+</tbody>
+</table>
+<h3 id="22-色彩禁令">2.2 色彩禁令</h3>
+<ul>
+<li><strong>禁止纯黑</strong>（<code>#000</code>）与<strong>纯白</strong>（<code>#FFF</code>）作为大面积底色。最暗处用 <code>PRISM_DIM</code>，最亮处用 <code>PRISM_PRIMARY_BG_HOVER</code>。</li>
+<li><strong>彩色只用于语义</strong>（红=危险 / 琥珀=警告 / 青绿=成功 / 天蓝=强调），<strong>不得作为装饰</strong>。一屏内彩色面数建议 ≤ 2。</li>
+<li><strong><code>PRISM_OK</code> 禁止作为静止态</strong>。它只应出现在"刚刚成功"的瞬时反馈上。</li>
+</ul>
+<hr>
+<h2 id="3-线条与括号本风格的签名元素">3. 线条与括号（本风格的签名元素）</h2>
+<h3 id="31-四角括号选框bracket-frame">3.1 四角括号选框（Bracket Frame）</h3>
+<p>本风格<strong>唯一</strong>的"选中/界定"手段。由 <code>UIStyleFactory.attach_prism_bracket_frame(target, role, arm, thickness, inset)</code> 生成：</p>
+<ul>
+<li>只画<strong>四个 L 形折角</strong>，不画边线中段；</li>
+<li>折角臂长 <code>arm</code>：模态 <code>26~30</code>，HUD 卡 <code>12~16</code>，小件 <code>10~12</code>；</li>
+<li>线宽 <code>thickness</code>：恒为 <code>2.0</code>（1px 在 1080p 下过细，会与底衬糊在一起）；</li>
+<li>独立子 <code>Control</code>，<code>MOUSE_FILTER_IGNORE</code>，<code>move_child(frame, 0)</code> <strong>置到最底层</strong>，不抢输入、不遮文字、不参与布局计算。</li>
+</ul>
+<p><strong>语义表（<code>role</code>）</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>role</th>
+<th>线色</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>solid</code></td>
+<td><code>PRISM_LINE</code></td>
+<td>焦点选框、模态外框、需要最强的界定</td>
+</tr>
+<tr class="even">
+<td><code>ghost</code></td>
+<td><code>PRISM_LINE_SOFT</code></td>
+<td>主菜单行、常驻 HUD 卡</td>
+</tr>
+<tr class="odd">
+<td><code>faint</code></td>
+<td><code>PRISM_LINE_FAINT</code></td>
+<td>次要卡、可能长期存在的弱界定</td>
+</tr>
+</tbody>
+</table>
+<p>悬停 / 聚焦时调 <code>set_prism_frame_highlight(target, true)</code> 提亮（<strong>只改颜色，不改尺寸</strong>，避免布局抖动）。</p>
+<h3 id="32-贯穿细线rule">3.2 贯穿细线（Rule）</h3>
+<p><code>make_prism_rule(color, thickness)</code> / <code>attach_prism_row_rule(btn, alpha)</code>。 参考图每一行选项的上沿都压一条贯穿细线 —— 这是"列表"这一结构在无卡片语言下的<strong>唯一表达方式</strong>。</p>
+<ul>
+<li>主菜单行分隔线 alpha <code>0.22</code>；</li>
+<li>触排插入时必须<strong>从后往前</strong>遍历，否则插入动作会挪动后续行的索引。</li>
+</ul>
+<h3 id="33-下折角chevron">3.3 下折角（Chevron）</h3>
+<p><code>make_prism_chevron(direction, color, box, thickness)</code> —— 自绘折角，用作"这里还有内容"的指示。</p>
+<ul>
+<li>页头徽章正下方一枚 <code>⌄</code>（<code>_insert_prism_chevron_below</code>）；</li>
+<li>方角箭头钮 <code>[◀]</code> / <code>[▶]</code>（<code>make_prism_arrow_button</code>）：白线方框 + 自绘折角，悬停/按下整体<strong>反相</strong>为白底深折角。</li>
+</ul>
+<hr>
+<h2 id="4-排版规范">4. 排版规范</h2>
+<h3 id="41-字体与字距">4.1 字体与字距</h3>
+<ul>
+<li>字体：<code>ThemeDB.fallback_font</code>（Godot 内置，<strong>零外部字体依赖</strong>）；</li>
+<li>字距：<code>FontVariation.spacing_glyph</code>，共用 <code>ThemeDB.fallback_font</code>。既有 <code>make_prism_font(spacing)</code> 保持历史共享缓存以兼容已验布局；新布局使用 <code>make_prism_tracking_font(spacing)</code> 按档位缓存，避免首个字体请求覆盖后续字号层级所需的字距。</li>
+</ul>
+<blockquote>
+<p>实测（Godot 4.6.3）：<code>HIDDEN TEMPLE</code>（12 字母）加 <code>spacing_glyph = 2</code> 后宽度由 <code>189px</code> → <code>225px</code>。这是还原参考图"宽字距技术排印"的关键手段。</p>
+</blockquote>
+<p><strong>字距档位表</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th><code>spacing</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主菜单行动行大字</td>
+<td><code>5</code></td>
+</tr>
+<tr class="even">
+<td>模态标题 / 主行动钮</td>
+<td><code>4~6</code></td>
+</tr>
+<tr class="odd">
+<td>卡片强数值（关卡名、时间）</td>
+<td><code>2~3</code></td>
+</tr>
+<tr class="even">
+<td>弱标签（大写）</td>
+<td><code>3</code></td>
+</tr>
+<tr class="odd">
+<td>说明 / 提示行</td>
+<td><code>1</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-两级排印typographic-hierarchy">4.2 两级排印（Typographic Hierarchy）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>级别</th>
+<th>Role</th>
+<th>字号</th>
+<th>字重观感</th>
+<th>对应参考图</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>级一：强数值</strong></td>
+<td><code>value</code></td>
+<td><code>19~26</code></td>
+<td>近白、宽字距</td>
+<td><code>HIDDEN TEMPLE</code> / <code>STRATOSPHERE</code> / <code>CONTINUE</code></td>
+</tr>
+<tr class="even">
+<td><strong>级二：弱标签</strong></td>
+<td><code>label</code></td>
+<td><code>12~13</code></td>
+<td>钢蓝、大写、宽字距</td>
+<td><code>ARENA</code> / <code>THEME</code> / <code>GAME MODE</code></td>
+</tr>
+<tr class="odd">
+<td>辅助：说明</td>
+<td><code>faint</code></td>
+<td><code>11~12</code></td>
+<td>极弱灰蓝</td>
+<td>脚注</td>
+</tr>
+<tr class="even">
+<td>辅助：语义</td>
+<td><code>accent</code> / <code>danger</code> / <code>warn</code></td>
+<td><code>13~16</code></td>
+<td>对应语义色</td>
+<td>状态读数</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-深色徽章标题badge-header">4.3 深色徽章标题（Badge Header）</h3>
+<p>参考图左上 <code>NEW GAME</code> 的形态：<strong>深色底 + 白字胶囊 + 右侧白色细延长线 + 正下方 <code>⌄</code> 下折角</strong>。 实现要点（<code>make_prism_badge</code> / <code>make_prism_header</code>）：</p>
+<ul>
+<li>复用 <code>Label</code> 自带的 <code>normal</code> StyleBox 作胶囊底 —— <strong>不新增节点、不改动既有节点树</strong>（这是保住验收契约的关键）；</li>
+<li><code>size_flags_horizontal = SIZE_SHRINK_CENTER</code>，使胶囊贴合文字宽度而非撑满；</li>
+<li>右侧延长线 <code>PrismHeaderLine</code> 为独立 <code>Control</code>，<code>SIZE_EXPAND_FILL</code> 吃掉剩余宽度。</li>
+</ul>
+<hr>
+<h2 id="5-组件规范">5. 组件规范</h2>
+<h3 id="51-按钮三型">5.1 按钮三型</h3>
+<table>
+<thead>
+<tr class="header">
+<th>型</th>
+<th>role</th>
+<th>视觉</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>主行动</strong></td>
+<td><code>primary</code></td>
+<td><strong>实心近白底 + 深墨字</strong>；放大、加大字距；外挂四角括号</td>
+<td>当前默认焦点（<code>继续行动</code> / 取消类安全钮）</td>
+</tr>
+<tr class="even">
+<td><strong>次行动</strong></td>
+<td><code>ghost</code></td>
+<td>透明底 + 白字 + 四角括号；悬停时括号提亮</td>
+<td>主菜单其余行动行</td>
+</tr>
+<tr class="odd">
+<td>弱次行动</td>
+<td><code>muted</code></td>
+<td>同 <code>ghost</code>，字色略压</td>
+<td>低频入口</td>
+</tr>
+<tr class="even">
+<td><strong>危险</strong></td>
+<td><code>danger</code></td>
+<td>平红字 / 平红细框（<code>PRISM_DANGER</code>），<strong>不填充</strong></td>
+<td>不可逆操作</td>
+</tr>
+<tr class="odd">
+<td><strong>警告</strong></td>
+<td><code>warn</code></td>
+<td>琥珀细框（<code>PRISM_WARN</code>）</td>
+<td>需留意但非毁灭性</td>
+</tr>
+<tr class="even">
+<td>极弱</td>
+<td><code>faint</code></td>
+<td>弱线框 + <code>faint</code> 字</td>
+<td>三级入口</td>
+</tr>
+</tbody>
+</table>
+<p><strong>主菜单行式布局（本风格的标志性形态）</strong>：</p>
+<ul>
+<li>五条行动行<strong>通栏、左对齐大字</strong>，行与行之间由<strong>上方贯穿细线</strong>切开；</li>
+<li>每行行尾一枚<strong>白色方键帽</strong>（<code>attach_prism_keycap</code>），骑在按钮右端 <code>PRESET_CENTER_RIGHT + 负偏移</code>，<strong>不改按钮尺寸</strong>；</li>
+<li>主行动（<code>继续行动</code>）不填充，而是<strong>四角括号选框</strong> —— 靠括号表达"这是当前选框"，与参考图底部 <code>CONTINUE</code> 位同构。</li>
+</ul>
+<h3 id="52-白方键帽keycap">5.2 白方键帽（Keycap）</h3>
+<p><code>make_prism_keycap_badge(key_text, font_size, min_size)</code> —— 白底 <code>PRISM_KEYCAP_BG</code> + 深墨字 <code>PRISM_KEYCAP_TEXT</code> + radius <code>2</code>。</p>
+<ul>
+<li>按钮文字里<strong>不再写</strong> <code>[Esc]</code> 这类字符（避免撑宽按钮、破坏验收的文本断言）；</li>
+<li>键帽节点名必须以 <code>PrismKeycap</code> 开头，因为 <code>_prism_outline_exempt()</code> 靠它把键帽里的深色字排除在描边之外（否则会被描成一坨）。</li>
+</ul>
+<h3 id="53-方角勾选框checkbutton">5.3 方角勾选框（CheckButton）</h3>
+<p><code>_prism_check_texture(checked)</code> 运行时生成 18px 贴图：</p>
+<ul>
+<li>选中 = <strong>实心白块 + 深墨对勾</strong>；</li>
+<li>未选 = <strong>白线空框</strong>；</li>
+<li>零外部资源依赖。</li>
+</ul>
+<h3 id="54-细白线滑条hslider">5.4 细白线滑条（HSlider）</h3>
+<p><code>apply_prism_slider(slider)</code>：</p>
+<ul>
+<li>轨道 = <code>1px</code> 白线（<code>PRISM_LINE_SOFT</code>），填充 = 白（<code>0.92</code>）/ 提亮态 = <code>PRISM_ACCENT</code>；</li>
+<li>把手 = 运行时生成的 14px <strong>白方块</strong>（悬停变天蓝方块），带深墨描边；</li>
+<li><strong>轨道粗细用 <code>content_margin</code> 定义，不用 <code>expand_margin</code> 负值</strong> —— Godot 4 中 <code>expand_margin</code> 为负会<strong>反向外扩</strong>，会把细线渲染成粗带（已踩坑并修正）。</li>
+</ul>
+<h3 id="55-方角箭头钮arrow-button">5.5 方角箭头钮（Arrow Button）</h3>
+<p><code>make_prism_arrow_button(direction, box)</code> + <code>bind_prism_option_stepping(opt, prev, next)</code>。 用于 OptionButton 的"上/下一档"步进。<strong>就地插入</strong>到既有 HBox 里（新名字 <code>PrismPrev</code> / <code>PrismNext</code>），<strong>不移动、不替换</strong> <code>OptionButton</code> 本体。</p>
+<blockquote>
+<p>注意：<code>Scroll/Grid</code> 里的两行是<strong>半栏</strong>（两列网格），塞进箭头会把网格最小宽度从 <code>890</code> 撑到 <code>1236</code>，直接顶穿 <code>972</code> 的面板内宽 —— 因此这两行<strong>只做极简化、不加箭头</strong>，且标签允许折行（<code>AUTOWRAP_WORD_SMART</code>），把最小宽度从 <code>285</code> 降到"最长词"，网格才能收进面板。</p>
+</blockquote>
+<a id="56-optionbutton-数值框"></a><h3 id="56-optionbutton--数值框">5.6 OptionButton / 数值框</h3>
+<ul>
+<li><code>apply_prism_option_button</code>：去底、去框，<code>arrow</code> 图标换成 <code>1×1</code> 全透明贴图（抹掉自带箭头），只留宽字距大写文字；</li>
+<li><code>make_prism_value_box_style()</code>：白线方角数值框，用于滑条右侧读数。</li>
+</ul>
+<h3 id="57-模态确认弹窗confirm-modal">5.7 模态确认弹窗（Confirm Modal）</h3>
+<p><code>make_prism_confirm_modal(title, subtitle, detail, buttons_spec, accent, panel_size, dim_alpha)</code> 返回 <code>{overlay, dim, panel, box, buttons}</code>（<strong>不入树</strong>，由调用方 <code>add_child</code>）。</p>
+<p>结构：</p>
+<pre><code>Dim (ColorRect, PRISM_DIM)      ← 全屏压暗，非纯黑
+└ BracketFrame (四角括号)
+  └ Margin
+    └ Box (VBox)
+      ├ PrismHeader   ← 深色徽章标题 + 副标题 + 延长线 + ⌄
+      ├ PrismRule     ← 贯穿细线
+      ├ DetailCard    ← 白线框 + 说明文字
+      └ Buttons (HBox)← 主行动 + 危险/警告 两钮</code></pre>
+<p><strong>默认焦点铁律：安全侧永远是实心白主行动钮。</strong></p>
+<ul>
+<li>撤退 / 退出 / 隔离确认：<code>取消类</code> = <code>primary</code>（实心白、默认焦点）+ 键帽 <code>ESC</code>；<code>确认类</code> = <code>danger</code> / <code>warn</code>；</li>
+<li>死亡结算（无取消项）：唯一确认钮 = <code>primary</code>。</li>
+</ul>
+<a id="58-window-系弹窗confirmationdialog-acceptdialog"></a><h3 id="58-window-系弹窗confirmationdialog--acceptdialog">5.8 <code>Window</code> 系弹窗（<code>ConfirmationDialog</code> / <code>AcceptDialog</code>）</h3>
+<p>ESC 暂停页的「复位游戏存档二次确认」是 <code>ConfirmationDialog</code>（<code>reset_game_save_dialog</code>），属<strong>独立子 Viewport</strong>， 不走 <code>Control</code> 的样式体系 —— 只覆盖 <code>panel</code> 会留下系统灰底与圆角标题栏。统一走 <code>UIStyleFactory.apply_prism_window_chrome(win, title_font_size, title_height, body_font_size)</code>。</p>
+<p><strong>关键坑（已踩并解决）</strong>：Godot 对嵌入式 <code>Window</code> 会<strong>同时</strong>绘制 <code>panel</code>（内容矩形）与 <code>embedded_border</code>（含标题条的全窗矩形）。两者都带边框会得到"标题处一条线 + 内容处一个框"的<strong>双线假象</strong>。 因此：</p>
+<ul>
+<li><code>panel</code> → <strong>带 1px <code>PRISM_LINE_SOFT</code> 白线</strong>的方角底衬（可见的那个框）；</li>
+<li><code>embedded_border</code> / <code>embedded_unfocused_border</code> → <strong>只留底色、不带边框</strong>；</li>
+<li><code>close</code> / <code>close_pressed</code> 图标 → <code>1×1</code> 全透明贴图（抹掉 ✕，取消钮已承担退出职责）；</li>
+<li><code>title_*</code> → 近白 + 宽字距；</li>
+<li><code>AcceptDialog.get_label()</code> → 改棱镜排印并居中。</li>
+</ul>
+<p><strong>注意</strong>：本引擎版本下 <code>title_height</code> <strong>不改变</strong>内容框从窗口顶边下移的距离，故标题稳定地浮在白线框正上方， 形成"带标签的线框"。这是可接受的观感，不必为此再加边框。</p>
+<p><strong>必须保留的契约节点</strong>：<code>ResetGameSaveDialog</code> 必须仍是 <code>ConfirmationDialog</code>（<code>verify_pause_game_save_reset_flow</code> 断言其类型、<code>visible</code> 语义与「对话框打开时 ESC 先取消」的行为），<strong>不得替换为 <code>Control</code></strong>。</p>
+<h3 id="59-常驻-hud一律无背框2026-10-17-定案">5.9 常驻 HUD：一律无背框（2026-10-17 定案）</h3>
+<p><strong>结论先行</strong>：常驻 HUD（战局 / 塔楼）<strong>不使用任何底衬、描边或四角括号</strong>。所有面板外壳一律收敛到 <code>_make_bare_hud_style()</code>（全透明 <code>StyleBoxFlat</code>，只保留 <code>PanelContainer</code> 的布局职责）。</p>
+<p>原因：主 HUD 直接压在实景上，任何半透明卡片都是实打实地吃视野（业主原话：「太占位置了」）。 四角括号在<strong>菜单 / 弹窗</strong>里成立（那里本来就有一层压暗，括号承担"选框"语义），但在 HUD 上 它会与实景的建筑边线互相干扰，反而更乱。</p>
+<table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>节点</th>
+<th>现状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>左上</td>
+<td><code>HUD/ReferenceCombatHUD/PlayerStatusBlock</code></td>
+<td>无背板；血条 / 电芯格属内容，保留</td>
+</tr>
+<tr class="even">
+<td>左下</td>
+<td><code>HUD/ReferenceCombatHUD/CurrentInfoPanel</code></td>
+<td>无背板（且默认 <code>visible = false</code>）</td>
+</tr>
+<tr class="odd">
+<td>右下</td>
+<td><code>HUD/ReferenceCombatHUD/CurrentWeaponPanel</code></td>
+<td>无背板</td>
+</tr>
+<tr class="even">
+<td>底部中</td>
+<td><code>HUD/ReferenceCombatHUD/QuickItemHUD_0</code> / <code>_1</code></td>
+<td>无背板</td>
+</tr>
+<tr class="odd">
+<td>底部中</td>
+<td><code>HUD/ExtractionPanel</code></td>
+<td>外壳无背板；进度条本体（background + fill）保留</td>
+</tr>
+<tr class="even">
+<td>左中</td>
+<td><code>HUD/ReferenceCombatHUD/PlayerStatusBlock/…/PlayerStatColumn/TowerBaseCurrencyHUD</code></td>
+<td>无背板、无括号、无竖线；纯单行文字</td>
+</tr>
+<tr class="odd">
+<td>右上</td>
+<td><code>HUD/ReferenceCombatHUD/WorldDateTimeHUD</code></td>
+<td>无背板、无括号</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结构线现状（2026-11-18）</strong>：原 <code>TowerCurrentInfoHUD</code> 左侧那条 <code>2px</code> 白竖线已随引导卡整块撤除。 现在常驻 HUD 上<strong>没有任何结构线</strong>，分组只靠文字的行距与层级色差承担。 （历史：该竖线为 <code>border_width_left = 2</code> / <code>Color(1, 1, 1, 0.78)</code>，仅表明"这几行属于同一段引导信息"。）</p>
+<p><strong><code>_make_prism_hud_card_style</code> 的现状</strong>：不再是 HUD 外壳的默认口径，只保留给 <strong>HUD 内部的内容件</strong>—— 目前唯一调用点是电量电芯格（<code>_update_hud_battery</code>，未充能 alpha <code>0.14</code> / 已充能 <code>0.46</code>）。 它仍受 <code>clampf(alpha, 0.0, 0.50)</code> 约束，继续满足 <code>verify_finite_ammo_flow</code> 的 <code>bg_color.a &lt;= 0.51</code> 契约。</p>
+<p><strong>验收契约不受影响</strong>：<code>bg_color.a = 0.0 &lt;= 0.51</code> ✅；各面板的 <code>size</code> / <code>position</code> 由锚框决定， 与样式盒的 <code>content_margin</code> 无关（<code>_make_bare_hud_style()</code> 的 margin 同样是全 <code>0</code>）✅。</p>
+<p><strong>HUD 文本可读性兜底</strong>：<code>apply_prism_outline_recursive(root, 4.0, 0.62)</code> —— 白字在明亮实景（天台白地砖、云海天空）上会直接掉对比度，描边是唯一不破坏"无卡片"原则的解法。以下三类<strong>豁免</strong>（<code>_prism_outline_exempt</code>）：</p>
+<ol type="1">
+<li><code>PrismKeycap*</code> 内的深色字；</li>
+<li><code>PauseOverlay</code> / <code>PrismConfirmModal</code>（自带压暗，不需要）；</li>
+<li>任何带 <code>ui_style_exempt</code> meta 的子树。</li>
+</ol>
+<h3 id="510-通用树皮与三个窄口径工具第二批推广的核心器械">5.10 通用树皮与三个"窄口径"工具（第二批推广的核心器械）</h3>
+<p>第一批（10 个定标界面）是<strong>逐个手改</strong>的。第二批要覆盖几十个界面，其中还夹着 <strong>只准改外观、绝不准动布局</strong>的包裹 / 装备 / 仓库。逐个手改既不安全也追不完， 因此这一批的做法是<strong>把口径收口到工厂函数</strong>，再提供三档由宽到窄的工具。</p>
+<h4 id="a-旧名工厂重定向最宽刀改一处全站生效">A. 旧名工厂重定向（最宽刀，改一处全站生效）</h4>
+<p>以下"旧名"工厂<strong>保留原签名与返回结构</strong>，但产出一律是棱镜外观。它们是运行时 （拖拽高亮、悬停框、提示卡、结算弹窗……）构造样式的主要入口，逐调用点改写必然漏：</p>
+<table>
+<thead>
+<tr class="header">
+<th>旧名工厂</th>
+<th>现产出</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>make_panel_bg(level, r)</code></td>
+<td><code>make_prism_surface(level &gt;= 3)</code>（方角 2 / 1px 白线）</td>
+</tr>
+<tr class="even">
+<td><code>make_panel_with_border(level, color, r, w)</code></td>
+<td>同上 + <code>prism_normalize_color(color)</code>；<strong>中性的结构线色不打成强调蓝</strong>（<code>_is_neutral_line_color</code>），仍走 <code>PRISM_LINE_SOFT</code></td>
+</tr>
+<tr class="odd">
+<td><code>make_button_style(fill, accent)</code></td>
+<td>棱镜四态（<code>normal / hover / pressed / disabled</code> 键名不变）；<code>accent</code> 走归一化，<strong>"出售/丢弃→danger、购买/金币→warn"的语义分工保留</strong></td>
+</tr>
+<tr class="even">
+<td><code>make_progress_background()</code> / <code>make_progress_fill(color)</code></td>
+<td><code>make_prism_progress_*</code>，颜色走归一化</td>
+</tr>
+<tr class="odd">
+<td><code>make_tactical_panel(accent, …)</code></td>
+<td><code>make_prism_panel</code>；<strong>内容边距逐值沿用旧规格 <code>14 / 10</code></strong>（调用方按它摆内容）</td>
+</tr>
+<tr class="even">
+<td><code>make_slot_style</code> / <code>make_slot_filled_style</code> / <code>make_inventory_surface</code></td>
+<td>棱镜格子 / 底板（第一批已改）；<strong>与旧版一样不设 <code>content_margin</code></strong></td>
+</tr>
+<tr class="odd">
+<td><code>make_outline_label(text, color)</code></td>
+<td>棱镜字体 + 归一化色；<strong>投影改为真描边</strong>（<code>font_outline_size</code>）——棱镜禁投影但允许描边（§4.4）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>content_margin</code> 刻意<strong>不设</strong>（保持 <code>StyleBoxFlat</code> 默认 <code>-1</code> ⇒ 生效值 = 边框宽度）， 与旧实现同规格 —— <strong>换皮不挪内容</strong>。</p>
+</blockquote>
+<h4 id="b-apply_prism_treeroot-opts整棵树皮最常用的那一档">B. <code>apply_prism_tree(root, opts)</code>（整棵树皮，最常用的那一档）</h4>
+<p>与旧的 <code>apply_tactical_tree</code> 对称，但走棱镜 Token。<code>opts</code> 支持 <code>button_role</code>（含 <code>"auto"</code> 语义推断）、<code>spacing</code>、<code>panel_alpha</code>、<code>panel_modal</code>、 <code>preserve_margins</code>、<code>skip_exempt</code>、<code>normalize_colors</code>。</p>
+<ul>
+<li><strong>面板不自动加括号</strong>：批量树皮一律以 <code>"none"</code> 调 <code>apply_prism_button</code>。 一屏几十圈括号会互相粘成乱线 —— 括号只给<strong>唯一的那一个当前选框</strong>（§3.1）。 需要括号的模态外框（恢复菜单 / 商店 / 电梯面板）<strong>显式</strong>挂一处 <code>attach_prism_bracket_frame</code>。</li>
+<li><strong>Label 分支</strong>：已有 <code>font_color</code> 走 <code>prism_normalize_color</code>（保留语义分工、收口调色板）， 没有色的按 <code>prism_label_role_for</code> 推断。</li>
+<li><strong>ColorRect 分支</strong>：深色半透（<code>a &gt; 0.45</code> 且 <code>max(r,g,b) &lt; 0.20</code>）统一成 <code>PRISM_DIM</code>。</li>
+<li><code>HSlider</code> 也在接管范围内（<code>apply_prism_slider</code>）—— 否则一块棱镜面板里会嵌着一条上一代圆角滑轨。</li>
+</ul>
+<h4 id="c-窄口径工具专供只准改外观的界面">C. 窄口径工具（专供"只准改外观"的界面）</h4>
+<table>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>口径</th>
+<th>用在</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>prism_normalize_label_colors(root)</code></td>
+<td><strong>只</strong>改文字色与字体；不碰任何 StyleBox、不改尺寸。<strong>只认 <code>ui_prism_exempt</code>，不认 <code>ui_style_exempt</code></strong></td>
+<td>包裹 / 仓库；以及<strong>运行时新建行</strong>的面板（改装树、工坊统计行）</td>
+</tr>
+<tr class="even">
+<td><code>prism_reskin_styleboxes(root)</code></td>
+<td>只替换 <code>PanelContainer / Panel / ScrollContainer</code> 的 <code>panel</code> 条目；<strong>不碰按钮 <code>normal/hover/pressed</code></strong>；原样继承 <code>content_margin</code></td>
+<td>包裹 / 仓库 / 售货机</td>
+</tr>
+<tr class="odd">
+<td><code>prism_normalize_color(Color)</code></td>
+<td>把遗留硬编码色按<strong>色相</strong>归到棱镜语义槽（红→danger、金橙→warn、青绿→ok、青天蓝→accent、紫→<code>PRISM_EPIC</code>、近白→text、其余→label）</td>
+<td>所有归一化路径</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <code>ui_style_exempt</code> 与 <code>ui_prism_exempt</code> 必须分开：前者是历史标记 （"别用旧战术树皮刷我"），背包 / 仓库 / 售货机都带着它；若 <code>prism_normalize_label_colors</code> 也认它，这三个界面就会被静默跳过 —— 这正是初版踩过的坑。</p>
+</blockquote>
+<h4 id="d-新增色槽-uipaletteprism_epic">D. 新增色槽 <code>UIPalette.PRISM_EPIC</code></h4>
+<p><code>PRISM_EPIC = Color(0.720, 0.545, 1.0)</code>，<strong>稀有度专用的第二强调色</strong>。 棱镜调色板原本只有"天蓝强调"一个冷色槽，但稀有度（普通 / 稀有 / 史诗 / 传说 / 秘法） 是必须可区分的<strong>语义色</strong>，蓝与紫挤进同一槽会让背包与图鉴失去分级可读性。 它仍是语义色而非装饰色，一屏内继续受"彩色面数 ≤ 2"约束。</p>
+<hr>
+<h2 id="6-动效规范">6. 动效规范</h2>
+<table>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>参数</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>UIFX.pop_in_modal(node)</code></td>
+<td><code>0.14s</code> / <code>0.985→1.0</code> / <code>TRANS_CUBIC</code></td>
+<td><strong>刻意去掉回弹</strong> —— 棱镜界面是"切"出来的硬边几何，回弹会立刻回到上一轮的软壳观感</td>
+</tr>
+<tr class="even">
+<td><code>UIFX.switch_page_fade(node)</code></td>
+<td><code>0.10s</code> 纯淡入</td>
+<td>不做上浮位移（避免与容器布局打架）</td>
+</tr>
+<tr class="odd">
+<td><code>UIFX.prism_stagger_in(rows, step, duration)</code></td>
+<td>默认 <code>0.035 / 0.16</code></td>
+<td>行错峰入场，与参考图选项行"逐条落位"一致。<strong>仅 tween <code>scale</code> + <code>modulate:a</code>，不碰 <code>position</code></strong> —— 放进任何 <code>Container</code> 都安全</td>
+</tr>
+<tr class="even">
+<td><code>UIFX.prism_sweep(node, duration)</code></td>
+<td>默认 <code>0.32s</code></td>
+<td>线扫强调：一条白线从左扫到右（标题条刷新、状态更新确认）</td>
+</tr>
+<tr class="odd">
+<td><code>UIFX.attach_button_press(btn, hover, press)</code></td>
+<td>—</td>
+<td>悬停 <code>1.014</code> / 按下 <code>0.988</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>动效三条禁令</strong></p>
+<ol type="1">
+<li><strong>禁止回弹（<code>TRANS_BACK</code> / <code>TRANS_ELASTIC</code>）</strong> —— 与硬边几何冲突。</li>
+<li><strong>禁止位移入场</strong> —— <code>Container</code> 会覆盖 <code>position</code>，一律用 <code>scale</code> + <code>alpha</code>。</li>
+<li><strong>必须支持 <code>accessibility/reduce_motion</code> 降级</strong> —— <code>prism_stagger_in</code> 已内置。</li>
+</ol>
+<p><strong>错峰入场的挂载时机</strong>：<code>_ready</code> 首次构建时控件尺寸还是 <code>0</code>，缩放轴心会跑偏。因此错峰必须挂在**"每次打开页面"**（如 <code>_show_main_page()</code>），而不是构建期。</p>
+<hr>
+<h3 id="61-枪械构建页全息表现的局部授权2026-11-16">6.1 枪械构建页全息表现的局部授权（2026-11-16）</h3>
+<p><strong>来源与范围</strong>：本次用户明确授权，沿用 <code>UI-HUD / FATE-RULES / WEAPON-COMBAT / VFX-POOL</code>，工程 <code>0.1.0</code>。只覆盖K页 <code>WeaponAssemblyTreePanel</code> 和正式命运pickup购卡复用的 <code>WeaponBuildBoard / FateHologramPresentation</code>；不是全站换皮，不改变§0/§1.2的无光晕总则、其他HUD或既有设施豁免。</p>
+<ul>
+<li><strong>基础不变</strong>：棱镜近白细线、冷色、方角与正向可读文字；塔罗卡面是内容贴图，不作为恢复大块发光面板的理由。</li>
+<li><strong>唯一新增许可</strong>：枪身位置全息展开/收起、已占永久槽连线的局部流光，以及提交成功后一次短暂整板发光/扫描脉冲和方块散射。空槽/未购候选不得常驻成功色；不增加全屏霓虹边框、常驻整板光晕或投影堆叠。</li>
+<li><strong>布局许可</strong>：本专页是明确授权的布局重构，不套用“只换皮不挪内容”的§7.3旧批次约束。K页左枪械3D+名字+弹种配件、右交错塔罗卡巢；按真实容量绘制，超8槽横拖。购卡页复用同一board，枪身展开后board下移，再翻上方三张候选。旧中央放射环/独占全屏大卡布局仅为历史，不与本版并列。包裹/装备/仓库不受此许可影响。</li>
+<li><strong>事务与输入边界</strong>：UI只读领域事实；星星正式购买先显示原文“购买后该枪械命运卡不可更换！”，默认“否”，取消不支付。确认后仍走原费用与Bridge事务；成功才飞入永久slot并反馈，失败/取消退款，月亮太阳不占枪槽。<code>DivinationMenu</code>仍预选不付款不装配，训练全量免费。</li>
+<li><strong>可访问性与生命周期</strong>：支持减少动效，跳过长位移/散射但保留最终槽位与短成功反馈；关闭/切枪/重开不留旧投影，不重复提交事务。卡巢键鼠/手柄焦点可达，逆位只倒图案、说明正向；旧数据同类挂枪来源标 <code>shared_unmapped</code>，不伪造逐槽映射或改schema。</li>
+<li><strong>资产与验收</strong>：UI账本r27 <code>UI-WEAPON-BUILD-BOARD</code>、r28 <code>UI-FATE-HOLOGRAM-PRESENTATION</code>；特效账本r66 <code>VFX-WEAPON-CARD-SOCKET-IMPACT-2D</code> 是Control/2D例外，不记3D、不进VfxPool。专项已实现，运行结果见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_weapon_hologram_ui.md">独立记录</span>，不在此签已验收；<code>verify_weapon_hologram_ui</code>仅经 <code>python scripts/run_weapon_hologram_qa.py --scene weapon_hologram_ui --resolution 1280x720 1920x1080</code> 在Autoload前隔离（<code>WEAPON_HOLOGRAM_VERIFY_ISOLATED=1</code>），manual登记且排除full裸扫。</li>
+</ul>
+<h3 id="62-角色天赋页中央成长网络的局部例外2026-12-08">6.2 角色天赋页中央成长网络的局部例外（2026-12-08）</h3>
+<ul>
+<li><code>TALENT-PROGRESSION</code> / <code>UI-HUD</code>：r10 按用户新要求将 Y 页中央成长网络扩为纵向滚动的三主题独立分支，普通彩色六边形、真实有向连线和原点亮动画延续；中段技能使用大双层八角轮廓及独立图腾。滚动轨道复用公共棱镜样式，外围固定。该视觉例外仍只限中央成长网络，不扩展至全页。</li>
+<li>顶栏、档案、详情及底栏统一复用主菜单的 <code>UIPalette.PRISM_*</code>、<code>UIStyleFactory</code> 字体与控件。设计坐标按 1280×720：主标题 26、关键值及节点名 22–24、分区标题 18、按钮 14–18、标签／辅助说明 12–14。正文读取目录不改数值。白底深字主行动和白方键帽、1px 分隔线、2px 焦点 L 角均不加发光阴影；不为每个数据区套框。</li>
+<li>分区色限生存／机动／照明的图标、进度及数据示意；已学状态靠文案和图例，成功／失败分别使用既有棱镜语义色。中心画布与 r8 视觉例外不被主题树批量刷写。见<a href="%E7%BB%8F%E9%AA%8C%E4%B8%8E%E5%A4%A9%E8%B5%8B%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html#11-y-%E9%A1%B5%E8%A1%A8%E7%8E%B0%E4%B8%8E%E4%BA%A4%E4%BA%92">角色天赋 Y 页</a>，验证使用 <code>verify_progression_gameplay_integration</code>。</li>
+</ul>
+<h2 id="7-布局规范">7. 布局规范</h2>
+<h3 id="71-屏幕构图参考图三段式">7.1 屏幕构图（参考图三段式）</h3>
+<ol type="1">
+<li><strong>顶部</strong>：深色徽章大标题（左上或居中）+ 右侧延长线；</li>
+<li><strong>中/左下</strong>：菜单行 / 内容区，<strong>左上区域优先</strong>（不是屏幕正中 —— 参考图的菜单占据左上，给实景留出中心）；</li>
+<li><strong>底部</strong>：主行动四角括号选框 + 键帽。</li>
+</ol>
+<h3 id="72-暂停覆盖层实测参数">7.2 暂停覆盖层实测参数</h3>
+<table>
+<thead>
+<tr class="header">
+<th>元素</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>面板</td>
+<td><code>custom_minimum_size = Vector2(1040, 700)</code>，<code>make_prism_panel(true, 0.42)</code>（<strong>不加外框</strong>）</td>
+</tr>
+<tr class="even">
+<td>主菜单行</td>
+<td><code>custom_minimum_size.y = 52</code>，<code>size_flags_horizontal = SIZE_FILL</code>（通栏）</td>
+</tr>
+<tr class="odd">
+<td>主行动（继续行动）</td>
+<td><code>ghost</code> + <code>solid</code> 括号 + <code>arm 26</code> + 字号 <code>26</code> + 字距 <code>6</code></td>
+</tr>
+<tr class="even">
+<td>子页返回钮</td>
+<td><code>ghost</code> + 键帽 <code>ESC</code>，文本须含「返回」（验收契约）</td>
+</tr>
+<tr class="odd">
+<td><code>AASection/AAOption</code></td>
+<td>最小宽度须 ≥ <code>310</code>（验收契约），高度 <code>if &lt; 46.0</code> 才抬到 <code>46</code>（<strong>不得覆盖原 <code>custom_minimum_size.x</code></strong>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-布局零回归策略">7.3 布局零回归策略</h3>
+<p>改皮<strong>不得挪动一像素内容</strong>：</p>
+<ul>
+<li><code>make_prism_panel</code> 的 <code>content_margin</code> 恒为 <code>0</code>；</li>
+<li><strong>内容边距继承</strong>（<code>_prism_adopt_content_margins</code>）：换皮时把<strong>旧样式盒</strong>的 <code>content_margin</code> 逐边搬到新 <code>StyleBoxFlat</code> 上 —— 这是"只改外观不挪内容"的机器保证。 <code>apply_prism_tree</code> 在 <code>preserve_margins = true</code>（默认）下对 <code>PanelContainer / Panel / ScrollContainer / Button</code> 全部生效；</li>
+<li>括号框是独立 <code>Control</code>，不参与布局计算；</li>
+<li>键帽用 <code>PRESET_CENTER_RIGHT</code> + 负偏移"骑"在按钮上，不改按钮尺寸；</li>
+<li>徽章复用 <code>Label</code> 的 <code>normal</code> StyleBox，不新增节点。</li>
+</ul>
+<h4 id="731-只准改样式界面的验收口径">7.3.1 "只准改样式"界面的验收口径</h4>
+<p>包裹 / 装备 / 仓库（<code>InventoryUI</code> / <code>ItemSlot</code> / <code>VaultMenu</code> / <code>BaseVendingMenu</code>）改皮后 必须仍然满足：</p>
+<table>
+<thead>
+<tr class="header">
+<th>检查项</th>
+<th>期望</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>格子数量 / 行列 / 落位</td>
+<td><strong>逐格不变</strong>（等价于断言 <code>make_prism_slot_style()</code> 不设 <code>content_margin</code>）</td>
+</tr>
+<tr class="even">
+<td>拖拽预检、占格判定、装备 / 拆分 / 丢弃</td>
+<td><strong>逻辑一行未动</strong></td>
+</tr>
+<tr class="odd">
+<td>储物 / 交易事务</td>
+<td>走 <code>verify_backpack_equipment_flow</code> / <code>verify_grid_inventory_layout</code> / <code>verify_workshop_transaction_flow</code> 全绿</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="8-验收契约守护清单改造全程必须保持">8. 验收契约守护清单（改造全程必须保持）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>验收脚本</th>
+<th>不可破坏的断言</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>verify_finite_ammo_flow</code></td>
+<td>所有 gameplay HUD 面板 <code>panel.bg_color.a &lt;= 0.51</code>；<code>CurrentWeaponPanel.size</code> ∈ <code>250..312 × 44..59</code>；<code>QuickItemHUD_0.size</code> ≤ <code>50×48</code>；<code>CurrentInfoPanel.position.x &lt;= 20</code> 且 <code>.y &gt;= 290</code>；节点路径 <code>HUD/ReferenceCombatHUD</code>、<code>CurrentInfoPanel</code>、<code>CurrentWeaponPanel</code>、<code>QuickItemHUD_0</code></td>
+</tr>
+<tr class="even">
+<td><code>verify_graphics_settings_ui_flow</code></td>
+<td><code>GraphicsPage/Header/RendererLabel</code>；<code>AASection/AAOption</code>（6 项）；<code>Scroll/Grid</code>（10 子节点，除 <code>Shadows</code>/<code>IndirectDiffuse</code> 外都是 <code>CheckButton</code>）；<code>Shadows/ShadowOption</code>（3 项）；<code>IndirectDiffuse/QualityOption</code>（3 项）；<code>Footer/BackButton</code> 文本含「返回」；<code>PerformanceOverlay/Metrics</code> 含 FPS / Draw Call / 渲染器；<code>_show_graphics_page()</code> / <code>try_consume_pause_input()</code> 行为</td>
+</tr>
+<tr class="odd">
+<td><code>verify_pause_game_save_reset_flow</code></td>
+<td><code>ResetGameSaveButton</code> 存在；点击打开 <code>ResetGameSaveDialog</code>；对话框打开时 <code>ESC</code> 先取消</td>
+</tr>
+<tr class="even">
+<td><code>verify_pause_menu_training_range_entry</code></td>
+<td>训练靶场入口可用</td>
+</tr>
+<tr class="odd">
+<td><code>verify_gamepad_input_flow</code></td>
+<td>13 组手柄绑定；<strong>每个设施菜单打开时有焦点锚点</strong></td>
+</tr>
+<tr class="even">
+<td><code>verify_expedition_level01_flow</code></td>
+<td><code>HUD/ExpeditionExitWarning</code> 存在；<code>HUD/InitialLoopRetreatWarning</code> <strong>不存在</strong>；按钮文本须含「确认退出」</td>
+</tr>
+<tr class="odd">
+<td><code>verify_arrival_gate_floor_bundle_flow</code></td>
+<td><code>tower.get("_initial_loop_retreat_overlay") != null</code></td>
+</tr>
+<tr class="even">
+<td><code>verify_expedition_monitor_boss_flow</code></td>
+<td>Boss 血条外壳 <code>bg_color.a == 0</code></td>
+</tr>
+<tr class="odd">
+<td><code>verify_tactical_inventory_minimap_flow</code></td>
+<td>主 HUD 血条 <code>fill.bg_color.r &gt; 0.75</code> 且 <code>.g &lt; 0.25</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>注</strong>：<code>verify_arrival_gate_floor_bundle_flow</code> 与 <code>verify_expedition_level01_flow</code> 目前存在<strong>既有失败</strong>（门碰撞事务链、怪物掉落表行数 16 vs 13）。已用 HEAD 版本做基线对照，<strong>未改版时同样失败</strong>，确认与 UI 改造无因果关系。</p>
+</blockquote>
+<h3 id="81-第二批的-ab-基线对照2026-10-17">8.1 第二批的 A/B 基线对照（2026-10-17）</h3>
+<p>第二批改完后跑 19 场景批次，结果 <strong>12 通过 / 7 失败</strong>。为区分「本次引入」与「既有」， 把本次改动的 <strong>34 个文件整体 <code>git stash</code> 收起</strong>（工作区回到未改造状态），对<strong>同一批 7 个失败场景</strong> 再跑一遍，得到逐字一致的失败清单：</p>
+<table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>改造后退出码</th>
+<th>基线退出码</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>verify_backpack_equipment_flow</code></td>
+<td>1</td>
+<td>1</td>
+<td>既有（艺术品检：材质名 / 三角预算）</td>
+</tr>
+<tr class="even">
+<td><code>verify_finite_ammo_flow</code></td>
+<td>3</td>
+<td>3</td>
+<td>既有（dummy 渲染器 <code>Parameter "material" is null.</code>）</td>
+</tr>
+<tr class="odd">
+<td><code>verify_gamepad_input_flow</code></td>
+<td>3</td>
+<td>3</td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td><code>verify_tactical_inventory_minimap_flow</code></td>
+<td>1</td>
+<td>1</td>
+<td>既有（格子拖拽所有权断言 + dummy 渲染器报错）</td>
+</tr>
+<tr class="odd">
+<td><code>verify_main_entry_cinematic_flow</code></td>
+<td>1</td>
+<td>1</td>
+<td>既有（该场景要求 <code>ShellStorm2Verification_</code> 隔离目录，非套件内跑必拒）</td>
+</tr>
+<tr class="even">
+<td><code>verify_training_range_equipment_ui</code></td>
+<td>3</td>
+<td>3</td>
+<td>既有（同上 dummy 渲染器报错）</td>
+</tr>
+<tr class="odd">
+<td><code>verify_tower_facility_inventory_binding</code></td>
+<td>1</td>
+<td>1</td>
+<td>既有（断言 <code>"2 / 12"</code> 带空格，源码格式是 <code>"2/12"</code>；且按已退役类名 <code>BaseStorageSlot</code> 计数）</td>
+</tr>
+</tbody>
+</table>
+<p>另外把两个基线日志做了逐字节 diff（<code>base_verify_tactical_inventory_minimap_flow.log</code> vs 改造后同名日志）， <strong>只差内存地址</strong>（<code>&lt;RefCounted#-9223...&gt;</code> / <code>&lt;Control#...&gt;</code>），错误行完全一致。</p>
+<p><strong>结论：7 项失败全部为既有问题，棱镜改造引入的回归为 0。</strong></p>
+<blockquote>
+<p>增量注记：<code>verify_tower_facility_inventory_binding</code> 与 <code>verify_base_vending_visual</code> 里那两条 「保险柜格子未完整生成」断言，都是按 <code>find_children("*", "BaseStorageSlot")</code> 计数的 —— 该类名在全仓已无任何节点使用（<code>VaultMenu</code> 走 <code>StorageBoardView</code>），断言本身已失效。</p>
+</blockquote>
+<hr>
+<h2 id="9-已落地界面两批">9. 已落地界面（两批）</h2>
+<a id="91-第一批定标样板2026-10-16-10-17-冻结"></a><h3 id="91-第一批定标样板2026-10-16--10-17-冻结">9.1 第一批：定标样板（2026-10-16 / 10-17 冻结）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>界面</th>
+<th>实现位置</th>
+<th>截图</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>战局常驻 HUD</td>
+<td><code>Dungeon3D._install_holographic_hud_style()</code> / <code>_build_reference_main_hud()</code></td>
+<td><code>01_战局常驻HUD_棱镜线框.png</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>ESC 暂停主菜单</td>
+<td><code>PauseMenu3D._style_prism_main_page()</code></td>
+<td><code>02_ESC暂停主菜单_棱镜线框.png</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>ESC 画面设置子页</td>
+<td><code>PauseMenu3D._style_prism_graphics_page()</code></td>
+<td><code>03_ESC画面设置子页面_棱镜线框.png</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>ESC 操作设置子页</td>
+<td><code>PauseMenu3D._style_prism_controls_page()</code></td>
+<td><code>04_ESC操作设置子页面_棱镜线框.png</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>ESC 复位存档二次确认</td>
+<td><code>PauseMenu3D._style_prism_reset_dialog()</code></td>
+<td><code>05_ESC复位存档二次确认_棱镜线框.png</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>死亡后结算弹窗</td>
+<td><code>Dungeon3D._show_death_confirmation_dialog()</code></td>
+<td><code>06_死亡后结算确认弹窗_棱镜线框.png</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>塔楼与基地常驻 HUD</td>
+<td><code>TowerDescent3D._install_tower_hud()</code> / <code>_install_world_time_hud()</code></td>
+<td><code>07_塔楼与基地常驻HUD_棱镜线框.png</code></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>98F 安全屋撤退确认</td>
+<td><code>TowerDescent3D._show_initial_loop_retreat_warning()</code></td>
+<td><code>08_98F安全屋撤离确认弹窗_棱镜线框.png</code></td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>远征退出确认</td>
+<td><code>TowerDescent3D._show_expedition_exit_warning()</code></td>
+<td><code>09_远征退出确认弹窗_棱镜线框.png</code></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>跨段隔离确认</td>
+<td><code>TowerDescent3D._show_airlock_warning()</code></td>
+<td><code>10_跨段隔离确认弹窗_棱镜线框.png</code></td>
+</tr>
+</tbody>
+</table>
+<p>截图目录：<code>outputs/prism_ui_redesign_20261016/</code></p>
+<h3 id="92-第二批全站推广2026-10-17">9.2 第二批：全站推广（2026-10-17）</h3>
+<p>做法见 §5.10 —— <strong>把口径收口到工厂函数 + 三档窄口径工具</strong>，而不是逐界面手改。</p>
+<table>
+<thead>
+<tr class="header">
+<th>分组</th>
+<th>界面 / 文件</th>
+<th>改动要点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>开始游戏主界面</strong></td>
+<td><code>MainEntryScreen3D.gd</code>、<code>EntryNeonButton.gd</code>、<code>EntryBrand.gd</code>、<code>scenes/ui/MainEntryScreen3D.tscn</code></td>
+<td>六边斜切 + 呼吸霓虹光晕 + 流光扫线 → <strong>棱镜双型自绘按钮</strong>：<code>StartButton</code> = 实心近白主行动（深墨字），<code>SettingsButton</code> = 透明底 + 八段 L 形角括号的次行动。品牌标题改近白字标 + 天蓝「2」+ 贯穿细线 + 左侧 2px 竖线。<strong>节点路径与 <code>pressed</code> 契约不变</strong></td>
+</tr>
+<tr class="even">
+<td><strong>99F 基地设施菜单</strong></td>
+<td><code>BaseRecoveryMenu</code>、<code>BaseMenu</code>、<code>DivinationMenu</code>、<code>FateCardCollectionMenu</code>、<code>MonsterArchiveMenu</code>、<code>MerchantUI</code>、<code>WorkshopMenu</code>、<code>wardrobe/WardrobeMenu3D</code></td>
+<td>整棵树皮 + 模态外框挂一处四角括号；精英档案行按状态给 <code>PRISM_DANGER</code> / <code>PRISM_ACCENT</code> / 白线</td>
+</tr>
+<tr class="odd">
+<td><strong>受约束界面（只改样式）</strong></td>
+<td><code>InventoryUI</code>、<code>ItemSlot</code>、<code>VaultMenu</code>、<code>BaseVendingMenu</code></td>
+<td><code>prism_reskin_styleboxes</code> + <code>prism_normalize_label_colors</code>；<code>ItemSlot</code> 的拖拽浮层单独上棱镜。<strong>格子 / 布局 / 拖拽 / 交易逻辑一行未动</strong>（§7.3.1）</td>
+</tr>
+<tr class="even">
+<td><strong>武器构建（第二批历史）</strong></td>
+<td><code>WorkbenchPanel</code>、<code>WeaponAssemblyTreePanel</code></td>
+<td>2026-10-17曾做树皮与运行时树行收口；K页已由2026-11-16共享全息构建板取代，现行布局及局部动效许可见§6.1，不继续要求旧树行布局</td>
+</tr>
+<tr class="odd">
+<td><strong>局内弹窗与全屏层</strong></td>
+<td><code>Dungeon3D</code>（HUD 弹层 / 模态关闭钮 / 全屏地图 / 塔罗卡背 / 卡反馈）、<code>TowerDescent3D._open_elevator_panel()</code></td>
+<td><code>_make_hud_style</code> 保持 <code>a &lt;= 0.50</code>；删掉两处 <code>_add_neon_frame</code> 调用并<strong>删除该函数与 <code>NEON_FRAME_SCRIPT</code> 常量</strong>；塔罗卡背单开一块不透明棱镜板（不受 HUD 半透契约约束）；<code>FateCardFeedback</code> 由"三层粗描边叠加"改<strong>单线 1px</strong>（闪的瞬间 2px）</td>
+</tr>
+<tr class="even">
+<td><strong>启动流与对话</strong></td>
+<td><code>StartupLoadingScreen</code>、<code>OpeningMovieScreen3D</code>、<code>ExpeditionLoadingScreen</code>、<code>dialogue/DialogueUI</code></td>
+<td>启动壳/读取页：深墨底 + 白线 + 棱镜进度槽；读取页波浪 <code>LOADING</code> 改用<strong>同一个字体对象</strong>量宽（否则棱镜字距会让字母挤在一起）；开场影片保留描边（压在活动画面上）；叙事底栏面板 + 三级排印。<code>StartupLoadingScreen</code> 于 2026-10-17 按主人指定收敛为<strong>纯黑底 + 撑满画幅的斜置名字 + 同角度斜进度条</strong>，并在棱镜骨架之上叠一层<strong>粉/青赛博色散</strong>（唯一授权例外，仅此一屏、仅作用于字与条，不做画面边框特效，见 UI 清单 UI-01）</td>
+</tr>
+<tr class="odd">
+<td><strong>开发者层</strong></td>
+<td><code>PerformanceOverlay</code>、<code>player3d/FlashlightColorTweaker</code></td>
+<td>FPS 三档语义色改 <code>PRISM_OK/WARN/DANGER</code>；撤掉文字投影（改由面板底衬保可读性）；<strong>滑条纳入 <code>apply_prism_tree</code></strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>开工前需读的坑</strong>（第二批踩到的）：</p>
+<ol type="1">
+<li>旧样式盒换成棱镜后 <code>content_margin</code> 会从 <code>-1</code>（生效值 = 边框宽度）变成 <code>0</code>， 差 1px 就可能挤动密排格子 —— 因此<strong>一律不设 <code>content_margin</code></strong>，或走 <code>_prism_adopt_content_margins</code> 继承（§7.3）。</li>
+<li><code>ui_style_exempt</code> ≠ <code>ui_prism_exempt</code>（§5.10 C 的警告框）。</li>
+<li>批量树皮必须传 <code>"none"</code> 括号，否则一屏括号粘成乱线。</li>
+<li>运行时新建的行 / 浮层（拖拽预览、树行、统计行）<strong>不会</strong>被 <code>_ready</code> 那一次树皮覆盖， 必须在对应的 <code>_refresh_*()</code> 末尾补一次收口 —— 拖拽浮层是 <code>set_drag_preview</code> 的独立节点，连子树都不在，只能就地改。</li>
+</ol>
+<h3 id="93-第二批实机取证20-张接第一批编号-1130">9.3 第二批实机取证（20 张，接第一批编号 11–30）</h3>
+<p>同目录 <code>outputs/prism_ui_redesign_20261016/</code>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>界面</th>
+<th>冻结要点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>11</td>
+<td>开始游戏界面（两个按钮）</td>
+<td><code>开始游戏</code> = 实心近白主行动；<code>设置</code> = 透明底 + 八段 L 形角括号的次行动</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>开始界面设置面板</td>
+<td>从首页第二个按钮按进去的 <code>PauseMenu3D</code>（深色徽章 + 贯穿细线 + 白方键帽）</td>
+</tr>
+<tr class="odd">
+<td>13</td>
+<td>冷启动加载页</td>
+<td>深墨底 + 顶部 1px 次级白线 + 棱镜进度槽（唯一保留的"面"是填充条）</td>
+</tr>
+<tr class="even">
+<td>14</td>
+<td>装备 · 背包 · 仓库</td>
+<td><strong>受约束界面</strong>：只换皮，格子数 / 网格列数 / 拖拽 / 交易逻辑一行未动</td>
+</tr>
+<tr class="odd">
+<td>15</td>
+<td>仓库格子</td>
+<td>同上，<code>VaultMenu</code> 双列 5×2 方格</td>
+</tr>
+<tr class="even">
+<td>16</td>
+<td>贩卖机</td>
+<td>购买 = 实心主行动、出售 = 平红危险（不填充）；容量读数沿用旧格式</td>
+</tr>
+<tr class="odd">
+<td>17</td>
+<td>战术背包与地图</td>
+<td>局内背包覆盖层，格子与保险格</td>
+</tr>
+<tr class="even">
+<td>18</td>
+<td>战术小地图 HUD</td>
+<td>压在地图上，<strong>无背框</strong>，只留文字与细线</td>
+</tr>
+<tr class="odd">
+<td>19</td>
+<td>衣柜</td>
+<td>设施菜单，整棵树皮 + 模态外框一处括号</td>
+</tr>
+<tr class="even">
+<td>20</td>
+<td>基地常驻 HUD</td>
+<td>场景里三个 8px 圆角卡片换成<strong>无背框</strong>文字 + 描边（§5.9）</td>
+</tr>
+<tr class="odd">
+<td>21</td>
+<td>战局战斗 HUD</td>
+<td>第一批判定过的基准，本批复核未回退</td>
+</tr>
+<tr class="even">
+<td>22</td>
+<td>塔楼常驻 HUD</td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>23</td>
+<td>ESC 画面设置子页</td>
+<td>本批复核未回退</td>
+</tr>
+<tr class="even">
+<td>24</td>
+<td>性能监控面板</td>
+<td>FPS 三档语义色；撤投影改底衬 + 描边</td>
+</tr>
+<tr class="odd">
+<td>25</td>
+<td>工坊</td>
+<td><code>apply_prism_tree</code> 整棵树皮</td>
+</tr>
+<tr class="even">
+<td>26</td>
+<td>命运卡图鉴</td>
+<td>同上；稀有度分色走 <code>PRISM_ACCENT</code> / <code>PRISM_EPIC</code></td>
+</tr>
+<tr class="odd">
+<td>27</td>
+<td>占卜台（三选一）</td>
+<td>同上；卡面保留插画（内容件），卡框与"当前选框"用括号</td>
+</tr>
+<tr class="even">
+<td>28</td>
+<td>怪物档案</td>
+<td>同上；精英行按状态给 <code>PRISM_DANGER</code> / <code>PRISM_ACCENT</code> / 白线</td>
+</tr>
+<tr class="odd">
+<td>29</td>
+<td>基地回收站</td>
+<td><strong>本屏唯一一处四角括号</strong>（模态外框，§3.1）</td>
+</tr>
+<tr class="even">
+<td>30</td>
+<td>保险柜（独立入口）</td>
+<td>受约束界面复核：只换皮，双列方格与交易逻辑零改动</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>25–30 这六张是用 <code>_scratch/prism_capture_menus.tscn</code>（临时脚本，已删）直接 把六个菜单场景盖在基地实景上抓的 —— 它们<strong>没有专属视觉验收场景</strong>， 而本批吃过"代码改过、实机没生效"的亏，所以必须人工补一次取证。</p>
+</blockquote>
+<blockquote>
+<p><strong>取证方式的坑</strong>：<code>run_verification_suite.sh</code> 每轮要在工程外整份复制 <code>.godot</code> 导入缓存， 本轮在 <code>--import</code> 阶段卡住不动（编辑器同时开着、缓存冷启动）。改为<strong>直接在真实工程上跑窗口渲染</strong>， 用工程根放一份 <code>override.cfg</code>（<code>application/config/use_custom_user_dir_name</code>）把 <code>user://</code> 重定向到 <code>ShellStorm2Verification_PrismCapture</code>，既绕开 5 GB 工作区，又<strong>完全不碰业主真实存档</strong>； 取证结束必须删掉该文件（已验证它会同时影响编辑器的运行）。 另有三个视觉场景不写 <code>res://outputs/</code>：<code>verify_inventory_experience_visual</code> 认 <code>INVENTORY_QA_OUTPUT</code>、 <code>verify_reference_hud_fate_visual</code> 认 <code>SHELLSTORM_VERIFICATION_OUTPUT</code>，不传环境变量就会静默丢图。</p>
+</blockquote>
+<hr>
+<h2 id="10-本批的边界与未接管项">10. 本批的边界与未接管项</h2>
+<h3 id="101-业主明确划出不得改动的部分">10.1 业主明确划出、<strong>不得改动</strong>的部分</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>包裹界面</td>
+<td>布局与功能<strong>绝对不动</strong>，只改样式（§7.3.1）</td>
+</tr>
+<tr class="even">
+<td>装备界面</td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>仓库界面（<code>VaultMenu</code>）</td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td>远征情报室的 3D 动态界面</td>
+<td><code>RogueMapSelectMenu</code> / <code>HologramCity3D</code>（<code>mission_operations</code> 设施的 3D 全息城市）<strong>不动</strong>。实测该脚本除 <code>env.background_color</code> 外无任何 2D UI 样式，天然满足</td>
+</tr>
+</tbody>
+</table>
+<h3 id="102-仍未接管">10.2 仍未接管</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>IrisTransition</code></td>
+<td>黑白光圈过场，本身无 UI 元素（纯遮罩），<strong>无需改造</strong></td>
+</tr>
+<tr class="even">
+<td><code>NeonFrameControl.gd</code></td>
+<td>已无任何调用者（<code>Dungeon3D</code> 侧已删）。文件保留但属<strong>待删死代码</strong>，见 §11</td>
+</tr>
+<tr class="odd">
+<td><code>apply_tactical_tree</code></td>
+<td>已无任何调用者。保留作为历史对照，<strong>禁止新增调用</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="103-推广时的标准动作">10.3 推广时的标准动作</h3>
+<ol type="1">
+<li>保留节点路径与 <code>signal</code> 不动（验收契约见 §8）；</li>
+<li>调 <code>apply_prism_label</code> 统一排印；</li>
+<li><strong>区分"菜单"与"HUD"两条口径</strong>：
+<ul>
+<li><strong>HUD（压在实景上）</strong>：外壳一律 <code>_make_bare_hud_style()</code>，<strong>不画底衬、不画边框、不加括号</strong>（见 §5.9）；</li>
+<li><strong>菜单 / 弹窗（自带压暗层）</strong>：用 <code>make_prism_panel</code> + <code>attach_prism_bracket_frame</code> 界定区域；</li>
+</ul></li>
+<li>按钮走 <code>apply_prism_button</code>；</li>
+<li>模态走 <code>make_prism_confirm_modal</code>；</li>
+<li>动效统一走 <code>UIFX</code> 棱镜档；</li>
+<li>带格子 / 空间逻辑的界面走 §5.10 C 的窄口径工具，<strong>不要上整棵树皮</strong>。</li>
+</ol>
+<hr>
+<h2 id="11-反面清单改版时必须删除的遗留">11. 反面清单（改版时必须删除的遗留）</h2>
+<ul>
+<li>所有 <code>DUCKOV_*</code> 色彩 Token（深板岩灰蓝、暖橙激活、导航青）；</li>
+<li><code>make_duckov_*</code> / <code>apply_duckov_*</code> 系列工厂函数；</li>
+<li><code>_apply_duckov_pause_style</code> / <code>_make_duckov_hud_card_style</code>；</li>
+<li><strong>45° 斜纹警戒分节条</strong>（<code>make_duckov_section_header</code> 及斜纹贴图）；</li>
+<li><code>8~12px</code> 圆角、内发光渐变、彩色发光描边、<code>shadow_size &gt; 0</code> 的卡片；</li>
+<li><strong>常驻 HUD 上的卡片背板与四角括号</strong>（2026-10-17 业主否决：太占视野）—— HUD 只允许<strong>文字 + 细线 + 内容件</strong>；2026-11-18 起原 2px 引导竖线也撤了，常驻 HUD 上不再有结构线例外；</li>
+<li>恢复性回弹动效（<code>TRANS_BACK</code>）；</li>
+<li>面板纯黑底（<code>#000</code>）；</li>
+<li><strong><code>_add_neon_frame</code> 及 <code>NEON_FRAME_SCRIPT</code></strong>（2026-10-17 已从 <code>Dungeon3D</code> 删除； <code>NeonFrameControl.gd</code> 本体已无调用者，属待删死代码）；</li>
+<li><strong>文字投影</strong>（<code>shadow_offset_x/y</code> + <code>font_shadow_color</code> 的假描边）—— 棱镜禁投影；HUD 需要可读性时用 <code>font_outline_size</code> 真描边替代；</li>
+<li><strong>一屏多个四角括号</strong>（批量树皮一律 <code>"none"</code>）；</li>
+<li><strong>把 <code>CanvasLayer</code> 当 <code>Control</code> 取</strong>（<code>get_node_or_null("HUD") as Control</code>）—— <code>HUD</code> / <code>PauseOverlay</code> / 各个设施菜单根都是 <code>CanvasLayer</code>，转型会<strong>静默返回 <code>null</code></strong>， 后面的收口整段变成空操作，而且不报任何错。2026-10-17 基地常驻 HUD 就是这么漏掉的： 截图里还是 8px 圆角旧卡片，代码看着却"改过了"。凡是按路径取节点的收口， <strong>必须用截图复核</strong>，不要只看代码；</li>
+<li><strong>指望 <code>apply_prism_outline_recursive(root, …)</code> 给 <code>root</code> 自己加描边</strong> —— 它内部是 <code>find_children("*", …)</code>，<strong>只扫后代</strong>。传进去的是裸 Label 时得就地补。</li>
+</ul>
+</main></body></html>

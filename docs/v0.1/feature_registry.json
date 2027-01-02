@@ -421,6 +421,7 @@
         "docs/v0.1/design/远征墙高与场景资产路由规范.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-28_exp00_reactive.md",
         "docs/v0.1/development/2026-12-17_expedition02_whitebox_integration.md",
         "docs/v0.1/development/2026-12-18_expedition02_floor3_gameplay.md",
         "docs/v0.1/development/2026-12-08_route_streaming.md",
@@ -630,6 +631,7 @@
         "docs/v0.1/design/关卡进入与冷启动预热设计.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-28_exp00_reactive.md",
         "docs/v0.1/development/2026-12-17_expedition02_whitebox_integration.md",
         "docs/v0.1/development/2026-12-18_expedition02_floor3_gameplay.md",
         "docs/v0.1/development/2026-12-17_expedition03_esc_test_entry.md",
@@ -1973,6 +1975,8 @@
         "docs/v0.1/design/scene_cyber_space.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-28_exp00_reactive.md",
+        "docs/v0.1/development/2026-12-28_exp00_reactive_registry.md",
         "docs/v0.1/development/2026-12-22_player_bullet_scale30_tint.md",
         "docs/v0.1/development/2026-12-22_player_enchant_normal_bullet.md",
         "docs/v0.1/development/2026-12-21_pistol_150pct.md",
@@ -2562,9 +2566,13 @@
       "feature_id": "WORLD-INTERACTIVE-CLUTTER",
       "owner": "DungeonRoom3D (room state); BreakableClutter3D / ReactiveProp3D (instance transitions)",
       "design_docs": [
-        "docs/v0.1/design/场景可交互低模物件设计.md"
+        "docs/v0.1/design/场景可交互低模物件设计.md",
+        "docs/v0.1/design/远征关卡00设计.md",
+        "docs/v0.1/05_技术施工_关卡生成与爬楼.md"
       ],
       "development_records": [
+        "docs/v0.1/development/2026-12-28_exp00_reactive.md",
+        "docs/v0.1/development/2026-12-28_exp00_reactive_registry.md",
         "docs/v0.1/development/2026-10-29_interactive_clutter.md",
         "docs/v0.1/development/2026-11-03_reactive_manor_props.md",
         "docs/v0.1/development/2026-11-03_lamp_furniture_chain.md",
@@ -2573,6 +2581,9 @@
         "docs/v0.1/development/2026-11-20_exp01_99_safe_room_clutter.md"
       ],
       "verification": [
+        {"kind": "scene", "id": "verify_reactive_vault_props", "suite": "manual", "runner": "scripts/verify_reactive_vault.py", "requires": "--godot <Godot console> --visual，Autoload 前隔离"},
+        {"kind": "scene", "id": "verify_expedition00_reactive_entry", "suite": "manual", "runner": "scripts/verify_reactive_vault.py", "requires": "--godot <Godot console> --entry，正式 97F 末门，真实渲染"},
+        {"kind": "command", "path": "scripts/verify_reactive_vault_registry.py", "args": []},
         {
           "kind": "scene",
           "id": "verify_exp01_99_safe_room_clutter",
@@ -2593,7 +2604,7 @@
           "id": "verify_lamp_furniture_chain"
         }
       ],
-      "status": "complete"
+      "status": "partial"
     },
     {
       "feature_id": "TALENT-PROGRESSION",

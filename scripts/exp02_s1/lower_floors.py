@@ -1,4 +1,6 @@
 """The hospital's lower floors are networks of 5 m lanes. Rooms are optional leaves."""
+import json
+from pathlib import Path
 from math import ceil, dist
 
 
@@ -104,48 +106,9 @@ def layouts(room):
 
 
 def gameplay(n):
-    events = []
-    def wave(key, uid, patients, nurses=(), circle=None, after=(), seal="", reward=""):
-        packs = [dict(kind=k, points=list(pts)) for k,pts in (("zombie",patients),("nurse",nurses)) if pts]
-        e = dict(id=uid,room_key=key,packs=packs,requires=list(after),seal_group=seal)
-        if circle:
-            e.update(center=list(circle[:2]),radius=circle[2])
-        if reward:
-            e["reward_item_id"] = reward
-        events.append(e)
-
-    if n == 2:
-        # 两翼交错递进，首群留缺口，北段近战先压、护士在后。
-        wave("west","intake",[(0,-0.7),(3,0.6),(8,-0.5)])
-        wave("n1","ward",[(2,-0.6),(5,0.6)])
-        wave("n2","beds",[(7,-0.75),(10,0.65)],circle=(0,0,2.4))
-        wave("n3","transfer",[(2,-0.6),(6,0.75)],[(10,-0.6)])
-        wave("cross","pursuit",[(0,-11),(0,11)],circle=(0,0,2.4))
-        wave("s1","south",[(0,0.65),(4,-0.65),(10,0.25)])
-        wave("s2","turn",[(-7,0)],circle=(0,0,2.4))
-        wave("east","crossfire",[(-3,0.5)],[(-9,-0.6)],circle=(5.5,0,2.2))
-        wave("branch_c","preop",[(-4,-2),(4,-4)],reward="item_health_potion")
-        wave("branch_d","isolation",[(-3,-4)],circle=(2,1,2.2))
-        wave("branch_e","stock",[(3,4)],reward="item_battery_s")
-    else:
-        # 东入西撤时前后错开。中线夹击，手术室护卫从两侧绕向门口。
-        wave("e","triage",[(-5,-0.7),(-1,0.65),(3,-0.65)],[(-9,0.2)])
-        wave("s","morgue",[(-5,-0.7),(-1,0.5)])
-        wave("ve","flank",[(-0.7,-5.5),(0.75,-3.8)],circle=(0,0,2.3))
-        wave("vm","middle",[(0.6,-5.5),(-0.65,5.5)],circle=(0,0,2.3))
-        wave("w","pathology",[(-2,-0.6),(2,0.6)],[(-7,0)])
-        wave("m3","tail",[(-7,0.6),(-3,-0.6)])
-        wave("m2","sweep",[(5,0.7),(2,-0.65)],circle=(-4.5,0,2.2))
-        wave("top","coldrun",[(-11,0.7),(-5,-0.7)],[(3,0)])
-        wave("m1","last",[(-4,0.7),(1,-0.65)],[(-8,0.3)])
-        wave("branch_a","cold",[(-4,-1),(3,-4)],reward="item_health_potion")
-        wave("branch_b","tools",[(4,3)],reward="item_battery_s")
-        wave("theatre","surgery",[(-4,0),(4,1)],[(1,5)],seal="or",reward="item_health_potion")
-    return dict(schema="shellstorm2.expedition02.lower_gameplay",schema_version=1,
-                level_id="expedition_02",floor_number=n,events=events,
-                nurse_shadow=(dict(trigger="first_visible_ring",range_m=7.5,reach_sec=0.42,linger_sec=1.85,
-                                   escape_sec=0.38,fade_sec=0.15) if n==2 else
-                              dict(trigger="last",reach_m=3.6,linger_sec=0.16,escape_sec=0.76,fade_sec=0.22)))
+    """保留逐房编成，场景生成器只更新自动求出的路线。"""
+    folder = Path(__file__).resolve().parents[2] / "art_source/design/whitebox/tower_zones/expedition_02/v001/data/gameplay"
+    return json.loads((folder / f"floor_{n:02d}_gameplay.json").read_text(encoding="utf-8"))
 
 
 def routes(n, free, step):

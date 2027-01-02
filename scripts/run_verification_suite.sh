@@ -423,6 +423,7 @@ core_scenes=(
   verify_expedition03_monitor_boss_flow
   verify_expedition03_special_room_relayout
   verify_expedition03_room_interactions
+  verify_expedition03_formations
   verify_expedition03_clear_drop_rooms
   # 2026-12-02：清房判据只认实体事实（存活账虚高不再堵住清房、不再要求去开门）。
   verify_room_clear_counter_desync
@@ -568,6 +569,9 @@ visual_scenes=(
 # 必须由人工操控/观察才能得出可靠结论；登记但不进入自动套件。
 manual_scenes=(
   verify_pixel_release
+  # scripts/verify_reactive_vault.py isolates APPDATA and writes the 3-seed gallery.
+  verify_reactive_vault_props
+  verify_expedition00_reactive_entry
   # Isolate APPDATA/LOCALAPPDATA before Autoload and set SHELLSTORM_WEAPON_TALENT_ISOLATED=1.
   verify_weapon_talent_return
   verify_weapon_talent_encounters

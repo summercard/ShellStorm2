@@ -80,7 +80,7 @@ func get_expedition_level_id() -> String:
 	return level
 
 # Exercise the normal presentation update after a simulated change of AI heading.
-# Each view must use the original front UVs and remain parallel to the camera's X axis.
+# Every view stays parallel to both camera axes. Direction changes atlas cells only.
 func _check_facing(e: Enemy3D) -> void:
 	var sprite: Pixel = e.avatar._pixel
 	var original := e.transform
@@ -88,14 +88,45 @@ func _check_facing(e: Enemy3D) -> void:
 	var rect: Array = Pixel.catalog[sprite.sprite_id].rect
 	var uvs: PackedVector2Array = front.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV]
 	var expected := Vector2(rect[0],rect[1]+rect[3])/Vector2(Pixel.ink.get_size())
-	assert(uvs[0].is_equal_approx(expected),sprite.sprite_id)
+	var faces := {}
+	if sprite.sprite_id == "melee_chaser":
+		assert(sprite.rig != null and uvs.size()==24)
+	elif sprite.rig:
+		assert(sprite.rig.data.profile==sprite.rig.profile and uvs.size()>=4)
+	else:
+		assert(uvs[0].is_equal_approx(expected),sprite.sprite_id)
+		var verts: PackedVector3Array = front.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]
+		assert(verts.size()==4 and is_equal_approx(verts[0].distance_to(verts[1])/verts[0].distance_to(verts[2]),float(rect[2])/float(rect[3])))
+		for v in verts:
+			assert(is_zero_approx(v.z))
 	for step in 16:
 		e.rotation.y = step*TAU/16.0
 		e.avatar._process(0.0)
 		sprite._process(0.0)
-		assert(sprite.mesh == front and sprite.shadow.mesh == front, sprite.sprite_id)
+		assert(sprite.shadow.mesh == sprite.mesh,sprite.sprite_id)
+		assert(sprite.global_basis.y.dot(cam.global_basis.y)>.9999,sprite.sprite_id)
+		if sprite.rig:
+			var face := sprite.rig.face
+			faces[face] = true
+			if step%2==0:
+				assert(face==posmod(4+int(step/2),8),str(face))
+			var packed := sprite.mesh.surface_get_arrays(0)
+			var joints: PackedInt32Array = packed[Mesh.ARRAY_BONES]
+			var atlas: PackedVector2Array = packed[Mesh.ARRAY_TEX_UV]
+			var parts: Array = sprite.rig.data.faces[face].parts
+			assert(atlas.size()==parts.size()*4)
+			for i in parts.size():
+				var part: Dictionary = parts[i]
+				var origin := Vector2(part.box[0],part.box[3])+Vector2(face,part.joint+sprite.rig.row_offset)*float(sprite.rig.data.cell)
+				assert(joints[i*16]==part.joint and (atlas[i*4]*sprite.rig.ink.get_size()).distance_to(origin)<.1)
+		else:
+			assert(sprite.mesh == front,sprite.sprite_id)
+			for j in 6:
+				assert(sprite.bones.get_bone_pose_scale(j)==Vector3.ONE and sprite.bones.get_bone_pose_rotation(j)==Quaternion.IDENTITY)
 		assert(sprite.global_basis.x.dot(cam.global_basis.x) > .9999, sprite.sprite_id)
 		facing_checks += 1
+	if sprite.rig:
+		assert(faces.size()==8)
 	e.transform = original
 	e.avatar._process(0.0)
 	sprite._process(0.0)
@@ -124,6 +155,11 @@ func _run() -> void:
 		ids.append(row.boss_content_id)
 	ids.append("boss_monitor002")
 	var tested := 0
+	var bound := {}
+	var index: Dictionary = {}
+	var path_ensemble := Pixel.DATA+"ensemble/index.json"
+	if FileAccess.file_exists(path_ensemble):
+		index = JSON.parse_string(FileAccess.get_file_as_string(path_ensemble))
 	for stage in ["expedition_01","expedition_03","expedition_00"]:
 		level = stage
 		for id in ids:
@@ -141,6 +177,9 @@ func _run() -> void:
 				var expect := Rules.resolve(id,stage,false)
 				assert(p and p.sprite_id==expect and p.skin.get_bind_count()==6 and p.mesh.get_surface_count()==1 and p.shadow.mesh==p.mesh,str(id))
 				assert(e.current_hp==hp and e.collision_shape.shape==hull)
+				if index.has(expect):
+					assert(p.rig and p.rig.data==index[expect],expect)
+					bound[expect] = true
 				if tested == 0:
 					_check_shadow_source(p)
 				_check_facing(e)
@@ -212,10 +251,21 @@ func _run() -> void:
 		segments.append(Vector3(0.,0.,float(i)))
 	snake.pose(segments,true,false,Vector3(1,1,0),true,0.,.2)
 	assert(snake._nurse.visible and snake._serpent.visible and snake._serpent.skin != null)
+	if index.has("serpent_rider"):
+		assert(snake._rider!=null and snake._rider.rig!=null)
+		for heading in 8:
+			snake.ride_pose(Vector3(sin(heading*PI/4.),0.,cos(heading*PI/4.)),.23,.4,0.,.2)
+			await get_tree().process_frame
+			await _capture()
+			assert(snake._rider.rig.face==heading)
+			var loc := snake._rider.to_global(Vector3(0.,snake._rider.body_height*.5+.012,-2.1285))
+			assert(loc.distance_to(snake._rig.to_global(snake._rig.get_bone_global_pose(snake.RIDER).origin))<.002)
+		print("PIXEL_RIDER_OK views=8")
 	await get_tree().process_frame
 	await _capture()
 	snake.queue_free()
 	print("PIXEL_FIXED_FACING ",facing_checks)
 	assert(facing_checks==93*16)
+	print("PIXEL_BOUND ",bound.size())
 	print("PIXEL_LIVE ",tested)
 	get_tree().quit(0 if tested == 93 else 1)

@@ -1,0 +1,737 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>99F 基地 / 100F 天台 环境动态元素方案（提案·未冻结）</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>99F 基地 / 100F 天台 环境动态元素方案（提案·未冻结）</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#99f-基地--100f-天台-环境动态元素方案提案未冻结">99F 基地 / 100F 天台 环境动态元素方案（提案·未冻结）</a></li><li><a href="#0-结论先行">0. 结论先行</a></li><li><a href="#1-现状盘点实测非估计">1. 现状盘点（实测，非估计）</a></li><li><a href="#2-设计原则先立规矩再谈效果">2. 设计原则（先立规矩，再谈效果）</a></li><li><a href="#3-p1--99f-自发光灯具">3. P1 · 99F 自发光灯具</a></li><li><a href="#4-p2--植物风摆-已实现-2026-10-17">4. P2 · 植物风摆 [已实现 2026-10-17]</a></li><li><a href="#5-p3--云">5. P3 · 云</a></li><li><a href="#6-p4--补充项我加的">6. P4 · 补充项（我加的）</a></li><li><a href="#7-明确不做附理由">7. 明确不做（附理由）</a></li><li><a href="#8-验收方案">8. 验收方案</a></li><li><a href="#9-落地清单按阶段">9. 落地清单（按阶段）</a></li><li><a href="#10-待业主拍板的-5-个点">10. 待业主拍板的 5 个点</a></li></ul></details><p class="source">来源：docs/v0.1/design/scene_ambient_dynamics.md</p><a id="99f-基地-100f-天台-环境动态元素方案提案未冻结"></a><h1 id="99f-基地--100f-天台-环境动态元素方案提案未冻结">99F 基地 / 100F 天台 环境动态元素方案（提案·未冻结）</h1>
+<p>功能归属：<code>WORLD-AMBIENT-DYNAMICS</code>（新，待入 <code>MODULE_INDEX</code>）。工程版本 0.1.0。 状态：<strong>提案</strong>——只定方案与数值，不动工程。所有改动均落在 Godot 侧（脚本 / TSCN / Shader）， 不修改任何 <code>.blend</code>、<code>.glb</code>、不重新导入、不写存档。</p>
+<p>来源：业主 2026-10-17「场景动态元素较少，显得呆板」；聚焦 99F 自发光灯具、天台植物、云，并补齐补充项。</p>
+<hr>
+<h2 id="0-结论先行">0. 结论先行</h2>
+<p>四步走，前两步吃掉 80% 的「呆板感」，且都接近零性能代价：</p>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>内容</th>
+<th>视觉收益</th>
+<th>性能代价</th>
+<th>风险</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>灯具呼吸 / 故障闪烁 / 霓虹抖动</td>
+<td>高</td>
+<td>≈0（只改已有材质的 uniform）</td>
+<td>低</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>植物风摆（顶点着色器）</td>
+<td>高</td>
+<td>0 CPU，片元零增量</td>
+<td>低</td>
+</tr>
+<tr class="odd">
+<td>P3</td>
+<td>云：小云提速 + 云影压日光</td>
+<td>中</td>
+<td>≈0</td>
+<td>中（云影影响全场亮度）</td>
+</tr>
+<tr class="even">
+<td>P4</td>
+<td>浮尘 / 风带 / 通风口气流 / 窗外鸟影</td>
+<td>中高</td>
+<td>&lt;0.3ms</td>
+<td>低</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不建议做的</strong>（见 §6）：把 <code>Environment</code> 改成 Sky、给每盏闪烁灯新增真实光源、 整体动画 155 个自发光材质、旋转植物节点。</p>
+<hr>
+<h2 id="1-现状盘点实测非估计">1. 现状盘点（实测，非估计）</h2>
+<p>用只读探针 <code>_scratch/probe_base_ambient.gd</code>（headless 4.6.3）实测基地美术层：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>实测值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>MeshInstance3D</code> 总数</td>
+<td>692</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>运行期被接管的自发光材质</td>
+<td><strong>155</strong></td>
+<td><code>BaseFixtureGlow3D</code> 逐个 duplicate 后提亮到 HDR 2.35</td>
+</tr>
+<tr class="odd">
+<td>其中「灯具级」材质</td>
+<td>8</td>
+<td>由 9 条 <code>FIXTURE_PROFILES</code> 匹配出来</td>
+</tr>
+<tr class="even">
+<td><code>OmniLight3D</code> 总数</td>
+<td>11</td>
+<td>8 盏代码补光（energy 2.40 / range 3.8）+ 3 盏手摆美术灯（energy 0.32~0.65）</td>
+</tr>
+<tr class="odd">
+<td>基地植物</td>
+<td>3 株 + 1 处吊挂</td>
+<td>东面植物组 3 个独立 mesh（y 0.13~2.45）；二楼吊挂 2 surface</td>
+</tr>
+<tr class="even">
+<td>天台植物</td>
+<td><strong>44 件</strong></td>
+<td>plant_large 6 / plant_small 6 / flowerbox 8 / ivy 16 / parapet_ivy 8</td>
+</tr>
+<tr class="odd">
+<td>天台植物来源</td>
+<td><code>data/layouts/rooftop_100f_decorated_layout.json</code></td>
+<td>运行期由 <code>TowerFloorStage3D</code> 逐件实例化，20 件带碰撞代理</td>
+</tr>
+<tr class="even">
+<td>云</td>
+<td>体积云海 + 24 块小云</td>
+<td><code>flow_time</code> 每帧推进；风速 <code>(0.18, ·, -0.11) m/s</code></td>
+</tr>
+<tr class="odd">
+<td>天空</td>
+<td><code>BG_COLOR</code> 纯色</td>
+<td>无 sky，无天空盒</td>
+</tr>
+<tr class="even">
+<td>层高</td>
+<td>12.0m</td>
+<td>100F=0 / 99F=-12 / 98F=-24；云顶 = -13.5，低于 99F 地面 1.5m</td>
+</tr>
+</tbody>
+</table>
+<h3 id="诊断为什么呆板">诊断：为什么「呆板」</h3>
+<p>不是缺动态系统，而是四条：</p>
+<ol type="1">
+<li><strong>唯一的一段动态只存在于开关那 5 秒。</strong> <code>play_turn_on_sequence()</code> 播完就把 155 个材质 钉死在原值，之后全场零变化。</li>
+<li><strong>植物的顶点是刚性的。</strong> GLB 里叶片是一整块网格，没有骨骼、没有 morph，Godot 侧也没有 任何风摆；44 件天台植物等于 44 个雕塑。</li>
+<li><strong>云在 145m 视距下几乎静止。</strong> 0.18 m/s 的世界平移，在 99F 窗内 8 秒只走 1.4m， 而云的海面在 13.5m 之下，投影位移更小 —— 玩家读到的就是"贴图"。</li>
+<li><strong>没有空气介质。</strong> 静物、镜头、光源之间没有浮尘、风带、气流把三者连起来， 所以即使有局部动画，整体仍像模型展示台。</li>
+</ol>
+<p>现有「活物」先例（可直接复用其生命周期口径）：<code>VfxEnvBirdsFlyby3D</code>（12s 演出 + 20s 静默， 隐藏期重置）、<code>RooftopGroundBirdFlock</code>（100F 落地走动）。</p>
+<hr>
+<h2 id="2-设计原则先立规矩再谈效果">2. 设计原则（先立规矩，再谈效果）</h2>
+<ol type="1">
+<li><strong>只动 Godot 侧。</strong> 新增脚本、新增 Shader、改 TSCN 引用、改代码里喂给 Shader 的参数。 不碰 <code>.blend</code> / <code>.glb</code> / 不重新导入。</li>
+<li><strong>不参与玩法。</strong> 所有动态只作用于 <code>BaseMaterial3D.emission_energy_multiplier</code>、 普通 <code>OmniLight3D</code>（<strong>不是</strong> <code>WastelandLight3D</code>）、Shader 顶点位移、<code>GPUParticles3D</code>。 <code>EnemyIllumination3D</code> 只认 <code>WastelandLight3D</code>，<code>PlayerVision3D</code> 只看可见性 ⇒ 两者都不受影响。</li>
+<li><strong>暂停即冻结。</strong> 所有时钟走 <code>_process(delta)</code> 累加，不走 Shader 的 <code>TIME</code> （<code>TIME</code> 在暂停时仍推进）。与 <code>VfxCloudSea3D</code> 的现有口径一致。</li>
+<li><strong>画质可关。</strong> 复用现有 <code>GraphicsSettingsManager</code> 的 <code>scene_particles</code> 键管 P4； 新增 <code>ambient_motion</code> 键管 P1–P3。关掉后逐像素回到当前基线。</li>
+<li><strong>确定性。</strong> 所有随机（故障时刻、相位）由固定种子 + 实例名哈希生成， 同场景同帧号必然同结果，可写断言。</li>
+<li><strong>不新建光源。</strong> Forward+ 下每盏灯都要过体积雾与阴影，闪烁靠"改已有灯的能量"实现， 不 <code>add_child</code> 新灯。</li>
+<li><strong>导入节点属性覆盖不可靠 ⇒ 一律用代码改写。</strong> 已知坑（2026-10-12 实测）： 对导入 GLB 内部节点写属性覆盖，导出转换会静默丢弃。因此材质替换必须走 <code>MeshInstance3D.set_surface_override_material()</code> 这类运行期调用，不写进 <code>.tscn</code> 覆盖。</li>
+</ol>
+<hr>
+<a id="3-p1-99f-自发光灯具"></a><h2 id="3-p1--99f-自发光灯具">3. P1 · 99F 自发光灯具</h2>
+<h3 id="31-目标">3.1 目标</h3>
+<p>把「开关那 5 秒」扩成「一直有生命」，但<strong>不抢戏</strong>：玩家不盯着看不会注意， 一停下来看就觉得灯在呼吸。</p>
+<h3 id="32-三层叠加同一处合成永不互相覆盖">3.2 三层叠加（同一处合成，永不互相覆盖）</h3>
+<p>当前 <code>BaseFixtureGlow3D</code> 有三处会写 <code>emission_energy_multiplier</code>： <code>set_presentation_lighting_enabled()</code>（0 或原值）、<code>_set_material_energy_range()</code>（启动分批）、 以及 <code>_start_authored_art_light_delay()</code>（只动灯不动材质）。新增一层后必须收敛成<strong>唯一写入口</strong>：</p>
+<pre><code>energy_i(t) = base_i · seq_i(t) · motion_i(t)</code></pre>
+<ul>
+<li><code>base_i</code>：<code>_emission_energy_by_material</code> 已存的原始值（不动）。</li>
+<li><code>seq_i</code>：启动序列的 0 / 0.16 / 1.0（现有）。</li>
+<li><code>motion_i</code>：本方案新增的呼吸 × 故障包络。</li>
+</ul>
+<p>改造点：把现有 3 处直接写 <code>material.emission_energy_multiplier</code> 改成写 <code>_seq_factor[id]</code>，再统一由 <code>_apply_energy(id)</code> 合成。 补光 <code>OmniLight3D.light_energy</code> 同样乘 <code>motion_i</code>（否则"灯在闪、地上光不动"，一眼假）。</p>
+<blockquote>
+<p>也可以做成独立节点、靠 <code>process_priority</code> 抢后者，但那是"最后写入者赢"的隐式契约， 序列与呼吸同时触发时必出竞态。<strong>推荐改控制器本体</strong>，代价约 60 行。</p>
+</blockquote>
+<h3 id="33-呼吸所有灯具">3.3 呼吸（所有灯具）</h3>
+<pre><code>ω_i  = 2π / T_i
+B_i(t) = 1 + A_i · [ 0.62·sin(ω_i·t + φ_i) + 0.38·sin(0.41·ω_i·t + 1.7·φ_i) ]
+T_i  = 4.8 + 2.4·hash01(fixture_name)          # 4.8 ~ 7.2 s
+φ_i  = 2π·hash01(fixture_name + "_phase")
+A_i  = 见表</code></pre>
+<p>双频叠加是为了避免"心电图式"的规则正弦；主频 1/5s、副频 1/12s， 肉眼读到的是"亮度在缓慢起伏"，不是"在闪"。</p>
+<table>
+<thead>
+<tr class="header">
+<th>灯具</th>
+<th>角色</th>
+<th><code>A_i</code></th>
+<th><code>T_i</code></th>
+<th>附加</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>BASE_CAMP 霓虹标识</td>
+<td>招牌</td>
+<td>0.08</td>
+<td>5.1</td>
+<td>霓虹抖动</td>
+</tr>
+<tr class="even">
+<td>二楼 GOOD_VIBES 霓虹</td>
+<td>招牌</td>
+<td>0.08</td>
+<td>6.3</td>
+<td>霓虹抖动</td>
+</tr>
+<tr class="odd">
+<td>楼梯墙 STAY_CURIOUS 标识</td>
+<td>招牌</td>
+<td>0.07</td>
+<td>5.7</td>
+<td>霓虹抖动</td>
+</tr>
+<tr class="even">
+<td>33_暖橙床头灯</td>
+<td>生活</td>
+<td>0.05</td>
+<td>7.2</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>梯下壁灯生活点缀</td>
+<td>生活</td>
+<td>0.05</td>
+<td>6.6</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>84_东面圆形工业吊灯</td>
+<td>工业</td>
+<td>0.035</td>
+<td>4.9</td>
+<td>故障</td>
+</tr>
+<tr class="odd">
+<td>61_仓库防爆吊灯组</td>
+<td>工业</td>
+<td>0.035</td>
+<td>5.4</td>
+<td>故障</td>
+</tr>
+<tr class="even">
+<td>62_主通道应急灯组</td>
+<td>应急</td>
+<td>0.045</td>
+<td>3.9</td>
+<td>故障</td>
+</tr>
+<tr class="odd">
+<td>50_二楼分层照明支持</td>
+<td>环境</td>
+<td>0.03</td>
+<td>7.8</td>
+<td>无补光，只改材质</td>
+</tr>
+</tbody>
+</table>
+<p>约束：<code>A_i ≤ 0.08</code>。超过 10% 的调制在暗部会被读成"闪烁"而不是"呼吸"。</p>
+<h3 id="34-故障闪烁3-盏泊松过程">3.4 故障闪烁（3 盏，泊松过程）</h3>
+<p>每帧判定，不是定时器：</p>
+<pre><code>p_i(dt) = 1 - exp(-dt / T_mean_i)
+T_mean: 61→22s, 62→31s, 84→26s</code></pre>
+<p>事件包络（总时长 240ms，<code>τ</code> 为事件内时间）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>τ</th>
+<th>系数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td>1.00</td>
+</tr>
+<tr class="even">
+<td>45ms</td>
+<td>0.18</td>
+</tr>
+<tr class="odd">
+<td>85ms</td>
+<td>0.85</td>
+</tr>
+<tr class="even">
+<td>120ms</td>
+<td>0.12</td>
+</tr>
+<tr class="odd">
+<td>170ms</td>
+<td>1.00（结束）</td>
+</tr>
+</tbody>
+</table>
+<p>硬约束（防频闪 / 防癫痫）：</p>
+<ul>
+<li>单灯 8s 内最多 1 次；</li>
+<li>全场任意两盏灯的故障起始间隔 ≥ 1.5s；</li>
+<li>最低系数 0.12（不归零，保留灯具轮廓，避免"黑屏跳变"）；</li>
+<li>单次事件内亮度方向变化 ≤ 3 次 ⇒ 峰值 12.5 次/秒，但每盏灯每秒最多触发 0.125 次， 实际观感是"偶发跳一下"。</li>
+</ul>
+<h3 id="35-霓虹抖动3-块招牌">3.5 霓虹抖动（3 块招牌）</h3>
+<pre><code>buzz(t) = 1 - 0.28 · step( value_noise(13·t + φ_i), 0.82 )   # 约 18% 时间处于掉电
+shimmer(t) = 1 + 0.04 · sin(2π·3.1·t + φ_i)
+motion = B_i(t) · buzz(t) · shimmer(t)</code></pre>
+<p><code>value_noise</code> 用一维哈希 + smoothstep 插值，周期约 0.35s，读作"老霓虹管的不稳定"， 区别于工业灯的"啪一下灭"。</p>
+<a id="36-屏幕-面板扫描可选v2"></a><h3 id="36-屏幕--面板扫描可选v2">3.6 屏幕 / 面板扫描（可选，v2）</h3>
+<p>只对 4~6 个明确的终端面（不是全部 147 个微光面）：把该 surface 的材质换成 <code>ShaderMaterial</code>，复刻色盘查色 + 叠加一条竖直滚动亮带：</p>
+<pre><code>band = smoothstep(0.0, 0.06, 0.06 - abs(fract(uv.y*2.0 - t*0.18) - 0.5))  # 约 5.5s 扫一遍
+emission *= 1.0 + 0.35 · band</code></pre>
+<p>风险：色盘材质是 <code>TEXTURE_FILTER_NEAREST</code> + <code>EMISSION_OP_MULTIPLY</code> + 无 repeat， 换 Shader 必须逐条复刻，否则颜色会变。<strong>建议放到 P1 之后再评估</strong>，不进首批。</p>
+<hr>
+<a id="4-p2-植物风摆-已实现-2026-10-17"></a><h2 id="4-p2--植物风摆-已实现-2026-10-17">4. P2 · 植物风摆 [已实现 2026-10-17]</h2>
+<h3 id="41-目标">4.1 目标</h3>
+<p>天台 44 件植物 + 基地 4 件植物全部有风，且<strong>盆不动、枝叶动</strong>。</p>
+<h3 id="42-关键事实实测决定了实现方式">4.2 关键事实（实测，决定了实现方式）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>资产</th>
+<th>顶点坐标系</th>
+<th>能否旋转节点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基地 <code>east_plant_group</code>（3 株）</td>
+<td><strong>世界坐标烘焙</strong>，节点 transform 为原点</td>
+<td>❌ 旋转 = 绕世界原点甩飞</td>
+</tr>
+<tr class="even">
+<td>基地 <code>loft_hanging_plant</code></td>
+<td>同上</td>
+<td>❌</td>
+</tr>
+<tr class="odd">
+<td>天台 5 种植物 prefab</td>
+<td><strong>本地原点居中</strong>，node transform 由 JSON 摆位</td>
+<td>⚠️ 可转，但盆会跟着摆</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 统一走<strong>顶点位移</strong>，不用节点旋转。</p>
+<h3 id="43-三条不能省的约束都由实测逼出来">4.3 三条不能省的约束（都由实测逼出来）</h3>
+<p><strong>① 花盆与叶片共用同一个 surface。</strong> 原始 GLB 只有两张面：「<code>01_精工金属_紫色骨架</code>」与「<code>02_细腻哑光_青绿大面</code>」。 按 5cm 分箱实测顶点：</p>
+<table>
+<thead>
+<tr class="header">
+<th>资产</th>
+<th>盆/箱体</th>
+<th>枝叶起点</th>
+<th>枝叶顶</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>plant_large</td>
+<td>0 ~ 1.10（盆顶金属环 1.15）</td>
+<td>1.15</td>
+<td>2.77</td>
+</tr>
+<tr class="even">
+<td>plant_small</td>
+<td>0 ~ 0.65</td>
+<td>0.85</td>
+<td>1.50</td>
+</tr>
+<tr class="odd">
+<td>flowerbox</td>
+<td>0 ~ 1.10（金属绑带最低 0.08，故不能用金属底）</td>
+<td>1.15</td>
+<td>2.13</td>
+</tr>
+<tr class="even">
+<td>ivy</td>
+<td>无盆，整片贴墙</td>
+<td>0</td>
+<td>3.80</td>
+</tr>
+<tr class="odd">
+<td>parapet_ivy</td>
+<td>无盆，整片挂墙</td>
+<td>0</td>
+<td>2.01</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 必须有 <code>foliage_base_y</code>，且<strong>按 prefab 逐个指定</strong>，不能默认 0。默认 0 会让整只花盆跟着摆。</p>
+<p><strong>② 金属骨架必须一起摆。</strong> 只摆哑光叶片的话，3.5cm 的叶片位移会让叶子脱离枝干（4m 尺度肉眼可见）。 ⇒ 两张面都套同一个 shader，各自保留自己的 albedo / metallic / roughness，表现不变。</p>
+<p><strong>③ 藤蔓的固定端在上，且位移方向要选对。</strong> <code>ivy</code> / <code>parapet_ivy</code> 是顶部固定在墙上、向下垂挂 ⇒ 权重方向要反过来（<code>sway_from_top</code>）。 位移方向踩过一次坑：初版只做本地 z 的离墙扑动（理由是「横向会让叶片顺墙滑动」）， 结果<strong>正面完全看不出在动</strong> —— 墙面在 x-y 平面，z 方向位移在该视角下没有透视变化。 现改为<strong>横向主导（本地 x）+ 离墙扑动 0.5 倍</strong>：横向不穿墙（墙厚在 z 方向）， 且正面可见；离墙分量保留起落感，不会像整块贴图平移。</p>
+<h3 id="44-算法已实现-v2">4.4 算法（已实现 v2）</h3>
+<pre><code>h     = clamp((VERTEX.y - foliage_base_y) / foliage_span, 0, 1)   # 向下垂时取 1-h
+w     = pow(h, 1.5)
+phase = dot(world_xz, vec2(0.31,0.47)) + dot(local_xz, vec2(0.21,0.33))
+s     = 0.72·sin(1.55τ + phase) + 0.28·sin(2.65τ + 1.7phase)      # 周期 ≈ 4.1s
+G     = 0.62 + 0.38·sin(0.21τ + 0.13phase)                        # 阵风包络 0.24~1.0
+
+offset = A · w · G · s
+  ├ 盆栽/花箱：VERTEX.xz += normalize(wind_dir) · offset   （wind_dir 与云海同向）
+  └ 藤蔓：    VERTEX.x += sign(wind_dir.x) · offset        （沿墙面横向，正面可见）
+              VERTEX.z += sign(VERTEX.z) · offset · 0.5    （离墙扑动，给起落）</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th><code>A</code></th>
+<th><code>foliage_base_y</code></th>
+<th>方向</th>
+<th>典型位移 / 最坏</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>plant_large</td>
+<td>0.120 m</td>
+<td>1.15</td>
+<td>向上长</td>
+<td>5.4cm / 12.0cm</td>
+</tr>
+<tr class="even">
+<td>plant_small</td>
+<td>0.120 m</td>
+<td>0.65</td>
+<td>向上长</td>
+<td>5.4cm / 12.0cm</td>
+</tr>
+<tr class="odd">
+<td>flowerbox</td>
+<td>0.120 m</td>
+<td>1.15</td>
+<td>向上长</td>
+<td>5.4cm / 12.0cm</td>
+</tr>
+<tr class="even">
+<td>ivy</td>
+<td>0.090 m</td>
+<td>3.80</td>
+<td>顶部固定下垂（横向扑动）</td>
+<td>4.0cm / 9.0cm</td>
+</tr>
+<tr class="odd">
+<td>parapet_ivy</td>
+<td>0.090 m</td>
+<td>2.01</td>
+<td>顶部固定下垂（横向扑动）</td>
+<td>4.0cm / 9.0cm</td>
+</tr>
+</tbody>
+</table>
+<p>幅度演进（业主两轮反馈）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>日期</th>
+<th>盆栽</th>
+<th>藤蔓</th>
+<th>反馈</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-10-17</td>
+<td>0.035</td>
+<td>0.020</td>
+<td>「轻微晃动」初版</td>
+</tr>
+<tr class="even">
+<td>2026-10-18</td>
+<td><strong>0.120</strong></td>
+<td><strong>0.090</strong></td>
+<td>「幅度再大一些，不够明显」「藤蔓也要动」</td>
+</tr>
+</tbody>
+</table>
+<p>同时把权重指数从 1.8 降到 1.5：指数过高会把位移全挤到尖端，中段叶片几乎不动， 读起来像只有最上面几片在抖；1.5 让整层枝叶一起走，根部仍是 0。</p>
+<p><strong>藤蔓「不动」的真因</strong>：初版只做本地 z 的离墙扑动。墙面在 x-y 平面， z 位移在正面视角下几乎没有透视变化，等于看不出来。改为横向主导后， 正面帧差从 1.8% 升到 13.3%（<code>outputs/rooftop_plant_sway_v002/compare_ivy_front.png</code>）。</p>
+<h3 id="45-落地方式未改核心代码未改-blenderglb">4.5 落地方式（未改核心代码、未改 Blender/GLB）</h3>
+<p><code>PlantSway3D.gd</code> 挂在 5 个天台 prefab 的根节点上，<code>_ready()</code> 遍历子树， 把色盘角色的 surface 换成共享 <code>ShaderMaterial</code>（<code>src/world3d/foliage_wind.gdshader</code>）。</p>
+<pre><code>assets/art/environments/tower_zones/rooftop/runtime/plant_large.tscn     foliage_base_y=1.15
+assets/art/environments/tower_zones/rooftop/runtime/plant_small.tscn     foliage_base_y=0.65
+assets/art/environments/tower_zones/rooftop/runtime/flowerbox.tscn       foliage_base_y=1.15
+assets/art/environments/tower_zones/rooftop/runtime/ivy.tscn             base=3.80 sway_from_top wall_mounted
+assets/art/environments/tower_zones/rooftop/runtime/parapet_ivy.tscn     base=2.01 sway_from_top wall_mounted</code></pre>
+<p><code>TowerFloorStage3D.ROOFTOP_DECOR_SCENES</code> 本来就按 slug 取这 5 个 prefab ⇒ <strong>不需要改 <code>TowerFloorStage3D.gd</code>，也不需要改 JSON 布局</strong>。已用 <code>ROOFTOP_DECOR_SCENES</code> 常量表反查验证（5/5 命中，参数一致）。</p>
+<h3 id="46-颜色逐像素不变两条坑">4.6 颜色逐像素不变（两条坑）</h3>
+<p>换 shader 后必须与内建材质<strong>逐像素相同</strong>，为此踩了两个坑：</p>
+<ol type="1">
+<li><strong>色盘采样器要带 <code>source_color</code></strong>。不写这个 hint，纹理会按线性解读， 暗通道被抬亮（实测花盆 RGB 从 <code>(123,64,25)</code> 变 <code>(166,119,64)</code>）。</li>
+<li><strong><code>albedo_tint</code> 必须传 <code>albedo_color</code> 原值</strong>。采样器已经做了 sRGB 解码后， 若再手动 <code>srgb_to_linear()</code> 会多转一次，整株偏暗约 12%（实测 108 vs 123）。</li>
+</ol>
+<p>修正后实测：44 件天台植物冻结风摆 vs 原始 GLB，<strong>max=0，差异像素 0</strong>。</p>
+<h3 id="47-性能">4.7 性能</h3>
+<ul>
+<li>44 件实例共用 <strong>10 份</strong> <code>ShaderMaterial</code>（按「材质角色 × 固定端 × 区间 × 方向」分档）。</li>
+<li>顶点总数 &lt; 3 万，顶点位移是 2 次 <code>sin</code> + 1 次 <code>sin</code> 包络 ⇒ CPU 0。</li>
+<li>只有一个实例 <code>set_process(true)</code> 当时钟源，每帧写 10 次 <code>wind_time</code>。</li>
+<li>时钟源离场（换 prefab / 场景重载）时把时钟移交下一个存活实例 —— 否则其余实例早就在 <code>_ready</code> 里 <code>set_process(false)</code>，整片天台会停在最后一帧。</li>
+<li>未新增任何 <code>Light3D</code>（实测场景内光源数 = 1，只有太阳）。</li>
+</ul>
+<h3 id="48-验收">4.8 验收</h3>
+<p><code>tests/verification/verify_rooftop_plant_sway.gd</code>（真渲染，Forward+）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>判据</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N1 覆盖</td>
+<td>44 件植物 + 24 面房间墙；88 面全替换，0 漏换</td>
+<td>88 / 0 ✅</td>
+</tr>
+<tr class="even">
+<td>N2 材质共用</td>
+<td>实例数远小于面数</td>
+<td>10 ✅</td>
+</tr>
+<tr class="odd">
+<td>N3 无新增光源</td>
+<td>Light3D 计数 = 1</td>
+<td>1 ✅</td>
+</tr>
+<tr class="even">
+<td>N4 颜色不变</td>
+<td>冻结后 vs 原始 prefab 逐像素</td>
+<td>max=22，<strong>2 点</strong>（见下）✅</td>
+</tr>
+<tr class="odd">
+<td>N5 时钟推进</td>
+<td>0.5s 后 clock 递增</td>
+<td>0.940→1.457 ✅</td>
+</tr>
+<tr class="even">
+<td>N6 穿墙</td>
+<td>最坏摆幅下与墙体新增体积重叠</td>
+<td>0 ✅</td>
+</tr>
+</tbody>
+</table>
+<p><strong>N4 那 2 个像素</strong>：噪声基线（同静止状态连拍两帧）差值为 <strong>0</strong>，所以不是 TAA 抖动。 定位在<strong>窗框边缘</strong> —— 窗墙 5m 宽、玻璃 4.4m，留给墙垛的只有 0.15m； 藤蔓本来就贴在墙外侧盘绕（静止时已与墙体重叠），叶子横摆掠过这块窄墙垛属正确表现， 不是穿模。量级是抗锯齿边缘（max 22/255）。</p>
+<p><strong>N6 的已知盲区</strong>：沿墙面的横向摆动。植物整体落在墙的 x 范围之内时（藤蔓就是： 4.26m 宽落在 5m 墙里），横向多扫 7.6cm 不改变「与墙 AABB 的相交体积」，判据会报 0。 这种情形只能靠像素级证据（即上面那 2 点）兜底。</p>
+<p>真渲染另有单类对照与连拍序列（<code>outputs/rooftop_plant_sway_v002/</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>资产</th>
+<th>摆动前后帧差</th>
+<th>冻结 vs 原始</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>plant_large</td>
+<td>0.89%</td>
+<td>max=0</td>
+</tr>
+<tr class="even">
+<td>plant_small</td>
+<td>2.63%</td>
+<td>max=0</td>
+</tr>
+<tr class="odd">
+<td>flowerbox</td>
+<td>1.61%</td>
+<td>max=0</td>
+</tr>
+<tr class="even">
+<td>ivy（3/4 侧）</td>
+<td>7.44%</td>
+<td>max=0</td>
+</tr>
+<tr class="odd">
+<td>ivy（正面平视）</td>
+<td><strong>13.27%</strong></td>
+<td>max=0</td>
+</tr>
+<tr class="even">
+<td>parapet_ivy（正面）</td>
+<td>6.34%</td>
+<td>max=27，1 点</td>
+</tr>
+</tbody>
+</table>
+<p>17 帧 × 0.25s 连拍（<code>seq/strip_large.png</code>）：冠部逐帧偏移清晰，盆体区域 17 帧内 最大差 <strong>1</strong>（浮点量级）、藤蔓固定端 <strong>0</strong>。</p>
+<p>headless 跑到 N4 会以 <strong>exit 2</strong> 明确报「视觉对照未执行」，不代签。</p>
+<hr>
+<a id="5-p3-云"></a><h2 id="5-p3--云">5. P3 · 云</h2>
+<p>云已经会动，问题是"动得太慢、且只有这一种动法"。两处改动，都不动 Shader 源码。</p>
+<h3 id="51-小云单独提速零-shader-改动">5.1 小云单独提速（零 Shader 改动）</h3>
+<p><code>VfxCloudSea3D._sync_dynamic_materials()</code> 是<strong>逐 volume 各自 set 参数</strong>的， 且每个 volume 的 material 在 <code>_ready()</code> 里已 duplicate 过 ⇒ 可以给 <code>AirWisps</code> 喂 不同的时钟：</p>
+<pre><code>Ocean/薄雾：flow_time = t
+AirWisps  ：flow_time = t · 1.8</code></pre>
+<p>24 块小云因此比云海快 80%，近景有明确的相对位移，远处仍稳。 可选再给 3 块"近景小云"<code>·2.4</code>。</p>
+<h3 id="52-云影压日光最能立刻解决贴图感">5.2 云影压日光（最能立刻解决"贴图感"）</h3>
+<p><code>TowerAtmosphere3D._process()</code> 已有每帧逻辑，加一个乘子：</p>
+<pre><code>E_sun(t) = E_solar · (1 - 0.10 · n(t))
+n(t) = 0.62·noise(t/28) + 0.38·noise(t/11 + 7.3)      # 0~1</code></pre>
+<p>周期 28s / 11s 双八度 ⇒ 读作"云在天上慢慢过，太阳时明时暗"， 而不是"性能抖动"。幅度 ±10%，不改变色温。</p>
+<p>风险与收口：</p>
+<ul>
+<li><code>TowerAtmosphere3D.get_presentation_snapshot()["sun_energy"]</code> 会随之抖动 ⇒ 相关验收断言必须改成<strong>区间断言</strong>，不能等值。</li>
+<li>必须只乘 <code>_sun.light_energy</code>，<strong>不碰</strong> <code>ambient_light_energy</code> 与 <code>_rooftop_sky_bounce</code> （那两处承担夜景保底）。</li>
+<li>现存 <code>_sun.light_energy</code> 只在 <code>solar_state_changed</code> 里写（第 378 行）， 改为存 <code>_solar_sun_energy</code>、每帧合成，冲突面只有一处。</li>
+</ul>
+<a id="53-暂缓天空穹顶-窗外云丝"></a><h3 id="53-暂缓天空穹顶--窗外云丝">5.3 暂缓：天空穹顶 / 窗外云丝</h3>
+<ul>
+<li><strong>天空穹顶</strong>：<code>Environment</code> 现在是 <code>BG_COLOR</code> + 世界时间标定， 云的 <code>daylight</code> 归一化也吃这套值。换成 Sky 会同时打乱日光、云色、雾色三处标定， 收益（窗外的天空不再是纯色）不抵风险。<strong>建议单独立项，不在本轮。</strong></li>
+<li><strong>窗外云丝（billboard）</strong>：云海已经是 <code>depth_test_disabled</code> 的代理体积， 再叠一层透明面片，排序与穿插的调试成本远高于收益。<strong>暂缓。</strong></li>
+</ul>
+<hr>
+<a id="6-p4-补充项我加的"></a><h2 id="6-p4--补充项我加的">6. P4 · 补充项（我加的）</h2>
+<h3 id="61-99f-室内浮尘性价比最高的一项">6.1 99F 室内浮尘（性价比最高的一项）</h3>
+<pre><code>GPUParticles3D：220 粒，AABB 28×7×28，寿命 18~30s
+速度：(0.02~0.06, 上浮) + 水平 0.03，受风 0.2
+尺寸：1.2~3.0cm，alpha 0.04~0.10，additive，unshaded</code></pre>
+<p>一盏灯不够亮时灰尘看不见，灯一亮就在光柱里浮起来 —— 这是把"静物"和"光"连起来最便宜的手段。 1 个 draw call，只在 99F 可见时启用（用现有 <code>visible</code> 分层，不加逻辑）。</p>
+<h3 id="62-天台风带">6.2 天台风带</h3>
+<p>60 片拉伸面片，长 6~14m、宽 0.05m，速度 1.8~3.2 m/s（与 §5.1 云速同向）， alpha 0.02~0.05，Y ∈ [0.2, 2.5]。作用不是"看见风"，而是让 §4 的植物摆动有因果 —— 玩家会读成"今天风大"，而不是"这棵树在抖"。</p>
+<h3 id="63-通风口气流">6.3 通风口气流</h3>
+<p><code>hvac_vent</code> 2 台 + <code>hvac_small</code> 4 台，每台 20 粒向上 0.35 m/s、寿命 2.5s、alpha 0.03。 天台从"摆件"变成"有设备在运行的屋面"。</p>
+<h3 id="64-窗外鸟影">6.4 窗外鸟影</h3>
+<p>复用现有 <code>vfx_env_birds_flyby_root_top3d.tscn</code>，在 99F 窗外 80m 处加一条轨迹， 间隔 45s。零新资产，只加一个实例 + 2 个 export 参数。</p>
+<h3 id="65-通风机叶片旋转做不了明确不列">6.5 通风机叶片旋转（<strong>做不了，明确不列</strong>）</h3>
+<p>实测 <code>env_rooftop_ref_hvac_vent_top3d.glb</code> / <code>hvac_small</code> 都是单个 <code>主体</code> 节点、 叶片与外壳合并在同一 mesh，没有独立可转节点。要做只能改 Blender 源 ⇒ 本轮排除。</p>
+<hr>
+<h2 id="7-明确不做附理由">7. 明确不做（附理由）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>不做</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>整体动画 155 个自发光材质</td>
+<td>每帧 155 次 uniform 写入 + 画面到处在抖 = 噪声，不是生命感。只取 8 灯具 + ≤6 屏幕</td>
+</tr>
+<tr class="even">
+<td>给每盏闪烁灯新增真实 <code>OmniLight3D</code></td>
+<td>Forward+ 逐灯过体积雾，8 盏变 20 盏的代价远高于收益；改已有灯能量即可</td>
+</tr>
+<tr class="odd">
+<td>旋转植物节点</td>
+<td>基地植物顶点是世界坐标，旋转会绕世界原点甩飞；天台会连盆一起摆</td>
+</tr>
+<tr class="even">
+<td>改 <code>stylized_cloud.gdshader</code></td>
+<td>§5 的两项都能在 GD 侧喂参数实现，不必承担重验云海的风险</td>
+</tr>
+<tr class="odd">
+<td>改 <code>Environment</code> 成 Sky</td>
+<td>打乱日光/云色/雾色三处标定（见 §5.3）</td>
+</tr>
+<tr class="even">
+<td>碰 <code>.blend</code> / <code>.glb</code> / 重新导入</td>
+<td>业主明确要求</td>
+</tr>
+<tr class="odd">
+<td>碰存档、碰撞、<code>WastelandLight3D</code>、<code>PlayerVision3D</code></td>
+<td>纯表现层，越界即事故</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="8-验收方案">8. 验收方案</h2>
+<p>每条都要有"会失败的断言"，不能只靠截图看着像。</p>
+<h3 id="81-无头探针headless-463">8.1 无头探针（headless 4.6.3）</h3>
+<ol type="1">
+<li><strong>灯具曲线</strong>：<code>t=0,2,4,6,8,10s</code> 采样 8 个灯具材质的 <code>emission_energy_multiplier</code>， 与 §3.3 公式逐点比对，容差 ±1%（浮点）。</li>
+<li><strong>故障约束</strong>：模拟 300s，断言「单灯 8s 内 ≤1 次」「任意两灯起始间隔 ≥1.5s」 「每个事件时长 ≤250ms」。</li>
+<li><strong>植物命中率</strong>：断言 44 + 4 件植物的绿色 surface <strong>全部</strong>被替换， 金属/花盆 surface <strong>全部未</strong>被替换；替换后 <code>albedo</code> 采样值与替换前逐像素一致（颜色不变）。</li>
+<li><strong>开关收口</strong>：<code>set_presentation_lighting_enabled(false)</code> 后， 所有 <code>motion_i</code> 参与的能量必须归零，不得有残留呼吸。</li>
+<li><strong>无新增光源</strong>：<code>find_children("*","Light3D")</code> 计数与基线 11 一致。</li>
+</ol>
+<h3 id="82-真渲染必须-forward不能用-headless-代签">8.2 真渲染（必须 Forward+，不能用 headless 代签）</h3>
+<ol start="6" type="1">
+<li><strong>同机位 0.4s 帧差</strong>：99F 站桩固定机位拍两张。
+<ul>
+<li>叶片区像素差 &gt; 阈值（有动）</li>
+<li>花盆/金属区像素差 ≈ 0（盆没动）</li>
+<li>灯区亮度差 ∈ [1%, 10%]（在呼吸，但没在闪）</li>
+</ul></li>
+<li><strong>暂停冻结</strong>：暂停 3s，前后两帧像素差 = 0（含植物、灯、云、粒子）。</li>
+<li><strong>开关回退</strong>：<code>ambient_motion=false</code> + <code>scene_particles=false</code> 后， 与改动前基线逐像素差 &lt; 1%。</li>
+</ol>
+<h3 id="83-性能">8.3 性能</h3>
+<ol start="9" type="1">
+<li>99F 站桩 60s，<code>high/balanced/low</code> 三档：
+<ul>
+<li>灯 + 植物增量 &lt; 0.3ms/帧</li>
+<li>浮尘 &lt; 0.15ms/帧</li>
+<li>天台 44 件植物全开时，<code>low</code> 档不得跌破既有基线帧率</li>
+</ul></li>
+</ol>
+<h3 id="84-回归面">8.4 回归面</h3>
+<ul>
+<li><code>verify_outdoor_clouds</code>：云的 <code>flow_time</code>、<code>rejected_count</code>、<code>sea_count</code> 不得变化 （§5.1 只改喂给 AirWisps 的系数，不改 volume 集合）。</li>
+<li><code>audit_base99_v022_lighting</code>：导入灯光数仍为 0。</li>
+<li>存档读写路径不涉及，但需确认启动序列时长仍为 4.2s、手摆灯延迟仍为 2.0s。</li>
+</ul>
+<hr>
+<h2 id="9-落地清单按阶段">9. 落地清单（按阶段）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>新增</th>
+<th>修改</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td><code>src/world3d/BaseLightMotion3D.gd</code>（或并入现控制器）</td>
+<td><code>src/world3d/BaseFixtureGlow3D.gd</code>（收敛能量写入口 + <code>_process</code>）</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td><code>src/world3d/PlantSway3D.gd</code>、<code>src/world3d/foliage_wind.gdshader</code></td>
+<td>7 个植物 prefab 各加一行 <code>script</code></td>
+</tr>
+<tr class="odd">
+<td>P3</td>
+<td>—</td>
+<td><code>src/vfx/VfxCloudSea3D.gd</code>（AirWisps 时钟系数）、<code>src/world3d/TowerAtmosphere3D.gd</code>（日光乘子）</td>
+</tr>
+<tr class="even">
+<td>P4</td>
+<td>粒子用 <code>.tres</code> ×3（浮尘/风带/气流）</td>
+<td><code>zone_base.tscn</code>（浮尘）、<code>TowerDescent3D.tscn</code>（风带 + 鸟影）、<code>GraphicsSettingsManager</code>（<code>ambient_motion</code> 键）</td>
+</tr>
+</tbody>
+</table>
+<p>无新增资产、无重新导入、无 XLSX 变更。</p>
+<hr>
+<h2 id="10-待业主拍板的-5-个点">10. 待业主拍板的 5 个点</h2>
+<ol type="1">
+<li><strong>灯呼吸幅度</strong>：主照明 3.5%（克制，我推荐）/ 6%（更明显）？霓虹 8% 是否接受？</li>
+<li><strong>云影压日光 ±10%</strong> 是否接受？它会让全场亮度缓慢起伏，也会让 <code>sun_energy</code> 读数抖动。</li>
+<li><strong>浮尘</strong>常开，还是只在 99F 室内可见时开？</li>
+<li><strong>天台风带</strong>要不要？它不显眼，但会把"植物在抖"翻译成"今天有风"。</li>
+<li><strong>故障闪烁</strong>只给 3 盏工业/应急灯，还是也要给一块霓虹招牌做"整块掉电 0.6s"的桥段？</li>
+</ol>
+<p>拍板后我按 P1 → P2 → P3 → P4 顺序落，每阶段单独出验收证据，不一次性铺开。</p>
+</main></body></html>

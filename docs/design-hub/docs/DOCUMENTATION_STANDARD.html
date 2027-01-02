@@ -1,0 +1,169 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>文档驱动开发规范</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>文档驱动开发规范</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（10项）</summary><ul class="toc"><li><a href="#文档驱动开发规范">文档驱动开发规范</a></li><li><a href="#1-三种文档各自回答一个问题">1. 三种文档各自回答一个问题</a></li><li><a href="#2-开发顺序">2. 开发顺序</a></li><li><a href="#3-功能的最小工程契约">3. 功能的最小工程契约</a></li><li><a href="#4-版本与状态规则">4. 版本与状态规则</a></li><li><a href="#5-内容与资产同步">5. 内容与资产同步</a></li><li><a href="#6-提交前检查">6. 提交前检查</a></li><li><a href="#7-文档模板">7. 文档模板</a></li><li><a href="#8-功能关系与统一格式">8. 功能关系与统一格式</a></li><li><a href="#9-工具类登记与开发记录">9. 工具类登记与开发记录</a></li></ul></details><p class="source">来源：docs/DOCUMENTATION_STANDARD.md</p><h1 id="文档驱动开发规范">文档驱动开发规范</h1>
+<p>状态：本次用户要求的文档与开发记录分离规则。适用工程：0.1.0 起。生效日期：2026-09-12。</p>
+<h2 id="1-三种文档各自回答一个问题">1. 三种文档各自回答一个问题</h2>
+<table>
+<thead>
+<tr class="header">
+<th>文档</th>
+<th>回答的问题</th>
+<th>包含</th>
+<th>不包含</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>设计与工程契约</td>
+<td>功能应当怎样工作、由谁负责</td>
+<td>目标、规则、命令/事件、数据定义、失败语义、验收标准</td>
+<td>某次运行通过数、提交清单、修补过程</td>
+</tr>
+<tr class="even">
+<td>开发记录</td>
+<td>某次交付实际改变了什么</td>
+<td>功能ID、设计修订、代码基线、改动、测试结果、遗留项</td>
+<td>新的隐含玩法规则、把历史通过当现行标准</td>
+</tr>
+<tr class="odd">
+<td>版本状态与审计</td>
+<td>当前哪些已经具备、哪些仍未闭环</td>
+<td>功能索引、状态、证据定位、缺陷、计划</td>
+<td>复制整份设计和整份日志</td>
+</tr>
+</tbody>
+</table>
+<p>从 2026-09-24 起，已建立的 <code>docs/v0.1/design/</code> 功能设计页是对应 FeatureID 的<strong>目标规则主源</strong>；<code>docs/v0.1/01…18…md</code> 等既有主题路径保留为技术施工、当前实现和验证契约。尚未迁出的功能仍临时使用旧主题页中的明确设计段落，必须在跟踪表标为“独立设计待补”，不能因有施工页便称设计已补齐。<code>development/</code> 保存交付日志，<code>development/history/</code> 保存拆出的既有记录，<code>audits/</code> 保存可追溯审计。历史条目中“当前”“最新”“已通过”只对原记录时点成立。</p>
+<h2 id="2-开发顺序">2. 开发顺序</h2>
+<ol type="1">
+<li>在 <a href="v0.1/MODULE_INDEX.html">功能索引</a>确定稳定功能ID、当前所属版本和唯一玩法主设计；先读 <code>design/</code> 目标规则，再读技术施工的接口与当前事实。多个功能共享的规则只在所有者文档定义。</li>
+<li>先核对设计与实现差异。修复实现偏离时引用已有设计；改变功能语义时先更新设计段落，说明来源、约束和兼容性。未冻结的新玩法保留为提案，不反向把代码现状写成用户设计。</li>
+<li>写清接口、状态所有者、输入/输出数据、拒绝与回滚，再实施代码、内容或资产。仅移动文件不视为完成解耦。</li>
+<li>先跑相关基线，再跑变更专项；按影响范围执行 smoke/core/full。正式档与自动化验收档必须隔离。需要真实渲染的用例不得算入无头通过。</li>
+<li>在 <code>development/CHANGELOG.md</code> 追加独立交付记录；设计正文只维护现行规则、实现范围与验收要求。</li>
+<li>同步状态索引、内容数据库和资产台账中的受影响条目。完成设计、实现、验证三者交叉检查后再标记已验收。</li>
+</ol>
+<p>一般工程维护按已授权范围自主进行，不因这份规则增加重复审批。涉及尚未明确的玩法变更时保留提案，继续推进不依赖该决定的工作。</p>
+<h2 id="3-功能的最小工程契约">3. 功能的最小工程契约</h2>
+<p>每个功能必须能够定位以下字段，可写在所属模块文档的独立章节，无须一个按钮建一个文件：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>feature_id / module_id</td>
+<td>稳定标识，不随显示名变化</td>
+</tr>
+<tr class="even">
+<td>版本</td>
+<td>目标工程版本、设计修订号、首次实现版本、验证基线分别记录</td>
+</tr>
+<tr class="odd">
+<td>来源与状态</td>
+<td>用户设计/工程补充与计划/部分实现/已实现/已验收分开</td>
+</tr>
+<tr class="even">
+<td>事实所有者</td>
+<td>只有一个服务或数据域拥有最终写入权</td>
+</tr>
+<tr class="odd">
+<td>输入命令</td>
+<td>参数、前置条件、幂等键、结果结构、错误码</td>
+</tr>
+<tr class="even">
+<td>输出事件/查询</td>
+<td>payload/schema、稳定ID、事件产生时机、订阅者；尚未实现的事件明确标为目标</td>
+</tr>
+<tr class="odd">
+<td>数据链</td>
+<td>内容ID→运行实例→持久化字段→UI/资产；记录单位、默认值、引用、迁移</td>
+</tr>
+<tr class="even">
+<td>失败收口</td>
+<td>输入无效、资源不足、实例化失败、写盘失败、场景卸载、重试与回滚</td>
+</tr>
+<tr class="odd">
+<td>独立开发入口</td>
+<td>领域测试或替身、最小场景、允许依赖和禁止的反向访问</td>
+</tr>
+<tr class="even">
+<td>正式接入</td>
+<td>主入口中触发该功能的具体操作路径</td>
+</tr>
+<tr class="odd">
+<td>验收</td>
+<td>正常/拒绝/重试/读档路径；需要表现时同时给出真实渲染证据</td>
+</tr>
+<tr class="even">
+<td>开发记录</td>
+<td>关联交付记录与遗留项，不用勾选框替代证据</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-版本与状态规则">4. 版本与状态规则</h2>
+<ul>
+<li>工程版本读取 <code>project.godot</code>，当前为 <code>0.1.0</code>。同版本继续施工用设计修订和代码提交区分，不擅自改成0.2。</li>
+<li>设计修订采用功能内递增修订，如 <code>WORLD-FLOOR r2</code>；跨模块语义变化同步相关契约。历史修订通过 Git 和开发记录追溯，不复制成多个“最新”文件。</li>
+<li>存档 schema（当前 <code>BaseData 2.0</code>、<code>runtime_player_state_v2</code>）、资产 <code>_vNNN</code>、设计修订与游戏版本是不同轴，不能互相代替。</li>
+<li><code>[已实现]</code>表示正式运行路径具备能力；<code>[已验收]</code>必须附基线、日期和结果。最近测试失败时保留目标设计，将当前验收标为未通过/待核验。</li>
+<li><code>[开发中]</code>表示该功能属于当前版本施工范围、尚未形成可验收的完整正式链路；<code>[部分完成]</code>表示已有正式路径或子链路，但文档明确列出的接口、失败收口、数据链或验收仍有未完成项。两者属于版本进度，不能记为“工程与文档不匹配”。</li>
+<li>只有同一版本中已冻结的工程事实与文档事实相互冲突，或者文档把能力标为已实现／已验收而工程证据否定该结论，才标记<code>[工程/文档不匹配]</code>。设计尚未冻结的数值或版本标为<code>[待设计／核验]</code>；工程已有功能但缺少可指导独立开发的契约标为<code>[文档缺失]</code>。</li>
+<li>差异审计必须分别统计<code>已一致</code>、<code>开发中·部分完成</code>、<code>工程/文档不匹配</code>、<code>待设计／核验</code>和<code>文档缺失</code>。不得把未施工、开发到一半或尚待验收的事项并入错误数量。</li>
+<li><code>design_only</code> 内容不进入运行池；实现ID与设计ID不一致必须显式映射或迁移，不能依中文名字默认同物。</li>
+<li>文档更新不等于测试通过。一个聚合测试退出0但含非预期脚本错误，也不能签署无错误验收。</li>
+</ul>
+<h2 id="5-内容与资产同步">5. 内容与资产同步</h2>
+<p>当前 XLSX 尚未自动生成全部运行时配置。过渡期同时维护内容表与代码投影，并留下逐字段对照结果；仅扫描公式错误不等于内容一致。</p>
+<p>资产哈希变化必须先确认是已批准替换、版本递增或不应发生的修改，再回填台账。禁止为消除审计红项批量接受所有当前哈希。内容表和台账修改遵循各自生产技能。</p>
+<p>台账已按域分册：域 / 大类 / 文件与分页的映射见 <code>assets/registry/ledger_index.json</code>（说明见 <code>assets/registry/README.md</code>）。回填时必须落在该资产<strong>所属域的分账本</strong>，不得写死单体账本路径，也不得把资产行写进总目录。</p>
+<h2 id="6-提交前检查">6. 提交前检查</h2>
+<ul>
+<li>设计变更先存在，功能ID、所有者和契约可定位。</li>
+<li>日志记录本次事实，设计正文不追加“本轮通过N项”。</li>
+<li><code>python3 scripts/check_documentation_contracts.py</code> 检查版本导航、功能索引中的文件引用和必要元数据。</li>
+<li>对应逻辑/失败专项通过；真实渲染和目标设备测试按功能需要执行。</li>
+<li>未通过项、未执行项、预期失败注入分别记录，不能混入成功总数。</li>
+</ul>
+<p>上述文档检查是显式本地命令，当前尚未接入 CI 或 Git hook；不能宣称已自动阻断所有脱离文档的提交。语义与冻结来源仍需要审阅。</p>
+<h2 id="7-文档模板">7. 文档模板</h2>
+<ul>
+<li><span class="local-ref" title="原工程路径（本次未同步）：templates/feature_design.md">功能设计模板</span></li>
+<li><span class="local-ref" title="原工程路径（本次未同步）：templates/development_record.md">开发记录模板</span></li>
+</ul>
+<p>本规则取代归档开发流程中“不保存开发日志”的旧约定；不修改或删除旧历史。</p>
+<h2 id="8-功能关系与统一格式">8. 功能关系与统一格式</h2>
+<ul>
+<li>当前版本的跨功能输入、Owner、交接、文档缺口与优先级集中维护在<a href="v0.1/FEATURE_RELATIONSHIP_PLAN.html">功能关系计划</a>和<a href="v0.1/FEATURE_RELATIONSHIP_MATRIX.html">38项跟踪表</a>。<code>feature_registry.json</code> 的 <code>design_docs</code> 对已迁移功能按“玩法设计在前、技术施工在后”排序；未迁移功能的首项只是临时定位，不能称设计已补齐。跟踪表不复制第二套实现状态。</li>
+<li>主题设计可在同一文件内包含多个功能，但每个功能的独立章节依次写明：<code>FeatureID/版本/来源/状态</code>、目标与范围、Owner与依赖、命令/查询/事件、数据与生命周期、拒绝与回滚、正式接入与验收、关联记录。尚未具备的字段标注“未实现”或“待核验”。</li>
+<li>当前实现描述以正式游戏入口、运行资产、代码和最新实测核对；若描述过期，更新事实与状态。未实现的用户设计保留为目标；目标与当前行为的冲突需要列为待裁决，不能由代码现状自动改写目标。</li>
+<li>跟踪表的“已核对/待核对/设计待补/契约待补”仅表示文档治理状态，不替代功能的 <code>complete/partial/development</code> 实现状态，也不表示测试通过。</li>
+</ul>
+<h2 id="9-工具类登记与开发记录">9. 工具类登记与开发记录</h2>
+<p>独立编辑器、内容生产工具等具备独立界面或输入输出契约的能力，归属 <code>TOOLING</code> 工具类模块，以 <code>TOOL-*</code> 稳定ID登记。工具总入口为<a href="v0.1/TOOL_INDEX.html">工具类总索引</a>，总设计定位见<a href="v0.1/README.html">游戏总设计 §20</a>。既有测试Runner、检查脚本与辅助脚本继续在所属模块维护。</p>
+<p>新增或修改独立工具时，必须维护：</p>
+<ol type="1">
+<li>总设计中的工具用途、生产链位置和交接边界。</li>
+<li>工具总索引中的分类、Owner、操作入口、输入输出、状态和开发记录。</li>
+<li><code>MODULE_INDEX.md</code>与<code>feature_registry.json</code>中的同一稳定ID、独立设计、实现Owner、验收入口与状态。</li>
+<li>独立设计中的状态所有权、接口、失败与撤销、保存以及发行边界。</li>
+<li>独立开发记录中的修改范围、验证退出码、预期故障、非预期错误和未执行项；完成后同步开发记录目录与变更入口。</li>
+</ol>
+<p>机器登记沿用现有FeatureID结构；独立工具补充 <code>category: "tooling"</code>、<code>module_id: "TOOLING"</code> 和 <code>tool_index</code> 路径，分类属于工具元数据。现有追溯脚本继续校验设计—Owner—开发记录—验收引用，工具分类与生产链交接还需语义核对。工具实现状态、资产制作状态与关卡运行接入状态分别维护，历史测试或文档补齐不自动提升验收结论。</p>
+</main></body></html>

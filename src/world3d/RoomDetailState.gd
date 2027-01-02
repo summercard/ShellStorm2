@@ -7,6 +7,11 @@ func is_empty() -> bool:
 	return _sections.is_empty()
 
 
+func has_records(key: String) -> bool:
+	var value: Variant = _sections.get(key)
+	return value is Dictionary and not value.is_empty()
+
+
 func merge(snapshot: Dictionary) -> void:
 	_sections.merge(snapshot.duplicate(true), true)
 

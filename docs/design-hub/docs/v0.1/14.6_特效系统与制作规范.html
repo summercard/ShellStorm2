@@ -1,0 +1,1711 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>14.6 特效系统与制作规范</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>14.6 特效系统与制作规范</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（18项）</summary><ul class="toc"><li><a href="#146-特效系统与制作规范">14.6 特效系统与制作规范</a></li><li><a href="#战斗反馈与危险可读性vfx-pool--weapon-combat2026-12-19">战斗反馈与危险可读性（VFX-POOL / WEAPON-COMBAT，2026-12-19）</a></li><li><a href="#0-一句话原则">0. 一句话原则</a></li><li><a href="#1-三个核心约定">1. 三个核心约定</a></li><li><a href="#2-命名与目录规范">2. 命名与目录规范</a></li><li><a href="#3-prefab-结构标准">3. Prefab 结构标准</a></li><li><a href="#4-注册流程">4. 注册流程</a></li><li><a href="#5-对象池与生命周期">5. 对象池与生命周期</a></li><li><a href="#6-迁移计划从旧-vfx-combat-kit-3d-到-7-个独立-prefab">6. 迁移计划（从旧 VFX-COMBAT-KIT-3D 到 7 个独立 Prefab）</a></li><li><a href="#7-验收与测试">7. 验收与测试</a></li><li><a href="#8-反模式明确禁止">8. 反模式（明确禁止）</a></li><li><a href="#9-与其他规范的关系">9. 与其他规范的关系</a></li><li><a href="#力量命运滚石与碎裂fate-rules-r3">力量命运：滚石与碎裂（FATE-RULES r3）</a></li><li><a href="#10-版本历史">10. 版本历史</a></li><li><a href="#附录-a3d-特效-sheet-体检快照2026-09-11">附录 A：3D-特效 sheet 体检快照（2026-09-11）</a></li><li><a href="#三类近战专属特效契约v041动作配套">三类近战专属特效契约（v041动作配套）</a></li><li><a href="#命运元素低粒子表现契约2026-10-18">命运元素低粒子表现契约（2026-10-18）</a></li><li><a href="#特殊道具场景所属特效">特殊道具场景所属特效</a></li></ul></details><p class="source">来源：docs/v0.1/14.6_特效系统与制作规范.md</p><h1 id="146-特效系统与制作规范">14.6 特效系统与制作规范</h1>
+<h3 id="玩家圆形子弹颜色与尺寸2026-12-22">玩家圆形子弹颜色与尺寸（2026-12-22）</h3>
+<p>玩家所有圆形子弹的公告板图标在上一版基础上再乘 1.30；核心、主轮廓与速度光刃直接使用该发实际弹色，不再与白热色混合，也不再叠加 <code>core_boost</code>。标准弹核心为 <code>Color(0.76, 0.86, 0.92)</code>，<strong>玩家附魔子弹改用普通子弹样式</strong>（2026-12-22 主人纠正：「我说的是被命运卡附魔的子弹 不要用这些圆形的，也改成普通子弹的样式，功能不同而已」）：玩家附魔标准弹用普通标准弹色与普通手枪梭形，其余玩家附魔弹用同弹种普通颜色/样式，不显示属性混色、属性图标标记、飞行附魔附件或独立附魔灯，主体灯照常点亮；附魔功能与命中反馈不变。怪物子弹保持原尺寸、原颜色、原白热混合、拉伸，并保留敌方附魔（属性混色、图标标记、飞行附件与独立灯）；本项只是表现字段，不改碰撞半径、垂直厚度、擦边容差、伤害、弹速或射程。实现与验收见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-22_player_bullet_scale30_tint.md">开发记录</span>与<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-22_player_enchant_normal_bullet.md">开发记录</span>。</p>
+<h3 id="玩家附魔子弹普通外观2026-12-22">玩家附魔子弹普通外观（2026-12-22）</h3>
+<p>主人原话：「我说的是被命运卡附魔的子弹 不要用这些圆形的，也改成普通子弹的样式，功能不同而已。」玩家 <code>hostile == false</code> 且带附魔属性的圆形子弹（<code>GameDesignConfig.PLAYER_ENCHANT_BULLET_PLAIN_STYLE = true</code>）按同弹种无附魔时的普通子弹飞行外观显示：标准手枪仍是普通梭形（<code>icon_size_scale = 0.40425 × 0.25 × 1.30 = 0.13138125</code>）并使用普通标准弹色 <code>Color(0.76, 0.86, 0.92)</code>；步枪、霰弹等其它玩家附魔弹保持各枪普通圆弹的倍率与弹种色。<code>Projectile3D._bullet_visual_context()</code> 不再下发附魔 <code>icon_mark</code>、<code>flat_color</code> 属性混色或 <code>tint_core</code>，<code>_has_enchantment_body_tint()</code> 在普通外观下为 <code>false</code>；<code>_uses_pistol_plain_visual()</code> 让玩家附魔标准手枪沿用普通手枪的梭形、<code>0.25</code> 短径和单粒留烟（仅视觉，不改射速、散布、射程、伤害）。<code>_configure_enchantment_visuals()</code> 在普通外观下只 <code>reset()</code> 附魔视觉层，不创建/显示飞行附件、粒子或独立附魔灯；<code>suppress_body_light = false</code>，恢复主体灯。<code>get_enchantment_snapshot()</code> 仍给出 <code>attributes/selected/attribute_count</code> 供功能与验收读取，并给出 <code>plain_bullet_visual = true</code>、<code>total_amount = 0</code>、<code>attachments = []</code>、<code>active_light_count = 0</code>。命中反馈（FX01-21 附魔/弹种图集行与目标筛选）保持原样；枪口闪光仍通过 <code>get_body_presentation_color()</code> 取附魔混色。敌方子弹与力量滚石不套用本外观；<code>PLAYER_ENCHANT_BULLET_PLAIN_STYLE = false</code> 可回退旧附魔外观。验收见 <code>verify_crosshair_billboard</code>（玩家附魔手枪/附魔步枪/敌弹对照/池化复借/真实渲染中心像素）与 <code>verify_projectile_enchant_visuals</code>（八弹种七属性普通外观、功能属性、主体灯、宿主/Prefab 复用及敌弹/滚石回退）。</p>
+<h3 id="豌豆手枪连射反馈2026-12-21">豌豆手枪连射反馈（2026-12-21）</h3>
+<p>出厂手枪<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E8%B1%8C%E8%B1%86%E6%89%8B%E6%9E%AA%E5%AD%90%E5%BC%B9%E5%B0%BA%E5%AF%B8">连射规则</a>由 BlueprintRegistry 配置，WeaponModel3D 按物理帧推进冷却。枪身沿局部 +Z 后移 0.19 米，单向复位，无压缩和侧倾。玩家无附魔标准弹短径取原图标 25%，沿飞行方向最长 3 倍。枪口与命中各用一张暖白爆闪面片，先亮芯再散火星。枪口灯峰值 8.8、172 ms 归零；手枪枪口寿命 300 ms，命中白芯 184 ms 内熄灭，余星到 392 ms，碎屑到 440 ms。枪口库素材、局部着色器及碎屑运动用 0.25 倍本地时钟，非手枪复借恢复默认计时。2026-12-21 晚些时候手枪战斗射速/弹速上调为 7.5 发/秒、22.5 m/s、弹匣 30 发，表现仍沿用上述 0.25 本地时钟与既有寿命，不随之加快。</p>
+<a id="战斗反馈与危险可读性vfx-pool-weapon-combat2026-12-19"></a><h2 id="战斗反馈与危险可读性vfx-pool--weapon-combat2026-12-19">战斗反馈与危险可读性（VFX-POOL / WEAPON-COMBAT，2026-12-19）</h2>
+<p>以本次用户要求为准。Projectile3D 只在真实接触点提交火星，Enemy3D 确认扣血后才触发方向性受击、数字和音色。按真实回调顺序即时呈现，禁止用延时轮播模拟连击。普通命中短促回弹，厚重目标的局部受力按来向与已有暴击、击退、单击占比区分。动画只作用于蒙皮，不移动物理根，不改变 AI、伤害、射速、存档或碰撞。近战在已有 active 接触窗口分档，沿用首个有效命中的局部顿帧。自动枪不触发全局减速或逐发镜震。</p>
+<p>ProjectilePool3D 在借出时即限制灯数，保留敌弹核心、方向和预警几何。附魔飞行粒子保持关闭，弹种与元素在原有面片内部区分。VfxPool3D 优先缩减壳、飞溅、火星碎片和重叠飘字，危险预警及持续伤害区不参与装饰限额。所有新参数为可选表现上下文，复借重置，缺失时回退普通表现。AudioManager 继续持有声部与事件映射。相机冲击限幅、节流并让玩家受伤优先。</p>
+<p>本轮以同一段战斗逐层打开表现作为验收方法。在项目的红色扣血提示上加首拍亮边，朝来弹方向的反面压肩后再回正。连续小怪死亡在 620 毫秒内最多升三档音高，同拍共用音高，无分数或额外奖励。仅普通无附魔玩家弹在原圆形面片的后缘拉出短光，灯光预算不足时回到圆芯。原有尾迹几何开关和附魔逐发飞行粒子保持关闭。敌弹完全保留原本轮廓与颜色。</p>
+<p>有预爆能力且已开始倒计时的胖子复用自身的 StateVFX，以实际爆炸半径绘制固定外缘和收短的亮段。读档从剩余时间恢复，落地尘不得冒充危险边界。收租人落尘跟随下跪动作完成九成的时刻。只有即时爆炸变体省略不可见蓄力，正常预警、爆点结算与地面伤害时钟仍由原系统持有。</p>
+<p>正式入口为远征战斗。独立验收用 benchmark_combat_feedback.tscn 固定步长重放步枪扫射、胖子、炸弹果弹幕与显示器旋身砸地。采集真实渲染帧间隔，截图另跑，按分位、长帧及峰值比较。状态与证据见开发记录。</p>
+<blockquote>
+<p>起草人：杰西卡（OpenClaw 主会话） 起草日期：2026-09-11 状态：<strong>草案 v001 / 等主人拍板</strong> 触发：主人要求"特效进行工整的拆分，每个特效作为一个独立的 prefab 文件，prefab 是特效的唯一出口；账本和调用代码读取的是这个 prefab" 适用范围：弹壳风暴2 全项目</p>
+</blockquote>
+<hr>
+<h2 id="0-一句话原则">0. 一句话原则</h2>
+<p><strong>每个特效 = 一个独立 Prefab 文件。Prefab 是特效的唯一出口。</strong></p>
+<p>不论特效内部是脚本生成、动画驱动还是模型嵌入，外部调用代码 <strong>只看见 Prefab</strong>，<strong>不看见</strong>任何 <code>effect_kind</code> / <code>match</code> 分支或私有枚举。</p>
+<hr>
+<h2 id="1-三个核心约定">1. 三个核心约定</h2>
+<h3 id="11-独立-prefab-原则硬约束">1.1 独立 Prefab 原则（硬约束）</h3>
+<ul>
+<li>每个特效的视觉、动画、生命周期、参数配置必须<strong>完整封装在它自己的 <code>.tscn</code> 文件里</strong>。</li>
+<li>禁止使用"一个总脚本 + <code>match kind</code> 分支"或"一个空壳 Prefab + 7 套代码逻辑"组织特效——这种结构不允许作为新特效的入口，但允许<strong>逐步重构替换</strong>（详见 §6 迁移计划）。</li>
+<li>调用代码<strong>只引用</strong>特效 Prefab 的 <code>.tscn</code> 路径或 AssetID，<strong>不允许</strong>引用任何特效内部脚本的实现细节。</li>
+<li>一个特效最多有一个可选的"私有基类"，但基类<strong>不暴露</strong>任何该特效专属的参数入口。</li>
+</ul>
+<h3 id="12-prefab-是特效的唯一出口运行时约束">1.2 Prefab 是特效的唯一出口（运行时约束）</h3>
+<ul>
+<li>瞬时池化特效调用API采用 <code>vfx_pool.acquire(VFX-MUZZLE-FLASH-3D, color, size, world_pos)</code> 这种 <strong>AssetID 路由</strong>形式；§3.4/§3.5的宿主持有附件与§3.5b的Control/2D例外按各自契约直接实例化已登记Prefab，不进入双重池。</li>
+<li>禁止 <code>vfx_pool.acquire("muzzle", color, size, world_pos)</code> 这种 <strong>字符串枚举分支</strong>形式。</li>
+<li>Prefab 文件可被独立 <code>preload()</code>、独立 <code>instantiate()</code>、独立池化、独立调参、独立验收。</li>
+</ul>
+<h3 id="12a-99f远征入场全息特效2026-11-11">1.2a 99F远征入场全息特效（2026-11-11）</h3>
+<p><code>VFX-HOLOGRAM-ENTRY-SCAN-3D</code> / <code>VFX-HOLOGRAM-ENTRY-MATERIALIZE-3D</code>各有独立Prefab/池桶（<code>combat_3d/vfx_hologram_entry_{scan,materialize}_root_top3d.tscn</code>），无碰撞、无灯、不投影。池实例负责环/扫描带/碎片；真实avatar.visual_root可见几何的统一世界Y扫描、原材质实体化、表情暂停与归还由 <code>ExpeditionEntryPresentation3D</code> 持有，不能把角色材质所有权塞进池。最终A3.15s/B3.60s、黑幕交接、后方机位和精确景深归还见<a href="design/%E5%85%B3%E5%8D%A1%E8%BF%9B%E5%85%A5%E4%B8%8E%E5%86%B7%E5%90%AF%E5%8A%A8%E9%A2%84%E7%83%AD%E8%AE%BE%E8%AE%A1.html#85-99f%E5%9F%BA%E5%9C%B0%E5%87%BA%E5%8F%91%E7%9A%84%E5%85%A5%E5%9C%BA%E4%BB%AA%E5%BC%8F%E4%BA%A4%E6%8E%A52026-11-11">设计§8.5</a>。特效账本主表63/64、分页258/259及日志v0.1.40的最新验收与新旧门禁见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-11_expedition_entry_hologram_ceremonies.md">独立记录</span>：真实fixture六截图及正式host接入已验，读取页→正式关卡双seed E2E（<code>20261111_222806</code>）亦已验；人工在基地菜单点击出发未跑，整体partial不提升。</p>
+<h3 id="13-账本与调用代码读取-prefab数据约束">1.3 账本与调用代码读取 Prefab（数据约束）</h3>
+<ul>
+<li><strong>特效账本</strong>（<code>assets/registry/ledgers/ShellStorm2_特效账本_v001.xlsx</code>，路径由 <code>assets/registry/ledger_index.json</code> 声明）的所属分页与《资产主表》是特效资产的<strong>唯一登记源</strong>；3D资产归 <code>3D-特效</code>，§3.5b的Control资产明确归2D例外，不因属于特效域就声称3D。总目录 <code>assets/registry/ShellStorm2_美术资产台账_v001.xlsx</code> 只放索引，不含资产行。</li>
+<li>每个特效有 <strong>一个且只有一个</strong> AssetID（如 <code>VFX-MUZZLE-FLASH-3D</code>）。</li>
+<li>每个特效有 <strong>一个且只有一个</strong> Prefab 路径（如 <code>assets/art/vfx/combat_3d/vfx_muzzle_flash_root_top3d.tscn</code>）。</li>
+<li>调用代码必须 <strong>从账本登记的 AssetID 或 Prefab 路径读取</strong>，<strong>不允许</strong>重新发明枚举或路径。</li>
+</ul>
+<hr>
+<h2 id="2-命名与目录规范">2. 命名与目录规范</h2>
+<p>继承 <code>docs/v0.1/10_资产与内容规范.md</code> 第 27-36 行的命名约定，特效分类细化如下：</p>
+<h3 id="21-命名">2.1 命名</h3>
+<ul>
+<li><strong>AssetID</strong>：<code>VFX-&lt;SUBSYSTEM&gt;-&lt;EFFECT&gt;-&lt;VIEW&gt;</code>，<strong>全大写</strong>、<strong>连字符分隔</strong>。
+<ul>
+<li><code>VFX-MUZZLE-FLASH-3D</code> ✅</li>
+<li><code>VFX-PLAYER-DASH-TRAIL-A</code> ✅（变体用字母后缀）</li>
+<li><code>VFX-MELEE-IMPACT-3D</code> ✅</li>
+</ul></li>
+<li><strong>Prefab 文件名</strong>：<code>vfx_&lt;subsystem&gt;_&lt;effect&gt;[_&lt;variant&gt;]_&lt;view&gt;_v&lt;NNN&gt;.tscn</code>，<strong>全小写</strong>、<strong>下划线分隔</strong>。
+<ul>
+<li><code>vfx_muzzle_flash_root_top3d.tscn</code> ✅</li>
+<li><code>vfx_player_dash_trail_a_root_top3d.tscn</code> ✅</li>
+</ul></li>
+<li><strong>根节点 class_name</strong>：<code>Vfx&lt;EffectPascalCase&gt;3D</code>，<strong>PascalCase</strong>、<strong>不加文件名后缀</strong>。
+<ul>
+<li><code>VfxMuzzleFlash3D</code> ✅</li>
+<li><code>VfxDamageNumber3D</code> ✅</li>
+</ul></li>
+<li><strong>脚本文件</strong>：<code>src/vfx/&lt;VfxEffectPascalCase&gt;3D.gd</code>，<strong>与根节点 class_name 对齐</strong>。
+<ul>
+<li><code>src/vfx/VfxMuzzleFlash3D.gd</code> ✅</li>
+</ul></li>
+</ul>
+<h3 id="22-目录">2.2 目录</h3>
+<pre><code>assets/art/vfx/
+├── combat_3d/           # 战斗相关 3D VFX（muzzle / impact / explosion / melee_slash / melee_impact / damage / heal / monster_roar_icon / death_blast / blast_zone / zombie_goo_death / goo_hit / metal_spark_hit / bullet_&lt;弹种&gt;×8，平铺套件根、无 components/runtime 层）
+├── player_state/        # 玩家状态 VFX（dash_trail / hurt_flash / lowhp_ring / silenced_ring）
+├── player_overlay/      # 玩家屏幕覆盖 VFX（vignette / scope_overlay）
+├── gameplay_vfx/        # 玩法内 VFX（muzzle_flash / explosion / spark / damage_number / room_transition / extraction_beacon / health_vignette / visibility_light）
+├── environment_3d/      # 环境 VFX（hazard_field / dust_particles / wind_strip）
+├── textures/            # 共享贴图（glow_32 / vfx_monster_roar_icon_atlas_v001 = 红色感叹号 /
+│                        #           vfx_zombie_goo_puddle_floor = 地面绿浆贴图，128²）
+└── visibility_3d/       # 视野相关 VFX（visibility_field / player_flashlight）
+
+src/vfx/                 # 特效脚本目录
+├── VfxEffectBase3D.gd   # 所有特效 Prefab 根节点的基类（详见 §3）
+├── VfxBulletBody3D.gd   # 8 弹种专属弹体的共享基类（FX01-08..FX01-15，2026-10-13）；唯一覆盖点 _bullet_profile()
+├── VfxMonsterRoarIcon3D.gd  # 怪物启动吼叫头顶图标（FX01-16，2026-10-14）；尺寸由 MonsterStartupProfile 算
+├── VfxGooDeathBase3D.gd    # 「绿浆四溅」死亡特效的**共享身体**（不自挂 Prefab/不进池）；FX01-17 与 FX01-19 的子类只覆盖「尺寸（调用方给）+ 要不要冲击波」
+├── VfxDeathBlast3D.gd   # 胖子僵尸死亡（FX01-17 v002，2026-10-14）= 小僵尸死亡表现 **×2 + 绿色冲击波**；extends VfxGooDeathBase3D
+├── VfxBlastZone3D.gd    # 自爆地面残留伤害场之**视觉层**（FX01-18，2026-10-14）；伤害在 src/enemy3d/DeathBlastZone3D.gd
+├── VfxZombieGooDeath3D.gd  # 小僵尸/警察僵尸死亡「绿色方块爆开」（FX01-19，2026-10-14，**v001 未改版**）；无冲击波
+├── VfxMetalSparkHit3D.gd   # 金属打击火星（FX01-21，2026-10-14）；5 颗白方块 + 2 根金色长条火星，火星沿**切平面**擦出。**2026-12-10 起是唯一的战斗命中件**（打墙/打地面/打怪全用它）
+├── ~~VfxGooHit3D.gd~~   # **已退役（2026-12-10）**：僵尸受击件 FX01-20 `VFX-GOO-HIT-3D` 曾是本类的绿色同形子类；业主「这个特效先去掉　包含账本也删除。退役这个。」⇒ 脚本、Prefab、池注册、账本两处登记全部删除，文件已不存在。历史造型见 §3.5a 与版本历史
+├── ToonVfxBurst.gd      # 方块爆开 / 冲击波的共享运动学（纯静态函数，无 class_name 依赖；确定性、无 randf）
+├── VfxMuzzleFlash3D.gd
+├── VfxImpact3D.gd
+└── ...
+
+docs/v0.1/14.6_特效系统与制作规范.md  # 本文档</code></pre>
+<blockquote>
+<p><strong>注意</strong>：<code>combat_3d</code> 和 <code>gameplay_vfx</code> 在目录上可能有重叠。规则：<strong>纯战斗反馈类（命中、爆炸、命中飘字）放 <code>combat_3d</code>；玩法流程类（信标、转场、可见性光锥）放 <code>gameplay_vfx</code></strong>。</p>
+</blockquote>
+<blockquote>
+<p><strong>三类「不走 <code>VfxPool3D</code>」的例外</strong>（都是因为生命周期归别的所有者，池化会变成双重所有权）： ① 弹体视觉由 <code>Projectile3D</code> 持有、随 <code>ProjectilePool3D</code> 回收（FX01-06/08–15）； ② 头顶吼叫图标由怪物自己持有、随怪物创建与销毁（FX01-16，与头顶血条同量级，每怪一个常驻 Sprite3D）； ③ 自爆地面残留伤害场（FX01-18）由玩法节点 <code>DeathBlastZone3D</code> 持有为<strong>子实例</strong>， 生命周期 = 场地持续时长（默认 3 s）；池化的瞬时计时语义与它冲突，同 FX03-03 收音机音符口径。 ⚠ 与它<strong>配对</strong>的爆炸视觉 FX01-17 仍然<strong>要走</strong> <code>VfxPool3D</code>（一次性、0.62 s）。</p>
+</blockquote>
+<hr>
+<h2 id="3-prefab-结构标准">3. Prefab 结构标准</h2>
+<p>每个特效 Prefab 必须包含且仅包含：</p>
+<pre><code>Prefab root (.tscn)
+├── 根节点：Node3D（class_name = VfxEffectBase3D 子类，如 VfxMuzzleFlash3D）
+│   ├── @export effect_color: Color
+│   ├── @export effect_size: float = 1.0
+│   ├── @export lifetime: float = 0.34
+│   ├── signal retired(effect: VfxEffectBase3D)
+│   ├── func configure(color, size, context) -&gt; void
+│   ├── func activate(world_pos, color, size, context) -&gt; void
+│   └── func _on_lifetime_expired() -&gt; void
+│
+└── [可选] 视觉子节点
+    ├── SphereMesh / TorusMesh / BoxMesh / SurfaceTool 生成 mesh
+    ├── GPUParticles3D（粒子特效）
+    ├── AnimationPlayer（关键帧动画特效）
+    └── OmniLight3D / SpotLight3D（光照特效，无阴影）</code></pre>
+<h3 id="31-根节点契约vfxeffectbase3d-基类">3.1 根节点契约（VfxEffectBase3D 基类）</h3>
+<p>所有特效 Prefab 的根节点 <strong>必须继承</strong> <code>src/vfx/VfxEffectBase3D.gd</code>：</p>
+<pre class="gdscript"><code>class_name VfxEffectBase3D
+extends Node3D
+## 所有 VFX Prefab 的根节点基类。
+## 调用方只看见本基类暴露的接口；特效私有逻辑在子类中实现。
+
+signal retired(effect: VfxEffectBase3D)
+
+@export var effect_color: Color = Color(1, 1, 1, 1)
+@export_range(0.1, 8.0, 0.1) var effect_size: float = 1.0
+@export var lifetime: float = 0.34
+
+var _elapsed := 0.0
+var _active := false
+var _follow: Node3D = null                    # 可选跟随挂点（context.follow）
+var _follow_local_offset := Vector3.ZERO      # 挂点本地空间偏移
+
+func configure(color: Color, size: float = 1.0, context: Dictionary = {}) -&gt; void:
+    effect_color = color
+    effect_size = size
+    _on_configure(context)
+
+func activate(world_position: Vector3, color: Color, size: float, context: Dictionary = {}) -&gt; void:
+    _bind_follow(context)                     # 解析 context.follow / follow_local_offset
+    configure(color, size, context)
+    _active = true
+    visible = true
+    process_mode = Node.PROCESS_MODE_INHERIT
+    global_position = follow_position() if has_follow_target() else world_position
+    _on_activate(world_position, color, size, context)
+    _elapsed = 0.0
+
+func _process(delta: float) -&gt; void:
+    if not _active:
+        return
+    if has_follow_target():                   # 挂点移动/转身时特效必须贴着它
+        global_position = follow_position()
+    _elapsed += delta
+    _on_tick(_elapsed, lifetime)
+    if _elapsed &gt;= lifetime:
+        _retire()
+
+func _retire() -&gt; void:
+    _active = false
+    visible = false
+    process_mode = Node.PROCESS_MODE_DISABLED
+    _on_lifetime_expired()
+    if retired.get_connections().is_empty():
+        queue_free()
+    else:
+        retired.emit(self)
+
+# 子类覆盖点（不要在调用方调用这些方法）
+func _on_configure(_context: Dictionary) -&gt; void: pass
+func _on_activate(_world_pos: Vector3, _color: Color, _size: float, _context: Dictionary) -&gt; void: pass
+func _on_tick(_elapsed: float, _total: float) -&gt; void: pass
+func _on_lifetime_expired() -&gt; void: pass</code></pre>
+<h3 id="31a-僵尸死亡地面绿滩的受光2026-11-20">3.1a 僵尸死亡地面绿滩的受光（2026-11-20）</h3>
+<p><strong>当前战斗路径</strong>　FX01-19 v006 保留原飞溅和独立库源两层，战斗中以单片 CombatSplash 代替库源大圆池，两者互斥。贴行走面上方 0.025 米，沿击杀方向展开。亮断弧只持续约 0.19 秒，受光溅痕在 1.10 秒内收净。拥挤时只保留短飞溅。FX01-17 使用独立自爆源和独立的伤害场。</p>
+<p><strong>旧版 Puddle 面片约定</strong></p>
+<p><code>FX01-19</code>（小僵尸／警察僵尸）与 <code>FX01-17</code>（胖子）共用的 <code>Puddle0..3</code> 是落地绿浆，不是发光提示。只给这些独立面片启用逐像素受光和受阴影，不加自发光或镜面高光；保留原 128² 绿浆贴图、普通 alpha 混合、双面及不写透明深度。熄灯且无其它照明时不显示亮绿；仍有环境光、手电或瞬时特效灯时，可以被实际照亮。不读开关状态来隐藏贴图。</p>
+<p>每块原 0.50 秒停留、错峰下沉与淡出、1.35 秒回池不改。爆开、飞溅、冲击波、瞬时 <code>GooLight</code> 和独立的 <code>FX01-18</code> 残留伤害场不改。设计和验收边界见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-20_enemy_narrative_hold.md">开发记录</span>。</p>
+<h3 id="32-私有参数子类扩展">3.2 私有参数（子类扩展）</h3>
+<p>子类可在 <code>extends VfxEffectBase3D</code> 之后<strong>自由增加</strong>私有 <code>@export</code> 参数，但这些参数<strong>对调用方不可见</strong>：</p>
+<pre class="gdscript"><code>class_name VfxMuzzleFlash3D
+extends VfxEffectBase3D
+
+@export_range(0.05, 1.0, 0.01) var _flash_core_radius := 0.18  # 私有，调用方不读
+@export_range(0.05, 0.5, 0.005) var _ring_thickness := 0.045
+
+# 调用方依然只看到 effect_color / effect_size / lifetime 三个公共参数</code></pre>
+<h3 id="33-context-通用键挂点跟随可选">3.3 context 通用键：挂点跟随（可选）</h3>
+<p><code>context</code> 是调用方向特效传参的唯一通道。已定义的<strong>通用键</strong>（所有特效都认）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>类型</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>follow</code></td>
+<td><code>Node3D</code></td>
+<td>跟随挂点。绑定后特效<strong>每帧</strong>把世界变换贴到该挂点，而不是停在 <code>activate()</code> 传入的世界坐标。未绑定、挂点已释放或已移出树时，自动退化为世界锚定（不报错）。</td>
+</tr>
+<tr class="even">
+<td><code>follow_local_offset</code></td>
+<td><code>Vector3</code></td>
+<td>挂点<strong>本地空间</strong>的偏移，缺省 <code>Vector3.ZERO</code>（贴着挂点原点）。</td>
+</tr>
+<tr class="odd">
+<td>子类私有键</td>
+<td>—</td>
+<td>如枪口的 <code>forward</code>、命中爆点的 <code>normal</code>，由各子类在 <code>_on_activate</code> 中消费，不属通用契约。</td>
+</tr>
+</tbody>
+</table>
+<pre class="gdscript"><code># 调用方（WeaponModel3D）：枪口闪光贴住挂点，颜色取本次实际出膛弹体的主色。
+pool.acquire(
+    VfxPool3D.FX01_MUZZLE_FLASH, muzzle.global_position, shot_color, 1.0,
+    {"forward": -global_basis.z, "follow": muzzle, "use_shot_color": true}
+)</code></pre>
+<p><strong>枪口闪光（<code>VFX-MUZZLE-FLASH-3D</code>）</strong>：武器取本枪本次第一枚投射物的视觉主色：普通弹取弹种色，受附魔变色的标准弹取混色，滚石取石材底色。副枪单独调用；只发副枪时主枪不闪。<code>use_shot_color</code> 是正式枪口包装的私有键：按 <code>RGB = 弹色 RGB × max(原色 R, G, B)</code> 重染火光和火星的渐变色键，保留透明度、亮度峰值、时序、贴图及挂点行为。每次借出都写入本次颜色；不传该键的调用恢复库原色。</p>
+<p>通用枪口线性尺寸 1.0，库子场景缩放 0.40；玩家手枪由 <code>context.pistol</code> 启用 1.70（库缩放 0.68）、前向暖白喷闪和短灯，仍跟随真实枪口。FX01-21 仅金属分支的无附魔标准手枪弹加暖白爆闪，不给命中加灯。</p>
+<p>三条硬规则（2026-09-21 由业主实机缺陷固化）：</p>
+<ol type="1">
+<li><strong>挂点失效不得报错</strong>：<code>has_follow_target()</code> 必须同时校验 <code>is_instance_valid()</code> 与 <code>is_inside_tree()</code>，任一不成立即回落到世界锚定。</li>
+<li><strong>跟随目标要选"真正跟着角色动的那个节点"</strong>：枪口花火必须跟 <code>muzzle</code> 挂点，<strong>不能跟武器根</strong>。<code>WeaponModel3D._visual_root</code> 会被后坐力（<code>_recoil</code>）与换弹摆姿逐帧位移，跟根节点会在开火瞬间差一截。⚠ 2026-11-02 起 <code>_visual_root</code> 还会做开火形变（横向扩大、沿枪轴压缩，见 <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 §11.4</a>），缩放会同时挪动 <code>muzzle</code> 的世界位置 —— 这也是「必须跟挂点」的第二条理由：只有挂在 <code>muzzle</code> 上的花火才会跟着枪头一起缩，挂在根上会与枪头分离。</li>
+<li><strong><code>_follow</code> 每次 <code>activate()</code> 都重置</strong>：池化复借时上一次的绑定绝不泄漏到下一次。</li>
+</ol>
+<hr>
+<h3 id="34-常驻环境特效例外">3.4 常驻环境特效例外</h3>
+<p>赛博虚空（<code>FX03-04</code> / <code>VFX-ENV-VOID-EROSION-3D</code>）由宿主场景放置独立 Prefab，<code>VfxVoidErosion3D</code> 默认覆盖父节点内的场景组件，支持显式限定目标树。墙地、栏杆和箱柜等组件按同一范围显示蚀边与深空。施工入口、编辑参数与真实渲染验收见<a href="design/scene_void_erosion.html">赛博虚空</a>。</p>
+<p>赛博空间（<code>VFX-ENV-CYBER-SPACE-3D</code> 及绿色、蓝色变体）使用独立 Shader 和三套宿主 Prefab。普通表面通过扫描边过渡至全息网格，与赛博虚空重叠时保留虚空内部和断面。<a href="design/scene_cyber_space.html">赛博空间</a></p>
+<p>常驻环境云海由场景拥有，继承 <code>VfxEffectBase3D</code>、<code>lifetime=0</code>，使用统一 <code>configure</code>，随场景释放；不进入瞬时战斗特效池，不因寿命自动回收。静态几何在正式Prefab中冻结，脚本仅驱动材质、时钟和可见性。<code>VFX-ENV-CLOUD-SEA-3D</code> 的主场景实例为 <code>OutdoorClouds</code>，建筑边界通过context传入；配置时发现布局超出烘焙遮罩，必须用变动建筑的完整包络作保守解析禁云区；最多16区，余量合并，保留其余云可见。离线重烘焙消除旧位置余留空域。目标见<a href="design/outdoor_cloud_sea.html">室外云雾设计</a>，验收 <code>verify_outdoor_clouds</code>。此例外仅适用于场景拥有的常驻环境表现。</p>
+<h3 id="34a-手枪弹道留烟fx01-58">3.4a 手枪弹道留烟（FX01-58）</h3>
+<p><code>VFX-PISTOL-SMOKE-3D</code> v002 每发只占一枚烟粒。<code>Projectile3D</code> 固定首段起点，只把另一端延长到实际位置（含擦边与末段），不预画未来轨迹。<code>VfxPool3D</code> 共用一个 128 槽 MultiMesh；长轴沿弹道、横轴朝相机，沿程按经过时间原地散开，最后一段在 640 ms 内淡出。无跟随、无灯、无碰撞；命中或子弹复借不改变旧粒子。超量覆盖最早一发，切场清空。</p>
+<h3 id="35-宿主持有的持续视觉附件">3.5 宿主持有的持续视觉附件</h3>
+<p>收音机音符 <code>VFX-RADIO-MUSIC-NOTES-3D</code> 由收音机正式 Prefab 的 <code>MusicNotes</code> 子实例持有，继承 <code>VfxEffectBase3D</code>，<code>lifetime=0</code>。附件覆盖自身持续时钟，不使用基类瞬时到期回收，也不进入 <code>VfxPool3D</code> 或旧战斗池，避免双生命周期。几何和音符纹理由 Godot 离线生成后冻结在独立 PackedScene；运行时只驱动位置、尺度、透明度及可见性，不拼几何。真实音频 <code>playing</code>、收音机状态及楼层有效性共同驱动 <code>set_emitting</code>；A/B 切换不重置已有音符，off、离层和退出立即隐藏全部槽位并清空活跃标记。附件禁止碰撞，跟随收音机本地挂点，不依赖世界零高度。专项验收 <code>verify_base99_radio_music_notes</code>。</p>
+<h3 id="35a-弹体附魔持续粒子附件2026-11-18修订">3.5a 弹体附魔持续粒子附件（2026-11-18修订）</h3>
+<h4 id="七属性开火与命中读图2026-12-09-更新">七属性开火与命中读图（2026-12-09 更新）</h4>
+<p>飞行时，<strong>敌方子弹与 <code>PLAYER_ENCHANT_BULLET_PLAIN_STYLE = false</code> 回退路径</strong>沿用下述附魔附件：标准弹由首属性的 Core/Shell 表达轮廓，特殊弹保留模块形状与本色，两类都显示一盏混色灯；<strong>飞行粒子默认关闭</strong>（2026-12-09 主人要求，见下「飞行粒子总开关」），打开即恢复包裹与短尾。<strong>2026-12-22 起玩家附魔子弹默认改用普通子弹飞行外观</strong>（不显示附魔飞行附件/混色/独立灯/属性图标标记，主体灯照常点亮，见顶部「玩家附魔子弹普通外观」）；力量仍显示滚石。标准弹壳取去重属性平均色，芯取该颜色提亮 22%。美术直接调整各属性 TSCN 的弹芯、外壳与粒子，弹体碰撞由 Projectile3D 单独持有。</p>
+<p><strong>飞行粒子总开关（2026-12-09）</strong>　<code>GameDesignConfig.BULLET_ENCHANT_PARTICLES_VISIBLE = false</code>。主人原话：「子弹上附着的粒子特效都帮我关掉 太卡了」。七属性飞行粒子是逐发挂在弹体上的 <code>GPUParticles3D</code>，满屏弹幕时是主要开销来源；关闭后为 0 次粒子模拟、0 个粒子 draw pass。只关粒子，<strong>不删实现</strong>：七份 v004 Prefab、amount 分摊 <code>max(1, floor(B_i/N))</code>、曲线、寿命、随机参数、贴图与快照字段全部原样保留，改回 <code>true</code> 即完整恢复。实现点在 <code>ProjectileEnchantParticleBase3D.set_emitting()</code>：关闭时不 <code>restart</code>、<code>emitting=false</code>、<code>visible=false</code>、<code>speed_scale=0</code>。<strong>附件根仍随本发可见</strong> —— 附魔灯直接挂在附件节点下，根不可见会连灯一起熄掉，因此粒子可见性与附件根可见性已解耦；<code>get_enchantment_snapshot()</code> 分别给出 <code>visible</code>（粒子，关时 false）与 <code>attachment_visible</code>（附件根）以及 <code>particles_enabled</code>。弹芯弹壳染色、附魔灯（能量/范围/唯一启用/混色规则）、命中特效、特殊弹模块与力量滚石一律不受影响。</p>
+<p><strong>僵尸枪击</strong>：直接扣血时由 Enemy3D 共用命中截面取入弹和穿出点，Projectile3D 传 <code>context.entry_position</code> 和水平单位向量 <code>context.spray_axis</code>。ZombieEntry 在入弹点短闪 60 ms，五滴绿血朝来弹侧散开，130 ms 消失，FX01-21 的 ZombieSpray 沿局部 +X 快速伸展、断珠，180 ms 内消失。与白块、金线、手枪爆闪互斥；附魔与弹种图集仍单独计时。</p>
+<p>命中目标、吸收、撞墙及反弹复用 FX01-21（<strong>2026-12-10 起 FX01-20 已退役，僵尸与其它目标同件</strong>）。<strong>2026-12-09 用户裁决</strong>：<code>Projectile3D</code> 在借出目标受击件（含目标吸收、命中后炮台落点）时，仅把本发已经去重的冰霜、剧毒、追踪属性传入 <code>context.impact_attributes</code>，保留原顺序；火焰、弹跳、返航、闪电不占表现槽。环境撞击、墙面反弹继续传原始附魔配置；飞行、状态火焰和连锁电弧不变。</p>
+<p><code>n</code> 为实际显示的动画数（最多两种附魔，另可有一层弹种）。<code>n=0</code> 使用普通材质反馈：五颗碎屑、两根火星；<code>n&gt;0</code> 显示 <code>max(1, 3−n)</code> 颗材质碎屑，不加长条火星。两个附魔面片各自播放六帧并独立消退。一张 576×1344 图集，每格 96×96；命中不创建光源或碰撞体。图集、受击资产和池化失败回退路径保持不变。</p>
+<p><strong>枪械自带的七个特殊弹种</strong>　<code>Projectile3D</code> 将实际弹种 visual_id 与本发附魔一起交给同一个受击件。黏着弹拉出黏丝、反弹弹擦出蓝色折线、穿透弹打出贯穿亮痕、爆炸弹炸开短冲击环、追踪弹三股蜂群合拢、黑洞弹双臂内卷、气球弹粉色膜片绷裂。特殊弹本体有一层反馈；附魔仍各自占一层。弹种与两个附魔同发时，三个动画围绕同一命中点播放，另保留一颗材质碎屑，每次命中最多四个可见件。标准弹使用上段预算。全部复用同一池、图集与原有命中事件。</p>
+<p><strong>状态和所有权</strong>　七个独立的飞行附件为 v004；FX01-21 受击件为 v006，是<strong>唯一</strong>的战斗命中件（FX01-20 僵尸受击件已于 2026-12-10 退役，脚本、Prefab、池注册与账本两处登记一并删除）。受击资源和图集仍支持原有的环境与弹种表现，目标筛选归 <code>Projectile3D</code> 而不归资源。WEAPON-COMBAT、FATE-RULES 与 VFX-POOL 的整局状态仍为 partial。<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-10_goo_hit_retire.md">开发记录</span></p>
+<h3 id="怪物命中粒子尺寸">怪物命中粒子尺寸</h3>
+<p><code>Enemy3D.hit_effect_size_scale()</code> 按玩法怪种提供倍率。小僵尸、胖子僵尸、警察僵尸及炸弹果的枪击和近战命中在确定原调用尺寸后乘 2.0。强化种使用基础怪种，其他对象默认 1.0。<strong>2026-12-10 FX01-20 退役后，僵尸三兄弟不再有专属命中件</strong>：枪击与炸弹果同走 FX01-21，近战同走 FX01-05。枪击尺寸僵尸与炸弹果同为 0.51 → 1.02；近战非暴击第一段同为 0.88 → 1.76。本体闪红是独立于粒子借出的受击表现，由对应敌人表现节点持有。详见<a href="design/%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#%E5%8F%97%E5%87%BB%E9%97%AA%E7%BA%A2%E4%B8%8E%E5%91%BD%E4%B8%AD%E7%B2%92%E5%AD%90">怪物设计</a>。</p>
+<p><strong>弹体和挂载</strong>　Projectile3D 持有附件路由和碰撞。选定属性来自本发实际 behavior，使用下表顺序并去重。每个 TSCN 有自己的低面 Core/Shell、粒子参数与可染色材质。标准弹使用首属性的主体及全部属性均色；特殊弹保留原模块的主体，力量滚石走既有独立路径。两个附魔同时存在时，两个附件都发射各自颜色的粒子，首属性承载一盏混色灯。命中路由从同一发配置读取属性，按上述目标／环境规则传给受击件；反馈实例由 VfxPool3D 借还，回池清理动画行和可见件。</p>
+<table>
+<thead>
+<tr class="header">
+<th>属性</th>
+<th>实际behavior路由</th>
+<th>AssetID</th>
+<th style="text-align: right;">特效账本主表行</th>
+<th>Prefab（<code>assets/art/vfx/combat_3d/</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fire</td>
+<td><code>fate_elements.fire</code> 存在</td>
+<td><code>VFX-PROJECTILE-ENCHANT-FIRE-3D</code></td>
+<td style="text-align: right;">67</td>
+<td><code>vfx_projectile_enchant_fire_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>ice</td>
+<td><code>fate_elements.ice</code> 存在</td>
+<td><code>VFX-PROJECTILE-ENCHANT-ICE-3D</code></td>
+<td style="text-align: right;">68</td>
+<td><code>vfx_projectile_enchant_ice_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>poison</td>
+<td><code>fate_elements.poison</code> 存在</td>
+<td><code>VFX-PROJECTILE-ENCHANT-POISON-3D</code></td>
+<td style="text-align: right;">69</td>
+<td><code>vfx_projectile_enchant_poison_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>lightning</td>
+<td><code>fate_elements.lightning</code> 存在，或 <code>chain_lightning=true</code> 且 <code>chain_count&gt;0</code>（缺省3），去重</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHTNING-3D</code></td>
+<td style="text-align: right;">70</td>
+<td><code>vfx_projectile_enchant_lightning_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>bounce</td>
+<td><code>bounce_count&gt;0</code></td>
+<td><code>VFX-PROJECTILE-ENCHANT-BOUNCE-3D</code></td>
+<td style="text-align: right;">71</td>
+<td><code>vfx_projectile_enchant_bounce_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>homing</td>
+<td><code>homing=true</code></td>
+<td><code>VFX-PROJECTILE-ENCHANT-HOMING-3D</code></td>
+<td style="text-align: right;">72</td>
+<td><code>vfx_projectile_enchant_homing_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>return</td>
+<td><code>return_on_hit / return_to_player / home_on_land</code> 任一为true</td>
+<td><code>VFX-PROJECTILE-ENCHANT-RETURN-3D</code></td>
+<td style="text-align: right;">73</td>
+<td><code>vfx_projectile_enchant_return_root_top3d.tscn</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>独立附魔灯增量（2026-11-17，validated／仅本轮双分辨率专项）</strong>：用户要求灯对象随附魔切色并直接挂在特效上。本轮另增七份真实PackedScene，均为v001，不改七份粒子v002参数、版本或上一轮专项收尾结论；也不以源码已完成代签灯光运行、渲染或性能验收。独立记录由主代理维护：<code>development/2026-11-17_projectile_enchant_light.md</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>属性</th>
+<th>独立灯AssetID</th>
+<th style="text-align: right;">特效主表行</th>
+<th style="text-align: right;">3D-特效行</th>
+<th>灯Prefab（<code>assets/art/vfx/combat_3d/</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fire</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-FIRE-3D</code></td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">268</td>
+<td><code>vfx_projectile_enchant_light_fire_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>ice</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-ICE-3D</code></td>
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">269</td>
+<td><code>vfx_projectile_enchant_light_ice_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>poison</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-POISON-3D</code></td>
+<td style="text-align: right;">76</td>
+<td style="text-align: right;">270</td>
+<td><code>vfx_projectile_enchant_light_poison_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>lightning</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-LIGHTNING-3D</code></td>
+<td style="text-align: right;">77</td>
+<td style="text-align: right;">271</td>
+<td><code>vfx_projectile_enchant_light_lightning_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>bounce</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-BOUNCE-3D</code></td>
+<td style="text-align: right;">78</td>
+<td style="text-align: right;">272</td>
+<td><code>vfx_projectile_enchant_light_bounce_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>homing</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-HOMING-3D</code></td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">273</td>
+<td><code>vfx_projectile_enchant_light_homing_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>return</td>
+<td><code>VFX-PROJECTILE-ENCHANT-LIGHT-RETURN-3D</code></td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">274</td>
+<td><code>vfx_projectile_enchant_light_return_root_top3d.tscn</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>路由与单灯预算</strong>：<code>ProjectileEnchantmentVisuals3D.LIGHT_PREFABS</code>对应七灯；有附魔时按<code>selected_attributes()</code>返回的首个属性选择灯对象及直接挂载的粒子宿主，首属性不决定最终灯色。所有去重属性经<code>body_tint()</code>等权RGB平均，每弹仅一盏附魔灯启用；其他缓存灯关闭。<code>Projectile3D._bullet_visual_context()</code>传<code>suppress_body_light=true</code>关闭主体旧灯；无附魔恢复主体原有灯行为（无附魔滚石不新增灯）。特殊弹主体保色和力量滚石例外保持。</li>
+<li><strong>固定世界光照规格</strong>：根Node3D加一个<code>EnchantmentLight: OmniLight3D</code>；world range=1.75m、energy=1.15、no-shadow、<code>light_cull_mask=3 / shadow_caster_mask=3</code>，distance fade begin=55m、length=15m。<code>ProjectileEnchantLight3D._ensure_light()</code>调用<code>set_disable_scale(true)</code>，继承宿主位置/旋转但不让视觉scale、grow或轴向缩放放大世界照明范围。</li>
+<li><strong>实际接口与所有权</strong>：轻量<code>src/vfx/projectile_enchant/ProjectileEnchantLight3D.gd</code>继承Node3D而非池化效果基类，仅提供<code>set_enabled(enabled, color)</code>、<code>reset()</code>、<code>get_light_snapshot()</code>；reset关闭灯、能量归零并还原局部单位变换。路由器的<code>configure / set_emitting / reset</code>负责配置、激活和关闭，随Projectile3D缓存/回收/销毁，不进入VfxPool3D或旧战斗池。<code>get_enchantment_snapshot()</code>追加<code>enchantment_light / cached_lights / active_light_count</code>，灯快照可核颜色、挂载父附件、世界变换、灯层、阴影、fade与scale禁用。</li>
+<li><strong>确定性制作源</strong>：<code>art_source/vfx/projectile_enchant/generate_projectile_enchant_lights.py</code>从<code>BODY_PALETTE</code>生成七灯；只写独立灯Prefab，不写粒子/贴图/账本，不启动Godot。</li>
+<li><strong>专项验收边界</strong>：七灯存在与路由、直接父附件、首属性只选宿主而灯色取均值、每弹唯一启用且主体旧灯关闭、无附魔恢复/滚石无新增灯、固定世界范围及scale/grow隔离、回收复借无残灯或串色，由双分辨率专项验证。暗场投光使用非自发光接收面，关闭方向光、GI与辉光。结果与失败轮保留在独立记录；整体模块partial不提升，整局压力/Android仍未验。</li>
+</ul>
+<p><strong>命令/查询与数量</strong>：<code>configure(behavior, size, context)</code> 选定并配置附件，<code>set_emitting(enabled)</code> 控制发射，<code>reset()</code> 清场；<code>get_enchantment_snapshot()</code> 只读暴露实际属性、活动/缓存附件与数量。每件独立单GPUParticles3D、单draw pass、256² RGBA库纹理。各属性基数 <code>B_i</code> 读取各自TSCN的authored amount；同时命中N种属性时 <code>amount_i=max(1, floor(B_i/N))</code>，总量为各选中属性amount_i之和，不再固定24。N为去重后的实际表现属性数，不按命运卡张数累加，无属性不发射。只分摊数量，不改寿命、曲线或玩法效果；尺寸消费原弹体视觉尺度与 <code>grow_from / grow_duration / axial_scale</code> context，不变更主体模块。</p>
+<p><strong>标准弹视觉染色</strong>：仅 <code>visual_id=mod_bullet_standard</code> 且非玩家普通外观（敌方或回退路径）随本发实际behavior属性染壳，芯色为属性色 <code>lightened(0.22)</code>；玩家附魔子弹默认不染色，使用普通弹种色。灯改由上述独立附魔灯统一消费实际属性色，不限于标准弹；玩家附魔普通外观不创建独立附魔灯。色表真源为 <code>ProjectileEnchantmentVisuals3D.BODY_PALETTE</code>：fire=(1,0.22,0.06)橙红，ice=(0.52,0.86,1)，poison=(0.42,0.90,0.26)，lightning=(0.52,0.78,1)，bounce=(1,0.66,0.30)，homing=(0.36,1,0.78)，return=(0.78,0.56,1)。多属性去重后等权RGB平均，各附件仍保留本属性色；仅视觉入口解析颜色，不改 <code>bullet_color</code> 或命中反馈的原色事实。其他特殊弹保留主体色，力量 <code>rock_projectile</code> 沿用既有 <code>fate_rock</code> 替换主体例外，不新增玩法。</p>
+<p><strong>飞行库纹理与唯一手调真源</strong>：上表七个稳定路径的TSCN是数量、寿命、曲线、随机与运动参数的唯一可编辑真源；<code>art_source/vfx/projectile_enchant/generate_projectile_enchant.py</code> 仅只读校验（含兼容参数<code>--prefabs-only</code>），禁止再生成覆盖手改。原图保留在 <code>art_source/vfx/projectile_enchant/textures/</code>；<code>manifest.json</code> 记录原图来源、SHA-256、原模式/alpha及运行256×256 RGBA贴图映射，不再称为旧原创程序纹理。</p>
+<table>
+<thead>
+<tr class="header">
+<th>使用属性</th>
+<th>manifest库来源（原图）</th>
+<th>source原图文件</th>
+<th>混合</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fire</td>
+<td><code>aleksei-starter-vfx-lite/tex_flame_01.png</code></td>
+<td><code>tex_flame_01.png</code></td>
+<td>additive</td>
+</tr>
+<tr class="even">
+<td>ice / poison</td>
+<td><code>aleksei-starter-vfx-lite/tex_smoke_01.png</code></td>
+<td><code>tex_smoke_01.png</code></td>
+<td>alpha</td>
+</tr>
+<tr class="odd">
+<td>lightning</td>
+<td><code>kenney_particle_pack/spark_02.png</code></td>
+<td><code>spark_02.png</code></td>
+<td>additive</td>
+</tr>
+<tr class="even">
+<td>bounce / homing / return</td>
+<td><code>kenney_particle_pack/flame_04.png</code></td>
+<td><code>flame_04.png</code></td>
+<td>alpha</td>
+</tr>
+</tbody>
+</table>
+<p>四张512²库原图的许可元数据均为 <strong><code>-</code>（未提供／待核对）</strong>，不能凭库名推定CC0。运行图仅RGBA转换及LANCZOS缩至256²，保留原alpha，不截图、抠图或预染色；属性色由场景color_ramp完成。火原图为黑底灰白且alpha全255，采用additive令黑底零贡献，避免alpha混合黑方片；雷同为additive，其余五件保留alpha混合。运行图路径仍为 <code>assets/art/vfx/textures/projectile_enchant_{key}.png</code>，原图及运行图哈希以manifest核验。</p>
+<p><strong>飞行与命中配置</strong>　飞行粒子使用局部坐标、单 draw pass，随生命周期收缩渐隐。发射范围随弹身轴向缩放，关闭碰撞和几何尾迹。飞行贴图及其来源见上表。命中图集由 <code>art_source/vfx/projectile_enchant/bake_impact_atlas.py</code> 烘焙，加载稳定路径 <code>assets/art/vfx/textures/projectile_enchant_hits.png</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>属性</th>
+<th style="text-align: right;">单属性飞行粒子数</th>
+<th style="text-align: right;">飞行粒子寿命（秒）</th>
+<th>图集动画</th>
+<th style="text-align: right;">动画时长（秒）</th>
+<th>目标受击播该动画</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>火</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.52</td>
+<td>橙红火舌上卷，向上收尖</td>
+<td style="text-align: right;">0.26</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td>冰</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.74</td>
+<td>冰蓝碎晶从中心向外迸开</td>
+<td style="text-align: right;">0.23</td>
+<td>是</td>
+</tr>
+<tr class="odd">
+<td>毒</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.68</td>
+<td>绿泡上浮，破裂消散</td>
+<td style="text-align: right;">0.32</td>
+<td>是</td>
+</tr>
+<tr class="even">
+<td>雷</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.19</td>
+<td>蓝白分叉电弧短闪</td>
+<td style="text-align: right;">0.17</td>
+<td>否</td>
+</tr>
+<tr class="odd">
+<td>弹跳</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.24</td>
+<td>琥珀色折线弹起，留下第二道折角</td>
+<td style="text-align: right;">0.22</td>
+<td>否</td>
+</tr>
+<tr class="even">
+<td>追踪</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.34</td>
+<td>青绿标记从四周向落点合拢</td>
+<td style="text-align: right;">0.24</td>
+<td>是</td>
+</tr>
+<tr class="odd">
+<td>返航</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.42</td>
+<td>紫色双弧围绕落点回卷</td>
+<td style="text-align: right;">0.28</td>
+<td>否</td>
+</tr>
+</tbody>
+</table>
+<p><strong>编辑器预览与运行复位</strong>：七场景根与Particles均<code>visible=true</code>，Particles <code>emitting=true / speed_scale=1 / use_fixed_seed=false</code>，直接打开可预览；这是编辑器初态，不是池内待机态。runtime新实例必须 <code>instantiate → reset → add_child</code>，第一次reset前缓存场景authored amount，池化回收恢复该基数而非混合分摊值；重新配置时再按当前N分摊，不能累除。reset隐藏整树、停止发射，在下次激活重启GPU模拟，还原box/AABB及grow context，不覆盖手调的寿命、曲线、Quad或随机参数。</p>
+<p><strong>生命周期与失败</strong>：附件不注册进 <code>VfxPool3D</code>，不允许 <code>ProjectilePool3D</code> 与VfxPool双重借还。弹体配置先reset旧属性，激活才发射；回收/停用隐藏整附件、停止发射，在下次激活重启GPU模拟、清空活动属性和生长时钟；停用还原原主体色与profile芯色、清染色标记、box/AABB和生长context；复借重新配置壳/芯/灯，仅重启本发选中的附件，旧缓存不得串色、先闪一帧或残留上一发尾迹。弹体销毁/离树随宿主释放；纯视觉失败不得反写玩法状态。</p>
+<p><strong>独立验收</strong>　<code>verify_projectile_enchant_visuals</code> 检查实际 behavior 路由、B_i/N 分摊、主体及单灯、特殊弹与滚石、复用。<code>verify_hit_routing_vfx</code> 断言普通回退、混合附魔独立播放、目标吸收、材质分流和墙面反弹不变；真实渲染用 <code>-- --enchant-reel</code>，加 <code>--pairs</code> 覆盖全部 21 种双附魔发射配置（不要求每对都有两个目标动画），加 <code>--modules</code> 检查弹种层。使用 Forward+/Vulkan、固定 60 FPS，并在启动前隔离用户数据；56 个并发实例的视口读数不等于目标设备性能验收。结果见<span class="local-ref" title="原工程路径（本次未同步）：development/CHANGELOG.md">开发记录</span>。</p>
+<h3 id="35b-构建板落巢反馈的control2d例外2026-11-16">3.5b 构建板落巢反馈的Control/2D例外（2026-11-16）</h3>
+<p><code>VFX-WEAPON-CARD-SOCKET-IMPACT-2D</code>（特效账本《资产主表》r66；用户简称 <code>VFX-CARD-SOCKET-IMPACT-2D</code> 不是另一个AssetID）唯一Prefab为 <code>assets/art/ui/weapon_build/vfx_card_socket_impact.tscn</code>，根脚本 <code>src/ui/weapon_build/VfxCardSocketImpact.gd</code>，根类型为 <code>Control</code>，明确登记为<strong>2D界面特效</strong>，不谎称3D或继承VfxEffectBase3D。由 <code>WeaponBuildBoard</code> 成功落巢或作用域反馈路径实例化，<code>play(origin, reduced_motion)</code> 完成后由宿主释放，不进VfxPool、不捕获输入、不读写玩法。普通反馈0.48秒：整板短脉冲、扫描线与20枚方块散射；减少动效为0.12秒短反馈、取消散射。只有领域提交成功才播放，失败/取消不播成功态，关闭或切枪不得遗留在途投影。棱镜局部授权只覆盖本构建页及其购卡复用页，不改全站无光晕和其他HUD；验收归 <code>verify_weapon_hologram_ui</code> 与同一隔离runner。</p>
+<h2 id="4-注册流程">4. 注册流程</h2>
+<h3 id="41-新建特效-prefab-的-6-步流程">4.1 新建特效 Prefab 的 6 步流程</h3>
+<table>
+<thead>
+<tr class="header">
+<th>步骤</th>
+<th>动作</th>
+<th>文件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>在台账 <code>3D-特效</code> sheet 领取 AssetID（参照已有命名）</td>
+<td><code>.xlsx</code></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>在 <code>src/vfx/</code> 创建根节点类，继承 <code>VfxEffectBase3D</code></td>
+<td><code>.gd</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>在 <code>assets/art/vfx/&lt;category&gt;/</code> 创建 <code>.tscn</code> 包装场景，根挂第 2 步脚本</td>
+<td><code>.tscn</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>瞬时池化特效在 <code>src/vfx/VfxPool3D.gd</code> 的 <code>_REGISTRY</code> 注册；宿主持有附件/Control例外只登记自身Prefab路由与Owner，禁止为满足本表而加入双池</td>
+<td><code>.gd</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>在 <code>tests/verification/verify_xxx_flow.tscn</code> 写专项验收测试</td>
+<td><code>.tscn</code></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>在台账登记：Prefab 路径、GLB 路径、Blender 源、功能脚本、碰撞规则、标准尺寸、原点、使用位置、制作状态、版本、备注</td>
+<td><code>.xlsx</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-调用约定">4.2 调用约定</h3>
+<p>瞬时池化特效的调用方代码<strong>只通过</strong> <code>VfxPool3D</code> 拿到特效；宿主持有附件与Control/2D例外遵循§3.4—§3.5b的直接实例化及生命周期契约：</p>
+<pre class="gdscript"><code># 推荐：AssetID 路由（账本唯一登记源）
+vfx_pool.acquire(VfxPool3D.FX01_MUZZLE_FLASH, world_position, color, size)
+
+# 也接受：字符串 AssetID 形式
+vfx_pool.acquire("VFX-MUZZLE-FLASH-3D", world_position, color, size)
+
+# 禁止：字符串枚举分支（旧的 effect_kind 形式）
+vfx_pool.acquire("muzzle", world_position, color, size)  # ❌ 违规</code></pre>
+<pre class="gdscript"><code># 直接独立实例化用于独立测试；正式宿主持有附件另遵循§3.4—§3.5b，不混入全局池
+var flash := preload("res://assets/art/vfx/combat_3d/vfx_muzzle_flash_root_top3d.tscn").instantiate()
+add_child(flash)
+flash.activate(world_position, color, size, {})</code></pre>
+<h3 id="35c-玩家持枪红外线2026-11-24">3.5c 玩家持枪红外线（2026-11-24）</h3>
+<p><strong>[暂缓启用]</strong> <code>scenes/Player3D.tscn</code> 的特效资源声明与实例行已注释，正式持枪不生成红线；枪口版预制体、脚本与资产登记保留。恢复时解除两处注释并把 <code>load_steps</code> 恢复为 12。专项默认在测试中单独挂载同一预制体；加 <code>--verify-paused</code> 则验收正式玩家持枪时不实例化红线。</p>
+<p><code>VFX-PLAYER-AIM-BEAM-3D</code>（v002）沿用 <code>visibility_3d/vfx_player_aim_beam_root_top3d.tscn</code>。<code>Player3D</code> 只持有一份，绑定当前手持 <code>WeaponModel3D</code> 的真实枪口；枪模重建时同步改绑，无可用枪口则退回玩家树并隐藏，不进全局池。持枪条件见<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E7%8E%A9%E5%AE%B6%E6%8C%81%E6%9E%AA%E7%BA%A2%E5%A4%96%E7%BA%BF2026-11-24">战斗设计</a>；战斗关闭或角色不可见时隐藏。射线由枪口沿局部 −Z 查询世界碰撞层，排除玩家自己；<code>L = clamp(枪口至阻挡距离 − 0.025 m, 0, 配置长度)</code>，无命中取配置长度。面片随枪口的最终变换更新，剥除持枪姿势、后坐和体型的缩放，保持世界线长及线宽。</p>
+<p>预制体含一张双面面片（2 三角形），Shader 在末段同时衰减宽度和透明度。保留深度测试，不写深度，不接受角色透墙轮廓材质；无灯、粒子、投影、GI 或碰撞。持枪时每物理帧最多一次视觉遮挡查询，未持枪时零次，不重建网格。验收入口 <code>tests/verification/verify_player3d_aim_beam.tscn</code>：枪口轴与起点、换弹、切槽与模型重建、收放、清空、近战、转向、缩放和墙体截断；<code>--visual</code> 用同一预制体取图。</p>
+<a id="36-环境鸟群vfx-pool-r3"></a><h3 id="36-环境鸟群vfx-pool--r3">3.6 环境鸟群（VFX-POOL / r3）</h3>
+<p>来源：用户要求每鸟相对上一版放大50%并±10%错落、空中错落飞行和加快振翅、增加桥下塔2上方鸟群、飞行至少10秒且约200米。场景持有三个环境实例，不进瞬时特效池、不持有玩法或存档状态。</p>
+<p><code>VfxEnvBirdsPlayback</code> 是裁剪动画与呈现参数的唯一所有者：为每个实例复制并裁剪GLB动画，分别播放7只鸟；每鸟根节点尺寸为导入尺度的0.75倍再乘各鸟0.90–1.10的固定错落系数，重复播放不累乘。地面鸟补偿身根高度，脚底保持屋面接触。空中位移与模型缩放分开，24秒覆盖本地+X 200米，七鸟纵向/横向/高度独立错落并轻微起伏，翼与翼尖以原速度1.35倍采样；不加速整段行程。GLB和Blender母版继续保有原始可编辑动画，运行包装版本v003。</p>
+<p><code>CrossTowerRoute</code> 的正式TSCN持有 <code>FlybyBirdFlock</code>（20,1.6,-64.5）及 <code>LowerFlybyBirdFlock</code>（40,-9,-90），朝向均为Y=0.2rad，自西向东；第二组使用另一编队并延迟5秒。桥下鸟群中心约y=-6.4，屋面约y=-12.3、桥面约y=0。飞行完成时已在中心约100米以外，再隐藏20秒并重播；复位只在隐藏期间执行。100F天台继续持有地面组，24秒演出后隐藏30秒。<code>play_all/stop_all</code> 是播放命令，无资源或动画时报告错误；卸载随宿主释放，回滚采用改前逐文件备份。独立入口 <code>verify_environment_bird_flocks.tscn</code> 必须检查21只鸟的运动与50%尺度、两组200米/12秒轨迹与135%翼速、错峰与10秒可见性、桥下空域及地面包含性，并以真实渲染复核布局。开发记录见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-12_bird_flock_refinement.md">鸟群细节调整</span>。</p>
+<p>空中200米/24秒（约8.33m/s），为上一版速度50%；整体时间轴延长2倍，但翼轨单独按原135%速度采样，不随平移减速。天台组仅调整尺寸与脚底高度，不拉长落地啄地演出。</p>
+<h3 id="37-枪族弹体几何档位2026-10-14">3.7 枪族弹体几何档位（2026-10-14）</h3>
+<p>弹体视觉（<code>VFX-BULLET-*</code> 全族，含通用弹体 <code>VFX-BULLET-VISUAL-3D</code>）的尺寸由<strong>两层</strong>决定：</p>
+<pre><code>最终尺寸 = 弹种 profile（8 条，见各 VfxBullet&lt;Type&gt;3D._bullet_profile()）
+         × 枪身族档位（含中性缺省）</code></pre>
+<p><strong>为什么分两层</strong>：弹种决定「长什么样」（形状／配色／尾迹构图），枪身决定「多大、多长、有没有生长过程」。同一发穿甲弹装在狙击枪与手枪上，前者更细长；同一把枪换弹种，尺寸档不变。两层正交，互不覆盖。</p>
+<table>
+<thead>
+<tr class="header">
+<th>枪身 tags 族标识</th>
+<th>枪</th>
+<th>scale（各向同性）</th>
+<th>axial（沿飞行轴）</th>
+<th>grow_from → 1.0</th>
+<th>观感</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>（中性缺省）</td>
+<td>其余全部枪身</td>
+<td>1.00</td>
+<td>1.0</td>
+<td>1.00（不启用）</td>
+<td>与弹种 profile 基准一致</td>
+</tr>
+<tr class="even">
+<td><code>pistol</code></td>
+<td>豌豆手枪 <code>bp_pistol</code></td>
+<td><strong>2.34</strong></td>
+<td>1.0</td>
+<td>1.00（不启用）</td>
+<td><code>1.80 × 1.30</code>，飞行视觉与水平判定半径同步放大 30%</td>
+</tr>
+<tr class="odd">
+<td><code>rifle</code></td>
+<td>步枪 <code>bp_rifle</code> / 初始步枪 <code>bp_starter_rifle</code></td>
+<td><strong>2.00</strong></td>
+<td>1.0</td>
+<td>1.00（不启用）</td>
+<td>2026-12-01：子弹整体放大一倍，判定半径同步放大</td>
+</tr>
+<tr class="even">
+<td><code>shotgun</code></td>
+<td>散射喷壶 <code>bp_shotgun</code></td>
+<td><strong>2.00</strong></td>
+<td>1.0</td>
+<td>0.42 → 1.0 / 0.30s</td>
+<td>出生 0.84、飞行中线性长到 2.00（「由小变大」的过程）</td>
+</tr>
+<tr class="odd">
+<td><code>launcher</code></td>
+<td>反胃榴弹筒 <code>bp_launcher</code></td>
+<td>1.55</td>
+<td>1.0</td>
+<td>1.00（不启用）</td>
+<td>整体大一圈的重型弹药</td>
+</tr>
+<tr class="even">
+<td><code>sniper</code></td>
+<td>弹弓狙击 <code>bp_sniper</code></td>
+<td>0.95</td>
+<td>2.0</td>
+<td>1.00（不启用）</td>
+<td>横向收细 + 轴向拉长 ⇒ 净长 1.90 倍，细长锐利</td>
+</tr>
+</tbody>
+</table>
+<p><strong>取值口径</strong>：<code>axial</code> 只沿飞行轴拉伸、不放大横向 —— 要的是「长」而不是「大」。狙击档同时把横向收到 0.95，避免拉长后显得臃肿（净长 = 0.95 × 2.0 = 1.90 倍基准）。榴弹档只放大不拉长，保持圆钝。</p>
+<p><strong>霰弹档的第二轮口径（2026-10-14 晚）</strong>：业主「散射喷壶的子弹太小了，出生和结束都增加 2 倍」⇒ <code>scale: 1.00 → 2.00</code>，<code>grow_from</code> 是<strong>比例</strong>故保持不变 —— 出生 <code>0.42→0.84</code>、长满 <code>1.00→2.00</code>，两端同步翻倍且过程感（0.42 的相对幅度）不变。霰弹枪弹体（2.00）仍大于榴弹档（1.55），档位不因其他枪的调校而跟着改。</p>
+<p><strong>真源与链路</strong>（真源单点，不在下游重复判断）：</p>
+<pre><code>WeaponModel3D.BULLET_GEOMETRY_BY_GUN_TAG   ← 唯一真源，键 = 枪身 tags 的族标识（不是 gun_id）
+  → WeaponModel3D._resolve_bullet_geometry(gun_tags)
+  → projectile_config["gun_bullet_geometry"]
+  → Projectile3D._gun_bullet_geometry（configure 读取；子投射物继承）
+  → activate() 的 size 参数（并入 scale）与 context（axial_scale / grow_from / grow_duration）
+  → VfxBulletBody3D._apply_geometry_scale() / _growth_factor()</code></pre>
+<p><strong>键按「族」而非 <code>gun_id</code></strong>：新增同族枪身只要打对 tag 就自动继承，不必往表里加 id 分支。逐 <code>gun_id</code> 硬编码会随枪数增长腐烂（<code>_apply_gun_behavior_tags()</code> 与 <code>_critical_chance</code> 已是这类历史包袱，新模式不复制它）。</p>
+<p><strong>轴向拉伸只落各件自己的局部长轴</strong>：弹芯／外壳（capsule，局部 Y 为长轴，节点自身绕 X 转 −90°）与尾迹锥段（局部 Y，转 +90°）各自设 <code>scale.y = axial</code>，尾迹段距同步乘 <code>axial</code>；<strong>不写父级 <code>_body_root</code> / <code>_trail_root</code> 的 scale</strong>。原因：父级非均匀缩放 × 子级旋转 = <strong>剪切变形</strong>，黑洞弹的 <code>spin</code> 尾迹旋转会立刻暴露。弹壳 v002.4 踩过同源问题（§5.5.1 坑 3），此处按同一条纪律处理。</p>
+<p><strong>生长包络是确定性的</strong>：<code>_growth_factor()</code> 只读累计飞行时间 <code>_flight_time</code>，脚本内不出现 <code>randf()</code> —— 与弹壳随机化同一条纪律：<strong>被逐帧断言驱动的视觉对象必须确定</strong>。霰弹以外的枪 <code>grow_from = 1.0</code>，包络整体不启用，逐帧外观与改动前一致。</p>
+<p><strong>复位契约</strong>：<code>configure()</code> 每次按 context 重算三项并回落中性缺省；<code>deactivate()</code> 显式清零 <code>_axial_scale / _grow_from / _grow_duration / _flight_time</code> 并回写几何 —— 池化复借的下一发不得继承上一发的枪身档位。<code>get_presentation_snapshot()</code> 增补 <code>axial_scale / core_axis_scale / grow_from / grow_duration / flight_time / growth_factor</code> 供验收读取。</p>
+<p><strong>碰撞半径必须跟随视觉，垂直厚度固定（2026-12-09）</strong>：遵循<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E6%99%AE%E9%80%9A%E5%AD%90%E5%BC%B9%E5%9B%BA%E5%AE%9A%E5%9E%82%E7%9B%B4%E5%8E%9A%E5%BA%A6%E7%A2%B0%E6%92%9E">战斗主设计 r12</a>。保留 2026-11-09 用户要求的水平判定放大，不再把普通弹的 Y 高度一起扩大；普通弹改为世界轴竖直的 <code>CylinderShape3D</code>。<code>Projectile3D</code> 仍只拥有一个实体碰撞节点，视觉 Prefab 禁挂碰撞（§8）。枪身几何档位默认不改伤害、弹速与射程，既有步枪 40m 射程保持。</p>
+<table>
+<thead>
+<tr class="header">
+<th>出口</th>
+<th>组成</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_visual_scale_factor()</code></td>
+<td>弹种 × 命运 × <strong>枪身族</strong> × 敌弹 <code>visual_scale</code></td>
+<td>传给 <code>VfxBulletBody3D.configure(size)</code></td>
+</tr>
+<tr class="even">
+<td><code>_collision_scale_factor()</code></td>
+<td><strong>同左（直接复用视觉出口）</strong></td>
+<td>普通弹 X/Z 水平半径 <code>R = 0.12 m × M</code>；特殊球的半径倍率</td>
+</tr>
+<tr class="odd">
+<td><code>BULLET_COLLISION_HEIGHT_M</code></td>
+<td>固定 <code>0.24 m</code></td>
+<td>普通圆柱 Y 全厚，不乘尺寸倍率</td>
+</tr>
+</tbody>
+</table>
+<p>现行水平半径：豌豆手枪标准弹 ×2.34 ⇒ <code>0.2808 m</code>；步枪和霰弹 ×2.0 ⇒ <code>0.24 m</code>；榴弹 ×1.55 ⇒ <code>0.186 m</code>；中性枪身气球弹 ×1.55 ⇒ <code>0.186 m</code>；敌弹 <code>visual_scale=2.0</code> ⇒ <code>0.24 m</code>。这些普通弹的厚度全部为 <code>0.24 m</code>，碰撞中心与飞行中心一致。<code>axial</code>、视觉成长包络、面片尺寸均不进入碰撞。保留原水平判定的单一倍率真源，不能因近地问题把水平半径缩回基准。</p>
+<p><code>Projectile3D._apply_collision_configuration()</code> 每次配置/复借重选本发 shape；<code>_sync_collision_orientation()</code> 抵消宿主旋转，避免 <code>look_at()</code> 令圆柱倾斜。滚石 <code>rock_projectile</code> 与主动落地母弹 <code>floor_burst</code> 保留原球形/倍率；平面子弹不继承母弹例外。墙体、地面、目标层与接触顺序不改。<code>get_orientation_snapshot()</code> 的 <code>collision_radius</code> 仍是实际半径，新增 <code>collision_shape</code> 与 <code>collision_height</code>。</p>
+<p><code>verify_bullet_vfx_profiles</code> 验证正式枪身档位及实际碰撞半径/厚度；<code>verify_bullet_aim_alignment</code> 验证各倍率来源、真实枪发射的原水平命中边界、固定 Y、近地飞行、墙体/落地以及特殊弹和池化复位。</p>
+<h3 id="38-3d-子弹飞行面片billboard">3.8 3D 子弹飞行面片（billboard）</h3>
+<p>玩家枪弹、普通敌弹、Boss 机枪弹、八类弹种和电弧子弹均通过 <code>Projectile3D</code> 复用 <code>BulletBillboardIcon3D</code> 与 <code>enemy_bullet_icon.gdshader</code>。玩家弹保持圆形且核心/光刃直接使用本次弹色（不叠加白热提亮）；敌弹保留原配色、白色核心、拉伸形态与尺寸；可拉伸敌弹沿画面中的飞行方向拉成椭圆。保留原边缘与外晕，无新增贴图或尾迹；准星、滚石以及不走该面片的独立表现不变。</p>
+<p>常规碰撞遵循 §3.7 的固定厚度圆柱。能命中敌人的普通弹额外执行同一世界朝向的圆柱连续接触查询，半径为 <code>R + 0.08 m</code>、厚度仍为 <code>0.24 m</code>（不用于墙体或玩家）；倍率 1 时查询半径为 <code>0.20 m</code>。原实体在更早或同时命中、或接触点被掩体遮挡时维持原接触判定。</p>
+<p><strong>朝向</strong>：<code>BulletBillboardIcon3D.pose()</code> 用视觉宿主的 <code>-Z</code> 作为飞行朝向。面片法线仍平行于相机光轴，只在面内转动，使长轴对准弹道的屏幕投影；透视投影计入深度与离轴位置。局部旋转按父节点反算。</p>
+<ol type="1">
+<li>⛔ 不用 <code>BaseMaterial3D.billboard_mode</code> —— 只绕 Y 轴，俯视压成 sin(52°) ≈ 0.79 椭圆。</li>
+<li>⛔ 反算局部基必须用<strong>父节点</strong>基，不能用 <code>self.global_transform.basis</code>：后者已含本节点上一帧的旋转，<code>self⁻¹ × wanted</code> 算出 identity，下一帧又被拉回 ⇒ 两帧一次来回振荡（实测朝向余弦停在 cos45° ≈ 0.707 不再上升）。</li>
+</ol>
+<p><strong>尺寸与形状</strong>：敌弹与旧版默认面片倍率 <code>0.3675</code>（Boss 圆弹 <code>0.91875</code>）；豌豆手枪 <code>0.40425</code>；步枪族（含初始步枪）<code>0.462</code>。自 2026-12-22 起，<strong>玩家圆形子弹</strong>（<code>hostile == false</code>）在上述基础倍率上再乘 <code>GameDesignConfig.PLAYER_BULLET_ICON_VISUAL_SCALE = 1.30</code>：默认 <code>0.47775</code>、步枪族 <code>0.6006</code>、无附魔标准手枪 <code>0.40425 × 0.25 × 1.30 = 0.13138125</code>（玩家附魔标准手枪沿用普通外观后同为 <code>0.13138125</code>）。核心短径 <code>W = 基准弹体直径 × 弹体档位 × 实际面片倍率</code>，面片短边 <code>W ÷ 0.60</code>（标准手枪核心短径为视觉放大后的 <code>0.05676 m</code> 口径，不再用旧值）；只放大视觉，不改变水平判定半径 <code>0.2808 m</code>、垂直厚度 <code>0.24 m</code> 或擦边容差。弹种的额外视觉缩放不进入判定。玩家标准手枪弹（含无附魔与附魔普通外观）沿投影拉伸为梭形，其余玩家圆弹保持 <code>L = W</code>；可拉伸敌弹保持 <code>0.3675</code> 基础倍率和 <code>L = W × [1 + 2 × smoothstep(0.02, 0.15, |屏幕投影方向|)]</code>，最多 <code>3:1</code>，近轴渐回圆。<code>icon_core_diameter</code> 和 <code>icon_world_side</code> 报告短轴，<code>icon_size_scale</code> 报告实际使用的面片倍率。</p>
+<p>默认倍率由 <code>GameDesignConfig.ENEMY_BULLET_ICON_SCALE</code> 持有，枪族覆盖由 <code>WeaponModel3D</code> 的 <code>gun_bullet_geometry</code> 随开火传入 <code>Projectile3D</code>，经纯表现字段 <code>billboard_icon_scale</code>、<code>billboard_round</code> 传给两条面片路由；每次复借都重取。尺寸与形状字段不参与碰撞、射程、弹道或存档。</p>
+<p><code>billboard_icon_scale</code> 只进图标视觉；弹体与水平判定半径的共同倍率由 §3.7 的 <code>scale</code> 提供，普通碰撞厚度固定。脉动<strong>不进尺寸</strong>。</p>
+<p><strong>图标构图</strong>（内→外）：核心 → 弹色实心环 → 外晕 → 深色描边。敌弹核心保留原有白热混合（<code>core_whiteness 0.35</code>，弹色向 <code>core_color</code> 混合 35%）；玩家圆形子弹的 <code>flat_color = true</code> 路径让核心和速度光刃直接取 <code>bullet_color.rgb</code>（无混白、无 <code>core_boost</code>）；玩家附魔子弹在普通外观下也使用本弹种普通颜色，不再用属性混色或属性图标标记。</p>
+<p>⚠ <strong><code>ALBEDO</code> 必须留在 1.0 附近</strong>：太空的 <code>render_mode unshaded</code> 里 ALBEDO 超过 1 就被硬钳到白。首版 <code>glow 1.25 + 核心 0.9 = 2.15×</code>，紫色弹的核心实测 RGB ≈ (1.9, 1.46, 2.15) ⇒ 三发不同弹色的敌弹在屏幕上全读成「白色圆点」。现敌弹为 <code>glow 0.95 + core_boost 0.18</code>，核心用 <code>core_whiteness 0.35</code> 与弹色混色；玩家平涂模式直接输出 <code>rgb</code>，核心像素等于本次弹色（标准弹约 <code>#C2DBEB</code>），不会被推到白。</p>
+<p><strong>池化安全</strong>：图标节点<strong>恒建</strong>、靠 <code>visible</code> 切换，绝不按需 <code>add_child</code> —— 池化复借时重建节点会让持有引用的一方全部失效。代价是每发一个隐藏的 2 三角面网格（面数预算全表 <strong>+2</strong>）。</p>
+<p><strong>尾迹</strong>：billboard 模式下恒隐藏（挂在被 <code>look_at</code> 旋转的宿主上，与正对相机的图标方向永远对不上，会看到「图标 + 一根斜插的锥」）。<code>set_trail_visible()</code> 对这个模式不生效。</p>
+<p>门禁：<code>verify_crosshair_billboard</code> 覆盖玩家与敌人默认路由、八弹种与电弧弹、准星不变、实际面片长短轴与屏幕轨迹、离轴转向、复借回圆、豌豆手枪的面片尺寸及步枪判定和射程不变；新增玩家圆形弹 ×1.30 硬编码期望、<code>flat_color</code> 弹色逐弹种核对、玩家附魔手枪/步枪普通外观（梭形/无标记/无飞行附件与灯/主体灯恢复/功能属性保留）、敌弹同弹种同附魔不改色不改尺寸不改样式及池化双向复借；在 <code>SHELLSTORM_BULLET_CAPTURE</code> 真实渲染采图时还核对普通手枪、步枪、霰弹及玩家附魔手枪的子弹中心像素等于 <code>Color(0.76, 0.86, 0.92)</code>。透视下可拉伸敌弹正对光轴时保持圆形，视线外的纵深飞行仍按实际屏幕位移对齐。</p>
+<p>真机对照证据 <code>outputs/bullet_presentation_20261110/compare_3d_vs_billboard70.png</code>（左列 3D 弹体、右列公告板 70%，三组同色同距）。</p>
+<p>弹体视觉仍由 <code>Projectile3D</code> 持有、随 <code>ProjectilePool3D</code> 回收，<strong>不进 <code>VfxPool3D</code></strong>（§1.2、§3.5）。</p>
+<p><strong>弹体规模与低面数档（2026-10-14 业主：「减面，减到 100 个面以下先」）</strong></p>
+<p>分段参数<strong>不靠估算</strong>，取值依据是实测扫描（探针 <code>_scratch/probe_mesh_lod_sweep</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>图元</th>
+<th>配置</th>
+<th>三角面</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CapsuleMesh</code></td>
+<td>rings=0</td>
+<td>24</td>
+<td>= 圆柱 + 2 片平盖扇</td>
+</tr>
+<tr class="even">
+<td><code>CapsuleMesh</code></td>
+<td>rings=1</td>
+<td>48</td>
+<td>圆头要价 48 面/件</td>
+</tr>
+<tr class="odd">
+<td><code>CylinderMesh</code></td>
+<td>rings=0</td>
+<td><strong>16</strong></td>
+<td>同轮廓下<strong>严格省于</strong> <code>CapsuleMesh(rings=0)</code></td>
+</tr>
+<tr class="even">
+<td><code>CylinderMesh</code>（锥，<code>top_radius=0</code>）</td>
+<td>rings=0</td>
+<td><strong>12</strong></td>
+<td>尾迹锥</td>
+</tr>
+<tr class="odd">
+<td><code>SphereMesh</code></td>
+<td>rings=1</td>
+<td>16</td>
+<td>最小有效值（rings=0 无效）</td>
+</tr>
+<tr class="even">
+<td><code>BoxMesh</code></td>
+<td>—</td>
+<td><strong>12</strong></td>
+<td>全表最省</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键发现</strong>：<code>CapsuleMesh</code> 的圆头来自 <code>rings</code>，而 <code>rings=0</code> 的「胶囊」不过是平盖圆柱再贵 8 面。100 面预算买不起圆头（两件就要 96 面）⇒ <strong>弹芯与外壳一律改用 4 边棱柱</strong>（<code>CylinderMesh</code>，径向 4 段），轮廓与 <code>rings=0</code> 的胶囊一致但更省。分段常量集中在 <code>VfxBulletBody3D</code> 顶部（<code>MESH_SEGMENTS</code> / <code>MESH_RINGS</code> / <code>SPHERE_SEGMENTS</code> / <code>SPHERE_RINGS</code>）与 <code>VfxBulletVisual3D._SEGMENTS</code>，改一处即全族生效。</p>
+<table>
+<thead>
+<tr class="header">
+<th>弹种</th>
+<th>改前</th>
+<th>改后</th>
+<th>降幅</th>
+<th>件数</th>
+<th>本地尺寸（长 × 径，m）</th>
+<th>枪身 ×2 后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>standard / balloon / shared</td>
+<td>732~792</td>
+<td><strong>44</strong></td>
+<td>−94%</td>
+<td>3</td>
+<td>0.560 / 0.518 / 0.600 × 0.150~0.236</td>
+<td>1.12 / 1.04 / 1.20</td>
+</tr>
+<tr class="even">
+<td>piercing</td>
+<td>864</td>
+<td><strong>56</strong></td>
+<td>−94%</td>
+<td>4</td>
+<td>1.140 × 0.088</td>
+<td>2.280 × 0.176</td>
+</tr>
+<tr class="odd">
+<td>bounce / homing / blackhole</td>
+<td>732~996</td>
+<td><strong>68</strong></td>
+<td>−93%</td>
+<td>5</td>
+<td>0.69 / 0.66 / 0.76 × 0.14~0.20</td>
+<td>1.38 / 1.32 / 1.52</td>
+</tr>
+<tr class="even">
+<td>sticky / explosive</td>
+<td>768~1020</td>
+<td><strong>80</strong></td>
+<td>−92%</td>
+<td>6</td>
+<td>0.771 / 0.700 × 0.17 / 0.19</td>
+<td>1.54 / 1.40</td>
+</tr>
+</tbody>
+</table>
+<p>八弹种均值 <strong>61.3 面 / 4.44 件</strong>（改前 <strong>819</strong> 面），极值 44~80，<strong>全部 &lt; 100</strong>。<strong>缩放不改变面数</strong>，故上表在任一枪身档位下都成立。<strong>霰弹枪一次 5 发</strong>（<code>bp_shotgun.projectile_count</code>）⇒ 标准弹下 <code>44 × 5 = 220</code> 面（改前 <code>732 × 5 = 3660</code>），是弹体视觉里最重的单次开销。</p>
+<p>构件层面的取舍（都写进代码注释，不靠口头约定）：</p>
+<ul>
+<li><strong>滴珠改 <code>BoxMesh</code></strong>（12 面）。滴珠世界尺寸只有 <code>0.011~0.018m</code>，球与立方体在实机上不可分辨，省下的 4 面用来保住尾迹锥的规格。</li>
+<li><strong>弹芯/外壳的 <code>capsule</code> 键在低面数档下按棱柱产出</strong>（兼容旧键，防止误用高价 <code>CapsuleMesh</code> 冲破预算）；新声明一律写 <code>prism</code>，球核仍写 <code>sphere</code>。</li>
+<li>尾迹锥/滴珠/火星的<strong>件数与构图未动</strong> —— 面数只从「每件多少面」里省，不从「有几件」里省（件数是账本与验收 <code>EXPECTED_TRAIL_PARTS</code> 的契约）。</li>
+</ul>
+<p><strong>验收</strong>：<code>verify_bullet_vfx_profiles</code> —— 9 把枪经真实调用方路径开火后逐把核对三项档位、三条诉求的相对方向判据（霰弹 = 2.00 倍基准 / 榴弹 &gt;1.30 倍基准 / 狙击横向更细）、轴向的几何真值（弹芯局部长轴实测 <code>2.0</code> 且横向 <code>body_scale</code> 不受影响）、生长包络四时刻步进（出生 / 半程 / 长满 / 封顶）+ 中性档不启用 + 复借复位 + <strong>碰撞半径守卫</strong>（霰弹 ×2 的现行水平半径为 <code>0.24 m</code>，普通弹厚度固定 <code>0.24 m</code>）+ <strong>面数预算</strong>（绝对上限 <code>100</code> 与逐弹种实测值双层钉住，期望值硬编码在验收侧、不引用被测常量）。历史减面反向对照见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-14_gun_family_bullet_size.md">原开发记录</span>；其中旧版碰撞倍率预期已由 11-09 与 12-09 契约取代。当前新增固定厚度、真实近地飞行及垂直边界由 <code>verify_bullet_aim_alignment</code> 守卫。</p>
+<hr>
+<a id="38-数字飘字fx02-01-fx02-02的字体样式与随机契约2026-10-16"></a><h3 id="38-数字飘字fx02-01--fx02-02的字体样式与随机契约2026-10-16">3.8 数字飘字（FX02-01 / FX02-02）的字体、样式与随机契约（2026-10-16）</h3>
+<p>伤害飘字 <code>VFX-DAMAGE-NUMBER-3D</code> 与治疗飘字 <code>VFX-HEAL-NUMBER-3D</code> 共用一套<strong>字体与样式单一真源</strong> <code>src/vfx/DamageNumberStyle.gd</code>。三条链路（池化生效的 <code>VfxDamageNumber3D</code>、<code>VfxHealNumber3D</code>、独立兜底的 <code>CombatDamageNumber3D</code>）一律从这里取字体族、字重、字号分级与描边分级 —— <strong>禁止任何一处自行 <code>SystemFont.new()</code> 或再声明字号</strong>。</p>
+<blockquote>
+<p><strong>为什么写死这条</strong>：字体口径曾散在两处。2026-08-07 在<strong>兜底链路</strong> <code>CombatDamageNumber3D</code> 上定了「SF Mono 等宽终端字体 + 150% 字号」，而 2026-09-11 池化迁移新建的<strong>生效链路</strong> <code>VfxDamageNumber3D</code> 从没设过字体（一直是 Label3D 默认内建）⇒ 那套等宽字体从上线起就没生效过，只活在一条跑不到的分支里。两处口径靠人记，必然漂移。</p>
+</blockquote>
+<p><strong>字体（业主口径：漫画风超粗体）</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>字体链</td>
+<td><code>font_families()</code></td>
+<td>按序取系统里第一个存在的：<code>Impact</code> → <code>Arial Black</code> → <code>Haettenschweiler</code> → <code>Franklin Gothic Heavy</code> → <code>sans-serif-black</code> → <code>Helvetica Neue</code> → <code>DejaVu Sans Bold</code> → <code>Liberation Sans</code> → <code>Noto Sans</code> → <code>sans-serif</code></td>
+</tr>
+<tr class="even">
+<td>字重</td>
+<td><code>FONT_WEIGHT = 900</code></td>
+<td>对可变字重字体（Helvetica Neue / Noto Sans）才真正生效</td>
+</tr>
+<tr class="odd">
+<td>字形</td>
+<td><code>MSDF_SIZE = 128</code> + <code>multichannel_signed_distance_field = true</code></td>
+<td>飘字会被 <code>effect_size</code> 与相机距离放大，非 MSDF 会出马赛克边</td>
+</tr>
+<tr class="even">
+<td><strong>距离场宽度</strong></td>
+<td><code>MSDF_PIXEL_RANGE = 64</code></td>
+<td><strong>不是风格参数，是描边能不能渲染出来的开关</strong>，见下方「MSDF 描边上限」一节</td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ 字体链<strong>只能是函数、不能是 <code>const</code></strong>：Godot 4 不接受 <code>PackedStringArray([...])</code> 作为常量表达式，裸数组字面量赋给 <code>PackedStringArray</code> 类型的 const 同样过不了解析期。 ⚠️ 链尾必须留一个泛型族名，否则全部落空时 Godot 会<strong>静默</strong>退回内建字体（那正是本次要修的病灶）。本机（Windows）实测命中 <code>C:/WINDOWS/FONTS/impact.ttf</code>。</p>
+<p><strong>字号与描边分级</strong>（世界字高 = 字号 × <code>PIXEL_SIZE</code>）</p>
+<table>
+<thead>
+<tr class="header">
+<th>档位</th>
+<th>条件</th>
+<th>字号</th>
+<th>世界字高</th>
+<th>描边（勾边）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>普通</td>
+<td>伤害 &lt; 40</td>
+<td>116</td>
+<td>0.435 m</td>
+<td>13</td>
+</tr>
+<tr class="even">
+<td>重击</td>
+<td>伤害 ≥ 40（<code>HEAVY_AMOUNT_THRESHOLD</code>）</td>
+<td>134</td>
+<td>0.503 m</td>
+<td>15</td>
+</tr>
+<tr class="odd">
+<td>暴击</td>
+<td><code>critical</code></td>
+<td>152</td>
+<td>0.570 m</td>
+<td>17</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>PIXEL_SIZE = 0.00375</code>。迁移后实机的字高是 0.320 m ⇒ 普通档即 <strong>1.36×</strong>，重击 1.57×，暴击 1.78×。</li>
+<li>描边 ≈ 字高的 11%，色 <code>OUTLINE_COLOR</code> 近黑 <code>Color(0.02, 0.02, 0.03)</code>（漫画勾线）。屏幕上的描边宽 ≈ 描边像素 ×（屏幕字形高 / 字号）。<strong>改这一节前必须先确认上表的 <code>MSDF_PIXEL_RANGE</code> 还够</strong>（见下一节），否则改多少都不会变。</li>
+<li>描边沿革：2026-10-16 首版按 22% 给（26 / 30 / 34），但那时的描边<strong>从来没渲染出来过</strong>（<code>msdf_pixel_range</code> 截断，见下节）；2026-10-17 修好距离场后描边第一次足额显示，业主看实机反馈「<strong>太粗了，缩小一半</strong>」⇒ 定到 <strong>11%（13 / 15 / 17）</strong>。</li>
+<li>描边色<strong>不许</strong>参与淡出：Label3D 的描边不吃 <code>modulate</code> 的 alpha，只淡正文会留下勾边残影 ⇒ 透明度一律走 <code>transparency</code>（业主 2026-10-10）。</li>
+<li>分级读的是 <code>context.magnitude</code>（数值本体），<strong>不是</strong>解析 <code>text_value</code> —— 后者带 <code>+</code> 前缀（治疗）会分错档。</li>
+</ul>
+<p><strong>⚠️ MSDF 描边上限：距离场宽度必须 ≥ 描边尺寸的 2 倍（2026-10-17 修）</strong></p>
+<p>Godot 官方口径（Using Fonts「Font outlines and shadows」+ <a href="https://github.com/godotengine/godot/issues/70211">issue #70211</a>）：<strong>MSDF 字体下 <code>msdf_pixel_range</code> 必须 ≥ 描边尺寸的 2 倍</strong>，否则描边会被<strong>提前截断</strong>；默认值 <strong>16</strong> 只够 outline 到 <strong>8</strong>。</p>
+<p>当时的描边是 26 / 30 / 34 ⇒ <strong>远超 8，全部被截成约 1 px 细丝</strong>。症状极具欺骗性：<strong>不报错、不变红、只是"看不清"</strong>，而且 <code>outline_size</code> 改成 26 还是 116 <strong>渲染结果逐像素完全相同</strong>（值根本没被用上）—— 2026-10-16 那轮「19% → 22%」的调整因此在视觉上什么都没改变，两版都被截到同一个上限。</p>
+<p>换算口径：距离场里 1 纹素 = <code>font_size / msdf_size</code> 个字形像素，所以需求 <code>range = 2 × max(描边 × msdf_size / 字号)</code>。</p>
+<ul>
+<li>2026-10-17 定档时描边是 26 / 30 / 34 ⇒ 2 × (34 × 128 / 152) ≈ <strong>57.4</strong> ⇒ 取 <strong>64</strong>。</li>
+<li>同日描边减半到 <strong>13 / 15 / 17</strong> 之后需求降到 2 × (15 × 128 / 134) ≈ <strong>28.7</strong>。<strong>仍保留 64、不压到 28.7</strong>：64 可支持描边到约 38 @ 字号 152，为后续微调留余量，且远离 96 起的崩坏点（实测 48 对当时的 26 已属轻微截断，对现在的 17 则足额）。</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th><code>MSDF_PIXEL_RANGE</code></th>
+<th>声明描边 26 @ 字号 116 的实画宽（近距离定尺实测）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16（Godot 默认）</td>
+<td><strong>6 px</strong> —— 截断，等于没有</td>
+</tr>
+<tr class="even">
+<td>48</td>
+<td>21 px —— 仍被轻微截断</td>
+</tr>
+<tr class="odd">
+<td><strong>64 / 80</strong></td>
+<td><strong>26 px</strong> —— 足额 ✅</td>
+</tr>
+<tr class="even">
+<td>96</td>
+<td>出现<strong>左右不对称</strong>，一侧描边整条丢失 ⇒ 距离场精度不够，<strong>过大反而崩</strong></td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ 因此这条契约<strong>两头都要盯</strong>：够小会截断成细丝，过大会崩成单边。验收里有一条不等式断言专门守它（下界 + 上界），另有一条「字体实例上真的带了这个值」的断言 —— 因为<strong>光有常量对、实例没赋上</strong>也会静默退回默认 16。</p>
+<p><strong>随机化契约（业主：「不要太整齐，带一些随机」）</strong></p>
+<p>随机数<strong>只许活在调用方</strong> <code>Enemy3D._damage_number_context()</code>；两个特效脚本对同一 <code>context</code> <strong>逐位可复现</strong>，源码内不出现 <code>randf()</code> —— 它们被逐帧断言驱动，把随机埋进 <code>_on_activate</code> / <code>_on_tick</code> 会让验收与视觉探针全部随机变红（同 §5.5.3 弹壳口径）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>context 键</th>
+<th>类型</th>
+<th>含义</th>
+<th>调用方幅度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>text_value</code></td>
+<td><code>String</code></td>
+<td>显示文本（治疗为 <code>+N</code>）</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>magnitude</code></td>
+<td><code>int</code></td>
+<td>数值本体，供字号 / 描边分级</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><code>critical</code></td>
+<td><code>bool</code></td>
+<td>暴击档</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>spawn_offset</code></td>
+<td><code>Vector3</code></td>
+<td>出生点抖动（米）</td>
+<td><code>±(0.16, 0.06, 0.16)</code></td>
+</tr>
+<tr class="odd">
+<td><code>rise_scale</code></td>
+<td><code>float</code></td>
+<td>上升距离倍率</td>
+<td><code>[0.85, 1.30]</code></td>
+</tr>
+<tr class="even">
+<td><code>drift</code></td>
+<td><code>Vector3</code></td>
+<td>终点水平漂移（米，XZ）</td>
+<td><code>±(0.22, 0.22)</code></td>
+</tr>
+<tr class="odd">
+<td><code>pop_scale</code></td>
+<td><code>float</code></td>
+<td>出生瞬间弹出缩放</td>
+<td><code>[1.28, 1.48]</code></td>
+</tr>
+<tr class="even">
+<td><code>duration_scale</code></td>
+<td><code>float</code></td>
+<td>时长倍率</td>
+<td><code>[0.90, 1.18]</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>力度</strong>（业主：「飘起的力度感强一些」）：基线上升 <code>BASE_RISE_DISTANCE = 0.90 m</code>（原 0.60），位移曲线 <code>1 − (1−t)³</code>（ease-out cubic，半程走完 87.5%）；出生瞬间放大到 <code>pop_scale</code>、在 <code>POP_SETTLE_TIME = 0.14 s</code> 内收到 1.0，之后缓缩到 <code>SETTLED_SCALE = 0.90</code>。缓缩进度<strong>必须从 <code>POP_SETTLE_TIME</code> 起算</strong> —— 若从 0 起算，收束完成那一帧已被缩掉一截，永远收不到 1.0。</p>
+<p><strong>出生点锚定（P0 历史事故，2026-10-16 修复）</strong></p>
+<p><code>_on_tick</code> 是每帧<strong>重算</strong>姿态（不是增量），位移必须写成 <code>position = _origin_local + 偏移</code>，<code>_origin_local</code> 在 <code>_on_activate</code> 末尾取出生点。2026-09-11 池化迁移起写的是<strong>赋值</strong>（<code>position.y = rise_t * _rise_distance</code>），出生坐标在第一帧就被清零 ⇒ 实测实机所有飘字都跑到<strong>世界原点上方不到 1 米</strong>处，与怪物所在楼层毫无关系（塔楼向下建造，98F ≈ −1176 m，实际相差上千米）。这与 §5.5.2 弹壳 <code>floor_y</code> 事故同源：<strong>凡是"世界高度 / 绝对坐标"类的量，都必须专造非零高度用例</strong>。</p>
+<p><strong>验收</strong>：专项 <code>tests/verification/verify_damage_number_style_flow.tscn</code> —— 字体链与字重、字号 / 描边分级、世界字高（须大于迁移后实机的 0.320 m）、出生点锚定（伤害 + 治疗各一遍）、力度（末段位移 == 基线 × <code>rise_scale</code>，半程位移 &gt; 线性半程 × 1.3）、弹出收束到 1.0、同 <code>context</code> 逐位确定性、走<strong>真实调用方</strong>连打 24 发的极差统计、常量钉子（<code>DamageNumberStyle</code> 常量 vs 硬编码在验收侧的期望）。反向对照四组：① 字重 900→700 ② 基线上升 0.90→0.60 ③ 随机倍率填成固定值 ④ 出生点基准清零 —— 均精准变红后还原复绿。</p>
+<p>2026-10-17 追加<strong>描边上限断言</strong>（<code>msdf_pixel_range</code> 契约）：① 常量钉子 <code>MSDF_PIXEL_RANGE == 64</code>；② <strong>下界不等式</strong> <code>MSDF_PIXEL_RANGE ≥ 2 × max(描边 × msdf_size / 字号)</code>，算式用<strong>验收侧硬编码的期望值</strong>算，不读被测常量（否则「常量改小、需求跟着变小」又是自印证）；③ <strong>上界护栏</strong> <code>≤ 80</code>（96 起实测单边崩坏）；④ 逐档断言<strong>实机实例上的 SystemFont 真的带了这个值</strong>，且该档位自己的需求被覆盖。反向对照三组：range→16（下界红）、range→96（上界红）、<strong>删掉 <code>make_font()</code> 里那行赋值</strong>（实例断言红 + 逐档需求断言红）—— 第三组正是这次的静默失败模式，均精准变红后还原复绿。 实机距离 A/B（同相机、同散布）：描边像素 160 → <strong>13,421（×83.9）</strong>；<code>verify_3d_enemy_behavior_flow</code> 与 <code>verify_vfx_pool_lifecycle</code> 复跑 <code>exit 0</code>。 2026-10-17 同日<strong>描边减半</strong>（业主：「太粗了，缩小一半」）⇒ 定到 <strong>13 / 15 / 17</strong>（字高 11%）：验收侧硬编码期望同步更新，下界不等式自动重算为 <strong>28.7</strong> 且仍由 64 覆盖。反向对照两组：① range→16（下界红，报 <code>needs &gt;= 28.7</code>）；② 真源描边偷偷改回 26（常量钉子红 <code>NORMAL_OUTLINE_SIZE drifted</code>）—— 均精准变红后还原复绿。实机距离同帧 A/B（红色字形像素恒为 5,105 ⇒ 字形本身未变）：近黑描边像素 <strong>12,613 → 6,392（×0.507）</strong>，正好减半且勾线仍清晰可辨。 <code>verify_3d_enemy_behavior_flow</code> 的飘字断言也已改为<strong>从池里取生效实例</strong>（原先直接 <code>new CombatDamageNumber3D</code>，是条跑不到的兜底链路，改坏实机字体不会变红）。</p>
+<h3 id="39-抛出物类碎块fx01-33-vfx-board-debris-3d2026-10-19">3.9 抛出物类碎块（FX01-33 <code>VFX-BOARD-DEBRIS-3D</code>，2026-10-19）</h3>
+<p>业主口径：「做一个门被打碎的木头飞出来的特效，<strong>大块一点</strong>的，做完带入然后更新账本」。它补的是本项目一直缺的一类：<strong>抛出物</strong>特效（与 §5.5 弹壳同族），但件数多、体积大、还自带一盏短灯。</p>
+<p><strong>契约</strong>（<code>VfxBoardDebris3D</code> / Prefab <code>assets/art/vfx/combat_3d/vfx_board_debris_root_top3d.tscn</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>件数</td>
+<td><strong>8 大块 + 5 片小碎屑</strong>（大块主力，业主口径是「大块」不是「锯末」）</td>
+</tr>
+<tr class="even">
+<td>尺寸</td>
+<td>大块 <code>0.36~0.58 × 0.16~0.26 × 0.07~0.10 m</code>（门宽 2.38m 的 1/6~1/4）；碎屑 <code>0.045~0.085 m</code></td>
+</tr>
+<tr class="odd">
+<td>朝向</td>
+<td><strong>局部 -Z 对齐 <code>context.forward</code></strong>（<code>Basis.looking_at</code>）⇒ 碎块朝调用方指定的一侧崩</td>
+</tr>
+<tr class="even">
+<td>出生点</td>
+<td>调用方给的装配点 <strong>+ 上 1.25m</strong>（门底 → 门洞中部，碎片从门板崩、不从地面崩）</td>
+</tr>
+<tr class="odd">
+<td>运动</td>
+<td>自积分抛物 → 越线触地 → 反弹 1 次 → 贴地指数滑行 → <strong>放平静止</strong>；<strong>不接物理引擎</strong>、Prefab 无碰撞体</td>
+</tr>
+<tr class="even">
+<td>寿命</td>
+<td><code>2.85 s</code>（实测最后一枚约 1.15s 静止 ⇒ 停放约 1.7s）</td>
+</tr>
+<tr class="odd">
+<td>灯</td>
+<td><code>DebrisLight</code>，峰值 <strong>1.5</strong>、范围 <strong>3.6m × size</strong>、无阴影、<strong>0.55s 归零</strong></td>
+</tr>
+<tr class="even">
+<td>材质</td>
+<td>木质：<code>metallic=0.0</code> / <code>roughness=0.86</code>（PER_PIXEL 受光）+ <strong>自发光 0.38</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>context 键</strong>：<code>forward</code>（主飞散方向）、<code>floor_y</code>（地面世界高度）、<code>seed</code>（散开种子）、<code>effect_size</code>（走通用 <code>size</code> 参数）。</p>
+<p><strong>三条硬规则</strong>：</p>
+<ol type="1">
+<li><strong><code>floor_y</code> 必须由调用方给真实世界高度，绝不以 0 兜底</strong> —— 与 §5.5.2 弹壳同源：塔楼向下建造（98F ≈ −1176m），给 0 会让碎块第一帧就"触地"并被夹到世界原点附近。本件调用方 <code>SecretDoor3D._break_open()</code> 用<strong>门自己的世界 y</strong>（门原点契约即墙底地面点）。验收专造 <code>floor_y = 5.0</code> 的非零用例。</li>
+<li><strong>随机化只活在调用方</strong> —— 脚本内不出现 <code>randf()</code>，每一片的尺寸/出生点/初速/自旋/初始姿态都由 <code>context.seed</code> 经确定性散列派生（同 seed 逐位可复现，验收据此做重放对照）。每次破板「散得不一样」由调用方给不同 seed 达成。</li>
+<li><strong>只在真打破时播</strong> —— <code>_break_open()</code> 播，<code>open_silently()</code>（读档恢复 / 从子图穿回主图时同源木板门一起打开）<strong>不播</strong>。否则进游戏时门早就破了，再崩一次碎块会像"墙自己炸了"。</li>
+</ol>
+<p><strong>两个真渲染后才发现的坑</strong>：</p>
+<ul>
+<li><strong>尺寸乘进 basis，不能先写 <code>scale</code> 再写 <code>basis</code></strong>。<code>Node3D.basis</code> 的 setter 是整矩阵覆盖，会把先前设的 <code>scale</code> 抹成 1 ⇒ 13 片全是 1m 大方块（比门板还大）。第一版验收只写了<strong>下限</strong> <code>≥ 0.30m</code>，<code>1.0 ≥ 0.30</code> 照样绿 —— 是补上的<strong>上限</strong> <code>≤ 0.65m</code> 把它抓出来的。凡是「尺寸落在某区间」的定档，断言必须<strong>双向</strong>。</li>
+<li><strong>暗房里纯受光的深木色碎块是一团黑剪影</strong>（塔内 <code>room_03</code> 子树里 <code>Light3D</code> 数量 = 0）。实拍核对后补自发光 0.38，同时保留受光 —— 「木头」这个读法才立得住。</li>
+</ul>
+<p><strong>验收</strong>：<code>tests/verification/verify_board_debris_vfx.tscn</code> 9 条（资产身份 / 无碰撞体 / 灯真相与归零 / <strong>大块双向尺寸</strong> / forward 消费含反向对照 / 非零地面落地不穿地 / 同 seed 可重放 + 不同 seed 真散开 / 复借复位 / 端到端破板即触发且读档不重播）。四组反向对照（不消费 forward / 灯不灭 / 尺寸抹成 1m / <code>floor_y</code> 兜底 0）均精准变红后还原复绿，数值自洽（forward 反向位移 <code>-0.851m</code>、灯 <code>1.327</code>、尺寸 <code>1.000m</code>、落点相对地面 <code>0.022m</code>）。</p>
+<a id="310-位移类特效瞬移消失-出现配对fx01-34-fx01-352026-10-31"></a><h3 id="310-位移类特效瞬移消失--出现配对fx01-34--fx01-352026-10-31">3.10 位移类特效：瞬移「消失 / 出现」配对（FX01-34 / FX01-35，2026-10-31）</h3>
+<p>业主：「<strong>带有瞬移还有位移的一些怪物，它的这个出现消失的那个位置需要有一些反馈特效</strong>……不然的话那怪物突然消失出现很奇怪。」</p>
+<h4 id="3101-为什么它必须是一对">3.10.1 为什么它必须是<strong>一对</strong></h4>
+<p>远征03 里两类怪会<strong>凭空换位</strong>，且两者都没有任何中间帧：</p>
+<table>
+<thead>
+<tr class="header">
+<th>行为</th>
+<th>代码</th>
+<th>触发者</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>blink</code> 瞬移</td>
+<td><code>Enemy3D._blink_to_random()</code> 直接改 <code>global_position</code></td>
+<td><code>egt_hollowpoint</code>（定时 5 s）、<code>egt_gunjurer</code>（出手后）</td>
+</tr>
+<tr class="even">
+<td><code>vanish</code> 蒸发</td>
+<td><code>Enemy3D._vanish()</code> → <code>_die()</code></td>
+<td><code>egt_keybullet_kin</code> / <code>egt_chance_kin</code>（逃跑超时 11 s）、<code>egt_gripmaster</code>（连抓空 3 次）</td>
+</tr>
+</tbody>
+</table>
+<p>修前唯一的反馈是 <code>avatar.flash_hit()</code> 闪白一下 —— 玩家读到的是「模型抖了一下，然后它就没了 / 它就出现在别处了」。</p>
+<p><strong>只播一端会读错意图</strong>：</p>
+<ul>
+<li>只播「消失」⇒ 像<strong>逃跑</strong>，玩家会去追一个已经不在那的敌人；</li>
+<li>只播「出现」⇒ 像<strong>凭空刷新</strong>，尤其在一只怪已经贴到脸前时。</li>
+</ul>
+<h4 id="3102-视觉口径自拟成本优先">3.10.2 视觉口径（自拟，成本优先）</h4>
+<p>只用地上的<strong>水平能量环</strong> + 中心亮芯 + 7 根竖直能量丝。不引贴图、不引 Blender 产物、<strong>不挂灯</strong> —— unshaded 自发光，夜间塔内不依赖场景光照（同 FX01-02 口径）。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>FX01-34 OUT（消失）</th>
+<th>FX01-35 IN（出现）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>时长</td>
+<td><strong>0.22 s</strong></td>
+<td><strong>0.26 s</strong></td>
+</tr>
+<tr class="even">
+<td>环</td>
+<td>尺度 1.35 → 0.15（<strong>内向收拢</strong>，读作"被抽走"）</td>
+<td>0.15 → 1.50（<strong>向外炸开</strong>）</td>
+</tr>
+<tr class="odd">
+<td>亮芯</td>
+<td><code>(1−t)</code> 一路缩没</td>
+<td><code>sin</code> 在 35% 处弹到最大再收</td>
+</tr>
+<tr class="even">
+<td>竖丝</td>
+<td>0.62 → 0.20 m，<strong>向上抽离</strong>并变短</td>
+<td>0.20 → 0.75 m，<strong>向上冒出</strong></td>
+</tr>
+<tr class="odd">
+<td>颜色</td>
+<td>取 <code>EnemyAvatar3D.COLORS[enemy_kind]</code>（<code>Enemy3D._spawn_effect_at</code> 下发）⇒ 空尖弹紫环、枪法师浅紫环</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+<p>竖丝方向在两件里<strong>同为向上</strong>：读作同一个能量场，只是"人走了"与"人来了"的区别。</p>
+<h4 id="3103-三条硬规则">3.10.3 三条硬规则</h4>
+<ol type="1">
+<li><strong>拆两件 AssetID，共用一个脚本</strong>（<code>src/vfx/VfxTeleport3D.gd</code>，导出项 <code>mode = out|in</code>）。 理由：① 池按 <code>asset_id</code> 分桶，合并会让"消失"和"出现"抢同一批实例；② 账本要按 ID 分别查用量； ③ 两者时间曲线方向相反，参数无法共用。<strong>不要</strong>为了"省一行账"合成一件。</li>
+<li><strong><code>_vanish()</code> 只播 OUT，不播 IN</strong> —— 那是真的离场（<code>_die()</code>），播"出现"等于骗人。 <strong>blink 落点失败（四次都落进墙里 ⇒ 原地不动）时两端都不播</strong> —— 它没动，播了就是假信息。</li>
+<li><strong>纯视觉，不碰判定</strong>：不加碰撞体、不改状态机、不阻塞位移（特效是在位移<strong>已经完成后</strong>的同一帧生成， 用来解释刚发生的事，不是预告）。</li>
+</ol>
+<h4 id="3104-接口">3.10.4 接口</h4>
+<p><code>Enemy3D</code> 新增 <code>_spawn_effect_at(asset_id, size, world_position)</code> —— <code>_spawn_effect()</code> 就是它 + <code>EFFECT_SPAWN_LIFT</code> 的薄封装。</p>
+<p><strong>为什么必须分出一个"带坐标"的版本</strong>：瞬移的消失点与出现点都不在 <code>global_position</code> 上。 位移是直接改 transform 的，函数返回时 <code>global_position</code> 只剩落点，原点已经丢了； 硬用 <code>_spawn_effect()</code> 就只能在落点连播两件，等于没表达"从哪走的"。</p>
+<p>尺寸常量 <code>Enemy3D.TELEPORT_FX_SIZE = 1.0</code>（<code>effect_size</code> 口径：1.0 ≈ 直径 1.4 m 的环，正好套住一只标准怪）。</p>
+<h4 id="3105-不适用的情况明确排除">3.10.5 不适用的情况（明确排除）</h4>
+<ul>
+<li><strong><code>egt_spirat</code> 的中途重定位</strong>（<code>_tick_rush_reposition()</code>）：冲撞途中偏转航向追新的预判点， 是<strong>连续、有轨迹</strong>的位移 —— 它没有"消失"过。给它播瞬移特效会让玩家以为它会传送。</li>
+<li><strong><code>_die_from_fall_out()</code> 的"搬回出生点"</strong>：那已经判死了，且是防掉出世界的兜底，不是玩法位移。</li>
+<li><strong>塔楼老怪</strong>：没有任何 blink / vanishing，因此其余关卡不接（<code>Enemy3D</code> 用的是同一套代码， 但只有配置了 <code>blink</code> / <code>flee.vanish_after</code> 的怪才走得到这两个入口）。</li>
+</ul>
+<p><strong>验收</strong>：<code>tools/_egt_teleport_fx_probe.tscn</code>（三层：注册 → 预制件 mode/时长/不投影/无灯 → 位移两端各播一件且池里真有活跃实例）。 反向自测：把 <code>_play_teleport_fx()</code> 的调用删掉，4 条断言同时报红；把 <code>mode</code> 判反，方向断言报红。</p>
+<h4 id="3106-第二个消费方关卡宝箱出现2026-11-09">3.10.6 第二个消费方：关卡宝箱「出现」（2026-11-09）</h4>
+<p>业主：「<strong>我的救援宝箱，不是有个消失特效嘛？帮我改个颜色，放在关卡宝箱出现的时候，适当放大一点。这样我宝箱出来的时候不会很突兀。</strong>」</p>
+<p>于是 <code>FX01-35 IN</code> 从"只给怪物 blink 落点"扩成两处消费。<strong>资产本身没动</strong>：Prefab、脚本、版本号都还是 v001，改的只有调用方和参数。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>用哪一支</td>
+<td><strong>IN（FX01-35）</strong></td>
+<td>与 OUT 是同一脚本的配对。OUT 的环<strong>向内收拢</strong>，播在"凭空出现"上读作"被吸走"，语义正好反了 —— 复用它的几何与颜色可以，复用它的曲线不行</td>
+</tr>
+<tr class="even">
+<td>颜色</td>
+<td><code>Color(1.00, 0.78, 0.32)</code> 暖金</td>
+<td>不按品质分色：出现特效回答"这里有只箱子"，品质由箱边描边色回答，两件事挤同一束光会让高级箱在远处也读不出档次</td>
+</tr>
+<tr class="odd">
+<td>尺寸</td>
+<td><strong>2.0</strong> = 救援箱消失那档 <code>1.6 × 1.25</code></td>
+<td>1.6 只够"把箱子包住"（箱体宽 1.28 m、碰撞 1.45 m）；出现时环要超出箱子一圈才能先把视线拽过去。再大（≥2.6）会盖到隔壁家具的交互圆点</td>
+</tr>
+<tr class="even">
+<td>贴地</td>
+<td><code>+0.05 m</code></td>
+<td>IN 的地面环本来就躺在地板上，贴零会和地板 z-fighting 出锯齿边</td>
+</tr>
+</tbody>
+</table>
+<p><strong>触发点两处，都由生成方决定播不播</strong>（箱子自己不判断该不该出现）：</p>
+<ul>
+<li><code>TreasureChest3D.play_appear_effect()</code> —— 唯一实现，内含"已开箱早退"守卫；</li>
+<li><code>DungeonRoom3D.play_chest_appear_effects()</code> —— 由 <code>Dungeon3D._on_room_entered()</code> 在玩家<strong>跨进这间房</strong>时调一次；</li>
+<li><code>DungeonRoom3D.spawn_runtime_chest()</code> —— 清房 / 首领阵亡掉的那只，当场播。</li>
+</ul>
+<p><strong>三个"不播"是刻意的</strong>：① 流送走远再回来按账重建（那不是"出现"，是"还在"，靠房间侧 <code>_chest_appear_fx_played</code> 挡）；② 装配期 <code>_build_treasure_chests()</code> 不播 —— 房间 detail 会在加载页预热开局房、流送预热邻房，那时玩家还在读条，播了等于白播且旗标一置再也补不上；③ 基地救援箱不播 —— 那时玩家正趴着听绿苔说话，一圈金光会抢戏。</p>
+<p><strong>验收</strong>：<code>tests/verification/verify_chest_appear_fx_prompt.tscn</code>（core）。断言方向 <code>mode == "in"</code>、尺寸 2.0、暖金色、贴地 0.05、进房只播一次、已开箱不补播、流送重建不重播、<code>Dungeon3D</code> 的进房调用点真的存在。 反向自测五组：把 OUT 当出现（<code>mode</code> 与池计数同时红）、进房接线断开（源码断言红）、房间不过滤已开箱（由箱子自身守卫兜住，单改一层不红 —— 两层各有独立断言）、箱子自身去掉 <code>_opened</code> 守卫（红）、聚焦不让位（见宝箱文档）。</p>
+<h3 id="311-收租人屏幕放电与身体干扰">3.11 收租人屏幕放电与身体干扰</h3>
+<p>收租人 v003 包装按行动上下文采样原模型的显示面自发光和身体扫描带。屏幕光限定在原始 UV 的显示区域。消失和重现分别用正向与反向的扫描带和像素缺失量，模型材质随行动结束或取消恢复。</p>
+<ul>
+<li><code>VFX-ARMS-TAKER-FLOOR-CAST-3D</code> 的固定地面位置由锁定点提供，前摇由角色持有，落地冲击环通过特效池借出。视觉节点没有判定。</li>
+<li><code>VFX-BULLET-ELECTRIC-3D</code> 的弹体实例由 <code>Projectile3D</code> 持有，随投射物池借还。电击定身期间的身体电弧由 <code>Player3D</code> 持有，绑 <code>context.follow</code>，随状态结束或死亡清理。两种调用共享无碰撞视觉 Prefab。v002 将电弧可见尺寸放大到原来的 2 倍，飞行电弹与定身电弧各有一盏青蓝色局部补光。灯跟随宿主、带距离淡出，回收及失活时能量归零。</li>
+<li>正式验收使用 <code>verify_arms_taker_tactics</code>。玩法时序见<a href="design/%E7%B2%BE%E8%8B%B102%E6%94%B6%E7%A7%9F%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%A5%91%E7%BA%A6.html">精英02收租人状态与动作契约</a>。</li>
+</ul>
+<h3 id="312-收租人租物转移抛落飞行与拖尾基线目标契约-r15">3.12 收租人租物转移：抛落、飞行与拖尾基线（目标契约 r15）</h3>
+<p>本节只固化收租人租物纯视觉转移的参数、资产身份与时序边界，不代表 runtime 已完成、VFX 已验收或事务已通过。正式拖尾 AssetID 为 <code>VFX-ELITE-RENT-TRANSFER-TRAIL-3D</code>，Prefab 为 <code>assets/art/vfx/combat_3d/vfx_elite_rent_transfer_trail_root_top3d.tscn</code>；主视觉 <code>VFX-ELITE-RENT-TRANSFER-3D</code> 当前由 <code>EliteRentTransfer3D</code> 脚本生成，尚无独立正式 <code>.tscn</code>，不得伪登记为正式 Prefab。</p>
+<p><strong>八条参数公式与基线</strong>（真源：<code>src/world3d/EliteRentTransfer3D.gd</code>）：</p>
+<ol type="1">
+<li>抛落阶段归一化时间：<code>drop_t = clamp(elapsed / 0.34s, 0, 1)</code>；<code>DROP_DURATION_S = 0.34s</code>。</li>
+<li>抛落高度：<code>y_drop = 0.82m × 4 × drop_t × (1 − drop_t)</code>；曲线最大高度为 <code>0.82m</code>，终点落回源点上方 <code>0.05m</code>。</li>
+<li>飞行阶段归一化时间：<code>flight_t = clamp(elapsed / 0.92s, 0, 1)</code>；<code>TRANSFER_DURATION_S = 0.92s</code>。</li>
+<li>飞行水平/空间插值：<code>u = 1 − (1 − flight_t)^3</code>；位置先按 <code>flight_start.lerp(flight_end, u)</code> 求值。</li>
+<li>飞行弧顶高度：<code>y_arc = 1.15m × 4 × flight_t × (1 − flight_t)</code>；曲线最大附加高度为 <code>1.15m</code>。</li>
+<li>租物视觉初始尺度：<code>scale_0 = 0.70 × Vector3.ONE</code>；<code>VISUAL_SCALE = 0.70</code>，不改变玩法判定或库存数据。</li>
+<li>飞行中尺度收束：<code>scale(t) = 0.70 × lerp(1.0, 0.08, flight_t) × Vector3.ONE</code>；仅用于视觉接近收租人，不代表物品已提交。</li>
+<li>拖尾跟随与染色：拖尾位置每帧取当前租物视觉位置，颜色取 <code>ItemModelFactory3D.get_item_color(item_data)</code>；拖尾为无碰撞、<code>runtime_save_excluded=true</code> 的纯视觉节点。</li>
+</ol>
+<p>硬门禁：事务成功提交后才可创建上述转移实体；提交前不得生成租物视觉实体。转移视觉的完整播放/回收、保存失败整体回滚和成功报告门禁仍由 runtime/tests 实现与验证，不能由本节参数表推断完成。</p>
+<h2 id="5-对象池与生命周期">5. 对象池与生命周期</h2>
+<p><span style="color:#2E7D32"><strong>[E07已完成｜2026-09-12]</strong> <code>VfxEffectBase3D.retired</code>自身携带<code>effect</code>，<code>VfxPool3D</code>只额外绑定<code>asset_id</code>，回调固定接收<code>effect + asset_id</code>。<code>verify_vfx_pool_lifecycle</code>已覆盖到期回收、active/inactive计数、同实例再次借出及<code>clear_all</code>场景退出清理。</span></p>
+<h3 id="51-vfxpool3d-全局池取代旧的-combateffectpool3d">5.1 VfxPool3D 全局池（取代旧的 CombatEffectPool3D）</h3>
+<p>新建 <code>src/combat3d/VfxPool3D.gd</code>（autoload 或单例 group 节点），提供<strong>按 AssetID 路由</strong>的多场景池：</p>
+<pre class="gdscript"><code>class_name VfxPool3D
+extends Node3D
+
+const VFX_MUZZLE_FLASH := "VFX-MUZZLE-FLASH-3D"
+const VFX_IMPACT := "VFX-IMPACT-3D"
+# ... 16+ 个 const 注册
+
+const _REGISTRY := {
+    VFX_MUZZLE_FLASH: preload("res://assets/art/vfx/combat_3d/vfx_muzzle_flash_root_top3d.tscn"),
+    VFX_IMPACT: preload("res://assets/art/vfx/combat_3d/vfx_impact_root_top3d.tscn"),
+    # ...
+}
+
+@export var max_per_kind := 32
+
+func acquire(asset_id: StringName, world_pos: Vector3, color: Color, size: float, context: Dictionary = {}) -&gt; VfxEffectBase3D:
+    # 按 asset_id 路由到对应 bucket
+    # ...
+
+func retire(asset_id: StringName, effect: VfxEffectBase3D) -&gt; void:
+    # 按 asset_id 路由到对应 inactive bucket
+    # ...
+
+func set_quality(tier: QualityTier) -&gt; void:
+    # LOW: amount * 0.5；MEDIUM: 1.0；HIGH: 2.0
+    # ...
+
+func unload_scene(scope_path: NodePath) -&gt; void:
+    # 区段卸载时调用，强制 queue_free 所有 active 特效
+    # ...</code></pre>
+<h3 id="52-生命周期阶段">5.2 生命周期阶段</h3>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>状态</th>
+<th>可见</th>
+<th>process_mode</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>配置后未激活</td>
+<td>_active=false</td>
+<td>false</td>
+<td>DISABLED</td>
+<td>池子里待命</td>
+</tr>
+<tr class="even">
+<td>激活中</td>
+<td>_active=true</td>
+<td>true</td>
+<td>INHERIT</td>
+<td>倒计时中</td>
+</tr>
+<tr class="odd">
+<td>到期后</td>
+<td>_active=false</td>
+<td>false</td>
+<td>DISABLED</td>
+<td>信号 retired 后回池或 queue_free</td>
+</tr>
+</tbody>
+</table>
+<p>特效<strong>自己管理</strong>生命周期，池子只负责"借出/归还"。<strong>禁止</strong>让外部代码手动 destroy 特效——只允许 <code>pool.retire()</code> 或让 <code>retired</code> 信号自动 queue_free。</p>
+<p>读条预热借出的实例由 <code>VfxPool3D</code> 跟踪。读取页在恢复目标场景处理和开圈前调用 <code>finish_prewarm()</code>，清空剩余队列并结束仍在播放的预热实例。读取页提前退出时执行同一收口。预热件通过正常 <code>retired</code> 信号回池，已复借为正式演出的实例继续播放。返航入口清理上一局的活跃特效，覆盖成功撤离、战败和主动退出三种入口意图。</p>
+<hr>
+<h2 id="6-迁移计划从旧-vfx-combat-kit-3d-到-7-个独立-prefab">6. 迁移计划（从旧 VFX-COMBAT-KIT-3D 到 7 个独立 Prefab）</h2>
+<h3 id="61-已规划拆分2026-09-11-草案-v001">6.1 已规划拆分（2026-09-11 草案 v001）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>旧枚举值</th>
+<th>新 AssetID</th>
+<th>新 Prefab</th>
+<th>新 class_name</th>
+<th>优先级</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>muzzle</code></td>
+<td>VFX-MUZZLE-FLASH-3D</td>
+<td><code>vfx_muzzle_flash_root_top3d.tscn</code></td>
+<td>VfxMuzzleFlash3D</td>
+<td>P0</td>
+</tr>
+<tr class="even">
+<td><code>impact</code></td>
+<td>VFX-IMPACT-3D</td>
+<td><code>vfx_impact_root_top3d.tscn</code></td>
+<td>VfxImpact3D</td>
+<td>P0</td>
+</tr>
+<tr class="odd">
+<td><code>explosion</code></td>
+<td>VFX-EXPLOSION-3D</td>
+<td><code>vfx_explosion_root_top3d.tscn</code></td>
+<td>VfxExplosion3D</td>
+<td>P0</td>
+</tr>
+<tr class="even">
+<td><code>slash</code></td>
+<td>VFX-MELEE-SLASH-3D</td>
+<td><code>vfx_melee_slash_root_top3d.tscn</code></td>
+<td>VfxMeleeSlash3D</td>
+<td>P0</td>
+</tr>
+<tr class="odd">
+<td><code>melee_impact</code></td>
+<td>VFX-MELEE-IMPACT-3D</td>
+<td><code>vfx_melee_impact_root_top3d.tscn</code></td>
+<td>VfxMeleeImpact3D</td>
+<td>P0</td>
+</tr>
+<tr class="even">
+<td><code>damage</code></td>
+<td>VFX-DAMAGE-NUMBER-3D</td>
+<td><code>vfx_damage_number_root_top3d.tscn</code></td>
+<td>VfxDamageNumber3D</td>
+<td>P1</td>
+</tr>
+<tr class="odd">
+<td><code>heal</code></td>
+<td>VFX-HEAL-NUMBER-3D</td>
+<td><code>vfx_heal_number_root_top3d.tscn</code></td>
+<td>VfxHealNumber3D</td>
+<td>P1</td>
+</tr>
+<tr class="even">
+<td><code>shell_casing</code></td>
+<td>VFX-SHELL-CASING-3D</td>
+<td><code>vfx_shell_casing_root_top3d.tscn</code></td>
+<td>VfxShellCasing3D</td>
+<td>P1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-迁移步骤">6.2 迁移步骤</h3>
+<ol type="1">
+<li>✅ <strong>Step 1（已完成 2026-09-11）</strong>：账本登记 7 个新 AssetID，标记 VFX-COMBAT-KIT-3D 为"已拆分"。</li>
+<li>⏳ <strong>Step 2</strong>：创建 <code>src/vfx/VfxEffectBase3D.gd</code> 基类。</li>
+<li>⏳ <strong>Step 3</strong>：依次创建 7 个子类脚本 + 7 个 Prefab 文件。</li>
+<li>⏳ <strong>Step 4</strong>：新建 <code>src/combat3d/VfxPool3D.gd</code> 替换 <code>CombatEffectPool3D.gd</code> 的 API。</li>
+<li>⏳ <strong>Step 5</strong>：迁移 5 个调用点（PlayerMeleeCombat3D / Enemy3D / WeaponModel3D / Projectile3D / CombatEffectPool3D 自身）从字符串枚举改 AssetID。</li>
+<li>⏳ <strong>Step 6</strong>：删除 <code>src/combat3d/CombatEffect3D.gd</code>，<code>VFX-COMBAT-KIT-3D</code> Prefab 转为"已弃用占位"。</li>
+</ol>
+<hr>
+<h2 id="7-验收与测试">7. 验收与测试</h2>
+<h3 id="71-每个特效-prefab-必须通过的-4-项验收">7.1 每个特效 Prefab 必须通过的 4 项验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>验证命令</th>
+<th>通过条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Prefab 可独立加载</td>
+<td><code>verify_vfx_prefab_loadable.tscn</code></td>
+<td><code>preload()</code> 不报错，根节点 class_name 正确</td>
+</tr>
+<tr class="even">
+<td>Prefab 可独立实例化</td>
+<td><code>verify_vfx_prefab_instantiate.tscn</code></td>
+<td><code>instantiate()</code> 后 <code>_ready()</code> 不报错</td>
+</tr>
+<tr class="odd">
+<td>池化回收正确</td>
+<td><code>verify_vfx_pool_lifecycle.tscn</code></td>
+<td><code>acquire</code> → 到期信号回收 → 同实例复用 → 场景清理无池引用</td>
+</tr>
+<tr class="even">
+<td>视觉与设计文档一致</td>
+<td><code>verify_vfx_visual_match.tscn</code></td>
+<td>Forward+ 截图与 §2/§3 文档描述一致</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-现有-verify-流程兼容性">7.2 现有 verify 流程兼容性</h3>
+<ul>
+<li><code>verify_3d_melee_combat_flow.tscn</code> ✅ 继续保留，验证完整 7 段近战反馈链路</li>
+<li><code>verify_3d_melee_feedback_flow.tscn</code> ✅ 继续保留</li>
+<li><code>verify_3d_melee_combat_visual.tscn</code> ✅ 继续保留</li>
+</ul>
+<hr>
+<h2 id="8-反模式明确禁止">8. 反模式（明确禁止）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>反模式</th>
+<th>为什么禁止</th>
+<th>替代方案</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>一个总脚本 + <code>match effect_kind</code> 分支多个特效</td>
+<td>违反"Prefab 是唯一出口"原则</td>
+<td>拆为多个 Prefab</td>
+</tr>
+<tr class="even">
+<td>把特效逻辑写在战斗脚本里（如 <code>WeaponModel3D.gd</code> 内联）</td>
+<td>特效无法独立调参与替换</td>
+<td>抽到独立 .gd 文件 + Prefab 包装</td>
+</tr>
+<tr class="odd">
+<td>不登记 AssetID 直接用路径 <code>preload("res://.../some.tscn")</code></td>
+<td>账本失同步</td>
+<td>先登记 AssetID，再从账本查路径</td>
+</tr>
+<tr class="even">
+<td>调用方手动 <code>queue_free()</code> 池化特效</td>
+<td>破坏池化复用</td>
+<td>用 <code>pool.retire(asset_id, effect)</code>；宿主持有附件/Control例外按各自Owner释放</td>
+</tr>
+<tr class="odd">
+<td>特效 Prefab 内嵌碰撞</td>
+<td>视觉特效不应参与物理</td>
+<td>碰撞留在玩法层（Enemy3D / Projectile3D）</td>
+</tr>
+<tr class="even">
+<td>用 <code>match kind</code> 的字符串拼写来路由特效</td>
+<td>拼写错误无编译保护</td>
+<td>用 <code>VfxPool3D.VFX_MUZZLE_FLASH</code> 常量</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="9-与其他规范的关系">9. 与其他规范的关系</h2>
+<ul>
+<li><strong>命名约定</strong>：本规范是 <code>10_资产与内容规范.md</code> 第 27-36 行命名表的<strong>特效专项细化</strong>。AssetID、Prefab 文件名、根节点 class_name 三者必须严格对应。</li>
+<li><strong>碰撞规则</strong>：本规范禁止特效 Prefab 嵌碰撞。详细碰撞归属见 <code>13_技术施工_性能优化与热管理.md</code>。</li>
+<li><strong>音频绑定</strong>：音效绑定走 <code>AUD-SFX-XXX</code> 路径，不在特效 Prefab 内嵌 AudioStreamPlayer。详见 <code>14.8_音乐系统与配乐资产.md</code>。</li>
+<li><strong>验收流程</strong>：特效验收流程是 <code>11_测试与发布.md</code> 中"专项 verify 流程"的一个特例。</li>
+<li><strong>执行流程（skill 化）</strong>：本规范的落地步骤、卡通风配方、跟随/池化契约、验收骨架与账本回写清单已固化为 skill <strong><code>vfx-combat-effect-authoring</code></strong>（2026-09-21 起接管 <code>assets/registry/ledger_index.json</code> 中 <code>vfx</code> 域的 <code>primary_skill</code>，旧值 <code>godot-model-asset-import-standard</code> 降为 <code>supporting_skills</code>）。本规范是"标准"，该 skill 是"怎么做"。</li>
+</ul>
+<hr>
+<h2 id="力量命运滚石与碎裂fate-rules-r3">力量命运：滚石与碎裂（FATE-RULES r3）</h2>
+<ul>
+<li><code>FX01-22 / VFX-FATE-ROCK-3D</code>：独立 <code>vfx_fate_rock_root_top3d.tscn</code>，根脚本 <code>VfxFateRock3D</code>；低面石头，基准直径0.36m，<code>roughness=0.94 / metallic=0</code>。<code>Projectile3D</code> 独占生命周期，<code>visual_id=fate_rock</code> 路由，不进 <code>VfxPool3D</code>。滚动角由真实行进速度驱动；石头几何单独旋转，BulletWeaponSocket 及携枪不跟石头翻滚。实例复用时复位旋转与尺寸。</li>
+<li><code>FX01-23 / VFX-FATE-ROCK-SHATTER-3D</code>：独立 <code>vfx_fate_rock_shatter_root_top3d.tscn</code>，根脚本 <code>VfxFateRockShatter3D</code>；8枚棕色碎石径向散开，0.55s收缩消失。通过 <code>VfxPool3D.FX01_FATE_ROCK_SHATTER</code> 借还，激活时复位全部碎块变换。<code>effect_size</code> 等比缩放，不附带额外灯光或伤害。</li>
+<li>两个Prefab均为纯视觉，无碰撞节点；石头重力、地面接触、命中、范围3m/6m·s⁻¹击退均由 <code>Projectile3D</code> 执行。正位穿过敌人，不触发碎裂；逆位击中怪物或墙等障碍只触发一次；正常落地进入滚动，不当作障碍引爆。特殊滚石继续使用球形，半径为 <code>0.18m × 弹体视觉总尺寸倍率</code>，不适用普通飞行弹的固定厚度；第二张正位同时放大石头表现和碰撞，不更改 Prefab；玩法见<a href="14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html#%E5%8A%9B%E9%87%8F%E6%BB%9A%E7%9F%B3%E5%BC%B92026-11-24">力量·滚石弹</a>。</li>
+<li>账本落在特效域《资产主表》及《3D-特效》。专项 <code>verify_star_physical_mounts</code> 覆盖路由、非零楼层、回收复借、无灯/无碰撞与击退边界；渲染证据及本轮结果只记录在<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-16_star_physical_mounts.md">开发记录</span>。</li>
+</ul>
+<h2 id="10-版本历史">10. 版本历史</h2>
+<table>
+<thead>
+<tr class="header">
+<th>日期</th>
+<th>版本</th>
+<th>变更</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2026-12-21</td>
+<td>FX01-21 v006</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-21_zombie_entry.md">补入弹闪与绿血</span>。</td>
+</tr>
+<tr class="even">
+<td>2026-12-21</td>
+<td>FX01-21 v005</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-21_zombie_spray.md">僵尸背侧绿血</span>，不恢复 FX01-20。</td>
+</tr>
+<tr class="odd">
+<td>2026-12-21</td>
+<td>FX01-01/21 v004、FX01-58 v002</td>
+<td>手枪反馈按原演示 0.25 倍速实装；每发一枚细长烟粒，由弹道实际端点拉伸并原地消散。</td>
+</tr>
+<tr class="even">
+<td>2026-12-21</td>
+<td>手枪连射</td>
+<td>FX01-01/21 同步短促爆闪，FX01-58 批量世界空间留烟。</td>
+</tr>
+<tr class="odd">
+<td>2026-09-11</td>
+<td>v001（草案）</td>
+<td>起草：拆分原则、命名规范、Prefab 结构标准、注册流程、迁移计划</td>
+</tr>
+<tr class="even">
+<td>2026-10-08</td>
+<td>v002.9</td>
+<td>新增 §3.5 收音机持有的持续音符附件：独立 PackedScene、Godot 预制纹理与五槽位 QuadMesh、无碰撞、真实音频驱动、A/B连续、off/离层/退出即时清空；不进入双战斗池，E08迁移状态不变。</td>
+</tr>
+<tr class="odd">
+<td>2026-09-21</td>
+<td>v002</td>
+<td>三类战斗表现按本规范重做：枪口火花、命中爆点升 Prefab v002（改走 <code>VfxPool3D</code> AssetID 路由、灯光真源归位、卡通渲染统一为 UNSHADED+ALPHA+<code>depth_draw_always</code>）；新增<strong>飞行子弹纯视觉</strong> Prefab <code>VFX-BULLET-VISUAL-3D</code> v001（刻意不进 <code>VfxPool3D</code> 注册表，生命周期归弹体池）；新增共享几何工具 <code>src/vfx/ToonVfxGeometry.gd</code>；新增专项验收 <code>verify_combat_vfx_toon_v002</code>（含反向对照与防假绿哨兵）；§1.3/§2.1/§4.2/§5.1/§6.1 的 Prefab 路径按去版本化口径改为 <code>*_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td>2026-09-21</td>
+<td>v002.1</td>
+<td>修补（业主实机缺陷）：新增 <code>context.follow</code> / <code>follow_local_offset</code> <strong>挂点跟随</strong>契约（§3.1 基类实现 + §3.3 通用键与三条硬规则），修复枪口花火「角色移动时残留在开火瞬间的世界坐标」；跟随目标定为 <code>muzzle</code> 挂点而非武器根（<code>_visual_root</code> 被后坐力/换弹逐帧位移）；调用方枪口尺寸基准定档 <strong>0.8</strong>（视觉体积 80%）；专项验收补端到端接线探针（真装配 + 真开火）与两轮反向对照</td>
+</tr>
+<tr class="odd">
+<td>2026-09-22</td>
+<td>v002.2</td>
+<td>新增 <code>VFX-SHELL-CASING-3D</code> / <code>VfxShellCasing3D</code>：独立弹壳 Prefab 与 AssetID 注册；<code>WeaponModel3D._fire_now()</code> 每次成功开火生成 1 枚，按枪械右侧初速度 <code>v = 2.1·right + 1.55·up + 0.22·forward</code> 抛出，受 <code>g = 9.8m/s²</code> 下落，地板命中最多 2 次小弹跳后静止，3.2s 回收；Prefab 无碰撞体，补专项验收与反向对照</td>
+</tr>
+<tr class="even">
+<td>2026-09-22</td>
+<td>v002.3</td>
+<td>弹壳 <code>VFX-SHELL-CASING-3D</code> 材质定档（业主指定）：<strong>金属度 metallic=0.8、反光度（roughness 通道）=0.6</strong>，壳体/底缘/底火三件统一，原先三件各自分散的数值收敛为单一常量组 <code>VfxShellCasing3D.SHELL_METALLIC</code> / <code>SHELL_ROUGHNESS</code>，各件仅保留基色差异；<code>get_presentation_snapshot()</code> 增补 PBR 真值（读已挂载材质）；专项验收新增 PBR 断言（期望值硬编码在验收侧，防自印证）并附反向对照</td>
+</tr>
+<tr class="odd">
+<td>2026-09-22</td>
+<td>v002.4</td>
+<td>弹壳 <code>VFX-SHELL-CASING-3D</code> 改为<strong>纯程序化模拟碰撞</strong>（业主指定：不要真实物理碰撞）：<strong>移除地板物理射线</strong>（原「layer 1 射线优先 + <code>context.floor_y</code> 兜底」口径作废，v002.2 该句不再适用），落地判定改为<strong>解析式越线</strong>——弹壳中心 y 越过「<code>floor_y</code> + 贴地半径」即视为碰撞，地面高度<strong>唯一真源</strong>为 <code>context.floor_y</code>；运动改为三阶段 FSM <code>FLYING → ROLLING → SETTLED</code>（抛物弹跳 → 贴地指数衰减滚动 → smoothstep 过渡躺平），手感常量收敛为 <code>BOUNCE_RESTITUTION/GROUND_FRICTION/SPIN_LOSS/IMPACT_TUMBLE_SPEED/REST_SPEED/ROLL_STOP_SPEED/ROLL_DAMPING/SQUASH_DEPTH/SQUASH_DURATION/SETTLE_TWEEN</code> 一组；<strong>尺寸缩到原基准 80%</strong>（<code>WeaponModel3D.SHELL_CASING_SIZE := 0.8</code>）；贴地半径由「壳体 0.045」修正为<strong>三件最大径向半展 0.058</strong>（底缘 outer_radius）并支持 <code>_measure_radial_half_extent()</code> 运行时实测；缩放改为落<strong>三件子节点</strong>并同步缩放其偏移（根节点保持纯旋转，规避非正交 basis 报错）。专项验收新增：<strong>源码级物理 API 静态门禁</strong>（<code>SHELL_FORBIDDEN_PHYSICS_SYMBOLS</code>，行为层无法区分射线命中与解析越线）、逐帧最低点防穿地、触地次数、装配随尺寸缩放、根节点恒单位缩放断言</td>
+</tr>
+<tr class="even">
+<td>2026-09-22</td>
+<td>v002.5</td>
+<td>修复弹壳实机缺陷「<strong>弹壳特效没了</strong>」（P0）并订正 <code>floor_y</code> 契约：原调用方把 <code>floor_y</code> 硬编码为 <code>0.0</code>，而塔楼楼层<strong>向下</strong>建造（<code>stage.position.y = -FLOOR_HEIGHT_M(12.0) × floor_index</code>，98F ≈ <strong>−1176 m</strong>）⇒ 弹壳出生点即「低于地面」、<strong>第一帧判定触地</strong>并被夹到 <code>floor_y + 半径 ≈ 0.046</code> ⇒ 瞬移到世界原点附近、掉出玩家视野。约定：<strong><code>context.floor_y</code> 必须由调用方按真实世界给出，禁止以 0 想当然</strong>；本项目口径 = 取<strong>射击者站立面的世界 y</strong>（玩家胶囊底面恰在 <code>y=0</code>，原点即脚底行走面），调用方实现见 <code>WeaponModel3D._resolve_shell_floor_y(shooter)</code>（射击者失效时回落枪身 y，不以 0 兜底）；<code>_spawn_shell_casing(world)</code> 因此改为 <code>_spawn_shell_casing(shooter: Node3D)</code>。专项验收补两条正面钉子：弹壳必须<strong>出生在枪械抛壳挂点</strong>上、<strong>非零楼层端到端</strong>（枪与射击者同搬 98F 开火后仍留该层、精确贴该层地面、绝不出现于世界原点附近）；真渲染探针新增<strong>深层楼机位</strong></td>
+</tr>
+<tr class="odd">
+<td>2026-09-22</td>
+<td>v002.6</td>
+<td>弹壳抛壳<strong>逐发随机化</strong>（业主指定：「方向、高度、初始旋转位置、落地后的范围、旋转等数值都需要做一个随机。不然太整齐了」）。<strong>职责归属</strong>：随机数只许出现在<strong>调用方</strong> <code>WeaponModel3D._spawn_shell_casing</code>；<code>VfxShellCasing3D</code> 保持<strong>确定性</strong>（对同一 <code>context</code> 逐位可复现，脚本内不出现 <code>randf()</code>）—— 它被逐帧断言驱动，埋入随机会让验收与视觉探针全部漂红。<strong>施加口径</strong>（按<strong>枪械局部基</strong> <code>right/up/forward</code>，与枪朝向无关；基准沿用 v002.2 的固定值，只把「点」摊成「一团」）：右向速度 <code>2.1 × r(1−0.35, 1+0.35)</code>、抬升速度 <code>1.55 × r(1−0.45, 1+0.45)</code>、前送 <code>0.30 × r(−1, 1)</code>（绝对值抖动，可为负 ⇒ 也会落到枪身后方）、自旋轴 <code>(right + up × r(0.1,0.9) + forward × r(−0.4,0.4)).normalized()</code>、自旋速度 <code>20 × r(1−0.5, 1+0.5)</code>、初始姿态绕<strong>随机单位轴</strong>转 <code>r(−1,1) × 45°</code>。<strong>推算散布</strong>：水平初速 <code>∈[1.37, 2.84] m/s</code> ⇒ 落点离枪 <code>0.9 ~ 2.5 m</code>、散布带 ≈ <code>1.6 m</code>。<strong>硬约束</strong>：右向抖动上限 <code>0.523</code>（验收断言每发右向速度 <code>&gt; 1.0</code>，即 <code>2.1×(1−s) &gt; 1.0</code>），取 <code>0.35</code>；<strong>出生点仍精确取抛壳挂点</strong>（容差 <code>0.001 m</code>），扰动只作用于抛出之后的运动量。<strong>契约扩展</strong>：新增可选 <code>context.initial_basis</code>（缺省恒等，写入前 <code>orthonormalized()</code>）承接随机初始倾斜；<code>get_presentation_snapshot()</code> 补 <code>spin_axis</code> / <code>spin_speed</code> / <code>spawn_basis</code> 真值。<strong>验收</strong>：<code>verify_combat_vfx_toon_v002</code> 新增连打 24 发的统计用例（各分量极差 + 初始倾角峰值 + 常量钉死 + 显式 context 逐位确定的<strong>反向对照</strong>），<code>samples=14 → 15</code>；真渲染探针新增第 4 机位 <code>shell_casing_spread.png</code>（连发 8 发走真实调用方路径、复刻后坐摆头，判据 = 落点离最远两点连线的最大垂直偏差 <code>&gt; 0.10 m</code>；前后 A/B 图 <code>shell_casing_spread_ab.png</code>，未随机化时实测仅 <code>0.0114 m</code>）</td>
+</tr>
+<tr class="even">
+<td>2026-09-22</td>
+<td>v002.7</td>
+<td>弹壳<strong>停留时长 +1.5 秒</strong>（业主指定：「弹壳的停留时长加 1.5 秒」）。<strong>口径</strong>：弹壳可见时长即 <code>VfxShellCasing3D.DEFAULT_LIFETIME</code>；飞行 / 弹跳 / 滚动三段时长由物理常量与初速度决定、<strong>不随寿命变化</strong> ⇒ 寿命增加部分<strong>全部落在落地静止后的停留</strong>上，故诉求等价于 <code>DEFAULT_LIFETIME: 3.2 → 4.7</code>。实测（验收按 <code>1/60 s</code> 步进求静止时刻）<code>t_settle = 1.15 s</code>、停留 <code>4.70 − 1.15 = 3.55 s</code>（v002.2 起为 <code>2.05 s</code>）。<strong>验收</strong>：<code>verify_combat_vfx_toon_v002</code> 新增 <code>_check_shell_settled_hold()</code>（<code>samples=15 → 16</code>），三条互补断言（寿命定档值 / 增量 = 上一版 + 1.5 / 实测静止后停留 ≥ 1.5 s），期望值硬编码为外部真源且<strong>刻意不写成派生式</strong>（防自我印证）。<strong>反向对照 RC8</strong>：寿命退回 3.2 ⇒ 精准 3 红后还原复绿；其中「停留 ≥ 1.5 s」在退回时仍成立（<code>2.05 s</code>），它是<strong>下限守卫</strong>，「+1.5」由常量与增量两条钉住。<strong>成本核算</strong>：<code>VfxPool3D</code> 对 active 无上限（<code>max_per_kind</code> 只管 inactive 桶）⇒ 射速 <code>1.0 ~ 12.0 发/s</code> × <code>4.7 s</code> 最坏同屏约 <code>56</code> 枚（上一版约 <code>38</code> 枚），每枚 3 件 / 288 三角面 ⇒ 约 <code>16k</code> 三角面、约 <code>170</code> 次绘制，未做池化改动。AssetID / Prefab / 版本 <code>v001</code> / PBR / 尺寸 / 随机化口径 / <code>floor_y</code> 契约均未动，账本无需改动</td>
+</tr>
+<tr class="odd">
+<td>2026-09-22</td>
+<td>v002.8</td>
+<td>弹壳<strong>停留时长再缩短 1 秒</strong>（业主指定：「弹壳的停留时长（再）缩短 1 秒」）—— 在 v002.7「+1.5 秒」基础上回调。<strong>口径</strong>同 v002.7：可见时长即 <code>DEFAULT_LIFETIME</code>，三段飞行不随寿命变化 ⇒ 诉求等价于 <code>4.7 → 3.7</code>（累计 <code>3.2 →（+1.5）4.7 →（−1.0）3.7</code>）。实测 <code>t_settle = 1.15 s</code>、停留 <code>2.55 s</code>（v002.7 为 <code>3.55 s</code>）。<strong>验收结构修正</strong>：v002.7 把行为断言「停留 ≥ 1.5 s」写在「增量」常量上（数值巧合、语义错位），本轮拆为独立常量 <code>EXPECTED_SHELL_HOLD_FLOOR := 1.5</code>，并在注释里写明四条断言各自守什么：① 定档值 ② 本轮缩短量 <code>4.7 − lifetime == 1.0</code>（换方向时减号语义要同步翻）③ 下限守卫 ④ 静止时刻哨兵。<strong>反向对照两组</strong>：RC9 寿命退回 4.7 ⇒ 精准 3 红（其余全绿）；<strong>RC9b</strong> 把 <code>ROLL_DAMPING: 3.4 → 0.2</code> 让飞行段吃满寿命 ⇒ ③ 精确命中 <code>停留只有 1.23s（观感下限 1.5s）</code> —— 只跑 RC9 时 ③ 仍绿，<strong>必须靠 RC9b 才能证明这条守卫是活的</strong>。<strong>成本</strong>：<code>12.0 发/s × 3.7 s ≈ 44</code> 枚同屏（v002.7 约 56 枚），约 <code>13k</code> 三角面 / 约 <code>130</code> 次绘制。AssetID / Prefab / 版本 <code>v001</code> / PBR / 尺寸 / 随机化口径 / <code>floor_y</code> 契约均未动，账本无需改动</td>
+</tr>
+<tr class="even">
+<td>2026-10-13</td>
+<td>v003</td>
+<td>新增<strong>8 弹种专属弹体纯视觉</strong>（特效账本《资产主表》r27–r34、《3D-特效》FX01-08..FX01-15）：AssetID <code>VFX-BULLET-&lt;TYPE&gt;-3D</code>（STANDARD / STICKY / BOUNCE / PIERCING / EXPLOSIVE / HOMING / BLACKHOLE / BALLOON），Prefab 平铺 <code>assets/art/vfx/combat_3d/vfx_bullet_&lt;type&gt;_root_top3d.tscn</code>（运行路径去版本号），各配 <code>src/vfx/VfxBullet&lt;Pascal&gt;3D.gd</code>，共享基类 <code>src/vfx/VfxBulletBody3D.gd</code>（<code>extends VfxEffectBase3D</code>，<code>_bullet_profile()</code> 为唯一覆盖点，沿用 r26 的弹芯／外壳／尾迹／灯四件套结构）。<strong>归属</strong>：弹体视觉由 <code>Projectile3D</code> 作为子节点持有、随 <code>ProjectilePool3D</code> 回收，<strong>刻意不进 <code>VfxPool3D</code></strong>（与 r26 <code>VFX-BULLET-VISUAL-3D</code> 同口径，避免弹体池与特效池双重所有权）；路由走 <code>visual_id</code>（04 §6.2 契约，未登记／缺省回落通用弹体）。<strong>灯光真源</strong>：每 Prefab 一盏名为 <code>ProjectileLight</code> 的灯，不投影、范围 1~3m，激活点亮、回收归零、复借复亮。<strong>纯视觉</strong>：无碰撞体（§8 反模式）。专项 <code>verify_bullet_vfx_profiles</code>（8 profile 特征 + visual_id 路由 + <code>effect_size</code> 线性 + 真装配真开火端到端 + 防假绿哨兵，<code>samples=48</code>）通过并登记 <code>core_scenes</code>；账本 r27–r34 已回填 <code>O</code>／<code>T</code>／<code>N</code> 并推进 <code>K=已完成</code>，基线仅 <code>3D-特效</code> 摘要漂移（资产条数不变），域变更日志 <code>v0.1.15</code>。</td>
+</tr>
+<tr class="odd">
+<td>2026-10-14</td>
+<td>v003.1</td>
+<td>新增<strong>怪物启动吼叫头顶图标</strong>（特效账本《3D-特效》FX01-16 <code>VFX-MONSTER-ROAR-ICON-3D</code>）：Prefab <code>assets/art/vfx/combat_3d/vfx_monster_roar_icon_root_top3d.tscn</code> + 脚本 <code>src/vfx/VfxMonsterRoarIcon3D.gd</code>，贴图 <code>assets/art/vfx/textures/vfx_monster_roar_icon_atlas_v001.png</code>（256²、RGBA 透明底，<code>gpt-image-2</code> 绘制；原图留 <code>art_source/vfx/combat_3d/vfx_monster_roar_icon/source/v001/</code>）。<strong>用途</strong>：怪物从 <code>idle / patrol</code> 进攻击前的 0.30–0.60s 启动过程里，转向玩家后头顶弹出的一次性吼叫提示（设计见 <a href="06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html#611-%E5%90%AF%E5%8A%A8%E8%BF%87%E7%A8%8B2026-10-14-%E7%94%A8%E6%88%B7%E8%AE%BE%E8%AE%A1">06A</a>、施工见 <a href="06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">06 §3.2</a>）。<strong>尺寸不是常量</strong>：世界边长 = 该怪头顶血条宽 × 0.42，钳制 <code>[0.45, 1.20]m</code>（小怪 0.483m → Boss 1.113m），体型输入直接复用 <code>Enemy3D.HEALTH_BAR_SIZE_BY_KIND</code>，不新建第二份体型表；公式真源 <code>src/enemy3d/MonsterStartupProfile.gd</code>。<strong>归属</strong>：每怪一个常驻 Sprite3D 由怪物自己持有、随怪物创建销毁，<strong>刻意不进 <code>VfxPool3D</code></strong>（与头顶血条同量级，池化只抬峰值）；摆放与朝向复用血条同族口径（<code>BILLBOARD_ENABLED</code> + 关闭深度测试）。<strong>提前退场</strong>：死亡／硬直／房间停用／目标失效必须调 <code>dismiss()</code>，否则会出现「已死还在吼」的假信息。<strong>纯视觉</strong>：无碰撞体（§8 反模式）。专项 <code>verify_monster_startup_roar</code>（文档数字↔︎代码常量逐条比对、窗口两端可达、段时长可加和、转角归一化含负向自测、尺寸表逐项、偏移不遮血条、billboard/无深度测试契约、贴图真实带 alpha、弹出曲线、体型缩放不被弹出动画覆盖的回归、无碰撞体、<code>dismiss</code> 幂等，<code>samples=142</code>）通过并登记 <code>core_scenes</code>；视觉证据 <code>outputs/monster_roar_icon_size_contact_sheet.png</code>；域变更日志 <code>v0.1.16</code>。</td>
+</tr>
+<tr class="even">
+<td>2026-10-14</td>
+<td>v003.3</td>
+<td>FX01-16 <code>VFX-MONSTER-ROAR-ICON-3D</code> <strong>改版 v002</strong>（业主指定「改成一个感叹号，然后需要有个弹出停顿一下的动画」）：① 图形由「怪兽大嘴」换成<strong>红色感叹号</strong> —— 整支（长条 + 圆点）<strong>统一纯红 <code>#FD0104</code></strong>、保留粗黑描边、去掉青色高光（不是白长条 + 红圆点，也不是粉红/洋红）；② <strong>新增「弹出后停顿一下」的节奏</strong>，四段：① 弹出 <code>0.70→1.15</code>（t=0.10 过冲）② 回稳 <code>→1.00</code>（t=0.18）③ <strong>停顿：<code>0.18→hold</code> 全程严格静止</strong> ④ 淡出（尺寸不变、只降 alpha）；停顿段 <code>scale</code> 实测逐位相同（0.7031/0.7031/0.7031），并由验收的正面判据钉住 —— 在停顿段里加缓动或脉动会立刻红（负向对照实测红 18 条）；③ 图标与血条的间隙由<strong>固定 0.12m</strong> 改为<strong>按图标边长 0.30 的比例</strong>（<code>MonsterStartupProfile.ICON_BAR_GAP_RATIO</code>）：感叹号的圆点落在方框底部，固定米数会直接贴住血条（体型对照图实测 elite/Boss 档间隙 −1px，即重叠），改比例后六档间隙 <code>+4 → +10px</code> 等比、真引擎实拍 <code>+12px</code>。贴图重制（<code>gpt-image-2</code> 三版迭代，v003 入选；原图留 <code>art_source/vfx/combat_3d/vfx_monster_roar_icon/source/v002/</code>，SHA-256 <code>8eaf880e…</code>）。<strong>影响面</strong>：AssetID / Prefab 路径 / <strong>Prefab SHA 均不变</strong>（<code>.tscn</code> 未改），仅资产版本升 <code>v002</code> 与备注更新；资产主表 r35、<code>3D-特效</code> FX01-16 行、基线本行指纹同步；域变更日志 <code>v0.1.18</code>。专项 <code>verify_monster_startup_roar</code>（<code>samples=229</code>，新增「停顿段必须真静止」正面判据与 v002 文档契约）通过。视觉证据：<code>outputs/monster_startup_capture_pop_rhythm.png</code>（弹停节奏取样条）、<code>outputs/monster_roar_icon_size_contact_sheet.png</code>（六档体型）。⚠️ 未重建无损基线整表摘要 —— 同一本《3D-特效》里有另一会话未提交的 FX01-17/18，整表重算等于替其背书。</td>
+</tr>
+<tr class="odd">
+<td>2026-10-14</td>
+<td>v003.2</td>
+<td>新增<strong>胖子僵尸死亡自爆</strong>一整套（特效账本《3D-特效》FX01-17 <code>VFX-DEATH-BLAST-3D</code> + FX01-18 <code>VFX-BLAST-ZONE-3D</code>）。业主口径：「胖子僵尸被打死后自爆没有特效，需要增加一个，并且在地上留一个持续伤害的范围效果，持续3秒」。<strong>爆炸（FX01-17）</strong>：Prefab <code>assets/art/vfx/combat_3d/vfx_death_blast_root_top3d.tscn</code> + 脚本 <code>src/vfx/VfxDeathBlast3D.gd</code>，SphereMesh 亮芯 + 2 层错峰冲击环（环面躺在 XZ，读作地面冲击波）+ 9 道放射星芒 + 8 块飞散碎屑 + 一盏 <code>BlastLight</code>（无阴影），lifetime 0.62s，<strong>全向对称、刻意不消费 <code>context.forward</code>/<code>normal</code></strong>；尺寸由调用方按规格半径 ×0.6 传入（5.0m ⇒ size 3.0 ⇒ 内环外缘≈4.75m、外环≈5.29m，即视觉顶到伤害半径）；走 <code>VfxPool3D</code>（<code>FX01_DEATH_BLAST</code>），调用方 <code>Enemy3D._detonate_death_explosion</code>。<strong>地面残留伤害场（FX01-18）</strong>：Prefab <code>assets/art/vfx/combat_3d/vfx_blast_zone_root_top3d.tscn</code> + 脚本 <code>src/vfx/VfxBlastZone3D.gd</code>，场底面 + 外缘定环 + 3 层错峰脉冲环 + 6 枚上升余烬 + 一盏 <code>ZoneLight</code>；<code>lifetime = context.zone_seconds</code>（默认 3.0s）；<strong>地面朝向契约</strong>：整件平铺 XZ、调用方在地面高度 <code>activate</code> 且不旋转（验收有平铺断言 + 倾斜 90° 的反向对照）；<strong>纯视觉</strong>、无碰撞体、不结算伤害，由玩法节点 <code>src/enemy3d/DeathBlastZone3D.gd</code> 持有为子实例、<strong>刻意不进 <code>VfxPool3D</code></strong>（§2.2 例外③）。<strong>玩法侧</strong>：伤害敌我通吃（敌对怪走空间注册表含同房过滤、玩家走 <code>player_3d</code> 组），首跳排在 <code>tick_interval</code>（死亡当帧已结算过一次 180 爆炸，不同帧双倍命中），<strong>跳次夹在持续时长内</strong> —— 否则一次卡帧会把场外时间也拿去结算（反向对照实测：去掉上界后跳数 6 → 8）；规格落在远征01 <code>monster_rules.death_explosion.fat_zombie03.zone</code>。专项 <code>verify_death_blast_vfx</code>（两 Prefab 资产契约／灯真源与包络／无碰撞体／尺寸线性／地面平铺含倾斜对照／游戏侧选区与到点收场／<code>Enemy3D</code> 端到端接线含 <code>zone.enabled=false</code> 对照／防假绿哨兵，<code>samples=12</code>）通过并登记 <code>core_scenes</code>；域变更日志 <code>v0.1.17</code>。</td>
+</tr>
+<tr class="even">
+<td>2026-10-14</td>
+<td>v003.4</td>
+<td>新增 <strong>§3.7 枪族弹体几何档位</strong>（业主：「每把枪的子弹大小要做出区分」）：弹体视觉尺寸改为「弹种 profile × 枪身族档位」两层决定，档位真源 <code>WeaponModel3D.BULLET_GEOMETRY_BY_GUN_TAG</code>（键 = 枪身 tags 的族标识，<strong>不是 <code>gun_id</code></strong>）。三条档位：散射喷壶 <code>shotgun</code> <strong>由小变大</strong>（出生 42%、0.30s 线性长满）、反胃榴弹筒 <code>launcher</code> 各向同性 <strong>×1.55</strong>、弹弓狙击 <code>sniper</code> 横向 ×0.95 + 沿飞行轴 <strong>×2.0</strong>（净长 1.90 倍，细长）；其余枪持平中性档。<code>VfxBulletBody3D</code> 新增 <code>axial_scale</code> / <code>grow_from</code> / <code>grow_duration</code> 三项 context 入参与<strong>确定性</strong>生长包络（只读累计飞行时间，无随机）；轴向拉伸只落各件自己的局部长轴与尾迹段距、<strong>不写父级 scale</strong>（父级非均匀缩放 × 子级旋转 = 剪切变形，与 §5.5.1 坑 3 同源）；<code>Projectile3D</code> 新增 <code>_gun_bullet_geometry</code>（<code>configure</code> 读取、<code>activate</code> 下发、子投射物继承），<code>configure</code> / <code>deactivate</code> 双处复位。<strong>纯视觉</strong>：不改碰撞半径、伤害与射程，弹体仍不进 <code>VfxPool3D</code>。专项 <code>verify_bullet_vfx_profiles</code> 扩至 <code>samples=59</code>；反向对照三组（<code>grow_from→1.0</code> / 狙击 <code>axial→1.0</code> / 榴弹 <code>scale→1.0</code>）均精准变红后还原复绿。<strong>影响面</strong>：AssetID / Prefab 路径 / <strong>Prefab SHA</strong> / 版本号全部不变（未改 <code>.tscn</code>），仅运行时尺寸契约变化（缺省 context 一切中性 ⇒ 未上档的枪外观逐帧不变）；域变更日志 <code>v0.1.19</code>。⚠️ 本事务不改账本 SHA 列 —— 门禁现有 <strong>14 条既存 <code>sha_mismatch</code></strong>（r17–r21 与 r26–r34），改动前后同为 14 条，来源为 2026-10-14 00:55 的批量重存，未由本事务接受。</td>
+</tr>
+<tr class="odd">
+<td>2026-10-14</td>
+<td>v003.5</td>
+<td>新增<strong>小僵尸 / 警察僵尸死亡「绿色方块爆开」</strong>（特效账本《资产主表》r38、《3D-特效》FX01-19 <code>VFX-ZOMBIE-GOO-DEATH-3D</code>）。业主口径：「绿色方块爆开的粒子，掉落地面，然后地面上有方形像液体一样的扁平模型，停留 0.5 秒后慢慢下沉消失；由三部分组成 —— 爆炸的粒子 / 飞溅出去的粒子 / 地上的液体；节奏自己把控好，要有打击力度感、节奏感；粒子不要太小、需要有大小的变化动画」，并「配置在小僵尸和警察僵尸死亡后，状态机上去掉倒地动画」。<strong>Prefab</strong> <code>assets/art/vfx/combat_3d/vfx_zombie_goo_death_root_top3d.tscn</code> + 脚本 <code>src/vfx/VfxZombieGooDeath3D.gd</code>，lifetime <strong>1.35s</strong>，三部分：A <code>Burst0..11</code> 爆炸粒子（12 枚绿色方块，尺度 0.25→1.15→0.35 ⇒ <strong>4.6 倍</strong>变化，0.24s 收干净，「打击力度感」主要来源）；B <code>Splat0..13</code> 飞溅粒子（14 枚，g=<strong>30</strong> 抛物线、<strong>解析式</strong>求落点，落地 squash 后缩没，飞行时长 0.23–0.29s ⇒ 节奏紧凑）；C <code>Puddle0..3</code> 地上液体（4 块薄方板，落在<strong>飞溅粒子的真实落点</strong>上，出现 → <strong>严格停留 0.50s</strong> → 下沉 <strong>0.30m</strong> 并淡出，四块错峰 0.025s）。<strong>颜色</strong>恒为僵尸绿 <code>GOO_GREEN</code>，调用方本色只作 <strong>25%</strong> 偏移 ⇒ 小僵尸的暗红 / 警察的青都冲不掉绿色读法；<strong>全向对称</strong>，刻意不消费 <code>context.forward</code> / <code>normal</code>；<code>GooLight</code> 无阴影、范围 4.2 × size、能量峰值 6.0 且 <strong>0.34s 归零</strong>（<strong>必须早于地面液体的公共停留窗口 <code>[0.445, 0.870]</code></strong>，否则停留段地面亮度一直在变，真渲染上会把「液体完全静止的 0.5 秒」糊掉 —— 实拍 0.50s 与 0.85s 两帧不设这条时限时像素差最大 83、13 万像素受影响，提前归零后只余渲染噪声（约 1100 像素，与「同一时刻重绘两次」的噪声下限同量级））。<strong>地面高度契约</strong>：<code>context.floor_y</code> 是唯一真源，未传时按调用方「胸口 = 脚底 + <code>EFFECT_SPAWN_LIFT</code>(0.65)」口径<strong>反推</strong>，<strong>绝不以 0 兜底</strong>（同 §5.5.2 塔楼向下建造的教训；本件在 <strong>−1176 m</strong> 深层楼机位专测，并附「缺省口径一致」与「floor_y 位移 0.30m ⇒ 液体精确跟随」两组对照）。<strong>状态机改动</strong>：<code>Enemy3D.GOO_DEATH_KINDS = [melee_chaser, ranged_caster]</code>（精英同族一并适用）走 <code>_die()</code> → <code>_spawn_goo_death_burst()</code> + <code>_retire_goo_death_visual()</code>：模型<strong>同帧收起</strong>、节点<strong>本帧回收</strong>、<strong>不进</strong> <code>enemy_death_visual_3d</code> 组 ⇒ <strong>去掉 2.4s 倒地动画与尸体</strong>；其余怪（胖子 / Boss 等）死亡链路逐字不变。<strong>纯视觉</strong>：无碰撞体（§8 反模式），走 <code>VfxPool3D</code>（<code>FX01_ZOMBIE_GOO_DEATH</code>）；脚本内无 <code>randf()</code>（逐项错峰全写成「下标 → 常量」的确定性映射，对同一 context 逐位可复现）。专项 <code>verify_zombie_goo_death_vfx</code>（资产契约 / 灯真源 / 三段节奏含<strong>停留窗口行为测量</strong>（扫描出 <code>scale</code>/<code>y</code>/<code>alpha</code> 三者同时冻结的连续区间，实测 0.50s）/ 尺度变化倍率 / 地面平铺含倾斜 90° 对照 / <code>floor_y</code> 三向对照 / 尺寸线性 / 无碰撞 / 端到端含「死亡同帧模型已收起」与「2 帧内回收」/ 胖子僵尸反向对照，<code>samples=14</code>）通过并登记 <code>core_scenes</code>；<code>verify_melee_zombie_death_visibility</code> 同步改写为新契约（死前追踪照旧 / 死后无尸体 / 组不残留 / 结算恰好一次；<code>--negative-untracked</code> 反向对照精准变红）。<strong>反向对照四组</strong>：怪种表改成 <code>exploder</code>（红 7 条）、<code>PUDDLE_HOLD_SEC</code> 改 0.30（红 2 条）、忽略 <code>context.floor_y</code>（红 1 条）、地面件倾斜 90°（内建对照）—— 均精准变红后还原复绿。<strong>影响面</strong>：既有条目 AssetID / 路径 / 状态 / SHA 逐格保留；域变更日志 <code>v0.1.20</code>；门禁 <code>asset_count</code> 32 → <strong>33</strong>、<code>sha_mismatch</code> 仍为<strong>既有 14 条</strong>（新增 0 条）。<strong>真渲染校准两处</strong>（首版在实拍里读不出业主要的两个特征，据此回调，见 <code>ShellStorm2-work/scratch/2026-10-16_migrated_from_repo/outputs/zombie_goo_death/zombie_goo_death_timeline.png</code>）：① 爆炸粒子首版出生半径 0.05 且外推指数 2.0 ⇒ 0.06s 那帧 12 个方块互相插进去、读成<strong>一大块绿色</strong>，看不出「方块爆开」；改为出生半径 <strong>0.30</strong> + 外推指数 <strong>3.0</strong>（让「炸开半径」跑在「方块变大」前面）后每个方块之间留得出缝。② 灯首版 0.72s 才归零，落在地面液体的公共停留窗口内 ⇒ 停留段地面亮度仍在变，实拍 0.50s/0.85s 两帧像素差最大 83、13 万像素受影响；改为 <strong>0.34s 归零</strong>后两帧只余渲染噪声（约 1100 像素，与「同一时刻重绘两次」的噪声下限同量级），并新增一条断言把「灯必须早于公共停留窗口熄灭」钉住。</td>
+</tr>
+<tr class="even">
+<td>2026-10-14</td>
+<td>v003.6</td>
+<td><strong>命中特效分流 + 两件僵尸死亡表现定型</strong>（业主原话：「使用爆炸粒子 ×12 的这个特效，<strong>作为一个独立特效</strong>，作为打中小僵尸，警察僵尸，胖子僵尸的受到枪击的特效，原来那个特效缩小 60%，作为击中其它物体的特效」；追问后把后者改为「<strong>重新制作一个</strong>，通过一个打击到金属的粒子反馈的特效，用白色方块粒子和 2 根长条的金色火星一样飞溅去替代，这个不要用太多粒子，4-5 颗 + 2 根金色火星即可」，近战「<strong>枪击 + 近战都用</strong>」；第三轮更正：「<strong>把小僵尸的死亡特效不要改变</strong>」「把<strong>小僵尸的特效放大两倍给胖子僵尸用</strong>，然后带一个绿色冲击波」「受击的特效也不要太大，小一点」。）。<strong>新增 FX01-20 <code>VFX-GOO-HIT-3D</code></strong>（《资产主表》r39）：12 枚绿方块从命中点炸开、0.26s；<strong>刻意无灯</strong>（每发子弹/每次近战都生成的高频件）；<strong>刻意不消费 <code>context.normal</code></strong>（命中点长在躯干上，沿法线推等于糊玩家脸）；方块方向走 <code>ToonVfxBurst.cube_directions(..., pitch_center = 0.15)</code> ⇒ 与死亡件 v001 <strong>逐位同形</strong>。<strong>新增 FX01-21 <code>VFX-METAL-SPARK-HIT-3D</code></strong>（r40）：5 颗白方块 + <strong>2 根金色长条火星</strong>（<code>ToonVfxGeometry.streak_mesh()</code>，长轴=本地 Z ⇒ <code>scale.z</code> 直接是米数）；<strong>唯一消费 <code>context.normal</code></strong> 的战斗命中件 —— 局部 +Y 对齐法线，火星在<strong>切平面内</strong>擦出（</td>
+</tr>
+<tr class="odd">
+<td>2026-10-14</td>
+<td>v003.6</td>
+<td><strong>霰弹枪弹体 ×2 + 一处契约修正</strong>（业主：「散射喷壶的子弹太小了，出生和结束都增加 2 倍」）：<code>shotgun</code> 档位 <code>scale 1.00 → 2.00</code>，<code>grow_from</code> 是比例故保持 <code>0.42</code> ⇒ 出生 <code>0.42→0.84</code>、长满 <code>1.00→2.00</code>，两端同步翻倍、过程感不变。<strong>同时修正 v003.4 一处「声明与实现不符」</strong>：<code>Projectile3D</code> 原只有一个倍率出口，碰撞球半径复用它 ⇒ 枪身族倍率会进入碰撞，霰弹 ×2 会把判定半径 <code>0.12 → 0.24</code>（与「纯视觉」声明相悖）。现拆为 <code>_visual_scale_factor()</code>（弹种 × 命运 × 枪身族）与 <code>_collision_scale_factor()</code>（只含弹种 × 命运），碰撞半径回到基准 <code>0.12</code>；<code>get_orientation_snapshot()</code> 暴露 <code>collision_radius</code> 供验收读取。验收 <code>samples=59 → 60</code>，新增碰撞半径正面断言；反向对照 RC4（霰弹 <code>scale→1.0</code>）/ RC5（碰撞倍率误含枪身档位）均精准变红。<strong>影响面</strong>：AssetID / Prefab 路径 / <strong>Prefab SHA</strong> / 版本号均不变（未改 <code>.tscn</code>）；霰弹枪观感 ×2，其碰撞判定与改动前逐位相同。域变更日志 <code>v0.1.21</code>（<code>v0.1.20</code> 编号被并发会话占用，补录为 <code>v0.1.21</code>）。⚠️ 附带知悉：霰弹档 <code>2.00</code> 现大于榴弹档 <code>1.55</code>，若需恢复「榴弹最大」次序请回调。 ⚠️ 版本号 v003.6（本事务原拟 v003.5，该编号被并发会话的 FX01-19 占用，故顺延）。</td>
+</tr>
+<tr class="even">
+<td>2026-10-14</td>
+<td>v003.7</td>
+<td><strong>弹体视觉减面到 100 面以内</strong>（业主：「减面，减到 100 个面以下先」）。取值<strong>不靠估算</strong>，先用探针 <code>_scratch/probe_mesh_lod_sweep</code> 实测 <code>CapsuleMesh</code> / <code>CylinderMesh</code> / <code>SphereMesh</code> / <code>BoxMesh</code> 的分段→面数表，再据此定档。<strong>关键发现</strong>：<code>CapsuleMesh</code> 的圆头来自 <code>rings</code>，<code>rings=0</code> 的「胶囊」= 平盖圆柱且比 <code>CylinderMesh</code> 贵 8 面；100 面预算买不起圆头（<code>rings=1</code> 需 48 面/件，两件吃掉全部预算）⇒ 弹芯与外壳改 <strong>4 边棱柱</strong>（<code>CylinderMesh</code>，16 面/件），尾迹锥 4 段（12 面），滴珠 <code>SphereMesh(4×5)</code> → <code>BoxMesh</code>（16→12 面，滴珠世界尺寸仅 0.011~0.018m 视觉不可分辨），黑洞/气球球核 <code>SphereMesh(12×6)</code> → <code>SphereMesh(4×1)</code>（16 面）。分段常量集中在 <code>VfxBulletBody3D</code> 顶部与 <code>VfxBulletVisual3D._SEGMENTS</code>。<strong>结果</strong>：八弹种 44~80 面（改前 468~1020），均值 <code>819 → 61.3</code>，<strong>全部 &lt; 100</strong>；霰弹枪一次 5 发 <code>3660 → 220</code> 面。<strong>件数与尾迹构图未动</strong>（件数是账本与 <code>EXPECTED_TRAIL_PARTS</code> 的契约），只从「每件多少面」里省。<code>prism</code> 为新的低面数弹体键，旧键 <code>capsule</code> 在低面数档下按棱柱产出以免误用高价图元。验收 <code>verify_bullet_vfx_profiles</code> <code>samples=60 → 69</code>，新增<strong>面数预算</strong>用例（上限 <code>100</code> + 逐弹种实测值双层钉住，期望硬编码在验收侧）；反向对照新增三组（<code>MESH_SEGMENTS→12</code> 精确报 <code>132</code> 面 / <code>SPHERE_RINGS→6</code> 精确报 <code>148</code> 面 / 通用弹体 <code>_SEGMENTS→12</code> 精确报 <code>132</code> 面）均精准变红后还原复绿。<strong>影响面</strong>：AssetID / Prefab 路径 / <strong>Prefab SHA</strong> / 版本号均不变（未改 <code>.tscn</code>，几何为运行时程序生成）；纯视觉，碰撞/伤害/射程/光照契约均未动。域变更日志 <code>v0.1.23</code>。</td>
+</tr>
+<tr class="odd">
+<td>2026-10-14</td>
+<td>v003.8</td>
+<td><strong>僵尸受击件改版：换成「击中其它物体」那件同形 + 绿色 + 大 10%，并把命中点收进模型</strong>（业主原话：「<strong>小僵尸和警察僵尸的受击特效太大了</strong>，<strong>使用击中其它物体的那个特效</strong>，然后<strong>改成绿色</strong>即可，放大大概 <strong>10%</strong>」；同轮：「而且会悬空，受击的盒子<strong>没有贴着模型</strong>，碰撞盒里陷进去坐标大概 <strong>0.2 米</strong>」。）。<strong>FX01-20 <code>VFX-GOO-HIT-3D</code> 升 v002</strong>：《资产主表》r39、《3D-特效》FX01-20 行。v001 的「12 枚绿方块爆开」整组退役，换成 FX01-21 <code>VFX-METAL-SPARK-HIT-3D</code> 那一套（<strong>5 颗方块 + 2 根长条火星</strong>），色板改为僵尸绿（方块亮绿 / 长条深一档绿）。<strong>实现方式</strong>：不抄一份改颜色，而是把 <code>VfxMetalSparkHit3D</code> 抽成<strong>共享父类</strong>（只暴露 <code>_asset_id()</code> / <code>_asset_version()</code> / <code>_cube_base_color()</code> / <code>_streak_base_color()</code> / <code>_caller_color_blend()</code> 五个覆盖点），<code>VfxGooHit3D</code> 只写这五个 ⇒ 形状 / 件数 / 方向 / 尺度包络 / 外推曲线 / 长条拉伸<strong>逐字相同</strong>，两件不可能各自漂移（反例：若各抄一份，调火星长度时会出现「打墙的细长、打僵尸的又缩成一截」）。<strong>尺寸不再独立定档</strong>：改为金属火星<strong>同档位 ×1.10</strong> —— <code>Projectile3D.ZOMBIE_HIT_SIZE_RATIO = 1.10</code>，<code>GOO_HIT_SIZE_TARGET/ABSORB</code> 由 <code>METAL_SPARK_SIZE_TARGET/ABSORB</code> <strong>派生</strong>（0.374 / 0.462，替代 v001 的 0.50 / 0.60 定档值；本轮口径<strong>取代</strong>上一轮的「受击的特效也不要太大」，要再调只动金属那组）。近战侧新增 <code>PlayerMeleeCombat3D.ZOMBIE_HIT_BASE_SIZE = 0.42</code> + <code>ZOMBIE_HIT_COMBO_STEP</code>：近战件那套 <code>size</code>（0.88 + 0.18×连段，~0.88→1.6）是按 <strong>FX01-05</strong> 的内部基准定的，直接喂给方块基准 0.16 的火星造型会把方块放到<strong>糊住半个怪</strong>（0.88 × 0.16 × 1.15 ≈ 0.16 m 峰值）—— 那正是业主说的「太大」；现在僵尸分支改用与枪击同一量级的档位，连段 / 暴击倍率不变。<strong>新增贴肉落点契约</strong>（<code>hit_effect_anchor(hit_point, surface_normal)</code>）：弹体是在<strong>碰撞壳表面</strong>判命中的（怪体碰撞柱是玩法口径 <code>FOOTPRINT_PROFILES</code>：小僵尸 r=1.02 / 警察 r=1.10 / 胖子 r=1.10，<strong>不随美术收紧</strong>），壳与模型两边都乘了 <code>_apply_presentation_scale()</code> 的 0.7 ⇒ 世界坐标下壳半径 0.714 / 0.770 / 0.770，而模型半宽是<strong>各向异性</strong>的（0.448×0.334 / 0.449×0.602 / <strong>1.839×0.712</strong>）。<strong>⚠️ 不能写死一个下沉量</strong>（初版写死 0.20m，真渲染实测仍悬空 0.18~0.24m；且胖子僵尸 X 向的壳面本来就在模型<strong>里面</strong>，再退会埋进胖身子读成「从肚子里炸」）—— 现改为<strong>按模型实测几何现算</strong>：取「<strong>命中高度那一层的横截面</strong>（X/Z）+ <strong>全高 Y</strong>」的世界包围盒，沿外法线反向射线用<strong>逐轴 slab 夹逼</strong>求它<strong>进入</strong>盒的距离 <code>travel</code>，退让 = <code>travel + 0.03</code>；<code>travel == 0</code>（命中点已在模型内）时<strong>不推</strong>。<code>HIT_EFFECT_INSET_M = 0.20</code> 只在模型盒算不出来时兜底。<code>Projectile3D._spawn_hit_effect()</code> 对 <code>Enemy3D</code> 一律先过这道；<strong>墙面 / 掩体不过</strong>（那里收了会钻进墙里）。<strong>四个踩过的坑</strong>：① 用整只怪的包围盒 ⇒ 头顶丸子头 / 脚边件把 Z 半宽从 0.332 撑到 0.622，退让少算 0.29m，<strong>解析读数说「距模型 0.000」而画面里明显在圆柱壳外圈</strong>；② 包围盒做缓存 ⇒ 正式模型异步挂载，缓存会锁到「只有占位件」那一版（表现为「单测对、真渲染错」）；③ 用「盒心支撑函数」近似 ⇒ 支撑平面在角上相切，命中点偏离盒心时残留 0.32~0.54m 悬空；④ 给退让量加下限 ⇒ 在壳比模型窄那一侧反而往深处推（胖子僵尸 X 向 0.912）。<strong>已知容差</strong>：包围盒按轴对齐算、躯干是斜的 ⇒ 背面打仍差约 0.25m，下一轮可改「命中高度处的水平最近顶点」。<strong>朝向契约同时改口</strong>：v001 是「全向对称、刻意不消费 <code>context.normal</code>」，v002 与 FX01-21 同形 ⇒ <strong>消费 <code>context.normal</code></strong>（局部 +Y 对齐被击面、长条火星落在切平面内）；近战侧由 <code>PlayerMeleeCombat3D._hit_surface_normal()</code> 补「从怪体中心指向玩家」的外法线，火星才会擦着朝向玩家那一面飞。<strong>验收</strong>：<code>verify_hit_routing_vfx</code> 改按 v002，<code>samples 26 → 27</code>，新增① <strong>两件同形双向对照</strong>（同一 size 下 <code>cube_count</code> / <code>streak_count</code> / <code>node_count</code> / <code>cube_scale_max_x</code> / <code>streak_length_max</code> / <code>cube_pos_max_y</code> 逐项相等，且颜色<strong>必须不同</strong> —— 只比一边的话两件一起漂移不会被发现；绿色判据直接看颜色通道，不读被测脚本自报的 <code>green_dominant</code> 字段，避免自印证）；② <strong>贴肉落点三向判定</strong>（给定法线 ⇒ 落点沿法线反向退 0.20m 且方向朝怪体内；换一条法线 ⇒ 落点必须跟着换；零法线兜底与给定法线一致）；③ 枪击路由里断言借出的那件<strong>真的落在</strong>「弹体位置 − 0.2 × 外法线」；④ 两条静态门禁（<code>Projectile3D</code> 必须过 <code>hit_effect_anchor</code> 且尺寸派生自 1.10；近战必须用 <code>ZOMBIE_HIT_BASE_SIZE</code>）。<strong>影响面</strong>：<code>asset_count</code> 35 不变（改版非新增）、<code>sha_mismatch</code> 仍为<strong>既有 14 条</strong>（r17–r21、r26–r34，本轮新增 0 条 ——FX01-20 升 v002 后账本 SHA 列已按新 Prefab 重算）；域变更日志 <code>v0.1.23</code>。⚠️ 落点旋钮只有 <code>Enemy3D.HIT_EFFECT_INSET_M</code> 一个（0.20）；怪体碰撞柱半径 1.02/1.10 m 远大于模型躯干，若 0.2m 仍读作悬空，加这个值即可，不要动特效几何。</td>
+</tr>
+<tr class="even">
+<td>2026-10-16</td>
+<td>v003.9</td>
+<td><strong>数字飘字（FX02-01/02）字体与样式重做 + 调用方收口 + 一个 P0 修复</strong>（业主：「先收口，然后要修改字体和样式，走漫画风格的粗体+沟边的，大一点，然后字体飘起的力度感强一些，不要太整齐，带一些随机」）。新增 <strong>§3.8</strong> 作为飘字的完整契约。<strong>收口四项</strong>：① 删 <code>Enemy3D</code> 里与 <code>_spawn_damage_number</code> 双发的 <code>_spawn_effect("VFX-DAMAGE-NUMBER-3D", 0.72)</code>（不带 context ⇒ 每次都飘一个红字 <code>0</code>，2026-09-21 审计 P0-1，登记后一直未修）；② 治疗改走 <code>VFX-HEAL-NUMBER-3D</code>（此前借伤害飘字飘红 <code>0</code>，而该 AssetID 全工程零调用方），新增 <code>Enemy3D._spawn_heal_number()</code>；③ 字体口径收敛到新建单一真源 <code>src/vfx/DamageNumberStyle.gd</code> —— 此前 2026-08-07 定的等宽终端字体写在<strong>跑不到的兜底链路</strong> <code>CombatDamageNumber3D</code> 上，生效链路 <code>VfxDamageNumber3D</code> 从没设过字体，实机一直是 Label3D 默认内建；④ <code>verify_3d_enemy_behavior_flow</code> 的字体断言改为<strong>从池取生效实例</strong>（原先直接 <code>new CombatDamageNumber3D</code>，改坏实机字体不会变红）。<strong>样式</strong>：漫画风超粗体（字体链见 §3.8，本机命中 <code>C:/WINDOWS/FONTS/impact.ttf</code>，字重 900、MSDF 128）+ 粗勾边（26/30/34 像素 ≈ 字高 22%，近黑）+ 放大（世界字高 0.320 → 0.435 / 0.503 / 0.570 m，普通档 <strong>1.36×</strong>）。<strong>力度</strong>：基线上升 <code>0.60 → 0.90 m</code>、曲线改 ease-out cubic（半程走完 87.5% 位移）、出生弹出 <code>[1.28, 1.48]</code> 后 0.14 s 收束、之后缓缩到 0.90。<strong>随机</strong>：五维（出生点抖动 / 上升倍率 / 水平漂移 / 弹出缩放 / 时长倍率）全部由调用方 <code>Enemy3D._damage_number_context()</code> 生成，两个特效脚本保持对同一 context <strong>逐位可复现</strong>。<strong>P0 修复</strong>：<code>_on_tick</code> 原以<strong>赋值</strong>写位置（<code>position.y = rise_t * _rise_distance</code>），出生坐标第一帧即被清零 —— 实测实机所有飘字都跑到<strong>世界原点上方不到 1 米</strong>处（塔楼向下建造，98F ≈ −1176 m，相差上千米），2026-09-11 池化迁移起一直如此；改为 <code>position = _origin_local + 偏移</code>。<strong>验收</strong>：新增专项 <code>verify_damage_number_style_flow</code>（含出生点锚定 / 力度 / 弹停 / 逐位确定性 / 走真实调用方连打 24 发的极差统计 / 常量钉子），反向对照四组均精准变红后还原复绿；<code>verify_3d_enemy_behavior_flow</code> 与 <code>verify_vfx_pool_lifecycle</code> 复跑 <code>exit 0</code>。<strong>影响面</strong>：AssetID / Prefab 路径 / <strong>Prefab <code>.tscn</code> 文件</strong>均未改（样式全在脚本侧）；<code>VfxPool3D</code> 注册表未动；账本《3D-特效》FX02-01/02 升 v002 并订正历史误写的 <code>_v001</code> 后缀路径，域变更日志 <code>v0.1.24</code>。视觉证据 <code>outputs/damage_number_style_t0_pop.png</code>、<code>outputs/damage_number_style_t_mid.png</code>。</td>
+</tr>
+<tr class="odd">
+<td>2026-10-17</td>
+<td>v003.10</td>
+<td><strong>数字飘字（FX02-01/02）勾边修复：<code>msdf_pixel_range</code> 太小导致描边被截成 1px 细丝</strong>（业主：「<strong>要带黑色描边</strong>，我说的是伤害飘字」）。上一轮 v003.9 把描边定到 26/30/34 并声称「按字高 22%」，但<strong>实机从来没画出来过</strong> —— Godot 的 MSDF 字体下描边可达上限 ≈ <code>msdf_pixel_range / 2</code>，默认 <strong>16</strong> 只够到 <strong>8</strong>，26/30/34 远超上限被<strong>提前截断</strong>。临床症状极具欺骗性：不报错、不变红，且 <code>outline_size</code> 填 26 与填 116 <strong>渲染结果逐像素完全相同</strong>（值根本没被用上）；v003.9 里「19% → 22%」那步调整因此在视觉上零变化（两版都被截到同一个上限）。<strong>修法</strong>：<code>DamageNumberStyle</code> 新增 <code>MSDF_PIXEL_RANGE = 64</code>，在 <code>make_font()</code> 里赋给 <code>SystemFont.msdf_pixel_range</code> —— 三条链路（<code>VfxDamageNumber3D</code> / <code>VfxHealNumber3D</code> / <code>CombatDamageNumber3D</code>）都经该工厂取字体，改一处全覆盖。<strong>定档依据</strong>（近距离定尺实测，<code>_scratch/probe_outline_calibration*.gd</code>，字形高 ~108px 拍摄）：需求 <code>range = 2 × max(描边 × msdf_size / 字号)</code> = 2 × (34 × 128 / 152) ≈ <strong>57.4</strong>；实测 range 16 → 实画 <strong>6 px</strong>、48 → 21 px、<strong>64/80 → 26 px（足额）</strong>、96 → <strong>左右不对称</strong>（一侧描边整条丢失，距离场精度不够，过大反而崩）⇒ 取 64，护栏上界 80。<strong>验收</strong>：<code>verify_damage_number_style_flow</code> 新增① 常量钉子 <code>MSDF_PIXEL_RANGE == 64</code>；② <strong>下界不等式</strong>（算式用验收侧硬编码期望值，不读被测常量，避免「常量改小需求跟着变小」的自印证）；③ <strong>上界护栏</strong> ≤ 80；④ 逐档断言<strong>实机实例的 SystemFont 真带该值</strong>且覆盖该档需求。反向对照三组：range→16（下界红）、range→96（上界红）、<strong>删掉 <code>make_font()</code> 里那行赋值</strong>（实例断言 + 逐档需求断言红）—— 第三组即本次静默失败模式，三组均精准变红后还原复绿。<strong>实机距离 A/B</strong>（同相机同散布）：描边像素 160 → <strong>13,421（×83.9）</strong>，<code>12 / 48 / 137 / 96 / +24</code> 全部带清晰粗黑勾边且读数可辨。<strong>影响面</strong>：AssetID / Prefab 路径 / <code>.tscn</code> 文件 / <code>VfxPool3D</code> 注册表均未改（纯脚本侧）；账本《3D-特效》FX02-01/02 升 <strong>v003</strong>，域变更日志 <code>v0.1.25</code>。证据 <code>outputs/outline_before_*.png</code>（修前）vs <code>outputs/damage_number_style_*.png</code>（修后）、<code>outputs/outline_calib*_*.png</code>（定档）。</td>
+</tr>
+<tr class="even">
+<td>2026-10-17</td>
+<td>v003.11</td>
+<td><strong>数字飘字（FX02-01/02）描边减半</strong>（业主：「<strong>太粗了，缩小一半</strong>」）。v003.10 修好 <code>msdf_pixel_range</code> 后描边第一次足额渲染，实机看下来过粗 ⇒ 描边尺寸 26 / 30 / 34 → <strong>13 / 15 / 17</strong>（占字高 22% → <strong>11%</strong>；描边色 <code>OUTLINE_COLOR</code> 与淡出通道 <code>transparency</code> 均不变）。真源 <code>DamageNumberStyle.NORMAL/HEAVY/CRITICAL_OUTLINE_SIZE</code> 改一处即覆盖三条链路（<code>VfxDamageNumber3D</code> / <code>VfxHealNumber3D</code> / 兜底 <code>CombatDamageNumber3D</code>，都经 <code>make_font()</code> 之外的样式表）。<strong>距离场宽度不动</strong>（仍 64）：需求 <code>2 × max(描边 × msdf_size / 字号)</code> 由 57.4 降到 <strong>28.7</strong>，64 依旧足额，且支持描边到约 38 @ 字号 152 —— 保留余量以便后续微调描边无需重新定档（为什么不压到 28.7、以及「越大越好」的反例 range=96 单边崩坏，见 §3.8）。<strong>验收</strong>：<code>verify_damage_number_style_flow</code> 的硬编码期望同步为 13 / 15 / 17，下界不等式随之重算为 <code>needs &gt;= 28.7</code>（算式用验收侧期望值，不读被测常量）。<strong>反向对照两组</strong>：① range→16 ⇒ 下界红；② 真源描边偷偷改回 26（验收期望已是 13）⇒ 常量钉子红 <code>NORMAL_OUTLINE_SIZE drifted</code>；均精准变红后还原复绿。<strong>实机距离 A/B</strong>（同一帧、红色字形像素恒为 5,105 ⇒ 字形本身未变）：近黑描边像素 <strong>12,613 → 6,392（×0.507）</strong>，正好减半，且 <code>12 / 48 / 137 / 96 / +24</code> 勾线仍清晰可辨。<strong>影响面</strong>：AssetID / Prefab 路径 / <code>.tscn</code> 文件 / <code>VfxPool3D</code> 注册表均未动（纯样式常量）；账本《3D-特效》FX02-01/02 升 <strong>v004</strong>，域变更日志 <code>v0.1.27</code>（<code>v0.1.26</code> 已被并行会话的「近战差异 v041」占用，脚本首轮按版本号判重误跳过、已补写）。证据 <code>outputs/outline_thick_*.png</code>（减半前）vs <code>outputs/damage_number_style_*.png</code>（减半后）。</td>
+</tr>
+<tr class="odd">
+<td>2026-10-19</td>
+<td>v003.12</td>
+<td>新增 <strong>FX01-33 <code>VFX-BOARD-DEBRIS-3D</code></strong>（暗门木板被打碎时的木块碎块飞溅，见 §3.9）。业主：「做一个门被打碎的木头飞出来的特效，<strong>大块一点</strong>的，做完带入然后更新账本」。<strong>Prefab</strong> <code>assets/art/vfx/combat_3d/vfx_board_debris_root_top3d.tscn</code> + 脚本 <code>src/vfx/VfxBoardDebris3D.gd</code>，走 <code>VfxPool3D</code>（<code>FX01_BOARD_DEBRIS</code>），调用方 <code>SecretDoor3D._break_open()</code>。<strong>件数与尺寸（「大块」的量化）</strong>：8 大块 + 5 片小碎屑；大块 <code>0.36~0.58 × 0.16~0.26 × 0.07~0.10 m</code>（门宽 2.38m 的 1/6~1/4）。<strong>同类归属</strong>：与 §5.5 弹壳同族 —— <strong>抛出物</strong>，一次性取得初速度后自己积分，<strong>不绑 <code>context.follow</code></strong>（绑了就不落地），Prefab 无碰撞体（§8），落地用<strong>解析式越线</strong>判定、不接物理引擎。<strong>context 键</strong>：<code>forward</code>（局部 -Z 对齐，碎块朝该方向崩）、<code>floor_y</code>（<strong>必传、唯一地面真源</strong>，同 §5.5.2 口径 —— 塔楼 98F ≈ −1176m，绝不以 0 兜底）、<code>seed</code>（散开种子）。<strong>随机化</strong>只活在调用方：脚本内无 <code>randf()</code>，逐片尺寸/出生点/初速/自旋/初始姿态均由 seed 经确定性散列派生（同 seed 逐位可复现）。<strong>出生点</strong> = 调用方装配点 <strong>+ 上 1.25m</strong>（门底 → 门洞中部，碎片从门板崩而不是从地面崩）。<strong>运动</strong>：抛物 → 触地反弹 1 次 → 贴地指数滑行 → 放平静止；寿命 <code>2.85 s</code>。<strong>灯</strong>：<code>DebrisLight</code> 峰值 1.5 / 范围 3.6m × size / 无阴影 / <strong>0.55s 归零</strong> —— 塔内夜间光（<code>room_03</code> 子树 <code>Light3D</code> 数量 = 0），不带灯碎块一出框就是全黑。<strong>材质</strong>：木质 <code>metallic=0.0</code> / <code>roughness=0.86</code>（PER_PIXEL 受光）+ <strong>自发光 0.38</strong>（实拍核对：纯受光的深木色碎块在暗房里读作黑剪影）。<strong>只在真打破时播</strong>：<code>_break_open()</code> 播，<code>open_silently()</code>（读档恢复 / 从子图穿回主图时同源门一起打开）不播，否则"进游戏时门早破了却看到墙自己炸"。<strong>两个真渲染才发现的坑</strong>：① <strong>尺寸必须乘进 <code>basis</code>（<code>Basis.scaled</code>）</strong>，先写 <code>piece.scale</code> 再写 <code>piece.basis</code> 会被整矩阵覆盖抹成 1m 大方块（比门板还大）—— 第一版验收只有下限 <code>≥0.30m</code>，<code>1.0 ≥ 0.30</code> 照样绿，是补的<strong>上限 <code>≤0.65m</code></strong> 抓出来的（「尺寸落在某区间」的断言必须双向）；② 同上自发光那条。<strong>验收</strong>：新增 <code>verify_board_debris_vfx</code>（9 条：资产身份 / 无碰撞体 / 灯真相与归零 / 大块双向尺寸 / forward 消费含反向对照 / <strong>非零地面</strong>落地不穿地 / 同 seed 可重放 + 不同 seed 真散开 / 复借复位 / 端到端破板即触发且读档不重播），四组反向对照（不消费 forward / 灯不灭 / 尺寸抹 1m / <code>floor_y</code> 兜底 0）均精准变红后还原复绿且数值自洽。<strong>真渲染证据</strong> <code>outputs/board_debris_shots/{before,geom_80ms_fill,real_160ms,late_550ms}.png</code>（探针 <code>probe_board_debris_shot</code>：真实远征流程打碎 S1 门板后连拍）。<strong>影响面</strong>：账本《资产主表》r53（<code>asset_count</code> 47 → <strong>48</strong>）、《3D-特效》FX01-33（r53）、《总览》区间 <code>$6:$52 → $6:$53</code>、域变更日志 <code>v0.1.29</code>；<strong>既有 47 行 AssetID / 路径 / 状态 / SHA 逐格未动</strong>（<code>sha_mismatch</code> 仍为改动前就存在的 5 条，r48–r52，非本次路径）。</td>
+</tr>
+<tr class="even">
+<td>2026-10-31</td>
+<td>v003.13</td>
+<td>新增 <strong>FX01-34 <code>VFX-TELEPORT-OUT-3D</code> + FX01-35 <code>VFX-TELEPORT-IN-3D</code></strong>（怪物瞬移的「消失 / 出现」位置反馈，见 §3.10）。业主：「带有瞬移还有位移的一些怪物，出现消失的那个位置需要有一些反馈特效……不然怪物突然消失出现很奇怪」。<strong>两件共用一个脚本</strong> <code>src/vfx/VfxTeleport3D.gd</code>（导出项 `mode = out</td>
+</tr>
+<tr class="odd">
+<td>2026-11-05</td>
+<td>v003.14</td>
+<td><strong>地面液体由「纯色扁方块」换成贴图面片</strong>（业主：「那个小僵尸死亡特效里地上那个绿色方块面片是用来替代用的，用 Image 2 做一张贴图贴在这个方块上面，绿色的单张液体效果，不要太写实、轮廓感强一些」）。<strong>范围只有 C 段</strong>：<code>Puddle0..3</code> 的 mesh 由 <code>BoxMesh</code>（<code>side × 0.05 × side</code>）换成 <code>PlaneMesh</code>（1×1 躺在 XZ）+ 新材质 <code>ToonVfx.toon_texture_material()</code>；A 段 12 枚爆炸方块、B 段 14 枚飞溅方块、尺寸公式、落点数学、四段时间轴<strong>逐字不动</strong>。贴图 <code>assets/art/vfx/textures/vfx_zombie_goo_puddle_floor.png</code>（1024²、RGBA 透明底，<code>gpt-image-2</code> 绘制；原图与构建脚本留 <code>art_source/vfx/combat_3d/vfx_zombie_goo_puddle/source/v001/</code>）。<strong>构建口径</strong>（<code>build_puddle_texture.py</code>，四步，每步都踩过坑）：① 生成器实际给的是<strong>白底 RGB</strong>（<code>background=transparent</code> 没生效、alpha 恒 255），必须本地抠白；② 背景不是纯白而是一层<strong>浅灰渐晕</strong>（实测最暗 207、与 255 差 48），泛洪阈值取 80 才盖得住，低于它右上角会留灰影；③ 泛洪后仍残留的<strong>灰色孤岛</strong>（渐晕被描边割开的碎片）按「低饱和 + 高亮度 + 面积 &lt; 1%」剔掉，绿色飞溅点与气泡高光不受影响；④ 边缘做<strong>去白边（despill）<strong>反解，否则羽化带在地板上像一圈发光白晕。</strong>「轮廓感」的落地手段 = 源图上向外扩 24px 深墨绿描边（<code>#1A3A0A</code>）</strong>：生成图自带的描边在源分辨率下约 12px，按 0.7m 面片在 960×600 视口里的占屏（约 100~200px）换算后只剩 2~3px，实拍里被 mipmap 平滑成一片模糊绿（第一版实测，10px 加粗仍不可读）；扩到 24px 后实拍可读。<strong>只向外扩、不向内侵蚀</strong> —— 内侵蚀会先吃掉那几颗 20~30px 的浅绿高光气泡，而它们正是业主点名要留的「不写实」部分。<strong>材质</strong>：<code>toon_texture_material()</code> 与 <code>toon_material()</code> 的唯一实质差别是 <strong><code>DEPTH_DRAW_OPAQUE_ONLY</code></strong>（贴图透明区写深度会裁穿地面，四块液体互相之间会露出方形空洞）+ <code>CULL_DISABLED</code>（单层面片从下方不该消失）；<code>toon_material()</code> 的 <code>DEPTH_DRAW_ALWAYS</code> <strong>保持不变</strong>（实心方块靠它，动它会波及全部已有特效）。<strong>染色</strong>：贴图自带配色，albedo 由「深绿 × <code>_goo_color</code>」改为「白 × <code>_goo_color</code> 只混 18%」（<code>PUDDLE_TINT_BLEND</code>）—— 业主那道「调用方本色 25% 偏移」的设计约束在 C 段仍看得见，但不压暗贴图、不把描边和填充糊成一片。<code>PUDDLE_THICKNESS</code> 随平面几何一起删除；<code>GOO_GREEN_DARK</code> 保留为「描边该是什么绿」的代码侧基准（现已无使用点，注释里写明理由）。<strong>导入参数</strong>：<code>process/size_limit=1024</code>（门禁上限，<code>check_runtime_texture_policy</code> 通过）、<code>mipmaps/generate=true</code>（贴地小面片在镜头移动时不闪）。<strong>验收</strong>：<code>verify_zombie_goo_death_vfx</code> 新增 <code>_check_puddle_texture</code>（① 材质真的挂贴图 ② 四角透明 + 「边缘比中段暗」证明确有描边 ③ 四块共用同一张 ④ 深度模式 OPAQUE_ONLY + alpha 混合开启 ⑤ mesh 是 PlaneMesh），<code>samples</code> <strong>16 → 17</strong>；贴图内容从 <strong>PNG 源字节</strong>解码 —— <code>texture.get_image()</code> 在 <code>--headless</code> 下会等渲染线程回读像素、把用例挂死 8 分钟以上（本仓经典假死形态），已改掉。<strong>边缘暗度量法</strong>用「离透明区的距离」而非「离中心的半径」：图形占满整幅（content 71..955/1024），固定半径 0.44~0.50 的环带落在填充内部、量出比值 0.95 判据恒假。<strong>反向对照两组</strong>：退回纯色方块（红 1 条「材质上没有贴图」）、深度模式改回 ALWAYS（红 4 条，四块各一条），均精准变红后还原复绿。真渲染证据 <code>outputs/zombie_goo_death/</code>（<code>frame_05_t0.50.png</code> 等 9 帧）。</td>
+</tr>
+<tr class="even">
+<td>2026-11-06</td>
+<td>v003.15</td>
+<td><strong>地面液体放大 2 倍 + 每块 1.5~2.0 随机尺寸</strong>（业主：「贴图太小了，放大到现在的 2 倍，然后要在 1.5-2 之间做随机值缩放」；随后追加「可以接收两块贴图有重叠」）。<strong>公式</strong>：<code>side = size × PUDDLE_SIDE_BASE(0.72) × PUDDLE_SIDE_SCALE(2.0) × roll</code>，<code>roll = lerp(1.5, 2.0, hash01(出生点, 下标))</code> ⇒ size=1.0 时边长 <strong>2.16 ~ 2.88m</strong>（原 0.62~0.84m；位置实测 2.38~2.86m，最大/最小 = 1.20）。<strong>删掉</strong>原「<code>0.86 + 0.30 × i/span</code> 逐块递增」—— 它和随机系数是两套干同一件事的机制（都是「四块别一样大」），叠在一起会把最大块推到 1.16 × 2.0 × 2.0 = 4.64 倍。<strong>「随机」= 确定性伪随机，不是 <code>randf()</code></strong>，三条硬约束逼出来的：① 本件走 <code>VfxPool3D</code> 复借，<code>_tick_puddle</code> 的停留段要求 scale 是 <code>elapsed</code> 的纯函数（验收扫描「scale / y / alpha 三者同时冻结 0.50s」并逐位比对）；② 真渲染基线把「0.50s 与 0.85s 两帧的像素差」定成渲染噪声量级，任何真随机都会推翻它；③ 业主真正要的是「四块不一样大」，靠不同位置取到不同值即可。⇒ 用「出生点 + 下标」的 <strong>murmur3 <code>fmix32</code></strong> 整数哈希派生（<code>_hash01</code>），<code>x/z × 16</code> 量化后入哈希、<strong>刻意不纳入 y</strong>（y 是楼层高度，同层同位置应是同一摊）。⚠ 初版用 64 位乘法后直接取低位的写法，<strong>低位只依赖低位</strong>，实测四块挤成 1.575/1.608/1.624/1.919（前三块几乎同大、读作没随机）；换 fmix32 后四块极差 0.26~0.47（可用区间 0.5），1000+ 抽样均值 0.498。<strong>落点保持飞溅粒子原落点，不推开</strong> ——放大 2 倍后四块中心距只有 1.17~1.95m（解析式复算，与 size 无关）而边长 2.16~2.88m ⇒ 相邻两块重叠近一半；中途曾试过「落点径向外扩 1.5」（实拍连通域测量：×1.0/1.3/1.5/1.75/2.0 五档均为 4 个独立块、最大块占比 33/30/31/33/35%），但业主明确「可以接收两块贴图有重叠」⇒ <strong>已撤销</strong>，落点回到原值，并用断言钉死（见下）。<strong>验收</strong>：新增 <code>_check_puddle_size_roll</code> 七条（① 逻辑常量 = 2.0 倍 / [1.5,2.0]；② 四块<strong>每一块</strong>系数都在区间内；③ 极差 ≥ 0.10，防退化成常量表；④ 停留段实际边长 = size × 0.72 × 2.0 × 该块系数，且不低于「2 倍 × 1.5 下限」；⑤ 同一出生点重复激活 → 系数逐位相同；⑥ 换出生点 → 系数不同；⑦ <strong>落点不许被推开</strong>（四块中心与飞溅落点偏差 &lt; 0.001m）），<code>samples</code> <strong>17 → 20</strong>；反向对照：把落点偷偷 ×1.5 ⇒ 精准红 1 条「液体落点被推开了 0.518 m」，还原复绿。<code>_check_size_linearity</code>（size 1.0 : 0.8 = 1.25）仍绿 —— 随机系数<strong>刻意不消费 <code>size</code></strong>，否则两个实例取到不同 roll、比值不再是 1.25。胖子僵尸那条（size=2.0）共用同一段身体 ⇒ 边长 4.32~5.76m，验收同步复跑通过。真渲染证据 <code>outputs/zombie_goo_death/</code>。</td>
+</tr>
+<tr class="odd">
+<td>2026-11-09</td>
+<td>v003.16</td>
+<td><strong>FX01-35 新增第二个消费方：关卡宝箱「出现」</strong>（业主：「我的救援宝箱，不是有个消失特效嘛？帮我改个颜色，放在关卡宝箱出现的时候，适当放大一点。这样我宝箱出来的时候不会很突兀」，见 §3.10.6）。<strong>资产零改动</strong>：Prefab / <code>VfxTeleport3D.gd</code> / <code>metadata/asset_version</code> 全部保持 v001，改的只有调用方与参数 —— 暖金 <code>Color(1.00,0.78,0.32)</code>、尺寸 <strong>2.0</strong>（= 救援箱消失那档 <code>1.6 × 1.25</code>）、贴地抬 <code>0.05 m</code>。<strong>为什么是 IN 不是 OUT</strong>：两者是同一脚本的配对，OUT 的环向内收拢，播在"凭空出现"上读作"被吸走"；业主说的是"用那个特效"，语义必须落在 IN 上，这条由验收的 <code>mode == "in"</code> 钉住。<strong>触发</strong>：<code>TreasureChest3D.play_appear_effect()</code> 是唯一实现；<code>DungeonRoom3D.play_chest_appear_effects()</code> 由 <code>Dungeon3D._on_room_entered()</code> 在玩家跨进房间时调一次（房间侧 <code>_chest_appear_fx_played</code> 挡流送重建重播）；<code>spawn_runtime_chest()</code>（清房/首领掉落）当场播。<strong>三个刻意不播</strong>：流送重建、装配期 <code>_build_treasure_chests()</code>（房间 detail 会在加载页/邻房预热，播了玩家看不见且旗标一置再补不上）、基地救援箱（玩家正趴着听台词）。<strong>同批</strong>：宝箱头顶提示牌在聚焦时让位给交互圆点（<code>set_interaction_focus</code>），并给宝箱加一盏绑在模型上的无阴影地面光 —— 两条都记在<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E8%A1%A8%E7%8E%B0%E5%B1%82%E5%8F%A3%E5%BE%842026-11-09">宝箱奖励链设计</a>。<strong>影响面</strong>：账本《3D-特效》FX01-35 只改「复用范围 / 备注 / 更新时间」三格（<code>v001</code> 不动、行数不动、总览区间不动），域变更日志 <code>v0.1.39</code>；基线只重算该行指纹，<code>column_digests</code> / <code>category_counts</code> <strong>刻意保留旧值</strong>（重算会把并行会话未提交的账本差异一并吃进基线）。<strong>门禁</strong>：新增 <code>verify_chest_appear_fx_prompt</code>（core，含 8 组反向对照）。既有红项单列且逐格自证不属于本批：<code>enemies</code> 账本 R/S 列被编辑器写成 <code>==LOWER(...)</code> 与数组公式（40 条）、<code>vfx</code> 总览 8 格同样多一个 <code>=</code>、两只 <code>PRP-3D-REWARD-CHEST-*</code> 未进基线（<code>extra_assets</code>）。</td>
+</tr>
+<tr class="even">
+<td>2026-12-10</td>
+<td>v003.17</td>
+<td><strong>FX01-20 <code>VFX-GOO-HIT-3D</code> 僵尸受击件退役</strong>（业主：「这个特效先去掉　包含账本也删除。退役这个。」）。<strong>运行侧删除</strong>：<code>src/vfx/VfxGooHit3D.gd</code>、<code>assets/art/vfx/combat_3d/vfx_goo_hit_root_top3d.tscn</code>（含 <code>.uid</code>）、<code>VfxPool3D.FX01_GOO_HIT</code> 常量与注册表条目、<code>COMBAT_PREWARM</code> 条目、<code>Enemy3D.uses_goo_hit_burst()</code>、<code>Projectile3D</code> 的僵尸分流与 <code>GOO_HIT_SIZE_*</code>/<code>ZOMBIE_HIT_SIZE_RATIO</code>、<code>PlayerMeleeCombat3D</code> 的僵尸分支与 <code>ZOMBIE_HIT_BASE_SIZE</code>/<code>ZOMBIE_HIT_COMBO_STEP</code> 及其 <code>_hit_surface_normal()</code>。<strong>路由收敛</strong>：枪击（含吸收、炮台落点、链电、反弹）一律 FX01-21，近战一律 FX01-05；僵尸的「粒子大一档」仍由 <code>Enemy3D.hit_effect_size_scale()</code> 的 ×2.0 给出，与选哪件资产无关。<strong>账本</strong>：删除《资产主表》r39 与《3D-特效》FX01-20 两处登记，<code>asset_count</code> 1531 → 1530（特效 75 → 74）；<code>ledger_split_baseline.json</code> 同步摘除该 AssetID，既有漂移 <code>ENV-EXPEDITION-L01-DOOR-LEAF</code> 原样保留。<strong>验收</strong>：<code>verify_hit_routing_vfx</code> 改写为单件契约，新增「池里不许再有该 ID / 源码不许再出现该常量与分流入口」三条反向门禁，samples 103、exit 0；<code>verify_3d_melee_feedback_flow</code> 的几何判据由「MeshInstance3D ≥ 10」改为按库件的绘制节点数（实测 14、下限 9），exit 0。详见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-10_goo_hit_retire.md">开发记录</span>。</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<hr>
+<h2 id="附录-a3d-特效-sheet-体检快照2026-09-11">附录 A：3D-特效 sheet 体检快照（2026-09-11）</h2>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/14.6_特效系统与制作规范_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h2 id="三类近战专属特效契约v041动作配套">三类近战专属特效契约（v041动作配套）</h2>
+<p>玩法规则由<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html">战斗设计</a>定义。PlayerMeleeCombat3D只向VfxPool3D传AssetID、位置、朝向、尺寸、阶段时长与跟随节点；几何位于独立Prefab，脚本仅驱动材质和变换，特效不参与伤害和碰撞。</p>
+<table>
+<thead>
+<tr class="header">
+<th>编号</th>
+<th>AssetID</th>
+<th>Prefab（assets/art/vfx/combat_3d/）</th>
+<th>生命周期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>FX01-24</td>
+<td>VFX-MELEE-AXE-CHARGE-3D</td>
+<td>vfx_axe_charge_root_top3d.tscn</td>
+<td>按住收缩蓄力环；释放/中断显式finish</td>
+</tr>
+<tr class="even">
+<td>FX01-25</td>
+<td>VFX-MELEE-AXE-CLEAVE-3D</td>
+<td>vfx_axe_cleave_root_top3d.tscn</td>
+<td>竖向劈砍弧；随玩家，有效阶段末淡出</td>
+</tr>
+<tr class="odd">
+<td>FX01-26</td>
+<td>VFX-MELEE-AXE-IMPACT-3D</td>
+<td>vfx_axe_impact_root_top3d.tscn</td>
+<td>下劈接触拍，落点扩散环与碎屑；空挥也有触地反馈</td>
+</tr>
+<tr class="even">
+<td>FX01-27</td>
+<td>VFX-MELEE-BLADE-SWEEP-3D</td>
+<td>vfx_blade_sweep_root_top3d.tscn</td>
+<td>左右横扫弧；第二段反向；有效阶段末淡出</td>
+</tr>
+<tr class="odd">
+<td>FX01-28</td>
+<td>VFX-MELEE-BLADE-WHIRLWIND-3D</td>
+<td>vfx_blade_whirlwind_root_top3d.tscn</td>
+<td>蓝白断续双环，0.55秒一圈；释放/中断显式finish</td>
+</tr>
+</tbody>
+</table>
+<p>持续特效由动作机持有，退出场景归还；跟随玩家位置。每次activate重置可见性、变换、材质透明度，材质实例独立，避免池化污染。普通棒球棍复用已有挥击风痕，怪物肉身命中保留既有分流。验收入口verify_player3d_melee_styles与verify_player3d_melee_special_visual；机制与真实渲染分开记录，见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-16_melee_styles_v041.md">交付记录</span>。</p>
+<h2 id="命运元素低粒子表现契约2026-10-18">命运元素低粒子表现契约（2026-10-18）</h2>
+<p>FeatureID：VFX-POOL / FATE-RULES；来源：用户指定3—5个大颗粒、火焰跳动、脚底冰霜、绿雾环绕、闪电两端爆发/光晕/飞出。单件独立Prefab、无碰撞，不改变伤害与控制数值。<strong>本节是敌人状态/命中反馈，不是随飞行弹体的附魔附件；后者按§3.5a七独立GPUParticles库纹理Prefab及各自场景基数B_i/N分摊，不与本节3—5颗粒口径混算。</strong></p>
+<ul>
+<li>火焰：4枚较大橙红火舌，错相跳动与拉伸；随状态生效、刷新复用、到期/死亡/离树立即回收。</li>
+<li>冰霜：脚底一片薄霜＋4枚低矮冰晶；冻结或命运减速期间存在，跟随实际脚底高度，不能钉世界Y=0。</li>
+<li>毒素：4团半透明绿色雾块绕身体缓动，不扩成全屏烟；叠层只刷新同一视觉，不追加粒子实例。</li>
+<li>闪电：每段4枚大火星（两端各2）、锯齿电弧和低透明光晕；0.045秒闪电头飞抵、两端短促爆发、全段约0.20秒收尾；多跳错开0.025秒，视觉终点与真实受伤目标相同。几何电弧/光晕不计作飞散粒子；不叠加另一套通用受击碎片。</li>
+<li>状态Owner仍为Enemy3D，表现无第二套伤害计时；池化借用时绑定context.follow，复借重置所有尺寸、透明度与跟随。闪电是世界命中时刻快照，不跟随回收弹体，不延迟玩法伤害。</li>
+<li>伤害数字初值：普通暖白、暴击金黄、火橙红/冰浅蓝/毒绿/电青白；暴击优先金黄，纯元素周期伤害按元素色。0.56秒寿命、0.90m上升，前快后慢，0.04秒显字；粗字形与13/15/17描边不改。颜色与运动真源归DamageNumberStyle；正式池与兜底一致。用户后续指定配色/速度优先。</li>
+<li>新资产ID：VFX-FATE-FIRE-3D、VFX-FATE-FROST-3D、VFX-FATE-POISON-3D、VFX-FATE-LIGHTNING-3D。源参数归art_source/vfx/fate_elements；运行Prefab不带版本路径。制作后同步特效分账本主表/3D专表和受控摘要。</li>
+<li>验收：3—5颗粒、非零楼层跟随、刷新不增实例、到期/死亡/移除清理、池复借、链目标位置/两端爆发/灯灭、伤害数字颜色与速度；正常速度真渲染与负向对照。</li>
+</ul>
+<h2 id="特殊道具场景所属特效">特殊道具场景所属特效</h2>
+<p><code>VFX-SPECIAL-BLAST-3D</code>、<code>VFX-SPECIAL-FIRE-3D</code>、<code>VFX-SPECIAL-OIL-3D</code>分别为手雷爆炸、地面火场、汽油油迹的独立Prefab；路径在 <code>assets/art/vfx/combat_3d/vfx_special_*_root_top3d.tscn</code>，由VfxPool3D按AssetID注册。SpecialItemWorld3D使用 <code>create_unpooled</code> 将实例挂入当前场景，自持伤害与五秒时长，场景/跨层清理时无Autoload池残留；Prefab无碰撞，结束灭灯。规则、油迹传播和性能上限仅在<a href="design/%E7%89%B9%E6%AE%8A%E9%81%93%E5%85%B7%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html">特殊道具独立设计</a>定义；旧E08迁移范围不变。</p>
+</main></body></html>

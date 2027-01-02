@@ -36,7 +36,7 @@ var _red_spawned: Dictionary = {}
 var _red_activated: Dictionary = {}
 var _red_ids: Dictionary = {}
 var _corridor_spawned: Dictionary = {}
-const MAX_CORRIDOR_CHASERS := 6
+const MAX_CORRIDOR_CHASERS := 18
 const MIN_AMBUSH_DISTANCE := 5.0
 var _pursuit_key := ""
 var _nearby_corridors := {}
@@ -133,12 +133,26 @@ func _load_data() -> Dictionary:
 		if not value.has(field):
 			_data_error = "missing_field:%s" % field
 			return {}
-	if str(value.get("schema", "")) != SCHEMA or int(value.get("schema_version", 0)) != 2:
+	if str(value.get("schema", "")) != SCHEMA or int(value.get("schema_version", 0)) != 3:
 		_data_error = "schema_mismatch"
 		return {}
 	if str(value.get("level_id", "")) != "expedition_02" or int(value.get("floor_number", 0)) != 3:
 		_data_error = "level_or_floor_mismatch"
 		return {}
+	var packs := [value.first_wave, value.flashlight_door.rush, value.miniboss.minions]
+	packs.append_array(value.red_groups)
+	packs.append_array(value.dead_end_packs)
+	for wave in value.corner_ambush.waves:
+		packs.append_array(wave.spawns)
+	for pack in value.corridor_packs:
+		if _local_points(pack).size() > MAX_CORRIDOR_CHASERS:
+			_data_error = "corridor_pack_above_chase_limit"
+			return {}
+		packs.append(pack)
+	for pack in packs:
+		if _local_points(pack).is_empty():
+			_data_error = "invalid_pack_points"
+			return {}
 	return value
 
 
@@ -204,14 +218,12 @@ func _difficulty_floor() -> int:
 	return maxi(1, int(_tower.visual_theme.difficulty_rank)) if _tower != null and _tower.visual_theme != null else 1
 
 
-func _local_points(origin: Array, axis: Array, spread: float, count: int) -> Array:
-	var origin_xz := Vector2(float(origin[0]), float(origin[1]))
-	var axis_xz := Vector2(float(axis[0]), float(axis[1]))
-	axis_xz = axis_xz.normalized() if axis_xz.length_squared() > 0.0001 else Vector2.RIGHT
-	var points: Array = []
-	var row := float(count - 1) * 0.5
-	for index in count:
-		points.append(origin_xz + axis_xz * (float(index) - row) * spread)
+func _local_points(pack: Dictionary) -> Array[Vector2]:
+	var points: Array[Vector2] = []
+	for point in pack.get("points", []):
+		if not point is Array or point.size() != 2 or not (point[0] is float or point[0] is int) or not (point[1] is float or point[1] is int):
+			return []
+		points.append(Vector2(point[0], point[1]))
 	return points
 
 
@@ -313,11 +325,10 @@ func _tick_first_wave() -> void:
 	if _first_wave_spawned or _current_key() != "room_01":
 		return
 	var wave: Dictionary = _data.get("first_wave", {}) as Dictionary
-	var count := int(wave.get("count", 0))
+	var points := _local_points(wave)
+	var count := points.size()
 	var key := "exp02_f03_room01_first_wave"
 	var configs := _normal_configs(str(wave.get("kind", "melee_chaser")), count, key)
-	var points := _local_points(wave.get("origin_local_m", [0.0, 4.0]) as Array,
-		wave.get("axis_local_m", [1.0, 0.0]) as Array, float(wave.get("spread_m", 1.4)), count)
 	var actors := _spawn_group(key, "room_01", configs, points)
 	if actors.size() != count:
 		return
@@ -366,11 +377,10 @@ func _tick_flashlight() -> void:
 	if not _tower.is_room_edge_open(from_room.room_id, to_room.room_id):
 		return
 	var rush: Dictionary = cfg.get("rush", {}) as Dictionary
-	var count := int(rush.get("count", 0))
+	var points := _local_points(rush)
+	var count := points.size()
 	var key := "exp02_f03_flashlight_rush"
 	var configs := _normal_configs(str(rush.get("kind", "melee_chaser")), count, key)
-	var points := _local_points(rush.get("origin_local_m", [8.0, -12.0]) as Array,
-		rush.get("axis_local_m", [1.0, 0.0]) as Array, float(rush.get("spread_m", 1.2)), count)
 	var actors := _spawn_group(key, to_key, configs, points)
 	if actors.size() != count:
 		return
@@ -421,7 +431,7 @@ func _pose_rush_reserves(release: bool) -> void:
 			model.rotation = Vector3.ZERO
 			continue
 		var target := enemy.to_local(_tower.player.global_position)
-		var start := 0.38 + 0.33 * i
+		var start := 0.38 + 0.33 * floorf(float(i) * 4.0 / _rush_reserves.size())
 		var lift := smoothstep(start, start + 0.28, elapsed)
 		model.rotation.y = atan2(-target.x, -target.z)
 		head.rotation.x = deg_to_rad(lerpf(-52.0, 4.0, lift))
@@ -459,11 +469,10 @@ func _tick_red_groups() -> void:
 			continue
 		var ids: Array = _red_ids.get(id, []) as Array
 		if not bool(_red_spawned.get(id, false)):
-			var count := int(group.get("count", 0))
+			var points := _local_points(group)
+			var count := points.size()
 			var spawn_key := "exp02_f03_red_%s" % id
 			var configs := _normal_configs(str(group.get("kind", "melee_chaser")), count, spawn_key)
-			var points := _local_points(group.get("center_local_m", [0.0, 0.0]) as Array,
-				group.get("axis_local_m", [1.0, 0.0]) as Array, float(group.get("spread_m", 1.25)), count)
 			var actors := _spawn_group(spawn_key, "room_02", configs, points)
 			if actors.size() != count:
 				continue
@@ -532,7 +541,7 @@ func _update_corridor_chase(current: String) -> int:
 
 
 ## 从侧门贴近配置点入廊时，把整批沿长轴挪向较远的一端，保留阵形和反应空间。
-func _reserve_approach(room: DungeonRoom3D, points: Array) -> Array:
+func _reserve_approach(room: DungeonRoom3D, points: Array[Vector2]) -> Array[Vector2]:
 	var local := room.to_local(_tower.player.global_position)
 	var player_xz := Vector2(local.x, local.z)
 	var axis := Vector2.RIGHT if room.get_dimensions().x > room.get_dimensions().y else Vector2.DOWN
@@ -566,13 +575,12 @@ func _tick_corridor_packs() -> void:
 		var room := _room(room_key)
 		if room == null:
 			continue
-		var count := int(pack.get("count", 0))
+		var points := _local_points(pack)
+		var count := points.size()
 		if active + count > MAX_CORRIDOR_CHASERS:
 			return
 		var spawn_key := "exp02_f03_corridor_%s" % room_key
 		var configs := _normal_configs(str(pack.get("kind", "melee_chaser")), count, spawn_key)
-		var points := _local_points(pack.get("origin_local_m", [0.0, 0.0]) as Array,
-			pack.get("axis_local_m", [1.0, 0.0]) as Array, float(pack.get("spread_m", 1.6)), count)
 		points = _reserve_approach(room, points)
 		var actors := _spawn_group(spawn_key, room_key, configs, points)
 		if actors.size() != count:
@@ -601,11 +609,10 @@ func _tick_dead_end_packs() -> void:
 		var room := _room(room_key)
 		if room == null:
 			continue
-		var count := int(pack.get("count", 0))
+		var points := _local_points(pack)
+		var count := points.size()
 		var spawn_key := "exp02_f03_deadend_%s" % room_key
 		var configs := _normal_configs(str(pack.get("kind", "melee_chaser")), count, spawn_key)
-		var points := _local_points(pack.get("origin_local_m", [-2.0, 0.0]) as Array,
-			pack.get("axis_local_m", [1.0, 0.0]) as Array, float(pack.get("spread_m", 1.8)), count)
 		var actors := _spawn_group(spawn_key, room_key, configs, points)
 		if actors.size() != count:
 			continue
@@ -683,12 +690,11 @@ func _spawn_ambush_wave(room: DungeonRoom3D, wave_number: int) -> bool:
 	var plans: Array = []
 	for spawn_index in spawns.size():
 		var spawn := spawns[spawn_index] as Dictionary
-		var count := int(spawn.get("count", 0))
+		var points := _local_points(spawn)
+		var count := points.size()
 		if count <= 0:
 			continue
 		var kind := str(spawn.get("kind", cfg.get("zombie_kind", "melee_chaser")))
-		var points := _local_points(spawn.get("origin_local_m", [0.0, 0.0]) as Array,
-			spawn.get("axis_local_m", [1.0, 0.0]) as Array, float(spawn.get("spread_m", 1.5)), count)
 		# 同一波里每组怪必须有各自的 spawn_key：批量入口按 spawn_key 幂等，重复键会让第二组被当成“已生成”。
 		plans.append({"count": count, "kind": kind, "points": points, "spawn_key": "exp02_f03_corner_%s_%d" % [wave_id, spawn_index]})
 	var all_ids: Array = []
@@ -1034,15 +1040,14 @@ func _spawn_boss_encounter() -> void:
 	boss_config["override_speed"] = float(cfg.get("speed", 2.2))
 	boss_config["boss_scale"] = float(cfg.get("boss_scale", 0.92))
 	var minions_cfg: Dictionary = cfg.get("minions", {}) as Dictionary
-	var count := int(minions_cfg.get("count", 0))
+	var minion_points := _local_points(minions_cfg)
+	var count := minion_points.size()
 	var minion_configs := _normal_configs(str(minions_cfg.get("kind", "melee_chaser")), count, boss_key)
 	if minion_configs.size() != count:
 		return
 	var configs: Array[Dictionary] = [boss_config]
 	var boss_pos: Array = cfg.get("position_local_m", [0.0, -8.0]) as Array
 	var points: Array = [Vector2(float(boss_pos[0]), float(boss_pos[1]))]
-	var minion_points := _local_points(minions_cfg.get("origin_local_m", [3.0, -3.0]) as Array,
-		minions_cfg.get("axis_local_m", [0.0, 1.0]) as Array, float(minions_cfg.get("spread_m", 1.35)), count)
 	for index in count:
 		# 小怪从 1 开始编号，避免与 Boss 的 persistent id 冲突。
 		minion_configs[index]["persistent_id"] = "%s:%d" % [boss_key, index + 1]

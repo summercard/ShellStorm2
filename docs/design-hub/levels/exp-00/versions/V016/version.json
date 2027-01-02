@@ -1,0 +1,17 @@
+{
+  "version": "V016",
+  "title": "09北侧压缩（已纠正，勿实装）",
+  "status": "superseded_wrong_direction",
+  "source_html_sha256": "7c96d0481f7b17ed27f96c6d068d92654faa3f34aaa42996019f5f2fc53e62d2",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

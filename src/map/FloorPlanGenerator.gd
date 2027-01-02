@@ -1016,18 +1016,7 @@ static func _generate_flow_floor(
 		# 走廊与无怪房一律不摆盒：它们的 `authored_layout_peaceful` 已让运行时直接放行，
 		# 摆了盒反而会变成「和平区里凭空冒怪」——与 kind 语义打架。
 		if not is_corridor and not bool(FLOW_PEACEFUL_KINDS.has(kind)):
-			var roster_placements := _roster_placements(room_id, kind, size, roster)
-			if not roster_placements.is_empty():
-				# 只改刚 append 的那条：`record` 在外层循环已存在，这里必须换名，
-				# 否则 GDScript 报 "already a variable named record"（同作用域重复声明）。
-				var appended := rooms.back() as Dictionary
-				appended["spawn_placements"] = roster_placements
-				# 所有盒子一波出：EGT 是「进房即出」，没有波次概念。
-				# `stages` 只在这一层表达「这一房有几组」，不是「打几波」。
-				var stage_boxes: Array = []
-				for box_index in range(roster_placements.size()):
-					stage_boxes.append(box_index)
-				appended["encounter"] = {"stages": [{"boxes": stage_boxes}]}
+			_apply_flow_roster(rooms.back() as Dictionary, room_id, kind, roster)
 		# Topology owns placement; the floor blueprint owns explicitly authored encounters.
 		# Match stable keys after aliases so every flow can share one boss/encounter declaration.
 		_apply_flow_authored_encounter(rooms.back() as Dictionary, blueprint)
@@ -1317,29 +1306,35 @@ static func _stable_hash(text: String) -> int:
 	return hash_value
 
 
-## 按编成表给单间房生成放置层。
-##
-## 查表顺序：先 `by_node`（精确到 flow 的 node_id），再 `by_kind`（NORMAL/HUB 兜底）。
-## 兜底是必须的 —— 注入房（隐藏房 / 壁炉房）的 content_type 由内容洗牌决定，
-## 一旦洗成 COMBAT 就成了真敌对房；`spawn_boxes_only` 层下没盒子它会变成
-## 「有门、封门、但没有怪的锁死房」。兜底保证任何敌对房都有编成。
-static func _roster_placements(node_id: String, kind: String, size: Vector2,
-		roster: Dictionary) -> Array:
-	if roster.is_empty():
-		return []
-	var by_node := roster.get("by_node", {}) as Dictionary
-	var by_kind := roster.get("by_kind", {}) as Dictionary
-	var entry: Dictionary = {}
-	if by_node.has(node_id):
-		entry = by_node[node_id] as Dictionary
-	elif by_kind.has(kind):
-		entry = by_kind[kind] as Dictionary
+## 节点决定敌群与节奏，实际房型决定各组在家具间的落点。查表使用改名前的原始节点 ID。
+static func _apply_flow_roster(room: Dictionary, node_id: String, kind: String, roster: Dictionary) -> void:
+	var entry: Dictionary = roster.get("by_node", {}).get(node_id, roster.get("by_kind", {}).get(kind, {}))
 	if entry.is_empty():
-		return []
-	return _auto_lay_boxes(entry.get("boxes", []) as Array, size, node_id)
+		return
+	var boxes: Array = entry.get("boxes", [])
+	var placements: Array = []
+	if entry.has("slots") or roster.has("anchors_m"):
+		var slots: Array = entry.get("slots", [])
+		var box_size: Array = roster.get("box_size_m", [])
+		var layout := "%s:%s" % [kind, room.template_id]
+		var anchors: Dictionary = roster.get("anchors_m", {}).get(layout, {})
+		if slots.size() != boxes.size() or anchors.is_empty() or box_size.size() != 2:
+			push_error("Missing formation or slot count mismatch: %s/%s" % [node_id, layout])
+			return
+		for i in boxes.size():
+			var point: Array = anchors.get(slots[i], [])
+			if point.size() != 2:
+				push_error("Invalid formation slot: %s/%s/%s" % [node_id, layout, slots[i]])
+				return
+			placements.append({"box": boxes[i], "center_m": point, "size_m": box_size})
+	else:
+		placements = _auto_lay_boxes(boxes, room["size"], node_id)
+	if not placements.is_empty():
+		room["spawn_placements"] = placements
+		room["encounter"] = entry.get("encounter", {"stages": [{"boxes": range(placements.size())}]}).duplicate(true)
 
 
-## 把「摆哪几个盒」自动落成带坐标的放置层。
+## 兼容未声明房型点位的旧编成。
 ##
 ## ## 为什么编成表只写 box id、不写坐标
 ## 房间的真实尺寸与位置在 flow 模式下是**运行时算的**（`EgtFlowAssembler` 出口对出口拼装），

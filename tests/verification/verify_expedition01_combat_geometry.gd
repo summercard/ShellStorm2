@@ -7,7 +7,7 @@ class Compiler extends Dungeon3D:
 		return int(spawn.get("count_max", 0))
 	func _make_box_enemy(kind: String, _floor: int, _level: int, _room: DungeonRoom3D, _encounter: String = "") -> Dictionary:
 		return {"type": kind}
-const EXPECTED_COUNTS := {"room_01": 8, "room_02": 10, "room_05": 39, "room_07": 20, "room_08": 25}
+const EXPECTED_COUNTS := {"room_01": 33, "room_02": 30, "room_05": 117, "room_07": 60, "room_08": 75}
 var failures: Array[String] = []
 var _query := PhysicsShapeQueryParameters3D.new()
 var _excluded: Array[RID] = []
@@ -83,6 +83,8 @@ func _ready() -> void:
 			var port := room.get_connection_port_by_id(port_id)
 			var pos := room._placement_vec2(port.position_m) - room._placement_vec2(port.outward) * 3.5
 			tower.player.global_position = room.to_global(Vector3(pos.x, 0.5, pos.y))
+			room.set_spawn_entry(tower.player.global_position, str(port.get("target_room_id", "")))
+			room._prepare_safe_spawn_selection()
 			var picked := compiler._preselect_preplaced_room(room, entries, true)
 			var points: Array = []
 			if picked.ok:
@@ -92,6 +94,13 @@ func _ready() -> void:
 				for point: Vector3 in picked.positions:
 					var local := room.to_local(point)
 					points.append([local.x, local.z])
+					var floor_y := _floor_height(room, local)
+					if not is_finite(floor_y):
+						failures.append("%s:%s 无实际承重 %s" % [key, port_id, local])
+					else:
+						_set_capsule(room, Vector3(local.x, floor_y, local.z))
+						if not room.get_world_3d().direct_space_state.intersect_shape(_query, 1).is_empty():
+							failures.append("%s:%s 与静态碰撞重叠 %s" % [key, port_id, local])
 					if not room._safe_spawn_geometry_valid(point) or Vector2(local.x - pos.x, local.z - pos.y).length() < 6.0 - 0.001:
 						failures.append(key + ":非法落点或不足6m")
 					for previous in occupied:
@@ -103,7 +112,7 @@ func _ready() -> void:
 			row.landings.append({"port": port_id, "player": [pos.x, pos.y], "ok": picked.ok, "points": points, "rejection": {} if picked.ok else picked})
 		_sample_physical_graph(room, row)
 		if key == "room_08":
-			row["portal_checks"] = _verify_portals(room)
+			row["portal_checks"] = _verify_portals(room, tower)
 			row["courtyard_floor_debt"] = []
 			for value in room.get_node("AuthoredLayoutArtRoot").get_children():
 				var tile := value as Node3D
@@ -220,35 +229,32 @@ func _sample_physical_graph(room: DungeonRoom3D, row: Dictionary) -> void:
 			if space.cast_motion(_query)[0] >= 1.0:
 				row.walkable_edges.append([cell.x, cell.y, next.x, next.y])
 
-func _verify_portals(room: DungeonRoom3D) -> Array:
+func _verify_portals(room: DungeonRoom3D, tower: TowerDescent3D) -> Array:
 	# 2026-11-17：08 房由 L 型改为矩形贯通布局，房内两个固定门洞（PassagePortal）
 	# 随 L 型斜墙一起删除。这里的验收对象改为**两条真实主路门墙**（DOORWALL_*）：
 	# 门洞净宽处必须可通行、门垛处必须被阻挡、门洞下方地面必须连续。
 	# 这条断言的口径与改前逐字一致（|along| < 1.0 通、= 1.8 挡），只换了被测节点。
 	var checks: Array = []
-	var art := room.get_node("AuthoredLayoutArtRoot") as Node3D
+	# 共墙只保留一套门框。按运行端口查本房和相邻两房，仍对两端分别做物理扫掠。
 	var space := room.get_world_3d().direct_space_state
-	# 主路门墙配的是**真实可开关门扇**（Door_*，RoomDoor3D）：门关着时门洞必然被挡，
-	# 那是门的功能、不是几何缺陷。量门洞净空时必须把门扇排除，只看门墙自身的门垛/门楣。
 	var door_leaf_rids: Array[RID] = []
-	for child in room.get_children():
-		var body := child as StaticBody3D
-		if body == null:
-			continue
-		if not str(body.name).begins_with("Door_"):
-			continue
-		door_leaf_rids.append(body.get_rid())
+	var frames: Array[Node3D] = []
+	for key in ["room_07", "room_08", "room_09"]:
+		var owner_room: DungeonRoom3D = tower._room_by_id[key]
+		for child in owner_room.get_children():
+			if child is StaticBody3D and str(child.name).begins_with("Door_"):
+				door_leaf_rids.append(child.get_rid())
+		for part in owner_room.get_node("AuthoredLayoutArtRoot").get_children():
+			if part is Node3D and part.scene_file_path.contains("wall_door"):
+				frames.append(part)
 	_query.exclude = _excluded + door_leaf_rids
 	var door_walls: Array[Node3D] = []
-	for child in art.get_children():
-		var node := child as Node3D
-		if node == null:
-			continue
-		if "DOORWALL" not in str(node.name):
-			continue
-		if not str(node.scene_file_path).contains("wall_door"):
-			continue
-		door_walls.append(node)
+	for port_id in ["A", "B"]:
+		var pos := room._placement_vec2(room.get_connection_port_by_id(port_id).position_m)
+		for frame in frames:
+			var local := room.to_local(frame.global_position)
+			if Vector2(local.x, local.z).distance_to(pos) < 0.5 and not frame in door_walls:
+				door_walls.append(frame)
 	if door_walls.size() != 2:
 		failures.append("room_08:主路门墙数量不是2:" + str(door_walls.size()))
 	for portal in door_walls:

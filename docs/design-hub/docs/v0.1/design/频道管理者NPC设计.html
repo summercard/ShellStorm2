@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>频道管理者｜固定式机械 NPC</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>频道管理者｜固定式机械 NPC</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（4项）</summary><ul class="toc"><li><a href="#频道管理者固定式机械-npc">频道管理者｜固定式机械 NPC</a></li><li><a href="#骨架与制作边界">骨架与制作边界</a></li><li><a href="#状态与动作设计24-fps">状态与动作设计（24 fps）</a></li><li><a href="#独立场景和验收">独立场景和验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/频道管理者NPC设计.md</p><h1 id="频道管理者固定式机械-npc">频道管理者｜固定式机械 NPC</h1>
+<p>资产 <code>CHR-NPC-CHANNEL-MANAGER</code>，内容键 <code>npc_channel_manager</code>，角色 / <code>npc</code>。本页定义独立演出 Prefab；房间交互由宿主持有，见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征01第9房</a>与<a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8_%E6%B5%8B%E8%AF%95%E5%85%B3%E5%8D%A199.html">远征99固定测试支线</a>。在远征01 <code>room_09</code> 中，频道管理者是可选交互：支付、技能和裂隙演出可以完整执行，但不参与清房、出箱、解封或继续前进的门禁；房间只需清完战斗敌群即可通关。不改绿苔、玩家碰撞、伤害规则或存档结构。参见<a href="../20_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0NPC.html">基地 NPC 接口</a>与<a href="../16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html">角色美术工作流</a>。来源：2026-11-24 业主概念图与动画要求。</p>
+<h2 id="骨架与制作边界">骨架与制作边界</h2>
+<ul>
+<li>13 台电视各绑定一个刚性骨；六节上部线束分段加权；<code>fixed_root</code> 不打关键帧。<code>BaseFixed</code> 不蒙皮；接地部分至 <code>Z=0.61m</code> 的上部网格顶点仍固定在 <code>fixed_root</code>。外围地插、贴地线和整个 NPC 根不做位移、倾斜或转向。</li>
+<li>表演骨架 <code>CHR-NPC-CHANNEL-MANAGER/CRT_RIG_002</code>：模型与动作两份 Blender 母版共享 20 骨、静止姿态与签名。模型输出不混入展示环境；Godot 用稳定路径导入 GLB，壳体重新绑定公共色盘，屏幕使用可替换图集及专用材质。不重复另存色盘。</li>
+<li>标称激活包络约 3 × 3 × 6 m，主屏骨中心从 2.83 m 升至 4.98 m，中途反冲过冲。各台不做缩放；以错位回收和上部线束收拢形成矮塔。</li>
+</ul>
+<h2 id="状态与动作设计24-fps">状态与动作设计（24 fps）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>状态 / 剪辑</th>
+<th style="text-align: right;">时长</th>
+<th>身体表演</th>
+<th>屏幕表演</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>休眠 <code>sleep</code></td>
+<td style="text-align: right;">96 帧 / 4.000 s，循环</td>
+<td>自地面往上挤叠，轻微沉降</td>
+<td>只有暗雪花，无字、无眼</td>
+</tr>
+<tr class="even">
+<td>激活 <code>activate</code></td>
+<td style="text-align: right;">60 帧 / 2.500 s</td>
+<td>上半截线束拉伸，各台错相抬升，越位后回弹</td>
+<td>主屏先睁眼，其余分波点亮</td>
+</tr>
+<tr class="odd">
+<td>激活待机 <code>active_idle</code></td>
+<td style="text-align: right;">120 帧 / 5.000 s，循环</td>
+<td>外壳随电缆呼吸式错相摆动</td>
+<td>各屏随机静置后经过雪花换字/眼；近身时按屏面方向选出可跟踪的眼睛</td>
+</tr>
+<tr class="even">
+<td>普通 <code>talk_normal</code></td>
+<td style="text-align: right;">48 帧 / 2.000 s，循环</td>
+<td>主屏小幅三拍点头，副屏应声</td>
+<td>跟随语气轻跳大小、亮度</td>
+</tr>
+<tr class="odd">
+<td>开心 <code>talk_happy</code></td>
+<td style="text-align: right;">48 帧 / 2.000 s，循环</td>
+<td>上跳、左右摇晃，主屏最大跳动约 0.18 m</td>
+<td>暖色，字级弹跳</td>
+</tr>
+<tr class="even">
+<td>愤怒 <code>talk_angry</code></td>
+<td style="text-align: right;">48 帧 / 2.000 s，循环</td>
+<td>短而重的前顶和抖头，随后收回</td>
+<td>字闪动与错行，偏红</td>
+</tr>
+<tr class="odd">
+<td>阴谋 <code>talk_scheme</code></td>
+<td style="text-align: right;">48 帧 / 2.000 s，循环</td>
+<td>主屏压低、偏斜向前探，副屏隔拍附和</td>
+<td>字收窄、暗紫调，缓慢漂移</td>
+</tr>
+<tr class="even">
+<td>技能前摇 <code>skill_windup</code></td>
+<td style="text-align: right;">34 帧 / 1.417 s</td>
+<td>抬升后沿塔体传递短震</td>
+<td>先统一警告；再进入每屏上下滚轮</td>
+</tr>
+<tr class="odd">
+<td>技能锁定 <code>skill_lock</code></td>
+<td style="text-align: right;">14 帧 / 0.583 s</td>
+<td>急停下挫，主屏预倾</td>
+<td>单次技能使用同一个锁定结果：识别＝白底、监听＝紫底、中继＝蓝底</td>
+</tr>
+<tr class="even">
+<td>技能释放 <code>skill_release</code></td>
+<td style="text-align: right;">22 帧 / 0.917 s</td>
+<td>最大 CRT 前探、点头，释放后回弹</td>
+<td>光束从北向第 9 台 CRT 屏幕 socket（<code>screen_mounts.json</code> 数组索引 8，法线 <code>-Z</code>）射向北墙，不承担伤害</td>
+</tr>
+</tbody>
+</table>
+<p>状态只由显式命令、近身请求及阶段计时推进。<code>sleep → activate → active_idle</code>；四种说话动作从 <code>active_idle</code> 选用，结束回待机；技能执行 <code>skill_windup → skill_lock → skill_release → active_idle</code>，优先级高于说话和追眼显示。效果正常进入、重复请求拒绝、退出必须清理。动画结束信号不写玩法结果。</p>
+<p>近身判断只看水平投影：<code>dot(normal_xz, normalize(target_xz - screen_xz)) ≥ cos(45°) ≈ 0.7071</code>；在 6 米接近范围内只选满足该式的屏幕。瞳孔偏移按每个屏幕的右轴和上轴独立计算，限幅并平滑，不转电视或 NPC 根。换字转场发生在雪花内，不在干净画面跳帧。滚轮显示不重新抽取技能结果，卡面一旦锁定由发起方结果持有。</p>
+<h2 id="独立场景和验收">独立场景和验收</h2>
+<ul>
+<li>独立入口：<code>res://assets/art/characters/npc/channel_manager/runtime/channel_manager_runtime.tscn</code>。关卡只负责摆位并通过 <code>observer_path</code> 或 <code>set_observer(player)</code> 交付观察目标；有目标时可在 6 m 自动激活，也可调用 <code>activate()</code>。这里不接管正式关卡、碰撞、对白文本、技能规则或命中。</li>
+<li>对话表现：<code>begin_talk("normal" | "happy" | "angry" | "scheme", duration)</code>，或 <code>end_talk()</code> 提前结束。技能演出：<code>trigger_skill("识别" | "监听" | "中继")</code> 可明确指定结果；空值在开始时抽一次，不在转盘中重抽。<code>cancel_skill()</code> 只允许在前摇、锁定阶段取消。外部如需对齐节拍，可监听 <code>skill_result_locked</code>、<code>release_started</code> 和 <code>release_finished</code>。</li>
+<li>前摇的统一警告约 0.46 s；之后是独立相位滚屏，白/紫/蓝锁定持续约 0.58 s。主屏在释放第 5 帧后见光、第 14 帧前收光，偏转来自本屏骨骼，不转基座。</li>
+<li>Blender 双源、导出优化源与结果哈希见 <code>art_source/characters/npc/channel_manager/asset_manifest.json</code>。动作母版可按时间轴标记点播；其屏幕是离线预演，交互眼睛、警告、滚屏、三张锁定卡及光束以 Godot 为准。不需要补图，沿用旧频道图集，中间动效由材质生成。</li>
+<li>验收：Blender 逐帧复核 548 帧，固定根、底座、860 个低位线束顶点无可测位移，6 个循环首尾闭合。Godot 从正式 GLB 实例化后用 <code>tests/verification/verify_channel_manager_runtime.gd</code> 核对导入剪辑、追眼和雪花切换、四情绪、三张锁定卡、取消/重复保护、光束窗口和固定底座：53 项、0 失败。<code>capture_channel_manager_runtime.gd</code> 已在 Compatibility 和 Forward+ 真实渲染取证。</li>
+<li>角色账本：归属「角色 / <code>npc</code>」，计划以 <code>CHR-NPC-CHANNEL-MANAGER</code> 在《资产主表》登记为「原型已接入」。副本试写使旧行查重公式变成数组公式，未通过角色账本门禁，正式账本与基线均未替换。</li>
+</ul>
+</main></body></html>

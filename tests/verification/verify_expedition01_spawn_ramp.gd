@@ -4,56 +4,39 @@ extends Node
 const SCENE: PackedScene = preload("res://scenes/ExpeditionLevel01_3D.tscn")
 const SEED_VALUE := 77001199
 const BOX_ROOMS := ["room_01", "room_02", "room_05", "room_07", "room_08", "boss"]
-const EXPECTED_BONUS := {
-	"room_01": [0, 0, 0, 0, 0], "room_02": [0, 0, 0, 0],
-	"room_05": [1, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0], "room_07": [0, 0, 0, 0, 0, 0, 0],
-	"room_08": [0, 0], "boss": [0],
-}
-const EXPECTED_MULTIPLIER := {
-	"room_01": [1, 1, 1, 1, 1], "room_02": [1, 1, 1, 1],
-	"room_05": [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], "room_07": [1, 1, 1, 1, 1, 1, 1],
-	"room_08": [1, 1], "boss": [1],
-}
+const EXPECTED_BOXES := {"room_01": 7, "room_02": 7, "room_05": 22, "room_07": 8, "room_08": 9, "boss": 1}
 const WAVE_BOUNDS := {
-	"room_01": [[11, 11]], "room_02": [[9, 10]],
-	"room_05": [[39, 39]], "room_07": [[20, 20]],
-	"room_08": [[25, 25]], "boss": [[1, 1]],
-}
-# 历史证据：跨高度整体AABB误封平台时的旧测量，不要求修复后继续偏移。
-const LEGACY_DRIFT_EVIDENCE := {"room_08": {4: 20.0}, "boss": {0: 11.07, 3: 4.81}}
-# 仅08#4保留已登记20m例外；Boss#1允许现有生产就近足量策略在一格内落地。
-# 保留手调原点和吸附后的砖心两套独立预期。吸附后禁止因容量再次移动。
-const SNAP_PAIRS := {
-	"room_05": [
-		[Vector2(7.5, 17.5), Vector2(7.5, 22.5)], [Vector2(-7.5, 17.5), Vector2(-7.5, 22.5)],
-		[Vector2(7.5, -17.5), Vector2(7.5, -22.5)], [Vector2(-7.5, -17.5), Vector2(-7.5, -22.5)],
-	],
-	"room_08": [
-		[Vector2(5, 7.5), Vector2(5, 12.5)], [Vector2(-10, -7.5), Vector2(-15, -7.5)],
-	],
+	"room_01": [[33, 33]], "room_02": [[27, 30]],
+	"room_05": [[117, 117]], "room_07": [[60, 60]],
+	"room_08": [[75, 75]], "boss": [[1, 1]],
 }
 const BOSS_LOCAL_SHIFT_LIMIT_M := 5.0
 const TRIGGER_EXPECTED := {
-	"room_03": {"shape": "box", "cap": 12, "waves": [
-		{"ranged_caster": 1, "melee_chaser": 4}, {"fat_zombie03": 1, "ranged_caster": 2, "melee_chaser": 4},
-		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 2, "melee_chaser": 4}, {"fat_zombie03": 3, "ranged_caster": 3, "melee_chaser": 6}]},
-	"room_04": {"shape": "door_entries", "cap": 6, "waves": [
-		{"ranged_caster": 2, "melee_chaser": 4}, {"ranged_caster": 2, "melee_chaser": 4},
-		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 2, "melee_chaser": 4}, {"ranged_caster": 2, "melee_chaser": 4}]},
-	"room_06": {"shape": "door_entries", "cap": 13, "waves": [
-		{"fat_zombie03": 1, "ranged_caster": 2, "melee_chaser": 7},
-		{"fat_zombie03": 1, "melee_chaser_strong": 1, "ranged_caster": 2, "melee_chaser": 7},
-		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "melee_chaser_strong": 1, "ranged_caster_strong": 1, "ranged_caster": 3, "melee_chaser": 8},
-		{"fat_zombie03": 2, "melee_chaser_strong": 1, "ranged_caster_strong": 1, "ranged_caster": 3, "melee_chaser": 8}]},
-	"room_09": {"shape": "door_entries", "cap": 21, "waves": [
-		{"fat_zombie03": 1, "ranged_caster": 3, "melee_chaser": 11},
-		{"fat_zombie03": 2, "melee_chaser_strong": 1, "ranged_caster": 4, "melee_chaser": 12},
-		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "melee_chaser_strong": 2, "ranged_caster_strong": 1, "ranged_caster": 5, "melee_chaser": 13},
-		{"fat_zombie03": 3, "melee_chaser_strong": 3, "ranged_caster_strong": 2, "ranged_caster": 6, "melee_chaser": 13}]},
-	"room_10": {"shape": "door_entries", "cap": 13, "waves": [
-		{"ranged_caster": 2, "melee_chaser": 11}, {"ranged_caster": 2, "melee_chaser_strong": 1, "melee_chaser": 12},
-		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 2, "melee_chaser_strong": 1, "melee_chaser": 12},
-		{"ranged_caster": 2, "melee_chaser_strong": 1, "melee_chaser": 12}]},
+	"room_03": {"shape": "box", "cap": 30, "waves": [
+		{"ranged_caster": 2, "melee_chaser": 13},
+		{"fat_zombie03": 1, "ranged_caster": 4, "melee_chaser": 16},
+		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "ranged_caster": 4, "melee_chaser": 20},
+		{"fat_zombie03": 3, "ranged_caster": 5, "melee_chaser": 28}]},
+	"room_04": {"shape": "box", "cap": 18, "waves": [
+		{"melee_chaser": 16, "exploder": 2},
+		{"ranged_caster": 4, "melee_chaser": 14},
+		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "exploder": 2, "ranged_caster": 3, "melee_chaser": 19},
+		{"exploder": 3, "melee_chaser": 13, "ranged_caster": 2}]},
+	"room_06": {"shape": "box", "cap": 33, "waves": [
+		{"fat_zombie03": 2, "melee_chaser": 21, "ranged_caster": 5, "exploder": 2},
+		{"melee_chaser_strong": 2, "ranged_caster_strong": 1, "ranged_caster": 6, "melee_chaser": 24},
+		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "melee_chaser_strong": 3, "ranged_caster_strong": 2, "ranged_caster": 8, "melee_chaser": 32},
+		{"fat_zombie03": 2, "melee_chaser_strong": 2, "ranged_caster_strong": 2, "ranged_caster": 7, "melee_chaser": 32}]},
+	"room_09": {"shape": "box", "cap": 39, "waves": [
+		{"fat_zombie03": 1, "ranged_caster": 7, "melee_chaser": 33, "exploder": 4},
+		{"fat_zombie03": 2, "melee_chaser_strong": 3, "ranged_caster": 9, "melee_chaser": 43},
+		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "melee_chaser_strong": 5, "ranged_caster_strong": 3, "ranged_caster": 10, "melee_chaser": 51},
+		{"fat_zombie03": 3, "melee_chaser_strong": 6, "ranged_caster_strong": 4, "ranged_caster": 11, "exploder": 3, "melee_chaser": 54}]},
+	"room_10": {"shape": "door_entries", "cap": 39, "waves": [
+		{"melee_chaser": 31, "ranged_caster": 5, "exploder": 3},
+		{"melee_chaser_strong": 4, "ranged_caster": 6, "melee_chaser": 35},
+		{"fat_zombie03_strong": 1, "fat_zombie03": 2, "melee_chaser_strong": 4, "ranged_caster_strong": 3, "ranged_caster": 6, "melee_chaser": 38},
+		{"melee_chaser_strong": 3, "ranged_caster": 4, "exploder": 4, "melee_chaser": 34}]},
 }
 
 class CompilerProbe extends Dungeon3D:
@@ -288,9 +271,18 @@ func _verify_preplaced_no_kills() -> void:
 		_check(not tower._preselect_preplaced_room(room, delayed).ok, "%s负向延迟回归必须拒绝" % key)
 		var impossible := compiled.duplicate(true)
 		impossible[0]["spawn_safe_candidates"] = []
+		impossible[0]["spawn_min_player_distance_m"] = 1000.0
 		_check(not tower._preselect_preplaced_room(room, impossible).ok and (tower._enemy_nodes_by_room.get(key, []) as Array).is_empty(), "%s负向空域不得半房提交" % key)
 		tower.force_enter_room_for_test(key)
 		room.set_stream_state(DungeonRoom3D.STREAM_ACTIVE)
+		# 分帧生成也必须在无击杀、玩家静止时把预置整波交付。
+		for tick in 100:
+			if tower._reserved_spawn_count(key) == 0:
+				break
+			await get_tree().process_frame
+			tower._tick_preplaced_spawn_budget()
+		var reachable := room.entry_reachable_spawn_candidates()
+		var fallback := 0
 		var members: Array = tower._enemy_nodes_by_room.get(key, [])
 		print("SPAWN_RAMP_PREPLACED_COMMIT room=%s expected=%d actual=%d delayed=%d reserved=%d blocked=%s checks=%d" % [key, compiled.size(), members.size(), tower._pending_delayed_spawn_count(key), tower._reserved_spawn_count(key), tower._room_spawn_blocked.has(key), checks])
 		_check(not tower._room_spawn_blocked.has(key), "%s预置容量不足，见精确生产拒绝日志" % key)
@@ -307,7 +299,10 @@ func _verify_preplaced_no_kills() -> void:
 		for enemy: Enemy3D in members:
 			var point := enemy.global_position
 			var config: Dictionary = configs_by_id[enemy.get_persistent_id()]
-			_check((config["spawn_safe_candidates"] as Array).has(point), "%s实体不得越出冻结resolved域" % key)
+			if not (config["spawn_safe_candidates"] as Array).has(point):
+				fallback += 1
+				_check(room.require_entry_reachable_spawn and reachable.has(point), "%s盒外补位必须在入口可达域" % key)
+			_check(room._safe_spawn_geometry_valid(point), "%s实际落点不穿墙不悬空" % key)
 			_check(Vector2(point.x - tower.player.global_position.x, point.z - tower.player.global_position.z).length() >= 6.0, "%s初始安全6m" % key)
 			for previous in occupied:
 				_check(point.distance_to(previous) >= 1.7 - 0.001, "%s跨盒身体不重叠" % key)
@@ -329,6 +324,7 @@ func _verify_preplaced_no_kills() -> void:
 		_check(tower._reserved_spawn_count(key) == 0 and (tower._pending_delayed_spawns.get(key, []) as Array).is_empty(), "%s前进后pending仍空" % key)
 		_check(int(tower._room_wave_totals.get(key, 0)) == 1 and (tower._room_wave_queues.get(key, []) as Array).is_empty() and not room.cleared, "%s不杀怪无第二波且不发清房奖" % key)
 		_check(room.encounter == original, "%s不得覆盖生产encounter" % key)
+		print("SPAWN_RAMP_ENTRY_FALLBACK room=%s fallback=%d" % [key, fallback])
 		print("SPAWN_RAMP_PREPLACED room=%s expected=%d actual=%d pending=0 no_kills=true stable=true checks=%d" % [key, compiled.size(), after.size(), checks])
 		# 足量、空pending及前进后稳定均验完，才单独驱动击杀出口检查清房，不借击杀腾位补刷。
 		for enemy: Enemy3D in after.duplicate():
@@ -358,13 +354,13 @@ func _verify_bonus_field() -> void:
 		if room == null:
 			_check(false, "缺少盒式房%s" % key)
 			continue
-		var expected: Array = EXPECTED_BONUS[key]
-		_check(room.spawn_placements.size() == expected.size(), "%s盒数漂移" % key)
-		for i in mini(expected.size(), room.spawn_placements.size()):
+		var expected: int = EXPECTED_BOXES[key]
+		_check(room.spawn_placements.size() == expected, "%s盒数漂移" % key)
+		for i in mini(expected, room.spawn_placements.size()):
 			var raw: Dictionary = room.spawn_placements[i]
 			var resolved := tower._box_placement_at(room.spawn_placements, i)
-			_check(int(raw.get("count_bonus", 0)) == expected[i], "%s#%d数据bonus漂移" % [key, i])
-			_check(int(resolved.get("box_count_bonus", -1)) == expected[i], "%s#%d生产bonus映射断裂" % [key, i])
+			_check(int(raw.get("count_bonus", 0)) == 0, "%s#%d数据bonus漂移" % [key, i])
+			_check(int(resolved.get("box_count_bonus", -1)) == 0, "%s#%d生产bonus映射断裂" % [key, i])
 			_verify_bonus_lands_on_grunt(key, i, raw, resolved)
 
 func _verify_bonus_lands_on_grunt(key: String, index: int, raw: Dictionary, resolved: Dictionary) -> void:
@@ -374,14 +370,14 @@ func _verify_bonus_lands_on_grunt(key: String, index: int, raw: Dictionary, reso
 func _verify_multiplier_field() -> void:
 	for key in BOX_ROOMS:
 		var room := tower._room_by_id[key] as DungeonRoom3D
-		var expected: Array = EXPECTED_MULTIPLIER[key]
-		_check(room.spawn_placements.size() == expected.size(), "%s倍率盒数漂移" % key)
-		for i in mini(expected.size(), room.spawn_placements.size()):
+		var expected: int = EXPECTED_BOXES[key]
+		_check(room.spawn_placements.size() == expected, "%s倍率盒数漂移" % key)
+		for i in mini(expected, room.spawn_placements.size()):
 			var raw: Dictionary = room.spawn_placements[i]
 			var resolved := tower._box_placement_at(room.spawn_placements, i)
-			_check(int(raw.get("count_multiplier", 1)) == expected[i], "%s#%d数据倍率漂移" % [key, i])
-			_check(int(resolved.get("box_count_multiplier", -1)) == expected[i], "%s#%d生产倍率映射断裂" % [key, i])
-			if key != "boss" or expected[i] != 1:
+			_check(int(raw.get("count_multiplier", 1)) == 1, "%s#%d数据倍率漂移" % [key, i])
+			_check(int(resolved.get("box_count_multiplier", -1)) == 1, "%s#%d生产倍率映射断裂" % [key, i])
+			if key != "boss":
 				_check(_box_has_grunt(_expected_box(raw)), "%s#%d无倍率承载条目" % [key, i])
 
 func _box_has_grunt(box: Dictionary) -> bool:
@@ -465,11 +461,7 @@ func _verify_drift() -> void:
 			var required := int(_design_bounds(box, int(raw.get("count_bonus", 0)), int(raw.get("count_multiplier", 1)))["hi"])
 			var resolved := room.resolve_spawn_box_center_local(center, p["box_size"], required, p["box_rotation"], spacing, recess)
 			var snapped := room.snap_box_center_to_tile(center, recess)
-			var pairs: Array = SNAP_PAIRS.get(key, [])
-			if i < pairs.size():
-				_check(center.is_equal_approx(pairs[i][0]) and snapped.is_equal_approx(pairs[i][1]), "%s#%d手调坐标或吸附砖心漂移" % [key, i])
-			else:
-				_check(center.is_equal_approx(snapped), "%s#%d意外吸附" % [key, i])
+			_check(center.is_equal_approx(snapped), "%s#%d意外吸附 声明%s 实际%s" % [key, i, center, snapped])
 			var drift := snapped.distance_to(resolved)
 			_check(resolved.is_finite(), "%s#%d落地盒心非有限" % [key, i])
 			if drift > 0.001:
@@ -493,7 +485,6 @@ func _verify_drift() -> void:
 			else:
 				_check(drift <= 0.001, "%s#%d未授权新增漂移%.3fm" % [key, i, drift])
 			print("SPAWN_RAMP_CAPACITY room=%s box=%d required=%d finite=%d declared=%s landed=%s drift=%.3f" % [key, i, required, finite, center, resolved, drift])
-	print("SPAWN_RAMP_LEGACY_DRIFT_EVIDENCE=" + JSON.stringify(LEGACY_DRIFT_EVIDENCE))
 	print("SPAWN_RAMP_DRIFT_SNAPSHOT=" + JSON.stringify(drifted))
 
 func _verify_boss_landing_policy(room: DungeonRoom3D, p: Dictionary, box: Dictionary, required: int, resolved: Vector2) -> void:
@@ -639,7 +630,7 @@ func _floor_level(room: DungeonRoom3D) -> int:
 func _verify_negative_bonus_only() -> void:
 	var room := tower._room_by_id["room_07"] as DungeonRoom3D
 	var probe := CompilerProbe.new()
-	var raw: Dictionary = room.spawn_placements[0].duplicate(true)
+	var raw := {"box": "box_corner_ambush", "center_m": [0.0, 0.0], "size_m": [4.0, 4.0]}
 	raw["count_bonus"] = 2
 	var normal: Array[Dictionary] = []
 	probe._collect_box_stage_entries(room, [raw], 0, 1, 0, RandomNumberGenerator.new(), normal)
@@ -670,7 +661,7 @@ func _verify_endpoints_and_negative_controls() -> void:
 				print("SPAWN_RAMP_ENDPOINT room=%s box=%d high=%s expected=%d actual=%d identities=%d" % [key, i, high, bounds["hi" if high else "lo"], entries.size(), _id_realized(entries)])
 				endpoint_boxes += 1
 	var room := tower._room_by_id["room_07"] as DungeonRoom3D
-	var raw: Dictionary = room.spawn_placements[0].duplicate(true)
+	var raw := {"box": "box_corner_ambush", "center_m": [0.0, 0.0], "size_m": [4.0, 4.0]}
 	raw["count_bonus"] = 2
 	var bad := probe._box_placement_at([raw], 0)
 	_check(int(bad.get("box_count_bonus", -1)) == 2, "端点替身继承生产映射正对照失败")

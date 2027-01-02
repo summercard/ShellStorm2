@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征03房间类型制作计划</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征03房间类型制作计划</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（3项）</summary><ul class="toc"><li><a href="#远征03房间类型制作计划">远征03房间类型制作计划</a></li><li><a href="#正式房型对标">正式房型对标</a></li><li><a href="#执行与边界">执行与边界</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征03房间类型制作计划.md</p><h1 id="远征03房间类型制作计划">远征03房间类型制作计划</h1>
+<p>当前执行表以用户 2026-11-06 最新工坊名称和七张红框图为准，替代早期“按节点另建变体”的待讨论草案。关联 <code>WORLD-PLAN</code> / <code>ASSET-PIPELINE</code>；完整空间与玩法目标见<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E5%8A%A8%E7%BA%BF%E9%87%8D%E6%8E%92.html">房间动线重排</a>。</p>
+<h2 id="正式房型对标">正式房型对标</h2>
+<table>
+<thead>
+<tr class="header">
+<th>场景工坊正式名称</th>
+<th>当前处理</th>
+<th>正式资源键</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>战斗房25×25m·逼仄空厅</td>
+<td>保持 A 空间</td>
+<td><code>combat_25x25_38083aa33b1a_897612</code></td>
+</tr>
+<tr class="even">
+<td>战斗房30×40m·中庭回廊</td>
+<td>B；恢复批准的阅览穿廊，原交互开启</td>
+<td><code>combat_30x40_5fbbae7662fe_e86e98</code></td>
+</tr>
+<tr class="odd">
+<td>战斗房40×30m·中庭回廊</td>
+<td>B；恢复批准的阅览穿廊，原交互开启</td>
+<td><code>combat_40x30_18c0881f3934_e86e98</code></td>
+</tr>
+<tr class="even">
+<td>战斗房45×40m·大回廊</td>
+<td>C；中央护墙围岛，外围环行；单入口内有可倒书柜，围岛内不放宝箱</td>
+<td><code>combat_45x40_6351962d84c2_007418</code></td>
+</tr>
+<tr class="odd">
+<td>战斗房45×40m·大堂</td>
+<td>保持原大堂布局</td>
+<td><code>combat_45x40_6351962d84c2_68065f</code></td>
+</tr>
+<tr class="even">
+<td>储藏房15×15m·储藏间</td>
+<td>保留安全房式装修、居中单毯单箱；补齐正式源墙地板</td>
+<td><code>storage_15x15_94b04661833c_3e5f15</code></td>
+</tr>
+<tr class="odd">
+<td>储藏房25×25m·储藏间</td>
+<td>保持原布局</td>
+<td><code>storage_25x25_95769e85e209_3e5f15</code></td>
+</tr>
+<tr class="even">
+<td>储藏房40×30m·储藏间</td>
+<td>C；中央书柜闭环，原桌柜和外围物件不动</td>
+<td><code>storage_40x30_ef3f827636f7_3e5f15</code></td>
+</tr>
+<tr class="odd">
+<td>商店20×15m·铺面</td>
+<td>保留装修；补齐正式源墙地板</td>
+<td><code>merchant_20x15_327ac0ee6b3c_d77c54</code></td>
+</tr>
+<tr class="even">
+<td>商店30×40m·铺面</td>
+<td>D；四组衣柜岛、中央十字与外围；柜门朝外</td>
+<td><code>merchant_30x40_f2a374f5465f_d77c54</code></td>
+</tr>
+<tr class="odd">
+<td>搜索房25×25m·操作间</td>
+<td>保持原布局</td>
+<td><code>scavenge_25x25_7fda840577df_23641e</code></td>
+</tr>
+<tr class="even">
+<td>搜索房40×30m·操作间</td>
+<td>B；中央约4m主带、两侧有尽头，墙边补陈设</td>
+<td><code>scavenge_40x30_a0eceb3887c9_23641e</code></td>
+</tr>
+<tr class="odd">
+<td>撤离房25×25m·撤离舱</td>
+<td>B；中央通行与撤离空间，两侧候车分隔，无中央大块家具</td>
+<td><code>extraction_25x25_6f808c2e0839_ea81ed</code></td>
+</tr>
+<tr class="even">
+<td>陷阱房25×25m·陷阱厅</td>
+<td>保持原布局</td>
+<td><code>trap_25x25_99212e763067_d2426a</code></td>
+</tr>
+<tr class="odd">
+<td>陷阱房40×30m·陷阱厅</td>
+<td>按红框封闭两个岛，使用书柜、沙发与倒柜</td>
+<td><code>trap_40x30_29d67dbb9bda_d2426a</code></td>
+</tr>
+</tbody>
+</table>
+<p>Boss、事件房、准备房、入口安全房、连接房及未列出的资源，本批不改。大回廊与大堂是不同正式条目，不能按相同尺寸一起替换。</p>
+<h2 id="执行与边界">执行与边界</h2>
+<p>表内 B/C/D 表示已经维护的空间布局；A 的限时生存、B 的零击杀离房、C/D 的新刷怪与陷阱仍是独立玩法目标。本轮不调整敌群、普通门放行条件或关卡拓扑。</p>
+<p>按正式房型共用 TSCN 执行，因此抽到同一资源的房间会共用该布局，不另外暗改节点模板池。没有把全部房型改成 B。后续若要按节点控制比例，需显式批准独立变体与分配。</p>
+<p>正式文件保持稳定组件引用；原陈设位置、缩放、朝向与脚本保留。新增围挡在原柜台、绿植、行李车处衔接，不能把新柜硬插进旧物件。衣柜沿用原来没有反应脚本的静态语义；原来能受击的书柜、盆栽、灯具和台面物继续使用原组件交互。</p>
+<p>验证只使用命令行 Godot、碰撞/门位探针及原生渲染器离屏截图，不控制桌面。详见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-06_expedition03_workshop_layouts.md">施工与自检记录</span>。</p>
+</main></body></html>

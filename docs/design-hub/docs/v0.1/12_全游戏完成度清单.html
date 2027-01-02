@@ -1,0 +1,724 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>全游戏完成度清单 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>全游戏完成度清单 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#全游戏完成度清单-v01">全游戏完成度清单 v0.1</a></li><li><a href="#1-说明">1. 说明</a></li><li><a href="#2-文档与数据覆盖矩阵">2. 文档与数据覆盖矩阵</a></li><li><a href="#3-系统-1玩家状态机与操作">3. 系统 1｜玩家状态机与操作</a></li><li><a href="#4-系统-2战斗构筑与武器系统">4. 系统 2｜战斗、构筑与武器系统</a></li><li><a href="#5-系统-3关卡生成爬楼刷新与地图产出">5. 系统 3｜关卡生成、爬楼、刷新与地图产出</a></li><li><a href="#6-系统-4怪物唯一精英与-boss">6. 系统 4｜怪物、唯一精英与 Boss</a></li><li><a href="#7-系统-5基地设施">7. 系统 5｜基地设施</a></li><li><a href="#8-系统-6剧情触发">8. 系统 6｜剧情触发</a></li><li><a href="#9-系统-7存档结算与复活">9. 系统 7｜存档、结算与复活</a></li><li><a href="#10-下一阶段开发顺序">10. 下一阶段开发顺序</a></li><li><a href="#11-扫描结论">11. 扫描结论</a></li></ul></details><p class="source">来源：docs/v0.1/12_全游戏完成度清单.md</p><h1 id="全游戏完成度清单-v01">全游戏完成度清单 v0.1</h1>
+<p>最近结构核对：2026-09-12，代码基线<code>31ed360</code>。旧勾选项保留实现背景，不等于本次验收通过；当前模块状态以<a href="MODULE_INDEX.html">功能契约索引</a>和<span class="local-ref" title="原工程路径（本次未同步）：audits/2026-09-12_engineering_audit.md">工程审计</span>为准。</p>
+<p>代码事实源：<code>project.godot</code>、<code>BaseData / ProfileSaveService</code>、<code>BaseFacilityCatalog</code>、<code>BlueprintRegistry / ItemRegistry</code>、<code>BossContentCatalog</code>、<code>scripts/run_verification_suite.sh</code>。历史通过数据不自动等同于当前工作树通过。</p>
+<p>上级设计：<a href="README.html">游戏设计文档</a><br>
+内容数据：<span class="local-ref" title="原工程路径（本次未同步）：data/ShellStorm2_游戏内容数据库_v010.xlsx">游戏内容数据库</span></p>
+<h2 id="1-说明">1. 说明</h2>
+<ul>
+<li><code>[x]</code>：正式 3D 主流程中已经存在，且文档已定位。</li>
+<li><code>[ ]</code>：未完成或只存在兼容原型；括号中说明当前边界。</li>
+<li>P0–P3 按 <a href="11_%E6%B5%8B%E8%AF%95%E4%B8%8E%E5%8F%91%E5%B8%83.html">测试与发布</a> 定义排序。</li>
+<li>每个核心系统不超过 10 条，作为后续版本管理的主清单；细分任务进入实施计划，不继续膨胀本页。</li>
+</ul>
+<h2 id="2-文档与数据覆盖矩阵">2. 文档与数据覆盖矩阵</h2>
+<table>
+<thead>
+<tr class="header">
+<th>系统</th>
+<th>主设计</th>
+<th>技术施工</th>
+<th>内容数据库</th>
+<th>完成清单</th>
+<th>当前判断</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>玩家与操作</td>
+<td>已完成</td>
+<td>已完成</td>
+<td>不单列</td>
+<td>已完成</td>
+<td>99F室内禁射、门外开火、门表现独立和死亡物理表现已验收；交互仲裁/状态诊断仍待收敛</td>
+</tr>
+<tr class="even">
+<td>战斗与局内成长</td>
+<td>已完成</td>
+<td>已更新</td>
+<td>武器、命运卡</td>
+<td>已更新</td>
+<td>独立武器实例、随武器构筑、7远程+3近战、三段近战动作机、统一六配件槽与整枪所有权、单件计时搜刮/掉落、命运槽、三作用域与基础表现页已通过验收</td>
+</tr>
+<tr class="odd">
+<td>关卡生成与爬楼</td>
+<td>已更新</td>
+<td>运行时主体已完成</td>
+<td>怪物、掉落</td>
+<td>已更新</td>
+<td><strong>2026-09-19 主线修订</strong>：关卡入口改为“基地远征情报室 + 读取界面 + 切换地图传送进远征关卡”；远征关卡单层 7 房（入口安全房15×15 + room_01…05 各25×25 + 撤离房间25×25）、<code>Blocks/Expedition</code> 区块、撤离信标、<code>runtime_map_id</code> 存档隔离、<code>combat</code> 作用域与出生点均已实装并通过 <code>verify_expedition_level01_flow</code>（已注册 <code>core</code>）；塔楼连续爬楼定位为隐藏关卡并保持不动。逐层FloorBundle、真实楼梯、唯一电梯、五态流送、实体休眠及98—85连续三区段已接正式3D；行动快照跨重启恢复仍单列跟踪。<strong>2026-11-06</strong>：远征01 全门免钥匙、不弹命运卡（只留清房门槛）；清房钥匙掉落换成 45% 掉普通宝箱 / 否则一件补给，Boss 阵亡保底一只高级宝箱，三段均为关卡数据能力段，见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-06_expedition01_no_key_chest_drops.md">开发记录</span>。<strong>2026-11-07—11-08 当前口径</strong>：宝箱只散落奖励；普通宝箱30%生成命运卡专用掉落物，高级宝箱100%生成专用掉落物，玩家主动交互掉落物后才进入统一购卡事务。双档奖励解析、专用凭据失败保留、角色正式生产链和专项恢复边界已通过；完整运行接线、完整远征回归与存档往返仍为 <code>partial</code>。<strong>同日</strong>：远征02 同口径（免钥匙、不弹卡、只留清房门槛）落地，<code>economy.room_keys_enabled=false</code> 退役钥匙经济，零代码改动；02 <strong>刻意未加宝箱</strong>（无金币来源，且当前宝箱只散落奖励、命运卡需专用掉落物主动交互；待完整远征奖励与经济回归后再评估），见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-06_expedition02_no_key_doors.md">开发记录</span></td>
+</tr>
+<tr class="even">
+<td>怪物/精英/Boss</td>
+<td>已完成</td>
+<td>部分完成（精英内容2/12；Boss当前RC范围完成）</td>
+<td>怪物、精英</td>
+<td>已更新</td>
+<td>六怪AI、12唯一精英名册骨架、首只精英投放/成长闭环与95/90/85三套Boss已验收；其余11只精英内容待制作</td>
+</tr>
+<tr class="odd">
+<td>性能与热管理</td>
+<td>已完成</td>
+<td>v0.1运行时主体已完成</td>
+<td>不单列</td>
+<td>已更新</td>
+<td>桌面Forward+高档画质、ESC七项开关/三级常开太阳间接漫反射/三级锁定阴影/六档AA和0键性能监视已接入；15秒30怪高档预检通过，Forward+ 30/60分钟浸泡仍须重跑；旧Compatibility RC节点跨度66&gt;64未通过</td>
+</tr>
+<tr class="even">
+<td>基地设施</td>
+<td>已完成</td>
+<td>已完成</td>
+<td>多表引用+基地商店</td>
+<td>已完成</td>
+<td>正式目录9项、99F实体8项；命运占卜屋与基地管理终端已移除；六项设施资产包装与恢复舱、基地能源、角色衣柜、存档链已保留</td>
+</tr>
+<tr class="odd">
+<td>剧情触发</td>
+<td><strong>对话 UI 已实装</strong>（<a href="18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18</a>）；<strong>剧情本体 v0.2 设计已冻结</strong>（<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a> 时间轴）</td>
+<td>未完成</td>
+<td>剧本 JSON + <code>NarrativeCatalog</code> 索引待建立</td>
+<td>对话侧两条验收已入 runner；剧情侧缺独立验证</td>
+<td>以调用为主、自身不实现表现；<strong>v0.2 改时间轴</strong>（按时刻派发、不等信号、天然无挂起）；触发源三路开放（位置走距离轮询，零新增常驻节点，性能门禁余量仅 11）；八域指令表权限大 + 占用清单强制收口；跨局历史与精英/Boss 切片未完成（后者缺身份化事件）</td>
+</tr>
+<tr class="even">
+<td>存档/结算/复活</td>
+<td>目标契约存在</td>
+<td>部分完成</td>
+<td>精英、掉落、基地商店</td>
+<td>当前验收未闭环</td>
+<td>BaseData 2.0与行动恢复存在；E01/E02已按用户决定采用运行态先行、快照最终一致，E03扣款回滚已通过专项；工坊/统一结算事务仍有缺口，RevivalPolicy未实现</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-系统-1玩家状态机与操作">3. 系统 1｜玩家状态机与操作</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 正式 <code>Player3D</code> 作为唯一 3D 玩家玩法根</td>
+<td>已接主入口</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 八个顶层状态和覆盖层分离</td>
+<td>已有独立状态类</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 移动、瞄准、开火、换弹、冲刺、交互、背包、探照灯输入</td>
+<td>I/Tab真实按键、长按防重复切换及背包模态锁已验收；键鼠与移动端入口存在</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 玩法碰撞与 <code>PlayerAvatar3D</code> 视觉装配分离</td>
+<td>可替换视觉根</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[x] 随身三灯自投影隔离，太阳/室内灯保持正常投影</td>
+<td>正式 3D 掩码已实现</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 贴墙相机抬升/收回和相机墙专项回归</td>
+<td>已有实现与测试场景</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 99F室内禁射、两门外恢复开火且门状态不参与判断</td>
+<td>0.47室内空间边界持续计算；连续往返与门板自动回关互不耦合</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 交互候选统一仲裁（门/灯/设施）</td>
+<td>PlayerInteractionController3D已接正式运行时，verify_unified_player_interaction_flow本次退出0；完整故障/依赖契约继续补齐</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>[~] 状态转换原因码、非法转换和回放快照</td>
+<td>怪物AI已输出状态进入原因、决策原因、威胁、记忆、导航和令牌快照；玩家状态机的统一原因码与回放仍待补</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-系统-2战斗构筑与武器系统">4. 系统 2｜战斗、构筑与武器系统</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 9 远程枪身、3 近战武器、8 子弹、6 配件正式注册（花洒机枪仅有运行注册，内容表未登记行）</td>
+<td>初级棒球棍与两把大型近战均有三段动作、独立实例和程序原型；近战按快速入门/中速宽斩/慢速重击形成三档定位</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 近战动作子状态机、命中与反馈闭环</td>
+<td><code>ready/windup/active/recovery</code> 四态；三段缓存、单段去重、扇区/墙体裁决、伤害/击退和中断规则已专项验收；池化弧光/命中爆点与挥砍/冲击音频完成，多目标主音去重</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 装配树、3D 武器、投射物和命中链</td>
+<td>正式主流程在用</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 48 张塔罗命运卡预设、正逆位快照和统一购买事务</td>
+<td>48/48使用塔罗名；正/逆位同ID，50%/50%判定，代码翻牌后才可点击；当前正式发起方为占卜屋预选与命运卡专用掉落物主动交互，历史门后入口不代表当前远征入口</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 独立 <code>WeaponInstance</code> 与永久唯一实例 ID</td>
+<td>枪型 ID、物品实例 ID和运行节点 ID 已分离；同型枪互不共享构筑</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 换枪、背包、地面、出售、保险、撤离、存档保持完整构筑</td>
+<td>正式代码具备完整实例移动与重复ID拒绝；2026-08-27 smoke在初始霰弹枪真实UI装备断言处失败，先作为代码/测试口径待核验项保留，不据此删除既有功能说明；自动验收状态暂不签署全绿</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 独立命运槽与可更换装配分层</td>
+<td>普通枪 8 槽、顺序不可逆；配件不占槽并随实例保存；<strong>子弹模块不占槽且手动更换已关闭（2026-10-19），后续仅枪械工坊特殊流程可换</strong></td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 命运卡稳定 ID 与 <code>WEAPON / CHARACTER / WORLD</code> 路由</td>
+<td>48 张卡具有稳定 ID；22星星占枪槽，12月亮/14太阳不占槽</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 天体专名与角色/世界命运观察</td>
+<td>卡面显示★星星/☾月亮/☀太阳；背包左栏常驻列出月亮与太阳状态</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 统一武器表现页、角色装备/背包双栏与构筑悬停</td>
+<td>左装备/右背包支持换装、原子卸装和丢弃；唯一悬停卡逐槽显示命运卡名与 10 字内简述，高级来源拆分和逐内容 VFX 待增强</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 主/副双枪、1/2切换与背后挂枪</td>
+<td>两个独立实例槽；背包中央独立挂载，主枪竖挂左侧、副枪竖挂右侧，枪口朝下且枪身朝后；切换回写弹药/构筑并让非激活枪回到所属挂点</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 两个真实主动物品快捷槽与3/4使用</td>
+<td>整组物品准确移入指定槽，可换位/拖回背包/进保险/落地；I界面点击、HUD点击与3/4共用入口，成功后从槽内原子扣1，跨重启恢复位置与数量</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 可装备背包、动态容量与背部表现</td>
+<td>轻型/战术/远征背包提供+2/+4/+8格；装备页独立槽、异色扩展格、缩容溢出落地、搜索/怪物产出和<code>BackpackSocket</code>代码Mesh已专项验收</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 命运Esc放弃与满槽兑金币</td>
+<td>同卡二次确认；普通/稀有/史诗/传说/神秘兑20/40/70/120/180金币，不改枪械</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[~] 78张命运塔罗与正/逆位</td>
+<td>48张现有可玩卡已完成塔罗命名、正逆位效果快照、50/50抽取、代码翻牌、UI与存档；新增30张的独立玩法执行器仍待施工，故正式池保持48张</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 收敛 <code>BlueprintRegistry / WeaponPresets</code> 平行口径</td>
+<td><code>WeaponPresets / WeaponCore</code> 已删除，正式 3D 只使用注册表、装配树与 <code>WeaponModel3D</code></td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[~] 9远程枪身、3近战武器、8子弹、6配件、78张塔罗正/逆位逐条专属 UI/VFX/音效验收</td>
+<td>三把近战程序模型、三段动作、参数化VFX和专属音频已完成；六公共配件槽/兼容矩阵/所有权已验收，最终武器与逐配件美术、低特效复验待补；48张已完成通用代码卡背/翻面/逆位整卡倒置与逆位描述替换，逐卡专属VFX/音效及30张新牌仍待制作</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-系统-3关卡生成爬楼刷新与地图产出">5. 系统 3｜关卡生成、爬楼、刷新与地图产出</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 关卡入口：基地远征情报室 + 读取界面 + 切换地图传送进远征关卡</td>
+<td>中央圆形全息平台绑定 <code>mission_operations</code>（菜单动作），"传送进入远征关卡"先切到 <code>ExpeditionLoadingScreen</code> 读取界面再进关卡；旧墙边终端已移除。见<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05 §3.0</a></td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 远征关卡出生与提交</td>
+<td>进入场景即提交自身唯一单层，出生于入口安全房原入口门口，不需先经到达门</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 远征关卡存档隔离</td>
+<td>行动快照 <code>runtime_map_id</code>：塔楼空串（兼容旧档）、远征关卡 <code>expedition_01</code> 且全部房间作用域为 <code>combat</code>，互不续局</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 远征关卡离场结算</td>
+<td>成功撤离、死亡与安全房主动弃局都走远征结算返回 <code>return_scene_path</code>（99F基地），不复用塔楼带物返航与98F反向撤退清空</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 远征关卡单层化</td>
+<td>单层 7 房：入口安全房15×15 + room_01…room_05 各25×25 + 撤离房间25×25；不向下逐层、不生成下行楼梯与95→94电梯</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 远征关卡撤离房间与撤离信号塔</td>
+<td>撤离房间（<code>EXTRACTION</code>）内常驻 <code>STANDARD</code>（非锁定）撤离信号塔，沿用 <code>prp_extraction_beacon_root_top3d.tscn</code>；<code>validate_expedition()</code> 断言其存在且父边指向 <code>room_05</code></td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[~] 远征关卡基础玩法承载</td>
+<td>内容房刷怪+清房门锁、宝箱/专用掉落物命运卡入口、可搜索容器、撤离信标；专项已覆盖宝箱奖励解析、pending/散落/恢复和主动交互，但完整远征回归、完整存档往返与全工程门禁仍待完成</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 入口主线门禁注册</td>
+<td><code>verify_expedition_level01_flow</code> 已注册进 <code>core</code> 套件，入口主线具备持续门禁</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 塔楼连续爬楼保持不动</td>
+<td>默认塔楼仍规划到 85F、含100F天台与99F基地；专项回归通过。该路线定位为隐藏关卡</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 5m网格、12m层高、0.30m墙与多尺寸模块房/门/走廊/楼梯</td>
+<td>内容房≥30×25m，正式98–95F已使用五种普通外框与90×90 Boss区</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 15×15m安全屋与到达门逐层FloorBundle</td>
+<td>初始3房节点；到达门原子追加N层、N→N-1楼梯与N-1入口壳体，专项通过（适用塔楼连续爬楼路线）</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 面积预算、10房必达主路与支路无捷径</td>
+<td>已包含外墙、核心、内墙、走廊、楼梯/设施禁建；普通层10主路+4支路房</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 当前RC三Boss区段、专钥匙/门、真实跨层计划链</td>
+<td>98–95、94–90、89–85三段已纳入稳定规划和RC连续区段门禁；85F以下按同一接口扩展</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 95→94唯一电梯、Boss边界隔离双门与永久遗失提交</td>
+<td>首段专项已验证唯一电梯、默认取消、永久掉落清理和98–95F卸载；连续后续区段实机长测待补（适用塔楼连续爬楼路线）</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 隔离提交后彻底卸载旧Boss区段</td>
+<td>首段专项卸载65房及关联碰撞、敌人、掉落和缓存；随身钥匙不误删，连续区段长测待补</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] <code>FloorPlanGenerator</code>纯数据计划、24次回退与诊断快照</td>
+<td>独立于场景树并接正式塔楼；已提交楼层和区段运行态进入行动JSON检查点</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 开门预刷、进房激活与真实全层地图基线</td>
+<td>现有正式3D链路保留；新跨层真实门验收不得使用测试强制开边。<strong>2026-10-28 口径</strong>：圆形雷达已于 2026-09-28 退役且不恢复；右上角地图同日以 <strong>EGT 式固定版图</strong>恢复，见 <a href="README.html">README §1.1</a> 与 <span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-28_egt_minimap_replication.md">开发记录</span></td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] M全层已探索地图</td>
+<td>独立大地图按全层坐标绘制已探索房间/通道和玩家位置；M或Esc关闭</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 98F大循环首门封闭与撤退</td>
+<td>入层门不弹命运卡；进入98F后首门关闭，反向撤退二次确认并清背包/主副枪；撤退销毁已生成首区段并恢复初始3房/2楼梯，再次抵达时门关闭且重新生成；共享门槽先于壳体/碰撞重建，并通过二次门洞物理射线验收（适用塔楼连续爬楼路线）</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 多种子规划性质测试</td>
+<td>1000种子×4层=4000计划通过；FloorBundle/隔离/卸载专项与22场景core通过</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 五态房间流送与区段运行状态</td>
+<td>当前房ACTIVE、开门邻房SHELL_READY、远房DATA_ONLY；怪物/地面物/灯/容器回写并按稳定ID恢复</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 行动楼层跨重启恢复</td>
+<td><code>tower_world_state_v1 + segment_runtime_state_v2</code>写入JSON检查点；已加载当前/邻房状态均会捕获，避免恢复后空房或重复生成</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[~] 远征关卡传送支线（秘密房间）</td>
+<td><strong>2026-10-18 第二阶段已施工</strong>：4 个静态墙边位点（<code>secret_site</code> 走五级透传）、<strong>隐藏门已换正式美术两件组件</strong>（<code>secret_door_leaf</code> 常驻半掩门 + <code>secret_door_boards</code> 可打掉木板，已登账本 967–968 行）、<strong>入口房未清时木板锁死</strong>（不掉血、发 <code>hit_locked</code>、存档带 <code>locked</code>）、<strong>撤离门按 <code>ceil(内容房×0.4)</code>=5 解锁</strong>、<strong>子图内部改为真房型 + 门 + 走廊走通</strong>（L3 模板池 <code>corridor_45x40</code>/<code>office_60x70</code>/<code>bridge_60x50</code>，显式端口对接、门位走 <code>RoomDoorLane</code> lane、走廊中心线跟随门位、走廊常驻启用；仅主图↔︎子图两跳仍是传送）、<strong>内容房口径修正</strong>（补 <code>STAIR_LOBBY</code>/<code>SAFE_ROOM</code>：总数 11、开局 0）、pair 0 恒刷 / pair 1 50%、幂等存档；<code>verify_secret_branch_flow</code> 18 条断言通过（A10/A11/A14/A15/A16/A17/A18 均有反向对照）。<strong>门板常驻已确认</strong>（装配时就在，清房只决定能不能打穿，不决定它在不在）。<strong>传送改为按 E 触发</strong>：破板后门口出现与搜索同一套 <code>InteractionDot3D</code> 白点 + 「(e) 进入暗门」，走近 2.6m 按 E 才瞬移（踩上就走的 <code>Area3D</code> 已退役）；子图末间东墙与撤离房南墙各补一扇<strong>常开门</strong>（<code>R0/R1</code>、<code>B0/B1</code>，无木板层），撤离房不再「进去出不来」。<strong>撤离信标与结算已实装</strong>（子图撤离房内含 <code>STANDARD</code> 非锁定 <code>ExtractionBeacon3D</code>，复用主撤离房同一实现与同一条 <code>extraction_completed → _finish_run(true)</code> 结算链；仅跳过防线遭遇，避免遭遇落到已离开的主图房间）。<strong>子图房间美术已接上</strong>（每间借主路同模板房间的正式 tscn，走共享房壳；桥房用转置姿态 60×30；A18 盯「未退回程序化灰盒」）。<strong>子图遭遇编成已实装</strong>（业主 2026-10-18 定稿：每间<strong>固定 5 只强化怪 + 2 只普通怪</strong>，只有一波、<strong>不加掉落加成</strong>；首次进房才刷；强化怪档位由 <code>allow_strong = false</code> 钉死，那 2 只普通怪不会被 15% 掷骰升级；7 只全灭即标清，不发钥匙、不结算、不推进命运卡；子图房间门是免费通行门，不消耗钥匙/不要求清房/不触发命运卡；撤离房不刷怪；在子图里存档回落到最近主图房间）。<strong>位点已改为固定槽位</strong>（业主 2026-10-18：门扇门墙固定、暗门入口出口也固定、角色自由配）：<code>secret_site</code> 用 <code>wall</code> + <code>lane</code> 表达，随落位姿态与整层旋转一起转；<code>S3</code> 原先声明在「南墙」而整层转 180° 后未跟转，实机压在 <code>room_06 → room_07</code> 的主路门洞上（实测中心距 <strong>0.00m</strong>，2.2m 木板把主路钉死），现挪到固定槽位、离最近主路门 <strong>14.58m</strong>；新增运行时断言 <strong>A20</strong> 拿真实门扇量距离。<strong>暗门看得见了</strong>（2026-10-18 业主反馈「两局打到第 4 间完全找不到入口」）：实测 S1 木板只向房间凸 0.142m、而 <code>room_03</code> 墙体可视面凸 0.465m，木板整个被墙包住；现按实测墙面外沿把整樘门推到墙外（S1 0.50m / S3 0.35m，<code>settle_sites</code> 在房间装配完后幂等补做），<code>S2</code> 从被工作台挡住的西墙换到东墙 <code>south +2.5</code>。新增断言 <strong>A21</strong>（射线首命中必须是门）与 <strong>A22</strong>（门前 2.4m 无家具），A3 因设计源坐标与实机差 200m 降级为 NOTE。<strong>按玩家流程复核（2026-10-19 傍晚）</strong>：门在 <code>room_03</code> <strong>北墙</strong>（设计源 <code>south</code> 经整层 180° 旋转），房间局部 <code>(-2.5, 0, -19.135)</code>（世界坐标随布局变，seed 414339956 下 <code>(87.50, 0, -64.14)</code>）；此前只凸出 <strong>3cm</strong>，在塔内夜间光下与平墙无异 —— 现 <code>WALL_FACE_CLEARANCE_M</code> 改为 <strong>0.40m</strong>、墙件识别覆盖 <code>MultiMeshInstance3D</code>、门框背后补 <code>MountBox</code> 安装箱，四个位点统一凸 0.40m，新增断言 <strong>A23</strong>（凸出量 ≥ 0.25m，反向对照 0.03m 四条全红）。<code>verify_secret_branch_flow</code> 26 条断言通过（A10/A11/A14/A15/A16/A17/A18/A19/A20/A21/A22/A23/A24/A25/A26 均有反向对照）。<strong>暗门已可在编辑器里手摆</strong>（2026-10-19）：整樘门做成预制体 <code>secret_door_root_top3d.tscn</code> 并写进 <code>f00_&lt;room&gt;_static_layout.tscn</code>（节点名 <code>SecretDoor_&lt;site_id&gt;</code>），运行时 <code>_adopt_authored_door()</code> 接管那扇门而不是另建；生成器读旧 TSCN 的 <code>transform</code> 优先，重跑不覆盖手调；新增断言 <strong>A24</strong> 盯「编辑器摆的 = 游戏里的」（4 扇实测差 0.000m）。<strong>传送落点已修</strong>（业主 2026-10-19 晚「按 E 传送到空房间」）：<code>_rebase_door()</code> 曾把门的手摆位移一并加到落点上，S1 差 39.135m ⇒ 落点被子图首间外推 39m、人落在空中下坠（<code>on_floor=false</code>）；现在门挪多少落点一寸不动，新增断言 <strong>A25</strong>（落点必须落在子图房间平面范围内），实测落点从 <code>(1020,0,39.135)</code> 归位到 <code>(1015,0,0)</code>、<code>on_floor=true</code>。<strong>破板「碎块飞了、木板不动、按 E 无反应」已修</strong>（2026-10-21）：<code>_create_secret_branches()</code> 跑在房间壳体建好之前 ⇒ 接管落空、自己建一扇，等壳体建好后房间 TSCN 里那扇没 <code>configure()</code> 的副本才冒出来（子图借 <code>room_03</code> 房壳又各带一份，实测共 6 扇）；打中副本时 <code>_boards</code> 为 null（木板不消失）、<code>_has_teleport</code> 为 false（按 E 无候选），而碎块特效照播。现按 <code>node_added</code> 事件清副本（判据 <code>site_id</code> 为空）+ <code>settle_sites()</code> 全扫兜底 + <code>take_damage()</code> 拒绝未认领门，实测场上 10 扇 = <code>_doors</code> 10 扇，新增断言 <strong>A26</strong>（反向对照关清道夫报红 2 扇后复绿）。<strong>S1 已从南墙移到北墙</strong>（2026-10-21 业主「03号房间的那个门 帮我放到另一侧去，我把南面的墙封起来了」）：手摆 <code>SecretDoor_S1</code> 由房间局部 <code>(2.5, 0, +19.135)</code> 镜像到 <code>(−2.5, 0, −19.135)</code> 并绕 Y 转 180°；<strong>数据源保持 <code>south / +2.5</code></strong>（远征 01 整层固定旋转 180°，<code>_rotated_secret_site()</code> 会把它转成实机 <code>north / −2.5</code>，直接改数据源为 <code>north</code> 反而会跑回被封的南墙）。北墙沿 x 扫描只有 <code>x ∈ [−5.5, +1.0]</code> 这 7m 是空的，原 <code>+2.5</code> 正落在 <code>work_cluster_a3</code> 后面（房心射线 12.07m 命中），故门位取 <code>−2.5</code>；现房心朝门 19.13m <strong>直接命中门本身</strong>。<strong>未实现</strong>：B1–B3 跳跃边界运行时断言、A12/A13 断言；暗门<strong>未开墙洞</strong>，破板后背后仍是实墙（无门腔透光）；<code>S2/S4</code> 的东/西墙是转角壳体、墙件认不出，凸出量按装配常量估计。见<a href="design/%E6%94%AF%E7%BA%BF%E7%A7%98%E5%AF%86%E6%88%BF%E9%97%B4%E8%AE%BE%E8%AE%A1.html">支线秘密房间设计</a>、<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05 §5.5</a>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_branch_phase1.md">一阶段</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_branch_phase2.md">二阶段</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_branch_encounter.md">遭遇编成</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_site_fixed_slot.md">位点固定槽位</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_door_visibility.md">暗门可见性</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_door_asset.md">资产记录</span></td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[ ] 首通闯关制与复玩差异化</td>
+<td>2026-10-18 裁定：首次进入为闯关制（必须打完 Boss 才能从主撤离房撤出，用于推进主线）；通关后复玩开放提前撤离、可跳过支线直冲 Boss、提高难度与奖励。本期只落通关标记，差异化实现排第二阶段</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 关卡接入解耦（通用机制不按关卡 ID 分支）</td>
+<td>2026-10-18 完成。<code>Dungeon3D</code> 原 5 处 <code>expedition_01</code> 硬编码改为唯一判据 <code>uses_dynamic_fate_economy()</code>；配置环节去掉关卡 ID 条件（plan 空是唯一拒绝）。新增静态门禁 <code>scripts/check_level_decoupling.py</code> 扫描 7 个通用机制容器，反向对照已验红。规范见<a href="%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范</a>，记录见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_level_decoupling.md">开发记录</span>。<strong>新增关卡不再需要改通用机制代码</strong></td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[ ] 远征 03 骨架随机生成（<code>mode="flow"</code>）</td>
+<td>设计已冻结、设计源已落：<code>data/level_plans/expedition_03/</code>（6 张 flow 骨架 + 兜底样例 + 8 个模板副本），房型配额逐张对照《挺进地牢》第一层实测值（16/17/17/17/17/18 房，均值 17.0），门禁 <code>scripts/check_expedition03_flow_quotas.py</code> 已通且做过反向对照。<strong>未施工</strong>：<code>mode="flow"</code> 生成器（阶段 A）、回连边建门（阶段 B）、复合对象切分（阶段 C）、<code>verify_expedition_level03_flow</code>；<code>scenes/ExpeditionLevel03_3D.tscn</code> 已建并接入（整关验收未完成）。<strong>情报室入口已隐藏</strong>（2026-12-17 起 <code>nav_visibility=hidden</code>、<code>nav_order=20</code>），正式情报室不再列出；编辑器测试入口为 99F 基地地面 Esc → 场景测试 →「远征03（测试）」，正式稀土钥匙权限与旧档字段保留。<code>runtime_enabled=true</code>。见<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征关卡03 设计</a>、<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05 §3.0.2</a>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-17_expedition03_esc_test_entry.md">开发记录</span></td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[~] 远征00空图复刻</td>
+<td><a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E8%AE%BE%E8%AE%A1.html">独立入口与关卡设计</a>；复用01主路13房、秘密子图和两阶段终局，关闭Boss以外的刷怪；保留奖励和撤离。</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[ ] 远征 02 终局与刷怪规则</td>
+<td><code>floor_00.json</code> 26 房但<strong>缺 <code>BOSS_ROOM</code> 与 <code>EXTRACTION_ROOM</code></strong>（无法结束、无法撤离）；<code>level_plan.json</code> 缺 <code>monster_rules</code> 与 <code>monster_drop_table</code>（全部回退全局常量，且因无编成而拿不到逐门定价）。解耦已完成，补齐数据即可自动接入</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-系统-4怪物唯一精英与-boss">6. 系统 4｜怪物、唯一精英与 Boss</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 六种普通怪与一个 Boss 正式 3D 模板</td>
+<td>数据库以 3D Profile 为准</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 统一敌人状态机、生命、受击、死亡和表现分离</td>
+<td><code>Enemy3D / EnemyAvatar3D</code></td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 战斗时长重平衡</td>
+<td>普通怪最终HP×3、Boss HP×10；全体速度×0.70；小型怪0.8、普通怪1.0、大型怪1.2、Boss1.5，体型与碰撞同步并有头顶血条</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 楼层/主题倍率、精英修饰、掉落与清房闭环</td>
+<td>正式生成链可用</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[x] Boss 阶段、HUD、召唤和清房事件</td>
+<td>当前通用 Boss</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 可信感知、统一刺激记忆与目标合法性</td>
+<td>视觉/近距/声音/受击/光照/盟友告警统一；跨房、跨层、死亡和释放引用会立即失效</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 12态AI执行、导航与卡住恢复</td>
+<td>ACTIVE房生成导航面，按需<code>NavigationAgent3D</code>、本地避障和0.8秒恢复；无穿墙/传送兜底</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 群体令牌、错峰预算和六怪策略</td>
+<td>每目标2近战+2远程令牌；110ms缓存、每tick最多8次重感知；六怪行为专项通过</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[x] 通用Boss确定性技能袋与阶段持久化</td>
+<td>高压技能不连续重复；阶段/技能袋/冷却随房间休眠和JSON检查点恢复</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[~] 精英档案、成长、逃脱和夺械转技能</td>
+<td>首只“背枪的裂口爬虫”已完成正式3D闭环；其余11只仅保留档案结构和行为挂点，随内容投放逐只完成</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 12 只稳定唯一精英定义与跨局名册</td>
+<td><code>EliteRosterService</code>、当前 <code>BaseData 2.0.elite_archive_records</code>、预约唯一性和12套行为挂点通过结构专项；正式成长闭环按逐只投放验收</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 正式 3D <code>EliteRosterService</code> 与唯一预约</td>
+<td>稳定ID、预约/确认/结算与陈旧预约释放已接入，阻止同名重复遭遇</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[~] 精英跨局成长与夺械在正式 3D 再现</td>
+<td>首只已完成20%残血撤离、击杀玩家归因、12级成长、副枪频率、稳定内容模块转译和1—5级悬赏兑现；其余11只待投放时验收</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[~] 12只精英逐只正式内容与投放</td>
+<td>当前2/12：<code>elite_rift_boar_armed</code>（98—96F 三选一）与 <code>elite_arms_taker</code>（94—92F 三选一；另有远征99 boss 前置房 room_01 定点追加）均已完成独立模型、命名专属血条、投放与成长闭环；后者为精英首次使用真骨骼动画（41骨/18剪辑）。其余10只为<code>design_only</code>，保留行为雏形但不随机生成</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] Boss 死亡只签发一次专用下行钥匙</td>
+<td><code>was_cleared</code>门禁只在首次清房加1；95→94下行门消费后归零，首段联动已接入</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>[x] 当前RC范围各 Boss 楼层独立内容、技能与资产</td>
+<td>95/90/85层分别为深渊档案官、熔炉狱监、空洞合唱团，含独立GLB、三阶段技能袋、竞技场GLB与掩体碰撞</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-系统-5基地设施">7. 系统 5｜基地设施</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 九项正式设施目录、99F八项实体入口</td>
+<td>命运占卜屋与基地管理终端已移除；其余设施共用稳定ID</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] <code>BaseManager / BaseData</code> 长期进度</td>
+<td>当前schema 2.0；世界时间、基地能源与外观装配可存档迁移</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 工坊蓝图解锁与 Tier</td>
+<td>已接内容注册表</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 命运占卜与下一局预选</td>
+<td>48 张卡已使用稳定内容 ID 与天体专名</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 保险柜、带入和撤离战利品基础管理</td>
+<td>完整枪械实例无损移动，保险柜支持实例确认出售</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 训练场与正式行动结算隔离</td>
+<td>有独立验证</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[x] 基地灯开关与地面复照专项逻辑</td>
+<td>当前实现与回归存在</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 九设施统一目录、状态查询与升级命令</td>
+<td>稳定ID、共享快照、3D状态牌与原子命令已验收</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 自动贩卖机、商店界面与数据货架</td>
+<td>3枪+2格背包+药水；数据库独立买卖字段、保险柜买卖、3D图标与二次确认已验收；TowerDescent99F使用<code>72_SUPPLY24H自动补给机</code>包装，交互区为源碰撞包围盒+0.8m</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 99F设施功能资产转移</td>
+<td><code>vault→47_窄型电池柜</code>、<code>monster_archive→49_02游戏输出</code>、<code>fate_collection→42__02游戏输出</code>、<code>base_recovery→45_MEDICAL医疗柜</code>、<code>avatar_wardrobe→36_墨绿三人休闲沙发</code>；六项含自动贩卖机均使用锁定0.8m交互包装，业务与存档逻辑不变</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 世界时间、基地能源与状态恢复舱</td>
+<td>2075-01-01 17:00起，20分钟/日；能源按游戏小时恢复，基地手电不再自动充电</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 角色衣柜、六类外观与存档</td>
+<td>实际角色近景、方形选项、每类至少3项；纯表现装配进入基地档</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[ ] 怪物档案室接正式 12 精英名册</td>
+<td>当前主要读取原型数据</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-系统-6剧情触发">8. 系统 6｜剧情触发</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>[x] 正式 3D NPC 范围交互与静态对话</td>
+<td>基础表现可用</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[x] 房间、击杀、Boss、撤离等领域信号基础</td>
+<td>可作为触发输入</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>[x] 六类事件房与地图命运阈值原型</td>
+<td>旧/简化链路，非完整剧情系统</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[ ] 独立 <code>NarrativeDirector</code>（剧情系统本体）</td>
+<td><span style="color:#1565C0">[用户设计]</span>，待实现。含剧本加载/校验、时间轴播放器、八域指令适配器、触发注册表</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] <strong>v0.2 设计已冻结</strong>（详见 <a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a>）</td>
+<td>时间轴模型（按时刻派发、不等信号）、触发源三路（位置/事件/脚本）、八域指令表、占用清单强制收口、影响面 12 条。配套 Skill <code>10-narrative-timeline-authoring</code></td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 对话 UI 系统（<a href="18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18</a>）</td>
+<td><span style="color:#1565C0">[用户设计]</span> 独立成系统，可脱离剧情单独验收。<strong>底栏与头顶气泡均已实装并验收</strong>（<code>verify_dialogue_ui_flow</code> / <code>verify_speech_bubble_3d</code>）；<strong>契约与实现有 6 处差异待收敛</strong>（队列、<code>skippable</code>、BBCode、带参命令）</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[ ] 稳定剧本 ID、时间轴校验与互斥策略</td>
+<td>施工文档已定义（<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a> §3/§5）；<code>NarrativeCatalog</code> 索引待建</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[ ] 跨局剧情历史与存档迁移</td>
+<td>依赖系统 7</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[ ] 首入 98 层、首次进入某房间两条垂直切片</td>
+<td>另两条（Boss 专钥匙、唯一精英）<strong>当前落不了地</strong> —— 缺身份化击杀与精英遭遇事件，见 <a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a> §4.4</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>[ ] 给 <code>Dungeon3D</code> 补身份化击杀事件与精英遭遇上行事件</td>
+<td>解锁 Boss / 精英类触发的前置，独立任务</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>[ ] 正式剧情内容数据库</td>
+<td>主线尚未冻结，不擅自补写</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-系统-7存档结算与复活">9. 系统 7｜存档、结算与复活</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>Checklist</th>
+<th>状态说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 原子 JSON 临时写入、备份和恢复</td>
+<td><code>AtomicJsonStore</code></td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] BaseData 2.0 长期档案与校验封套</td>
+<td>revision、保存原因、<code>canonical_json_v3</code> SHA-256、v2定向迁移、世界时间、基地能源、角色外观、唯一精英档案、行动快照、死亡保险中转、新手完成字段和备份回退已接代码</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[x] 死亡与成功撤离结算</td>
+<td>死亡先击飞/回弹/倒地，点击确认后才结算返99F；成功撤离链保持</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[x] 两格保险与长期保险柜流程</td>
+<td>保险格与背包/兼容装备/快捷栏/世界地面自由移动已验收；只有仍位于保险格的物品享受死亡、反向撤退和成功撤离保留</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[~] 12唯一精英跨局名册与成长</td>
+<td>12只档案槽位已纳入<code>BaseData 2.0.elite_archive_records</code>，首只完成实际成长事务；其余11只待正式内容接通，跨剧情多域统一事务仍单列</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[ ] 多域存档清单与原子事务</td>
+<td>避免基地/精英/剧情半套成功</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>[~] 全局结算幂等与统一事务清单</td>
+<td>基地买卖已使用有界事务ID、单次保存与失败回滚；跨精英/剧情事务仍待施工</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[ ] 稳定卡、精英、剧情、95→94唯一电梯与区段提交的统一版本迁移</td>
+<td>隔离提交后存档不得恢复已销毁区段</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>[ ] <code>RevivalPolicy</code> 空策略和扩展接口</td>
+<td>当前不改变死亡规则</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>[~] 断写、损坏、备份恢复和旧档迁移故障测试</td>
+<td>基地主档checksum损坏回退、1.2迁移和交易写盘失败已覆盖；多域清单仍待补</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-下一阶段开发顺序">10. 下一阶段开发顺序</h2>
+<ol type="1">
+<li><strong>P0｜核验 smoke 与游戏内真实路径差异</strong>：在正式游戏内复核“拾取初始霰弹枪→背包UI装备”路径，判断是玩法回归还是测试口径过期，再修正对应一侧并重跑<code>smoke</code>及背包/武器专项。</li>
+<li><strong>P0｜跨域存档事务</strong>：将区段提交、Boss路线、精英、剧情和枪械实例纳入统一清单、幂等和故障恢复。</li>
+<li><strong>P0｜更深Boss区段内容</strong>：当前95/90/85三套已完成；85F以下继续按<code>BossContentCatalog</code>扩表，首段FloorBundle、唯一电梯、流送与状态恢复不重做。</li>
+<li><strong>P1｜RC节点波动与目标设备性能扩展</strong>：定位本机60分钟三区段节点跨度66&gt;64的两节点超限并复验；其他发布设备仍需采集可用的CPU/GPU分项Profiler，禁止用墙钟或CPU冒充GPU时间。</li>
+<li><strong>P1｜武器表现增强</strong>：补齐并排比较、属性差值来源、候选配件幽灵预览和逐配件最终模型/VFX证据。</li>
+<li><strong>P1｜剩余11只精英正式内容</strong>：首只“背枪的裂口爬虫”已完成；保持已完成的全局名册、唯一预约、成长、夺械和实时行为，逐只补独立资产、血条/提示、合法楼层和实机场景验收后再开放投放。</li>
+<li><strong>P1｜剧情触发框架</strong>：使用已完成的领域事件和存档事务实现三条切片。</li>
+<li><strong>P1/P2｜设施与内容</strong>：设施逐步服务化，并扩充85F以下独立Boss、精英资产、掉落与剧情内容。</li>
+</ol>
+<h2 id="11-扫描结论">11. 扫描结论</h2>
+<p>代码静态结构确认怪物AI、12只唯一精英服务、95/90/85逐Boss独立内容、9项基地目录设施（其中8项99F物理设施）、<code>BaseData 2.0</code>、三条手电筒OGG和永久结构代理仍在正式链路。2026-08-27当前smoke实跑4项通过、1项在初始霰弹枪真实UI装备断言处失败；在游戏内复核前，该项只标记为代码/测试口径待核验，不反向删除既有设计，但当前工作树不能签署“自动验收全绿”。全游戏仍有跨域存档事务、剧情框架、85F以下内容、Forward+长时RC与目标设备GPU Profiler门禁；历史60分钟结果只作为Compatibility旧基线。</p>
+</main></body></html>

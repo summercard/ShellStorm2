@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>100F 首次登顶杂物引导</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>100F 首次登顶杂物引导</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（7项）</summary><ul class="toc"><li><a href="#100f-首次登顶杂物引导">100F 首次登顶杂物引导</a></li><li><a href="#目标与范围">目标与范围</a></li><li><a href="#自然堆积轮廓r2">自然堆积轮廓（r2）</a></li><li><a href="#所有者与正式接入">所有者与正式接入</a></li><li><a href="#场景交互与生命周期">场景交互与生命周期</a></li><li><a href="#资产登记">资产登记</a></li><li><a href="#验收入口">验收入口</a></li></ul></details><p class="source">来源：docs/v0.1/design/rooftop_first_visit_guidance.md</p><h1 id="100f-首次登顶杂物引导">100F 首次登顶杂物引导</h1>
+<p>FeatureID：WORLD-BLOCKS / ASSET-ROOFTOP / ASSET-PIPELINE；关联 NARRATIVE-TIMELINE。版本：0.1.0，设计修订 r3。来源：2026-10-18 用户红线标注图、自然疏密反馈与正式箱货/防洪包/水泥/风摆草要求。状态：正式交互场景美术与阻挡已接入；移动、清除及持久化仍待设计实现。</p>
+<h2 id="目标与范围">目标与范围</h2>
+<p>主线首次上屋顶，从西侧出口进入屋面后，以倾倒花盆、错斜花箱、破损花圃、木料及石块形成杂乱边界，引导玩家沿机房西侧向北，再沿机房北侧通道走向跨塔桥，经过现有桥口剧情触发区。红线标注的西侧上/下段、北侧堆场、东侧上下段均设置独立杂物，保持出入口净空。用户绿色标注表示出口；运行时锚点名称为 <code>rooftop_stair_exit</code>，实测 (-28,0,2.5)。不凭示意图把它另建成一部电梯。</p>
+<p>屋面 X[-50,50]、Z[-35,45]，Y=0；中央房屋 X[-15,15]、Z[-10,20]。现有桥口 (20,0,-32.5)，桥前剧情锚点 (5.4,0,-23.5)、水平半径13.5m，守卫锚点 (20,0,-28)。布局不得封死出口、中央房屋东门、桥入口或剧情站位。基于实物逐件碰撞，不设置跨越空白区域的整片不可见墙。</p>
+<h2 id="自然堆积轮廓r2">自然堆积轮廓（r2）</h2>
+<p>布局 v002 保留130个独立内容ID，以几处较厚的密集堆积和零散边缘形成疏密变化。长花箱、破损花圃承担主要阻挡，木料、石块与倾倒花盆围绕局部堆积中心散落；物件间距、朝向与倾角不等，避免等距交替排列。北侧从空心围圈改为多团相连的实心杂物堆，外缘有凹入、突出与留白；东西两侧边界用不规则折转和不同堆积深度形成自然轮廓。</p>
+<p>视觉稀疏处仍需保持原引导边界的有效阻挡；出口、机房北侧路径、东门与桥前站位保持可通行。所有倾倒件按实际可视顶点贴地，碰撞随组件姿态变化；不得以整体缩放或跨空白区大碰撞盒补齐阻挡。</p>
+<h2 id="所有者与正式接入">所有者与正式接入</h2>
+<p>唯一摆位源：<code>assets/art/environments/tower_zones/rooftop/runtime/guidance/env_rooftop_guidance_layout_root_top3d.tscn</code>。在 Godot 中调整各区的独立实例；制作过程清单不是运行时输入，也不得覆盖后续手调。<code>TowerFloorStage3D</code> 仅在真正100F天台判据内实例化一次，99F、98F和远征不挂载。布局内所有位置、旋转及实例稳定ID都归该 TSCN。</p>
+<p>逐件碰撞归组件自身，layer=1、mask=0，随物件变换；木料和石堆按可视块分段，沙包逐袋碰撞，地面草不设阻挡。现有盆栽和花箱稳定Prefab被引用，包装补独立内容身份及盆体/箱体碰撞，不复制GLB几何。石堆和木料已由正式模型替换，破损花圃白盒在本布局内改用防洪沙包；破损花圃本身的未来设计保留。</p>
+<h2 id="场景交互与生命周期">场景交互与生命周期</h2>
+<h3 id="正式资产深化范围r3">正式资产深化范围（r3）</h3>
+<p>2026-10-18 用户要求补充大体量箱类物体，地板长出与花圃同方式摆动的草，并把替代方块制作为防洪包和水泥碎块。沿用已登记沙包、破败木箱A、石块堆A/B/C与木料的稳定AssetID；新增独立篷布货包与地面杂草资产。沙包取代本布局中的破损花圃白盒实例引用，保留实例ID；原破损花圃设计继续保留，不将沙包冒记为花圃。大型木箱约4×3×3m，篷布货包约4.5×3×2.8m，填入现有堆积后方和北侧杂物区，避开出口及桥前路线。沙包适配既有约6m长阻挡位置，使用分袋碰撞；水泥碎块保留三种不同堆积轮廓，木料保留原有逐段阻挡。</p>
+<p>全部新增组件按场景交互物件管理；草属于无阻挡的环境交互内容，未来允许条件清除，当前没有采集功能。草根固定在地面，枝叶直接复用 <code>PlantSway3D</code> 与共享风摆材质/时钟，跟随暂停状态；不驱动碰撞或新增独立动画时钟。美术源、独立优化源、稳定GLB、Prefab及验收清单逐件对应；正式美术状态与尚未实现的移动/清除玩法分开登记。</p>
+<p>全部新增物件属于场景可交互内容，组 <code>scene_interactive_content</code>。每个布局实例持有永久 <code>scene_content_id=roof_clutter_NNN</code>，复制新实例必须分配新ID。阻挡物初始状态 <code>blocking</code>，草为 <code>growing</code>，交互状态均为 <code>planned_locked</code>。当前具备物理阻挡、风摆和独立编辑，不宣称玩家已能移动、拾取、破坏或清除。</p>
+<p>未来动作 <code>move</code> / <code>remove</code> 的条件由后续场景交互系统设计决定，当前 <code>move_condition/remove_condition=design_pending</code>。剧情完成不自动清场；重复进屋顶仍保留初始杂物，直到条件与状态系统正式落地。不可把它们并入永久建筑壳体或无身份MultiMesh。</p>
+<p>目标接口（未实现）：以稳定ID发出移动/清除命令，唯一状态Owner为后续场景交互系统；成功后变换或移除该实例及其全部碰撞，发出状态变化事件；按ID记录变换/清除状态。条件不足、无效ID、目标重叠、保存失败均拒绝或恢复原状态；场景卸载后读档复原，重复清除幂等。解锁条件、成本、移动范围和存档schema未冻结，不由资产布局推定。</p>
+<h2 id="资产登记">资产登记</h2>
+<p>场景分账本《资产主表》为登记Owner。<code>ENV-ROOFTOP-SANDBAG-BARRIER</code>、<code>ENV-ROOFTOP-BROKEN-CRATE-A</code>、<code>ENV-ROOFTOP-RUBBLE-PILE-A/B/C</code>、<code>ENV-ROOFTOP-TIMBER-PILE</code>、<code>ENV-ROOFTOP-COVERED-CARGO</code>、<code>ENV-ROOFTOP-GRASS-PATCH</code> 登记为“正式美术已接入”，子类为 <code>scene_interactive_object</code>，并登记实际Prefab专页。现有花盆/花箱交互包装与布局沿用各自状态；破损花圃白盒已从本布局撤出但资产设计保留，其他未制作木箱变体、大型杂物堆不受影响。美术状态不代表未来移动、清除功能完成。</p>
+<h2 id="验收入口">验收入口</h2>
+<p><code>tests/verification/verify_rooftop_guidance_clutter.tscn</code>：真实主场景中检查唯一挂载、ID唯一、独立碰撞、物件范围、出口到桥前的玩家胶囊通路、初始南侧绕行阻挡、桥口净空和非天台不挂载。真实渲染输出俯视与出口视角，确认倾斜错落、没有悬空和门口堵死。旧装饰专项独立回归。</p>
+<p>关联：<a href="rooftop_component_library.html">天台组件契约</a>、<a href="rooftop_cross_tower_route.html">跨塔路线</a>。本次结果见 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-18_rooftop_guidance_clutter.md">开发记录</span>。</p>
+<h3 id="两处缺口封堵">两处缺口封堵</h3>
+<p>用户截图标注的西侧出口北面与东侧杂物边界，各以一个独立大型木箱补齐可穿行缺口。使用实际箱体碰撞，保留通往桥口的既有路线；新增内容ID191/192同样归场景交互系统未来管理。</p>
+<h3 id="井口藤蔓破损矮墙">井口藤蔓破损矮墙</h3>
+<p>2026-10-19 用户截图明确井口东侧、出口平台南端与杂物堆之间增加破损矮墙，墙面爬满藤蔓。独立组件 <code>ENV-ROOFTOP-IVY-BROKEN-LOW-WALL</code>：墙体约4.6m长、结构厚0.30m（与相邻井口围墙一致），墙顶按用户绿色轮廓由出口端约5.12m逐渐破损下降至杂物端约1.10m。藤蔓复用天台 <code>ENV-ROOFTOP-REF-IVY</code> v002，保留原有叶型与色盘，派生疏密不同的双面覆盖；外侧长短不一的藤条越过屋面沿井壁向下垂落约4m。墙体静止、分段碰撞；藤蔓采用现有贴墙植物顶部固定风摆且不参与碰撞。屋面以下仅允许这一组件的垂藤视觉包络，墙体底面仍贴屋面，其他物件的落地约束不变。正式摆位归引导TSCN，沿井口东边紧接平台南端，保持出口到桥前通路与井口边缘安全；源/优化/GLB/Prefab及场景账本逐件登记。内容ID193，归场景交互内容、未来条件移动/清除能力仍待实现。</p>
+<h3 id="东侧门南边发电机">东侧门南边发电机</h3>
+<p>2026-10-20用户确认发电机主体占地约1.5×2m，位于100F中央房屋东侧门南边。新增独立场景交互物件 <code>ENV-ROOFTOP-GENERATOR</code>，自带落地电缆、控制面板、散热格栅与承重框架；主体高度约1.4m为美术实现值。电缆归机组固定附件：保留一条松弛备用线，另三条长短不同的电缆在地面错落弯曲，并进入东墙内部终止，不能穿过内侧墙面露进室内；接线外观对应基地总供电入口；电缆不设玩家碰撞，机身独立碰撞。实例ID194；分类为scene_interactive_object，移动/移除仍为interaction_status=planned_locked；E键启动/关闭总供电已接入，规则与存档由<a href="base_generator_power.html">基地发电机总电源</a>拥有。正式布局只新增该实例，门前净空与原有桥前路线保持。</p>
+</main></body></html>

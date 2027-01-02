@@ -1,0 +1,498 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主线剧情节点表</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>主线剧情节点表</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（7项）</summary><ul class="toc"><li><a href="#主线剧情节点表">主线剧情节点表</a></li><li><a href="#1-四份文档的分工">1. 四份文档的分工</a></li><li><a href="#2-节点总表">2. 节点总表</a></li><li><a href="#3-编号体系现状">3. 编号体系现状</a></li><li><a href="#4-覆盖边界">4. 覆盖边界</a></li><li><a href="#5-已知问题">5. 已知问题</a></li><li><a href="#6-维护流程">6. 维护流程</a></li></ul></details><p class="source">来源：docs/v0.1/design/主线剧情节点表.md</p><h1 id="主线剧情节点表">主线剧情节点表</h1>
+<p>范围：99F 基地 P1—P4 → 两声轰鸣 → 98F 门厅 P5、后续 3.2/3.3 与稀土钥匙返航、局内贩卖机及命运教学；工程版本 0.1.0，开场按 2026-12-08 r4。 开场规则以<a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html">主线开场重制</a>为主源；本文只维护编排与编号。旧 01、02 两房、2.1、2.5、03、3.1 见 §2.3，仅供历史识别，不参与正式触发。</p>
+<p>本文是主线剧情的<strong>编排主表</strong>：回答「在第几层、哪个节点、演哪一段、多久、锁不锁操作、演出后世界留下什么」。台词与分镜不在这里写，见<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">剧本</a>；触发语义、Owner、接口与失败归还见<a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a>。</p>
+<h2 id="1-四份文档的分工">1. 四份文档的分工</h2>
+<table>
+<thead>
+<tr class="header">
+<th>文档</th>
+<th>回答的问题</th>
+<th>改它的时机</th>
+<th>不写什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>本文（节点表）</td>
+<td>主线在哪几个节点演、演什么、多久、锁不锁操作</td>
+<td>增删节点、挪触发点、改时长或锁操作</td>
+<td>台词原文、分镜逐秒、触发引擎语义</td>
+</tr>
+<tr class="even">
+<td><a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">剧本</a></td>
+<td>旧 01—05 天台支路、3.2/3.3、返航通讯与命运教学：地点、动作、台词、镜头、操作交还</td>
+<td>改这些段的表演内容</td>
+<td>触发条件、接口、验收</td>
+</tr>
+<tr class="odd">
+<td><a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html">主线开场重制</a></td>
+<td>P1—P5 的现场动作、台词、镜头、锚点与运镜（新开场的<strong>表演主源</strong>）</td>
+<td>改新开场表演</td>
+<td>触发引擎语义、验收</td>
+</tr>
+<tr class="even">
+<td><a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08 剧情触发</a></td>
+<td>系统怎样执行：触发源、时间轴、指令、占用归还、失败语义</td>
+<td>改系统能力或契约</td>
+<td>剧情正文</td>
+</tr>
+</tbody>
+</table>
+<p>四份文档按剧情编号一一对应；同一改动同时影响两份以上时，必须一次改完，不允许只改一份。</p>
+<p>P1—P5 的台词与分镜<strong>只维护在开场重制文档</strong>，剧本不另录一套，剧本侧仅保留编号对照与阅读路线入口。3.2 拆成三段：主号 <code>nar_main_032_monitor_audience</code>（显示器长篇）在剧本正文，<code>032_key_return_call</code>（返航通讯）在剧本正文，<code>032_platform_takeover</code>（数据库核心接管）的分镜在<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%853.1%E8%87%B33.3%E4%B8%8E%E5%9B%9B%E9%92%A5%E5%8C%99%E8%AE%BE%E8%AE%A1.html">3.1—3.3 与四钥匙设计</a> §3.2.1、编排在本表。三段共用一个主显示号 3.2，靠 <code>·子段名</code> 区分，不新造显示号。</p>
+<a id="11-表达方式定位方式a-方式b"></a><h3 id="11-表达方式定位方式a--方式b">1.1 表达方式定位｜方式A / 方式B</h3>
+<blockquote>
+<p>下表为旧表达核查，不用于判定触发是否有效。退役清单见 §2.3；04/05 未退役。 新开场 P1—P5 全部为<strong>方式 A</strong>（现场演绎 + 底栏文字，不请求侧边立绘）；P1 的面罩特写是 真 3D 镜头，不是立绘。旧表保留是为旧档与历史核对，不再指导施工。</p>
+</blockquote>
+<p>定义唯一来源为<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-modes">主线剧本·方式A / 方式B</a>：A为真实场景角色演绎与运镜、头顶三点示意，文字可共用底栏但无侧边立绘；B为底部对话框＋两侧人物立绘（只有一侧出场仍属B）。二者叠加明确记A+B，不能因有底栏就判B。以下为 2026-11-17 的静态核查，仅作历史对照。</p>
+<table>
+<thead>
+<tr class="header">
+<th>本表节点</th>
+<th>表达基础 / 明确用途</th>
+<th>当前方式与B混入范围</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01、02第二房/第四房、2.1、2.2、2.3、03、04</td>
+<td>方式A的现场演绎基础；短反应可无独立运镜</td>
+<td>当前A+B：共用底栏按主角身份请求右侧立绘</td>
+</tr>
+<tr class="even">
+<td>2.5</td>
+<td>关灯前置，无对白现场事件</td>
+<td>不自行请求B</td>
+</tr>
+<tr class="odd">
+<td>3.1</td>
+<td>A：双人现场说明、运镜指情报室</td>
+<td>当前A+B：绿苔11句＋主角4句，双侧发言后留场</td>
+</tr>
+<tr class="even">
+<td>3.2</td>
+<td>A：坡道/显示器对峙与真实激活</td>
+<td>当前A+B：11条显式Boss身份字幕＋主角1句</td>
+</tr>
+<tr class="odd">
+<td>3.3</td>
+<td>A：真实跑动、钥匙交接与斜插</td>
+<td>当前A+B：绿苔3句左侧立绘；主角无对白，不自动出右侧</td>
+</tr>
+<tr class="even">
+<td>05天台怪群 / 吊桥前</td>
+<td>无对白现场事件 / A的聚焦运镜</td>
+<td>两段均无文字cue，不自行请求B</td>
+</tr>
+<tr class="odd">
+<td>命运教学drop / open / assembled</td>
+<td>明确采用方式B的引导</td>
+<td>绿苔左侧全息＋主角右侧普通半身像；不迁移绿苔本体</td>
+</tr>
+</tbody>
+</table>
+<p>原主线14份脚本中11份有B请求路径，28条 <code>actor.say</code> 加3.2的11条Boss字幕，共39条直接请求人物立绘。12份01—04及插段中只有2.5无对白；另外05两份亦无对白。逐段证据见<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-current-audit">剧本核对表</a>及<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-17_narrative_presentation_ab_audit.md">独立记录</span>。此历史分类不覆盖现行 r3 开场的纯 A 设计或正式触发。</p>
+<h2 id="2-节点总表">2. 节点总表</h2>
+<p>正式开场按 <code>P1 → P2 → P3 → P4 → P4.1 → 2.3 → 2.2 → P5</code> 编排。3.2、返航通讯与 3.3 由远征及返回基地的真实条件推进；04/05 属天台支路，入场仪式不计主线。</p>
+<a id="21-开场99f-基地二楼-98f-门厅2026-12-07-重制"></a><h3 id="21-开场99f-基地二楼--98f-门厅2026-12-07-重制">2.1 开场：99F 基地二楼 → 98F 门厅（2026-12-07 重制）</h3>
+<p>设计主源见<a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html">主线开场重制</a>。本表只收编排与编号，台词与分镜仍写进<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">剧本</a>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>楼层</th>
+<th>节点（房间 / 锚点）</th>
+<th>剧情编号 / 稳定ID</th>
+<th>表演要点</th>
+<th>时长</th>
+<th>锁操作</th>
+<th>触发</th>
+<th>世界副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P1</td>
+<td>99F 二楼</td>
+<td>工位前正式独立椅</td>
+<td><code>nar_main_000_mask_wake</code></td>
+<td>黑幕起播（0.10s 起 0.45s 淡出）→ 全屏 CG 渐黑→同一影片在面罩正面渐亮、拉远 → 上电切表情 → 正常视角转椅 → <strong>跳跃下椅 0.38s</strong></td>
+<td>26.7s 基准</td>
+<td>锁，站稳且收口后归还</td>
+<td>新档或正式复位，由 <code>MainStoryPrologue3D</code> 发起 <code>manual</code></td>
+<td>仅原生 <code>二楼电脑</code> 灯亮；正式座位和下椅落脚；<strong>仅 P1 内抑制交互白点</strong>（收口即恢复）；不刷枪、不加存档字段</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>99F 二楼</td>
+<td>床前通道 <code>prologue_bed_front</code>，局部 <code>(3.15,6.02,-8.15)</code>，5.3×5.5m，高差≤0.35m</td>
+<td><code>nar_main_001_green_call</code></td>
+<td>床头灯与台灯亮 → 绿苔画外音 → 主角左右看「人呢？」→ 西北紫灯亮、镜头同高度平移至绿苔 → 应答后指定东南暖灯与 L 梯原生踏步自发光亮 → <strong>镜头不再转向楼梯</strong>（r5 删除第二次平移）→ 同高度回镜</td>
+<td>10.9s</td>
+<td>锁，收口归还</td>
+<td>P1 完成后，穿过工位至床/楼梯的必经通道，不再要求去北窗</td>
+<td>保留五个真实作者灯的阶段覆盖；绿苔站在 <code>prologue_green_stand</code>，等候 P3</td>
+</tr>
+<tr class="odd">
+<td>P3</td>
+<td>99F 一楼</td>
+<td>西北 L 梯脚 <code>prologue_stair_landing</code>，局部 <code>(-13.1,0.05,-5.65)</code>，3.6×2.4m，高差≤0.35m</td>
+<td><code>nar_main_002_green_talk</code></td>
+<td>自动实走到 P2 同一紫灯下的绿苔前，现场对白，同高度平移展示落地枪后回镜，再先转身沿有净空路线正面走到情报室西侧拾豌豆</td>
+<td>31.4s 时间轴 + 实体步行屏障（r5：台词说完 +0.30s 即起镜）</td>
+<td>锁，收口归还</td>
+<td>P2 完成后，下梯实体落地才触发</td>
+<td><code>weapon_pistol</code> 经正式拾取进主枪槽；归还原灯与设施控制</td>
+</tr>
+<tr class="even">
+<td>P4</td>
+<td>99F 东门</td>
+<td><code>prologue_east_gate</code>：实际东门向房内退1.35m，目前局部 <code>(13.65,0.05,-2.5)</code>，2.0×2.5m，高差≤0.6m</td>
+<td><code>nar_main_003_east_gate</code></td>
+<td>绿苔挥手告别、交代任务，<strong>追加手电提示句（关键词高亮）</strong>，主角回头</td>
+<td>9.0s 基准</td>
+<td>锁，收口归还</td>
+<td>位置触发，P3 完成后</td>
+<td>既有 <code>accept_main_story()</code> 接纳任务，不写旧 3.1 历史</td>
+</tr>
+<tr class="odd">
+<td>P4.1</td>
+<td>99F 东门</td>
+<td>同上门前矩形；门是实际 <code>facility</code> 东门</td>
+<td><code>nar_main_003_1_east_door</code></td>
+<td>按 E → 门灯转 READY → 0.45s 后门以 <strong>1.0s</strong> 抬升（升降门强制覆盖时长）→ 开完才归还操作</td>
+<td>1.9s</td>
+<td>锁，门开完才收口</td>
+<td><strong>门交互 manual</strong>：<code>perform_interaction</code> 转 <code>MainStoryChapter3D.begin_east_door_open()</code>，要求 P4 已完成、P4.1/P5 未完成</td>
+<td>只开这一扇门；不改门权限、清房状态与存档；期间做 98F/97F 怪物场景缓存预热</td>
+</tr>
+<tr class="even">
+<td>P5</td>
+<td>98F 门厅</td>
+<td>旧第四房，下楼第一间 <code>floor_01_entry</code> 的东门</td>
+<td><code>nar_main_004_lobby_trap</code></td>
+<td>壁画下电视上电，朝第三房连通处站着的三只背对僵尸转身</td>
+<td>实体迈步屏障有退出上限</td>
+<td>由 Director 归还，不按固定秒数解锁</td>
+<td>东门进房事件，P4.1 之后</td>
+<td>解锁预置四演员的追击，不在时间轴刷怪；白点已在 P1 收口恢复</td>
+</tr>
+</tbody>
+</table>
+<a id="22-仅保留的两段旧开场轰鸣23-22"></a><h3 id="22-仅保留的两段旧开场轰鸣23--22">2.2 仅保留的两段旧开场轰鸣（2.3 → 2.2）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>楼层</th>
+<th>节点</th>
+<th>编号 / 稳定 ID</th>
+<th>表演要点</th>
+<th>时长</th>
+<th>锁操作</th>
+<th>触发</th>
+<th>世界副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>99F</td>
+<td>基地东门外走廊东端 <code>facility</code> + <code>[34,0,-2.5]</code></td>
+<td>2.3 / <code>nar_tower_opening_02_3_aftershock</code></td>
+<td>第一声轰 + 震屏 → 惊呼</td>
+<td>3.6s</td>
+<td>不锁</td>
+<td>位置 r=2.5，<code>priority=-10</code></td>
+<td>无</td>
+</tr>
+<tr class="even">
+<td>98–99F</td>
+<td>楼梯中间平台 <code>stair_b_middle</code></td>
+<td>2.2 / <code>nar_tower_opening_02_2_outside_boom</code></td>
+<td>第二声轰 + 字幕 + 震屏 → 角色疑惑</td>
+<td>4.4s</td>
+<td>不锁</td>
+<td>位置锚点，r=2.5</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<h3 id="23-退役段稳定-id-与旧历史保留不移植不补播">2.3 退役段（稳定 ID 与旧历史保留，不移植、不补播）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>原编号</th>
+<th>稳定ID</th>
+<th>为什么作废</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td><code>nar_tower_opening_01_wake</code></td>
+<td>开局不再在 98F 办公室躺着醒来；出生点改 99F 二楼</td>
+</tr>
+<tr class="even">
+<td>02·第二房</td>
+<td><code>nar_tower_opening_02_zombies</code></td>
+<td>会议室怪群改为静默手摆（3 电视 + 4 小僵尸），不再用剧情刷怪</td>
+</tr>
+<tr class="odd">
+<td>02·第四房</td>
+<td><code>nar_tower_opening_02_lobby</code></td>
+<td>门厅「进门即惊呼」由 P5 取代</td>
+</tr>
+<tr class="even">
+<td>2.5</td>
+<td><code>nar_tower_opening_02_5_stairwell_blackout</code></td>
+<td>不再需要「先关灯」：开场只亮一盏电脑灯，基地默认就是暗的</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td><code>nar_tower_opening_03_base_dark</code></td>
+<td>不再需要「摸黑找开关」：P2 的四盏指定原生灯由剧情分拍点亮</td>
+</tr>
+<tr class="even">
+<td>2.1</td>
+<td><code>nar_tower_opening_02_1_find_owner</code></td>
+<td>无轰鸣，旧演出只服务向上走</td>
+</tr>
+<tr class="odd">
+<td>3.1</td>
+<td><code>nar_main_031_green_briefing</code></td>
+<td>亮灯、摸黑及旧档补播均停用；只把任务接纳事务移到 P4</td>
+</tr>
+</tbody>
+</table>
+<p>04/05 不属退役段，仍是天台支路，主线演出期间不抢播。</p>
+<a id="天台支路04-05不占主线段不参与开场编排"></a><h3 id="天台支路04--05不占主线段不参与开场编排">天台支路（04 / 05，不占主线段、不参与开场编排）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>楼层 / 节点</th>
+<th>编号 / 稳定ID</th>
+<th>表演要点</th>
+<th>时长 / 屏障</th>
+<th>触发与锁操作</th>
+<th>世界副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>99F 基地西侧门 → 通往100F 楼梯间（下段／中间平台／上段）</td>
+<td>04 / <code>nar_tower_opening_04_stair_zombies</code></td>
+<td>三只小僵尸分立三段，角色说「这么多！」</td>
+<td>JSON 3.5s，台词约 3.4s</td>
+<td>点位 <code>base_west_exit</code>，r=1.5，<code>priority=0</code>；全程不锁操作</td>
+<td>三只一次性剧情怪，不补刷；玩家继续上楼</td>
+</tr>
+<tr class="even">
+<td>100F 天台楼梯门口 → 吊桥之间</td>
+<td>05·天台怪群 / <code>nar_tower_opening_05_rooftop_crowd</code></td>
+<td>五只警察僵尸＋十只小僵尸分散布置，无台词</td>
+<td>JSON 0.3s（仅为刷怪占位）</td>
+<td>点位 <code>rooftop_stair_exit</code>，r=3，<code>priority=0</code>；不锁操作</td>
+<td>一次性剧情怪；出生前须确认落点在可行走地面，不得落到下方基地</td>
+</tr>
+<tr class="odd">
+<td>100F 机房北侧通道（非桥口，离吊桥入口十余米）</td>
+<td>05·吊桥前 / <code>nar_tower_opening_05_bridge_fat</code></td>
+<td>一只胖子＋五只警察僵尸出现；镜头移向胖子、停留 1s、移回玩家</td>
+<td>JSON 3.5s（0.1—1.3 移镜、1.3—2.3 停留、2.3—3.5 移回）；3.5s 释控</td>
+<td>点位 <code>rooftop_bridge_approach</code>，r=13.5，<code>priority=10</code></td>
+<td>六只一次性剧情怪，与天台十五只分别布置；无新增台词</td>
+</tr>
+</tbody>
+</table>
+<p>两段 05 每段各含一个地点，共用一个主编号，沿用「·天台怪群 / ·吊桥前」子段写法；不与主线 P1—P5 争夺播放权。</p>
+<h3 id="后续章节节点稳定-id-不重排">后续章节节点（稳定 ID 不重排）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>楼层 / 节点</th>
+<th>编号 / 稳定ID</th>
+<th>表演要点</th>
+<th>基准时长 / 屏障</th>
+<th>触发与锁操作</th>
+<th>世界副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数据库 <code>expedition_01</code> Boss房 / <code>boss_monitor002</code></td>
+<td>3.2 / <code>nar_main_032_monitor_audience</code></td>
+<td>静止显示器长篇、主角没听懂、冷场、怒吼、激活</td>
+<td>JSON 69.183s；前25s真实走坡道：0.1到boss_ramp_top（duration3）、3.2到boss_listening（duration21），speed均3.2；26.2—68.283为8镜局部机位段，每镜4.2—4.6s；第9句念完56.68用<code>camera.restore</code>还回角色视角1s，停约1.5s后59.18主角开口；68.936激活；真实激活4.4s开始还镜1s、5.4s释控、6.4s完成后攻击；实际另含实体屏障，JSON结束不等于真实结束</td>
+<td>自动10m激活前布门闩；首次实际进房；攻击只在真实激活完成后开放；<code>camera.shot</code> 使用 <code>room-frame</code> 局部起终点</td>
+<td>完整激活收口才写history；缺Boss/死亡/卸载中止不记完成</td>
+</tr>
+<tr class="even">
+<td>数据库 <code>expedition_01</code> Boss房 / <code>boss_monitor002</code> 平台北侧固定站位</td>
+<td>3.2·平台接管 / <code>nar_main_032_platform_takeover</code></td>
+<td>显示器首败后，数据库核心从另一声道责问这个代理；显示器争取时间，核心回收控制权。显示器在北侧固定站位，不沿用首战倒下的位置；15.05 北臂解锁并带三屏后撤、18.04 伸手、19.21 抓住提起、21.07 脱手抛入深井、22.05 点亮平台。三只大臂与周界机枪展开，两段临台楼梯失去支撑</td>
+<td>JSON 26.25s／21 cue，<code>priority=32</code>、<code>once=run</code>；末段实体动作另有屏障</td>
+<td>首次击败显示器触发（manual）；跳过则直接进出舱，中断重播从固定站位开始</td>
+<td>完整收口才写剧情历史；平台显示面通电；之后新挑战进甲板即启动，旧档持钥匙从重刷阶段进入。不改对白与总时长</td>
+</tr>
+<tr class="odd">
+<td>99F <code>facility</code> / <code>player_front</code> / <code>pedestal_stand</code> / <code>key_slot_rare_earth</code></td>
+<td>3.3 / <code>nar_main_033_key_install</code></td>
+<td>NPC跑来→拿出→接触交接→到主门低柜前→沿 20° 孔轴斜插第一孔→事务→1/4与脉冲</td>
+<td>JSON 18.5s + 实体到位屏障；连续阻塞60s中止</td>
+<td>已领取未安装；读取/出生/携带交接/救援演出后；演出锁定、结束归还</td>
+<td>安装提交才解锁公馆；槽灯与1/4环读deposited；history与钥匙账分开</td>
+</tr>
+</tbody>
+</table>
+<p>3.2战后仅指定首领高级箱可领永久 <code>mq_key_rare_earth</code>：首领未败拒绝、首次禁拟态；领取同事务保存箱opened与普通奖励pending，并进入 <code>main_story_auto_extraction</code> 的兼容schema2 <code>call_pending</code> 阶段。<code>nar_main_032_key_return_call</code> 正常完整结束并成功写入 <code>beacon_ready</code> 后，真实投放 <code>PRP-EXTRACTION-SAFE-BEACON-3D</code>；玩家主动按 E 后8秒同步成功结算返基地，不是限时跑撤离点、不自动开始、不刷防守遭遇。死亡/失败/弃局保留key；安装而非领取才开公馆；旧显式地图权限保留。</p>
+<p>3.3的安装位是 <code>PRP-BASE99-MAIN-STORY-KEY-INSERT</code>：独立四孔嵌件，摆在主门下方低柜台面 (5, 1.38, -3.77)，原台柜模型/碰撞/两侧设备未改。锚点 <code>key_slot_rare_earth</code> 是孔口、<code>pedestal_stand</code> 是台前地面，两者不可混用；槽灯与 1/4 环全部读 <code>BaseManager.get_main_story_snapshot()</code> 的 deposited 条目，表现层不持有任何存档状态。</p>
+<p>正式导航显示为01数据库、02破旧医院（旧名旅馆，正式场景待制作）、04未知锁定；03无限公馆、00和99仅开发测试，改从编辑器运行的 99F 基地地面 Esc → 场景测试进入。稀土钥匙安装仍记录正式权限与1/4，但不让03重新进入正式情报室。后三Boss/四钥匙齐备/中心塔最终战是未实现目标。</p>
+<p>「锁操作」指演出期间剥夺玩家输入并在结束时归还；不锁的节点只放表演，玩家始终可操作。 「一次性」指击杀后不补刷，存活状态随房间快照恢复，已击杀的不追补。</p>
+<h3 id="新增剧情段与命运教学三支段不重排主线不占24">新增剧情段与命运教学三支段（不重排主线、不占2.4）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>地点 / 证据</th>
+<th>稳定ID</th>
+<th>表演要点</th>
+<th>基准时长 / 完成屏障</th>
+<th>触发与锁操作</th>
+<th>世界副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数据库高级箱领取永久稀土钥匙后、行动仍有效</td>
+<td><code>nar_main_032_key_return_call</code></td>
+<td>绿苔全息通讯：告知钥匙已拿到，说明安全信标主动按E与8秒同步</td>
+<td>JSON 14.8s；<code>ui.dialogue wait=true</code> 完整结束并成功保存 <code>beacon_ready</code> 后才投放；安全信标投放约0.6s</td>
+<td>领取事务成功后进入；通讯期间锁普通输入/战斗，完整收口后归还；中断/死亡/卸载不记history</td>
+<td>投放 <code>PRP-EXTRACTION-SAFE-BEACON-3D</code>，<code>STORY_SAFE</code>、不防守；主动启动后8秒同步，普通信标规则不变</td>
+</tr>
+<tr class="even">
+<td>当前房真实 merchant 服务点首次接近</td>
+<td><code>nar_tutorial_run_vending_01</code></td>
+<td>绿苔全息说明本局金币、有限货架、偶有好货；不自动买卖</td>
+<td>JSON 0.6s虚游标；多句 <code>wait=true</code> 至真实对白完整结束</td>
+<td>真实当前房 merchant 进入范围、导演/模态空闲后请求；采用B并锁普通输入/战斗；中断后可重试</td>
+<td>不开店、不购买、不补钱、不改货架；只记既有 <code>narrative_history</code></td>
+</tr>
+<tr class="odd">
+<td>当前房真实命运凭据落地、可见且可交互；恢复凭据同规则</td>
+<td><code>nar_tutorial_fate_drop_01</code></td>
+<td>99F绿苔全息通讯，识别凭据、提示主动E；主角右/NPC左</td>
+<td>schema1、manual、once=run、priority20；JSON 0.4s，0.2多句wait=true至真实completed</td>
+<td>导演/模态空闲后请求；pending、活拟态未兑现、失败落地、异房不触发；锁普通输入/战斗</td>
+<td>不领凭据、不补钱、不改池；完成只记既有history</td>
+</tr>
+<tr class="even">
+<td>成功claim的同一pickup/offer、构建板就位、三候选全部tarot_face_ready</td>
+<td><code>nar_tutorial_fate_open_01</code></td>
+<td>钱包、多买/不买、退出放弃未购、星枪/月人/日世界、卡巢与不可逆</td>
+<td>同上；0.4非现实总时长，多句完成才解锁/收口</td>
+<td>独立tutorial表现锁禁购买/确认/退出；ESC暂停仍有效；结束仅还自己锁与原焦点</td>
+<td>不强制买、不改冻结候选/方位/报价；已购仍归原事务</td>
+</tr>
+<tr class="odd">
+<td>同一原报价首次星卡真实成功刻印，主动退出且投影收拢完成；实例仍持有</td>
+<td><code>nar_tutorial_fate_assembled_01</code></td>
+<td>独一无二、不同组合功能不同、保护好别乱丢、按K查看构筑；8句原文见剧本/JSON</td>
+<td>同上；wait=true完整completed后正常收口才写history</td>
+<td><code>result.success</code>绑定instance/slot/stable_id/方位/事务及pickup/offer/generation；硬close不签exit，旧回调不串新offer；演出锁普通输入/战斗</td>
+<td>仅新增既有history；不强制购买、不成功关页、不改多买/月日不占巢</td>
+</tr>
+</tbody>
+</table>
+<p><code>FateTutorial3D</code>仅保留弱引用、pickup/offer身份、代际及待播刻印证据，剧情文字/游标/持久完成不归它。刻印核对 <code>weapon_instance_id / slot_index / stable_card_id / orientation / applied_transaction_id</code>，恢复只用已购offer星卡交叉当前持有实例重建，不扫描所有旧有带牌枪补造首次成功；同轮多买保留首张有效证据。drop尚未完成而有效offer已开时先补drop再open；中断、close、替换、skip、死亡、离房或卸载不写完成，有效证据重现可重试。旧档缺history可补播，已完成不重复；完整阅读但保存失败只在本会话暂让路，不冒充持久完成。<strong>本节三支段明确采用方式B</strong>，整段共享立绘会话，双方出现后一起保留至结束滑出；纯系统句不新增人物，自言自语例外不迁移。旧主线共用链路叠加立绘是§1.1登记的当前混用事实，不等于所有主线均指定B。主线key与Boss时序不变。</p>
+<p>验收入口 <code>verify_fate_tutorial_dialogue.tscn</code> 与新增 <code>verify_pistol_fate_capacity.tscn</code> 均为manual且在renderer排除表；容量专项唯一入口 <code>scripts/run_fate_tutorial_qa.py --scene tests/verification/verify_pistol_fate_capacity.tscn --logic</code>，须Autoload前隔离并设 <code>SHELLSTORM_FATE_TUTORIAL_ISOLATED=1</code>，禁止裸跑guard；原 <code>verify_weapon_drop_grade</code>注册保持。前者仍须核验首次/重复/中断/恢复/无钱满槽、完成屏障、双侧与原输入；结果与UI/VFX账本状态不在本文代签，见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-17_weapon_link_aftercare.md">开发记录</span>，上一轮见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_fate_tutorial_galgame.md">2026-11-16记录</span>。</p>
+<h2 id="3-编号体系现状">3. 编号体系现状</h2>
+<p>现行编号是插段累积出来的，<strong>能读，但不连续</strong>：</p>
+<p><code>P1 → P2 → P3 → P4 → P4.1 → 2.3 → 2.2 → P5</code>；后续远征与返航为 <code>3.2 → 稀土钥匙返航通讯 → 3.3</code>。原 <code>04 → 05</code> 保留为天台支路，不在主线演出期间抢播。 2026-12-07 起开场改用 <code>P1</code>—<code>P5</code> 这套独立前缀，不再接在原 <code>01/02</code> 数字序列后面 —— 那段序列里 2.4 从未定义、2.1—2.5 又是插段，继续往上叠只会更难读。运行 id 一律 <code>nar_main_00N_*</code>，与显示编号解耦。</p>
+<ul>
+<li>2.1/2.2/2.3/2.5 是 02 与 03 之间插入的段，2.4 从未定义。</li>
+<li><strong>已裁决（2026-10-20，最省方案）：不重排显示号。</strong> <code>2.4</code> 留给后续在 02 与 2.5 之间新增的段；更靠后的插段继续用小数号（如 05.1、06.1）。运行 ID、<code>spawn_key</code> 与 JSON 文件名一律不动。</li>
+<li>02 与 05 各含两个地点，仍共用一个主编号，靠「·第二房 / ·第四房」「·天台怪群 / ·吊桥前」区分子段。</li>
+<li>整段重排方案不采用：编号已写进 <code>narrative_id</code>、<code>spawn_key</code> 与跨局完成历史（<code>narrative_history</code>），重排只能加一层「显示号 ↔︎ 运行 ID」映射，成本高于收益。</li>
+<li><strong>3.2 一个主号挂三段</strong>：<code>032_monitor_audience</code>（显示器长篇）、<code>032_platform_takeover</code>（数据库核心接管）、<code>032_key_return_call</code>（稀土钥匙返航通讯）。这是第 4 条子段规则在章节号上的延伸 —— 显示号仍是 3.2，靠「·平台接管」「·返航通讯」区分，不新造 3.4 之类空号。三段各有独立 <code>narrative_id</code>、独立触发与独立完成历史，互不代签。</li>
+<li><strong>P4.1 是子段号，不占顺序链</strong>：<code>nar_main_003_1_east_door</code> 写在 P4 与 P5 之间，但不进 <code>MainStoryChapter3D.PROLOGUE_IDS</code> 的顺序数组 —— 那段数组用「上一段完成历史」当门槛，插进去会让已完成 P4、未完成 P5 的旧档永远播不出 P5。它只由东门真实按 E 起播，完成判据独立。</li>
+<li><strong>运行 ID 两套写法并存</strong>：新开场 <code>nar_main_000—004</code> 是流水序号，3.x 段 <code>nar_main_031—033</code> 是「章节 + 段」。<code>005—030</code> 空置，留给后续在开场与数据库之间新增的主线段，用流水号补位，不改章节号的语义。</li>
+</ul>
+<h2 id="4-覆盖边界">4. 覆盖边界</h2>
+<ul>
+<li><strong>现行范围</strong>：99F→98F 新开场、独立天台支路、数据库 3.2→稀土钥匙返航通讯/主动安全信标→基地 3.3→解锁无限公馆。编排不代签实玩验收。</li>
+<li><strong>目标保留未实现</strong>：后续三Boss、集齐四把钥匙、中心塔最终战；不宣称本轮完成四区域全流程。</li>
+<li><strong>当前能挂的触发源</strong>：<code>gameplay_started</code>、<code>room_entered</code>、<code>point</code>、<code>room_cleared</code>、<code>kill_recorded</code>、<code>door_motion_finished</code>、<code>light_toggled</code>、<code>extraction_started/completed</code>、<code>run_completed</code>、<code>hp_ratio_below</code>。</li>
+<li><strong>当前挂不上的</strong>：<code>boss_defeated</code>（无法区分是哪个 Boss）、<code>kill_of_elite</code>（无身份化事件）、<code>floor_entered</code>（代码不存在）、<code>item_acquired</code>（无上行事件）。这些通用事件缺口仍在；但3.2/3.3使用 <code>MainStoryChapter3D</code> 的窄条件检查和 <code>story.*</code> 指令，不退化为纯位置过线：领取须同时通过真实首领已败、指定高级箱和设计源映射，不能绕过Boss领钥匙。</li>
+</ul>
+<h2 id="5-已知问题">5. 已知问题</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>问题</th>
+<th>影响</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>编号缺 2.4</td>
+<td>后续插段容易继续乱</td>
+<td>已裁决 2026-10-20：不重排，2.4 留给后续在 02 与 2.5 之间新增的段；运行 ID 不动</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2.2 / 2.3 的「轰」用 <code>fx.sfx name=boss_phase</code> 变调（pitch 0.65）</td>
+<td>远处爆炸听起来像 Boss 阶段音效</td>
+<td>待替换为专门音效资产，替换后同步剧本描述</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>新增节点要手改 <code>NarrativeCatalog.gd</code> 的字典</td>
+<td>漏登记会静默不播</td>
+<td>已在本表维护流程中固定为必改项</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>3.2 一个主号挂三段，<code>nar_main_005—030</code> 空置</td>
+<td>按号检索时容易漏掉接管段或误以为章节只有一段</td>
+<td>已裁决 2026-12-10：不新造显示号，三段统一写在 §2「后续章节节点」3.2 之下；空置流水号留给开场与数据库之间的新主线段，见 §3</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>剧本正文没有 P1—P5 章节，台词分镜只存在<a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html">开场重制</a></td>
+<td>从剧本入手时找不到新开场正文；旧「三份文档」说法与实际四份不符</td>
+<td>已裁决 2026-12-10：开场重制列为第四份正式主源，§1 已改为四份分工，剧本只留编号对照与阅读路线入口</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>99F 两段全息入场 <code>nar_expedition_entry_hologram_scan</code> / <code>nar_expedition_entry_hologram_materialize</code> 只登记在<a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a>与<a href="%E5%85%B3%E5%8D%A1%E8%BF%9B%E5%85%A5%E4%B8%8E%E5%86%B7%E5%90%AF%E5%8A%A8%E9%A2%84%E7%83%AD%E8%AE%BE%E8%AE%A1.html">关卡进入与冷启动预热设计</a>，剧本与本表无编号条目</td>
+<td>编号管理在此处未闭口，改动时不易发现它也是正式演出</td>
+<td>待补：归 99F 远征入场仪式，非主线段；补登记前不得按主线编号引用</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-维护流程">6. 维护流程</h2>
+<ol type="1">
+<li><strong>加一个节点</strong>：先在本表登记一行（楼层 / 节点 / 编号 / 时长 / 锁操作 / 副作用）。</li>
+<li>在<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">剧本</a>写对应章节（地点、动作、台词、镜头、操作交还）。</li>
+<li>在 <code>data/narrative/</code> 落 JSON，并在 <code>src/narrative/NarrativeCatalog.gd</code> 登记 <code>narrative_id</code>。</li>
+<li><a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a> 只在该节点带来新接口、新触发源或新失败路径时更新。</li>
+<li>跑 <code>python scripts/check_documentation_contracts.py</code>；涉及运行行为时另跑对应 <code>verify_*</code> 专项。</li>
+</ol>
+</main></body></html>

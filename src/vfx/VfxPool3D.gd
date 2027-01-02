@@ -8,6 +8,7 @@ const VfxEffectBase3D = preload("res://src/vfx/VfxEffectBase3D.gd")
 
 const FX01_FATE_FIRE := "VFX-FATE-FIRE-3D"
 const FX01_BOOKCASE_LANDING_DUST := "VFX-BOOKCASE-LANDING-DUST-3D"
+const FX01_VAULT_BURST := "VFX-VAULT-BURST-3D"
 const FX01_FATE_FROST := "VFX-FATE-FROST-3D"
 const FX01_FATE_POISON := "VFX-FATE-POISON-3D"
 const FX01_FATE_LIGHTNING := "VFX-FATE-LIGHTNING-3D"
@@ -85,6 +86,7 @@ const _REGISTRY := {
 	FX01_SPECIAL_OIL: "res://assets/art/vfx/combat_3d/vfx_special_oil_root_top3d.tscn",
 	FX01_SPECIAL_BLAST: "res://assets/art/vfx/combat_3d/vfx_special_blast_root_top3d.tscn",
 	FX01_BOOKCASE_LANDING_DUST: "res://assets/art/vfx/combat_3d/vfx_bookcase_landing_dust_root_top3d.tscn",
+	FX01_VAULT_BURST: "res://assets/art/vfx/combat_3d/vfx_vault_burst_root_top3d.tscn",
 	FX01_AXE_CHARGE: "res://assets/art/vfx/combat_3d/vfx_axe_charge_root_top3d.tscn",
 	FX01_AXE_CLEAVE: "res://assets/art/vfx/combat_3d/vfx_axe_cleave_root_top3d.tscn",
 	FX01_AXE_IMPACT: "res://assets/art/vfx/combat_3d/vfx_axe_impact_root_top3d.tscn",
@@ -177,6 +179,7 @@ var _splash_count := 0
 ## 一次全做等于在加载末尾塞一个 120 ms 的硬冻结。
 var _prewarm_queue: Array[StringName] = []
 var _prewarm_active: Array[VfxEffectBase3D] = []
+var _retained_scenes: Dictionary = {}
 
 func _ready() -> void:
 	add_to_group("vfx_pool_3d")
@@ -229,10 +232,16 @@ func _ready() -> void:
 ##
 ## 单个首次装配 20~65 ms，8 个一次做完就是一个 120 ms 的硬冻结。
 ## 每帧只做一个，把同样的总代价摊到 8 帧，加载末尾不会突然卡死。
-func prewarm(asset_ids: Array) -> void:
+func prewarm(asset_ids: Array, retain_scenes := false) -> void:
 	for value in asset_ids:
 		var asset_id := StringName(value)
-		if not _REGISTRY.has(asset_id) or _prewarm_queue.has(asset_id):
+		if not _REGISTRY.has(asset_id):
+			continue
+		# A live instance doesn't hold the PackedScene itself. Keep the
+		# requested multi-spawn templates in the loader cache until teardown.
+		if retain_scenes and not _retained_scenes.has(asset_id):
+			_retained_scenes[asset_id] = load(_REGISTRY[asset_id])
+		if _prewarm_queue.has(asset_id):
 			continue
 		# 重进时复用仍在池内且有效的实例；失效、待删除、正在播放的对象不能抵扣。
 		var ready := false
@@ -461,6 +470,7 @@ func clear_active() -> void:
 ## 清理所有特效
 func clear_all() -> void:
 	clear_active()
+	_retained_scenes.clear()
 	for asset_id in _inactive.keys():
 		for eff in _inactive[asset_id]:
 			if is_instance_valid(eff):

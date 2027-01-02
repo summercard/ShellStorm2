@@ -1,0 +1,499 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>99F 基地故障闪烁与动态灯光方案（v2 · 已实现）</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>99F 基地故障闪烁与动态灯光方案（v2 · 已实现）</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#99f-基地故障闪烁与动态灯光方案v2--已实现">99F 基地故障闪烁与动态灯光方案（v2 · 已实现）</a></li><li><a href="#0-六个对象实测定位结果">0. 六个对象：实测定位结果</a></li><li><a href="#1-现有实现必须先搞清楚的一件事">1. 现有实现必须先搞清楚的一件事</a></li><li><a href="#2-七个通道的具体设计已实现值">2. 七个通道的具体设计（已实现值）</a></li><li><a href="#3-错开规则业主节奏不要太快-时间错开的落地">3. 错开规则（业主「节奏不要太快 时间错开」的落地）</a></li><li><a href="#4-落地方式不动美术源">4. 落地方式（不动美术源）</a></li><li><a href="#5-验收两条共-20-项全部可失败">5. 验收（两条，共 20 项，全部可失败）</a></li><li><a href="#6-实测纠正的三处对象错误都是名字对东西不对">6. 实测纠正的三处对象错误（都是「名字对、东西不对」）</a></li></ul></details><p class="source">来源：docs/v0.1/design/base99_fault_light_dynamics.md</p><a id="99f-基地故障闪烁与动态灯光方案v2-已实现"></a><h1 id="99f-基地故障闪烁与动态灯光方案v2--已实现">99F 基地故障闪烁与动态灯光方案（v2 · 已实现）</h1>
+<p>功能归属：<code>WORLD-AMBIENT-DYNAMICS</code> / 子项 <code>P1 灯具与屏幕动态</code>。工程版本 0.1.0。 状态：<strong>已实现 2026-10-18</strong>。业主裁决：「两个都做吧 节奏不要太快 时间错开」 ⇒ E 选 §0 的第 3 案（红色应急灯做故障闪 + 门边警示灯做慢呼吸）， 且全部节拍整体放慢、事件必须错开。 约束延续 P2：只改 Godot 侧（脚本 / Shader / 运行时材质参数），不修改 <code>.blend</code> / <code>.glb</code> / 不重新导入。</p>
+<hr>
+<h2 id="0-六个对象实测定位结果">0. 六个对象：实测定位结果</h2>
+<p>全部用只读探针从 <code>zone_base.tscn</code> 实测世界坐标得出，与业主截图逐一对照。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>业主描述</th>
+<th>实测对象（节点名）</th>
+<th>世界坐标</th>
+<th>现状</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>中间最大的 logo 字</td>
+<td><code>BASE_CAMP霓虹标识</code></td>
+<td>(5.00, 4.44, -4.78)</td>
+<td>单面，7.79×0.99m，色盘深蓝底 + 白字</td>
+<td>✅ 确认</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>台灯</td>
+<td><code>33_暖橙床头灯_资产包</code></td>
+<td>(-3.70, 8.21, -7.70)</td>
+<td>单面，0.41×0.31m，暖橙发光罩</td>
+<td>✅ 确认</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>贩卖机屏幕（表情）</td>
+<td><code>72_SUPPLY24H自动补给机_资产包</code></td>
+<td>屏幕面 (-7.07, 2.66, -7.25)</td>
+<td>单面，0.17×1.83×1.41m；表情是<strong>几何浮雕</strong>（非贴图）</td>
+<td>⚠️ 对象确认，但<strong>眨眼不可做</strong>，见 §2-C</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>红框设施下面三个灯</td>
+<td><code>东墙工业配电</code> → <code>状态灯_01/02/03</code></td>
+<td>(14.02, 1.45, <strong>5.85 / 5.55 / 5.25</strong>)</td>
+<td>三个独立面，各 0.03~0.04×0.08×0.09m；黄 / 青 / 青</td>
+<td>✅ 确认，等距 0.30m</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>门边红色灯</td>
+<td><code>62_主通道应急灯组_资产包</code> → 东侧一支</td>
+<td>(14.60, 2.21, 0.00)</td>
+<td>单面 0.22×0.31×0.76m，原材质 rgb(0.29, 0.05, 0.07) = <strong>粉红</strong></td>
+<td>⚠️ 见下</td>
+</tr>
+<tr class="even">
+<td>F</td>
+<td>二楼电脑屏幕</td>
+<td><code>42_双屏电脑完整工位_资产包</code></td>
+<td>(8.55, 7.96, -13.50)</td>
+<td>单面 7.27×1.31m，两块屏合并在同一 surface</td>
+<td>✅ 确认</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e-的裁决2026-10-18-已定两个都做">E 的裁决（2026-10-18 已定：两个都做）</h3>
+<p><strong>99F 里没有真正意义上的「门边红色灯」。</strong> 实测结果：</p>
+<ul>
+<li>主门（<code>42_BASE_CAMP大型卷帘主门_资产包</code>）四周 9m 内唯一的警示灯是 <code>BASE主门_橙色警示灯_自发光_001</code>（7.92, 3.58, -4.20），渲染色是<strong>黄色</strong>，色盘 rgb(0.44, 0.20, 0.04)。</li>
+<li>全场唯一「真红」的两支是 <code>62_主通道应急灯组</code>，坐标 (−14.62, 2.21, 0) 与 (14.60, 2.21, 0)，原材质 rgb(0.29, 0.05, 0.07)。它们挂在<strong>东/西墙中部</strong>， 离主门约 9.7m，中间隔着 STATUS/STORAGE 两个终端。</li>
+</ul>
+<p>你截图里红框右侧那个红灯（原图 1208, 299）<strong>就是东侧那支主通道应急灯</strong>。 它不在门框上，但确实在「往门那边看」的视线里。</p>
+<p><strong>业主选「两个都做」</strong>：</p>
+<ul>
+<li>东侧那支红色 <code>主通道应急灯</code> → 间歇故障<strong>双跳</strong>（§2-E1）</li>
+<li>主门旁 <code>BASE主门_橙色警示灯</code> → <strong>慢呼吸</strong>（周期 8.6s，双向 ±13%）</li>
+</ul>
+<p>两者语义区分开（一个像坏了、一个像待机），且相位固定错开，不会同时抽。</p>
+<h3 id="补充定位d-的三个灯确认">补充定位：D 的三个灯确认</h3>
+<p>放大截图后确认原样：<strong>黄、青、青</strong>，等距横排，位于黄色闪电符号正下方：</p>
+<pre><code>状态灯_01  (14.02, 1.45, 5.85)  黄
+状态灯_02  (14.02, 1.45, 5.55)  青
+状态灯_03  (14.02, 1.45, 5.25)  青</code></pre>
+<p>三灯都在 <code>东墙工业配电</code> 节点下，各自独立 surface ⇒ 可以<strong>分别</strong>控制亮度，做流水灯。</p>
+<hr>
+<h2 id="1-现有实现必须先搞清楚的一件事">1. 现有实现必须先搞清楚的一件事</h2>
+<p><code>src/world3d/BaseFixtureGlow3D.gd</code> 已经把基地里<strong>所有</strong> <code>emission_enabled</code> 的 surface duplicate 成独立材质，并把 <code>emission_energy_multiplier</code> 提到 HDR 值（2.35 或按峰值算）。 实测 155 个面被接管，其中「灯具级」8 个。</p>
+<p>这套机制有三个写入口会改同一个属性：</p>
+<pre><code>set_presentation_lighting_enabled()   → 0 或原值
+_set_material_energy_range()          → 启动分批 0 / 0.16 / 1.0
+_start_authored_art_light_delay()     → 只动 OmniLight3D，不动材质</code></pre>
+<p><strong>新加的闪烁必须收编进同一个写入口</strong>，否则会和开关/启动序列打架（谁后写谁赢）。 方案：把这 6 个对象的材质登记进一个新的动态表，统一走</p>
+<pre><code>energy_final = base × seq_factor × motion_factor</code></pre>
+<ul>
+<li><code>base</code>：<code>_emission_energy_by_material</code> 里已存的原始值（不动）</li>
+<li><code>seq_factor</code>：现有启动序列（0 / 0.16 / 1.0）</li>
+<li><code>motion_factor</code>：本次新增的闪烁 / 呼吸 / 流水 / 眨眼</li>
+</ul>
+<p>这样「开关关灯」时 <code>seq_factor=0</code>，<code>motion_factor</code> 再大也不会亮；开灯序列播放期间 <code>motion_factor</code> 保持 1（不干扰原有时序），序列结束才接管。</p>
+<hr>
+<h2 id="2-七个通道的具体设计已实现值">2. 七个通道的具体设计（已实现值）</h2>
+<p>所有强度都写成 <code>emission_energy_multiplier</code> 的<strong>倍率</strong>，再乘到 <code>BaseFixtureGlow3D</code> 存下的 baseline 上。下表的「实测差异」是在 1100×700 真渲染、目标机位下 「静息帧 vs 极值帧」的像素差与最大通道差，全部来自 <code>verify_base_lamp_visual.gd</code>。</p>
+<a id="a-base-camp-霓虹标识-间歇抽动"></a><h3 id="a--base-camp-霓虹标识--间歇抽动">A · BASE CAMP 霓虹标识 —— 间歇抽动</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>间隔</td>
+<td><strong>8~15s 随机</strong></td>
+<td>业主原话「8-15 秒一次」，不放慢</td>
+</tr>
+<tr class="even">
+<td>单次时长</td>
+<td>0.62~0.96s</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>最低</td>
+<td><strong>0.72</strong>（-28%，不归零）</td>
+<td>招牌仍完整可读，不读成「断电」</td>
+</tr>
+<tr class="even">
+<td>波形</td>
+<td>3~4 次抖动，<code>sin(πt)</code> 包络 + <code>cos</code> 涟漪，smoothstep 抹圆</td>
+<td>方波边沿会被读成掉电</td>
+</tr>
+</tbody>
+</table>
+<p>实测（0.72 档，渐变实验）：<strong>25% 像素变化</strong>，差异 max 147/255。这一档完全够明显。</p>
+<a id="b-床头灯-慢呼吸向下沉"></a><h3 id="b--床头灯--慢呼吸向下沉">B · 床头灯 —— 慢呼吸（<strong>向下沉</strong>）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>周期</td>
+<td><strong>5.4s</strong></td>
+</tr>
+<tr class="even">
+<td>值域</td>
+<td><strong>0.87 ~ 1.00</strong>（只往下，永不超过原亮度）</td>
+</tr>
+<tr class="odd">
+<td>波形</td>
+<td><code>1 - 0.10·(0.5+0.5sin(τ/5.4)) - 0.03·(0.5+0.5sin(τ/2.1))</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>方向必须是向下。</strong> 这盏灯 baseline 已到 13.97，灯罩在 filmic 下是纯白 <code>(255,255,255)</code> —— 往上加能量在画面上是 <strong>0 变化</strong>（实测梯度：×1.00→×1.10 几乎无差异，×1.00→×0.90 有 32614 px 变化）。第一版写成「只往上」，等于没做。</p>
+<p>补光 <code>PaletteLightSpill.light_energy</code> 同步乘同一个倍率，否则「罩子在呼吸、桌面光不动」。</p>
+<a id="c-贩卖机屏幕-退级为整屏眯眼"></a><h3 id="c--贩卖机屏幕--退级为整屏眯眼">C · 贩卖机屏幕 —— 退级为「整屏眯眼」</h3>
+<p>原方案（顶点压扁做眨眼）<strong>实测不可行</strong>，原因见 §2-C 的实测表。 落地的是 <strong>C1</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>常态</td>
+<td>1.00 + 3.4s 周期 ±3%（待机起伏）</td>
+</tr>
+<tr class="even">
+<td>眨眼事件</td>
+<td>间隔 <strong>9~14s</strong>，时长 <strong>0.26s</strong></td>
+</tr>
+<tr class="odd">
+<td>深度</td>
+<td>降到 <strong>0.62</strong>（-38%）</td>
+</tr>
+<tr class="even">
+<td>波形</td>
+<td>快落慢起：<code>smoothstep(0,0.28,t)</code> × <code>1-smoothstep(0.45,1,t)</code></td>
+</tr>
+</tbody>
+</table>
+<p>读作「屏幕眯了一下眼」。<strong>代价：嘴也一起暗</strong> —— 眼睛与屏幕共用同一 surface （9317 顶点 / 2262 个碎岛），做不到局部。</p>
+<p>实测差异 <strong>14.9% 像素 / max 107</strong>。差异图（<code>compare_vending.png</code> 第三格）里 眼睛与嘴的轮廓同时变淡，正是「眯眼」的读法。</p>
+<a id="d-配电柜三灯-自检流水"></a><h3 id="d--配电柜三灯--自检流水">D · 配电柜三灯 —— 自检流水</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>方向</td>
+<td>01 → 02 → 03（沿 z，从北往南）</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>单灯点亮</td>
+<td>0.70s</td>
+<td>业主「节奏不要太快」</td>
+</tr>
+<tr class="odd">
+<td>相位差</td>
+<td><strong>0.32s</strong></td>
+<td>重叠形成追光，不是逐个跳</td>
+</tr>
+<tr class="even">
+<td>峰值</td>
+<td><strong>1.85</strong></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>熄灭态</td>
+<td><strong>0.18</strong></td>
+<td>不归零，保留灯珠轮廓</td>
+</tr>
+<tr class="even">
+<td>轮间隔</td>
+<td><strong>2.8~4.2s</strong></td>
+<td>整体放慢</td>
+</tr>
+</tbody>
+</table>
+<p>三灯共用一个时钟、固定相位差 ⇒ 读作「一台机器在自检」，不是三个灯各闪。 实测相位差 0.317s / 0.325s（目标 0.32），同时点亮 ≤2 盏。</p>
+<a id="e1-东墙红色应急灯-间歇双跳"></a><h3 id="e1--东墙红色应急灯--间歇双跳">E1 · 东墙红色应急灯 —— 间歇双跳</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>间隔</td>
+<td><strong>6.5~12s</strong></td>
+</tr>
+<tr class="even">
+<td>单次时长</td>
+<td>0.95~1.40s</td>
+</tr>
+<tr class="odd">
+<td>波形</td>
+<td>「双跳」：1.00 → 0.15 → 1.00 → 0.15 → 1.00（0.00/0.11/0.21/0.31/0.41s）</td>
+</tr>
+<tr class="even">
+<td>最低</td>
+<td><strong>0.15</strong></td>
+</tr>
+</tbody>
+</table>
+<p>「连抽两下」是故障灯的典型读法，比单次闪可信，比方波硬灭柔和。</p>
+<a id="e2-主门警示灯-慢呼吸双向"></a><h3 id="e2--主门警示灯--慢呼吸双向">E2 · 主门警示灯 —— 慢呼吸（双向）</h3>
+<p>周期 <strong>8.6s</strong>，值域 <strong>0.843~1.157</strong>（±13%，相位固定偏移 2.2rad）。 幅度从 7% 提到 13%：7% 在真渲染里只有 max 6/255（灯小、又在过曝区），读不出来。</p>
+<p>与 E1 语义区分：一个是「坏了」，一个是「待机」。</p>
+<a id="f-二楼电脑屏-快速频闪"></a><h3 id="f--二楼电脑屏--快速频闪">F · 二楼电脑屏 —— 快速频闪</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>常态</strong></td>
+<td><strong>0（完全不发光，= 改动前的原美术外观）</strong></td>
+</tr>
+<tr class="even">
+<td>事件间隔</td>
+<td><strong>10~16.5s</strong></td>
+</tr>
+<tr class="odd">
+<td>事件时长</td>
+<td>0.26~0.46s</td>
+</tr>
+<tr class="even">
+<td>事件内</td>
+<td>基线 <strong>0.78</strong> + 抖动 ±<strong>0.34</strong>，夹紧 [0.30, 1.15]</td>
+</tr>
+<tr class="odd">
+<td>抖动频率</td>
+<td>每次事件重抽 <strong>8~14Hz</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>常态必须是 0。</strong> 这块屏幕原本是 <code>03_清漆反光</code> 面、靠反光显色、<code>emission_enabled=false</code>。 若常态就给它自发光，等于把美术的深蓝暗屏改成亮蓝屏 —— 那是「改外观」不是「加动态」。 所以只做「事件里亮起来抖」，其余时间与改动前逐像素一致（实测常态静默占比 98%）。</p>
+<p>实测差异 <strong>14.3% 像素 / max 246</strong>。</p>
+<hr>
+<h2 id="3-错开规则业主节奏不要太快-时间错开的落地">3. 错开规则（业主「节奏不要太快 时间错开」的落地）</h2>
+<p>六个事件型通道（A/C/E1/F 为事件，B/D/E2 为持续）共用一道闸门：</p>
+<ul>
+<li><strong>同时进行中的事件 ≤ 2 个</strong>（<code>MAX_CONCURRENT_EVENTS</code>）</li>
+<li><strong>相邻两次事件起始间隔 ≥ 2.9s</strong>（<code>MIN_EVENT_GAP_SECONDS</code>）</li>
+<li>被挡住的<strong>不是丢弃</strong>，而是下一帧继续尝试 ⇒ 表现为顺延，不是跳过</li>
+<li><strong>霓虹有预约特权</strong>：它的下一次起始时刻一确定，其余通道在 ±2.9s 内让路。 否则实测有 24% 的霓虹事件被闸门推到 15s 以上 —— 那是在改业主给的节拍</li>
+<li><strong>三灯流水不计入配额</strong>（它是背景节拍，不是事件）</li>
+<li><strong>起始时刻硬错开</strong>：进场景后 A=7.5s、E1=10.0s、C=13.5s、F=17.0s、D=1.8s 才首轮</li>
+</ul>
+<p>压力测试 300s 结果：<strong>峰值并发 1</strong>、最小起始间隔 <strong>2.90s</strong>、霓虹 25 次、事件总数 83。</p>
+<hr>
+<h2 id="4-落地方式不动美术源">4. 落地方式（不动美术源）</h2>
+<p>新增 2 个文件 + 1 处场景挂载：</p>
+<pre><code>src/world3d/BaseLampDynamics3D.gd          # 7 通道波形 + 事件闸门 + 统一写入口
+tests/verification/verify_base_lamp_dynamics.gd(.tscn)   # 结构验收（headless 可跑）
+tests/verification/verify_base_lamp_visual.gd(.tscn)     # 视觉验收（必须真渲染）
+zone_base.tscn:  [node name="基地灯具动态" type="Node3D" parent="Art"]</code></pre>
+<p><strong>写入口不能打架</strong>（这是本节最重要的一条）：</p>
+<p><code>BaseFixtureGlow3D</code> 已经是这些材质的唯一所有者 —— 墙面开关写 <code>0 / 原值</code>， 4.2s 启动序列写 <code>0 / 0.16 / 1.0</code>。所以本脚本只在它<strong>静止</strong>的时段 （<code>presentation_lighting_enabled &amp;&amp; !presentation_starting</code>）才写 <code>baseline × motion_factor</code>，并且：</p>
+<ul>
+<li>它重新接管时（开灯 / 序列结束），把当时的能量<strong>读回</strong>当新 baseline</li>
+<li>关灯 / 序列期间 <code>motion_factor</code> 一律不写，交还原主</li>
+<li><code>self_owned</code> 的面（显示器屏幕，不在它的受控表里）由本脚本自己开关 <code>emission_enabled</code></li>
+</ul>
+<p><strong>自带 RNG，不用全局 <code>randf()</code></strong>：全局 RNG 会被别的系统消耗， 导致「同一时刻进基地」的节奏每次都不同 —— 真渲染对照无法重现（实测拍到两张一样的图）。</p>
+<p><strong>时钟走 <code>_process(delta)</code> 累加</strong>，与 <code>VfxCloudSea3D</code> / <code>PlantSway3D</code> 口径一致； 暂停即停。不新增任何 <code>Light3D</code>（实测场景光源数保持 11）。</p>
+<hr>
+<h2 id="5-验收两条共-20-项全部可失败">5. 验收（两条，共 20 项，全部可失败）</h2>
+<h3 id="51-结构验收-verify_base_lamp_dynamicsgdheadless12-项">5.1 结构验收 <code>verify_base_lamp_dynamics.gd</code>（headless，12 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>判据</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>N1 登记覆盖</td>
+<td>9 个 surface / 7 通道，0 未命中</td>
+<td>9/9, 7/7, 0 ✅</td>
+</tr>
+<tr class="even">
+<td>N2 不新增光源</td>
+<td>Light3D 数 = 11（基线），动态节点下 = 0</td>
+<td>11 / 0 ✅</td>
+</tr>
+<tr class="odd">
+<td>N3 霓虹间隔</td>
+<td>≥15 次事件；无一次 &lt;8s；中位 ∈[8,15]；超 15s 占比 ≤20%</td>
+<td>25 次，中位 12.02s，区间 8.05~14.92 ✅</td>
+</tr>
+<tr class="even">
+<td>N4 事件错开</td>
+<td>峰值并发 ≤2；最小起始间隔 ≥2.9s</td>
+<td>1 / 2.90s（83 次）✅</td>
+</tr>
+<tr class="odd">
+<td>N5 三灯流水</td>
+<td>相位差 =0.32s ±0.05；同时亮 ≤2</td>
+<td>0.317 / 0.325，≤2 ✅</td>
+</tr>
+<tr class="even">
+<td>N6 电脑频闪</td>
+<td>事件内主频 ∈[7,16]Hz（施密特阈值 0.90/0.66 数上穿）</td>
+<td>9.2Hz ✅</td>
+</tr>
+<tr class="odd">
+<td>N7 呼吸</td>
+<td>台灯 ∈[0.855,1.001]（只向下）；门灯 ∈[0.82,1.18]</td>
+<td>[0.870,1.000] / [0.843,1.157] ✅</td>
+</tr>
+<tr class="even">
+<td>N8 不改颜色</td>
+<td>albedo / emission / emission 贴图逐值不变</td>
+<td>156 材质，漂移 0 ✅</td>
+</tr>
+<tr class="odd">
+<td>N9 屏幕包络</td>
+<td>常态必须为 0，静默占比 ≥75%，峰值 ≥0.6</td>
+<td>[0, 1.117]，静默 98% ✅</td>
+</tr>
+<tr class="even">
+<td>N10 关灯联动</td>
+<td>开关关掉后受管材质能量全 0，屏幕 <code>emission_enabled=false</code></td>
+<td>8/8 归零，屏幕已灭 ✅</td>
+</tr>
+<tr class="odd">
+<td>N11 启动不打架</td>
+<td>序列期间受控能量只落在 {0, 0.16b, b}</td>
+<td>70 帧，越界 0 ✅</td>
+</tr>
+<tr class="even">
+<td>N12 序列后接管</td>
+<td>序列结束动态恢复；受管全亮 + 屏幕恢复</td>
+<td>8/8 亮，6 个在动态 ✅</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-视觉验收-verify_base_lamp_visualgd真渲染8-项">5.2 视觉验收 <code>verify_base_lamp_visual.gd</code>（真渲染，8 项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>通道</th>
+<th>静息 vs 极值 差异像素</th>
+<th>最大通道差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A 霓虹</td>
+<td>144797（<strong>18.8%</strong>）</td>
+<td>147</td>
+</tr>
+<tr class="even">
+<td>B 床头灯</td>
+<td>41588（<strong>5.4%</strong>）</td>
+<td>254</td>
+</tr>
+<tr class="odd">
+<td>C 贩卖机</td>
+<td>114864（<strong>14.9%</strong>）</td>
+<td>107</td>
+</tr>
+<tr class="even">
+<td>D 三灯</td>
+<td>1484（0.19%，灯珠只 0.09m）</td>
+<td>140</td>
+</tr>
+<tr class="odd">
+<td>E1 应急灯</td>
+<td>32446（<strong>4.2%</strong>）</td>
+<td>110</td>
+</tr>
+<tr class="even">
+<td>E2 门警示灯</td>
+<td>7683（1.0%）</td>
+<td>207</td>
+</tr>
+<tr class="odd">
+<td>F 电脑屏</td>
+<td>110462（<strong>14.4%</strong>）</td>
+<td>246</td>
+</tr>
+<tr class="even">
+<td>V3 关灯态</td>
+<td>平均亮度 42.49 → 17.64（下降 24.85）</td>
+<td>屏幕无残留 ✅</td>
+</tr>
+</tbody>
+</table>
+<p>headless 跑这支会以 <strong>exit 2</strong> 明确报「视觉对照未执行」，不代签。</p>
+<hr>
+<h2 id="6-实测纠正的三处对象错误都是名字对东西不对">6. 实测纠正的三处对象错误（都是「名字对、东西不对」）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>原先以为</th>
+<th>实测是</th>
+<th>怎么发现的</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>42_柔和自发光_v019_001</code> = 电脑屏幕</td>
+<td><strong>台灯的发光头</strong></td>
+<td>逐面染色：这块面 4 组色里最大一组只有 2.46×0.05m 的灯条</td>
+</tr>
+<tr class="even">
+<td>电脑屏幕是自发光面</td>
+<td><strong><code>42_主体</code> 的 surface 2（<code>03_清漆反光</code>，emission 关着）</strong></td>
+<td>逐面染成洋红后拍图：整块屏面变洋红</td>
+</tr>
+<tr class="odd">
+<td>台灯「往上加亮度」</td>
+<td><strong>必须往下沉</strong></td>
+<td>灯罩已纯白过曝，×1.10 无变化、×0.90 有 32614px 变化</td>
+</tr>
+</tbody>
+</table>
+<p>这三条已经写在脚本常量注释与 §2 里，避免后来人再踩。</p>
+</main></body></html>

@@ -1,0 +1,701 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>0.2 版本计划 · 变更登记册</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>0.2 版本计划 · 变更登记册</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#02-版本计划--变更登记册">0.2 版本计划 · 变更登记册</a></li><li><a href="#0-不可修改规则本册的物理约束">0. 不可修改规则（本册的物理约束）</a></li><li><a href="#1-记录原则">1. 记录原则</a></li><li><a href="#2-条目格式冻结">2. 条目格式（冻结）</a></li><li><a href="#3-追加式索引">3. 追加式索引</a></li><li><a href="#4-模块分区登记">4. 模块分区登记</a></li><li><a href="#5-状态词表">5. 状态词表</a></li><li><a href="#6-边界本册不是什么">6. 边界：本册不是什么</a></li><li><a href="#附录-av01-中已挂v02--待裁决--待施工标签的既存项">附录 A：v0.1 中已挂「v0.2 / 待裁决 / 待施工」标签的既存项</a></li></ul></details><p class="source">来源：docs/v0.2/PLAN.md</p><a id="02-版本计划-变更登记册"></a><h1 id="02-版本计划--变更登记册">0.2 版本计划 · 变更登记册</h1>
+<p>状态：<strong>只记录，不定稿</strong>。本册是主人提出修改时的登记入口 —— 不是设计主源、不是排期承诺、不是验收结论。</p>
+<p>建立日期：2026-09-24。登记口径修订：r2。</p>
+<p>工程版本：<code>project.godot</code> 仍为 <code>0.1.0</code>。<strong>本册不提升工程版本号</strong>，只登记目标落在 0.2 的修改意向；版本发布另按<a href="../DOCUMENTATION_STANDARD.html">文档驱动开发规范</a> §4 执行。</p>
+<p>归属基准：<a href="../v0.1/MODULE_INDEX.html">v0.1 模块索引</a> 的 <strong>19 个模块 ID</strong> 与 <strong>37 个 FeatureID</strong>。本册不自建第二套编号，也不另立实现状态源。</p>
+<hr>
+<h2 id="0-不可修改规则本册的物理约束">0. 不可修改规则（本册的物理约束）</h2>
+<ol type="1">
+<li>已写入的<strong>条目正文永久冻结</strong>：不改写、不删除、不重排、不合并、不"顺手优化措辞"。</li>
+<li>只允许三种追加动作：
+<ul>
+<li>在所属<strong>模块槽</strong>内追加新的条目块；</li>
+<li>在既有条目块<strong>末尾</strong>追加「追记」行（带日期，不得改动原句）；</li>
+<li>在 §3 追加式索引表<strong>末尾</strong>追加一行。</li>
+</ul></li>
+<li>需要推翻旧记录时：<strong>新记一条</strong>，并在新条目的「追记」里写「本条取代 <code>&lt;旧ID&gt;</code>」。旧条目一个字都不动。</li>
+<li>本册不承载设计细节。条目里出现的判断只作为<strong>意图留档</strong>；正式规则仍写进对应 Owner 的设计文档。</li>
+</ol>
+<blockquote>
+<p>说明：本册的"不修改"针对<strong>条目</strong>。§1/§2/§5 是口径区，口径本身需要变更时，按 r2、r3 递增修订号，并在下面追加一条「口径修订记录」。</p>
+</blockquote>
+<p><strong>口径修订记录</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>修订</th>
+<th>日期</th>
+<th>改了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>r1</td>
+<td>2026-09-24</td>
+<td>建立本册：模块归属登记原则、条目格式、19 模块槽位、状态词表</td>
+</tr>
+<tr class="even">
+<td>r2</td>
+<td>2026-09-24</td>
+<td>补齐两条原先隐含的规则：① 受影响的从属槽只写「对接条」（同 ID + 本模块要配合什么），不复制完整条目块；② §3 索引表<strong>一行 = 一个条目</strong>，不按槽位行数计。首次登记（<code>0.2-PLAYER-001</code>、<code>0.2-PRESENTATION-001</code>）时发现原口径没写清这两点</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="1-记录原则">1. 记录原则</h2>
+<a id="r1-归属优先-本册的核心"></a><h3 id="r1-归属优先--本册的核心">R1 归属优先 —— 本册的核心</h3>
+<p>任何一条修改，<strong>先回答"它归哪个模块"，再写字</strong>。找不到归属的事项不登记为条目，先去 <a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> 补归属。</p>
+<ul>
+<li><strong>主责模块（Owner）只能有一个</strong>：谁拥有这项修改的最终写入权/规则定义权，就归谁。</li>
+<li><strong>受影响模块可以有多个</strong>：它们是"要配合什么"的接收方，不是所有者。</li>
+</ul>
+<a id="r2-一事多模块-同一-id-多处登记"></a><h3 id="r2-一事多模块--同一-id-多处登记">R2 一事多模块 = 同一 ID 多处登记</h3>
+<p>跨模块修改<strong>不是一条流水账</strong>，而是在<strong>每一个受影响模块的槽位内各写一条同 ID 的记录</strong>，互相链回同一 ID。</p>
+<p>写法分两档（见 r2）：</p>
+<ul>
+<li><strong>主责槽 = 完整条目块</strong>：§2 的 9 个字段全填。</li>
+<li><strong>受影响的从属槽 = 对接条</strong>：只写 <code>条目ID · 标题</code> + 一行「本模块要配合：…」+ 主责槽指向。<strong>不复制完整条目块</strong>，避免同一条内容在 6 个槽里各长一份、日后改一处漏五处。</li>
+</ul>
+<p>这样每个模块在自己的分区里就能看到"我这块要配合什么"，不需要翻别人的清单。<strong>这是本册与普通 TODO 列表的全部区别</strong> —— 按模块归属记录，而不是列单条。</p>
+<h3 id="r3-原话留档">R3 原话留档</h3>
+<p>「原始诉求」一栏写<strong>主人原话</strong>（引用块），不转述、不润色、不合并同类项。需要解释时另起一行「登记人注」。</p>
+<a id="r4-登记-生效"></a><h3 id="r4-登记--生效">R4 登记 ≠ 生效</h3>
+<p>登记不等于批准、不等于已排期、不等于已裁决。条目状态只反映<strong>记录动作</strong>本身，不反映工程信心，也不替代 <code>MODULE_INDEX</code> / <code>FEATURE_RELATIONSHIP_MATRIX</code> 的实现状态。</p>
+<h3 id="r5-冲突时本册让位">R5 冲突时本册让位</h3>
+<p>设计冲突 → 以 Owner 设计文档为准；实现状态冲突 → 以 <code>MODULE_INDEX</code> 与 <code>feature_registry.json</code> 为准；交付事实冲突 → 以 <code>development/CHANGELOG.md</code> 为准。本册永远不是终审。</p>
+<hr>
+<h2 id="2-条目格式冻结">2. 条目格式（冻结）</h2>
+<p><strong>ID 规则</strong>：<code>0.2-&lt;模块ID&gt;-&lt;三位序号&gt;</code>，例 <code>0.2-WORLD-003</code>。 序号在<strong>模块内</strong>自增，不复用、不复位、不因搁置而回收。</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>提出日期</td>
+<td>是</td>
+<td><code>YYYY-MM-DD</code></td>
+</tr>
+<tr class="even">
+<td>原始诉求</td>
+<td>是</td>
+<td>主人原话，引用块</td>
+</tr>
+<tr class="odd">
+<td>主责模块</td>
+<td>是</td>
+<td>19 个模块 ID 之一，唯一</td>
+</tr>
+<tr class="even">
+<td>受影响模块</td>
+<td>视情况</td>
+<td>无则填 <code>—</code></td>
+</tr>
+<tr class="odd">
+<td>关联 FeatureID</td>
+<td>是</td>
+<td>取 <a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2；不明确填 <code>待定</code></td>
+</tr>
+<tr class="even">
+<td>变更类型</td>
+<td>是</td>
+<td>新增玩法 / 规则修改 / 数值 / 接口契约 / 资产 / 表现 / 文档</td>
+</tr>
+<tr class="odd">
+<td>影响面</td>
+<td>视情况</td>
+<td>数据链、存档 schema、验收场景、禁令冲突（性能预算、无失败状态、跨局档案）</td>
+</tr>
+<tr class="even">
+<td>状态</td>
+<td>是</td>
+<td>见 §5 状态词表</td>
+</tr>
+<tr class="odd">
+<td>追记</td>
+<td>追加</td>
+<td><code>YYYY-MM-DD · 内容</code>，只增不改</td>
+</tr>
+</tbody>
+</table>
+<p><strong>格式样例（非登记条目，仅供排版参考，不属于任何模块槽）</strong></p>
+<pre class="text"><code>### 0.2-XXX-001 · &lt;一句话标题&gt;
+- 提出日期：YYYY-MM-DD
+- 原始诉求：
+  &gt; &lt;主人原话，逐字&gt;
+- 主责模块：XXX ｜ 受影响：YYY、ZZZ
+- 关联 FeatureID：XXX-YYY ｜ 变更类型：规则修改
+- 影响面：&lt;数据链 / 存档 schema / 受影响验收场景 / 禁令冲突&gt;
+- 状态：待裁决
+- 追记：
+  - YYYY-MM-DD · &lt;只增不改&gt;</code></pre>
+<hr>
+<h2 id="3-追加式索引">3. 追加式索引</h2>
+<p>只追加行、不重排、不回填、不按字母或模块排序。<strong>排列顺序 = 登记顺序</strong>，本身就是时间证据。<strong>一行 = 一个条目</strong>：跨多个模块槽登记的条目仍只占一行。</p>
+<table>
+<thead>
+<tr class="header">
+<th>条目ID</th>
+<th>主责模块</th>
+<th>标题</th>
+<th>提出日期</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.2-PLAYER-001</td>
+<td>PLAYER</td>
+<td>换弹进度条由头顶横向线形改为半圆形</td>
+<td>2026-09-24</td>
+<td>待验收</td>
+</tr>
+<tr class="even">
+<td>0.2-PRESENTATION-001</td>
+<td>PRESENTATION</td>
+<td>过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI</td>
+<td>2026-09-24</td>
+<td>待裁决</td>
+</tr>
+<tr class="odd">
+<td>0.2-PRESENTATION-002</td>
+<td>PRESENTATION</td>
+<td>物品与武器 3D 图标取景改为按模型投影自适应</td>
+<td>2026-09-30</td>
+<td>已验收</td>
+</tr>
+<tr class="even">
+<td>0.2-ENTRY-001</td>
+<td>ENTRY</td>
+<td>全新存档：loading 后播开场影片并无缝进游戏，不进主页菜单</td>
+<td>2026-10-14</td>
+<td>已验收</td>
+</tr>
+<tr class="odd">
+<td>0.2-BOSS-001</td>
+<td>BOSS</td>
+<td>武装平台机械臂落掌前让危险地格切红</td>
+<td>2026-12-04</td>
+<td>已验收</td>
+</tr>
+<tr class="even">
+<td>0.2-BOSS-002</td>
+<td>BOSS</td>
+<td>武装平台八类优化网格原位替换</td>
+<td>2026-12-05</td>
+<td>已接入，整关和帧耗待验</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="4-模块分区登记">4. 模块分区登记</h2>
+<p>分区基准 = <a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §1 的 19 个模块 ID。条目在所属槽内按 ID 序号排列；跨模块条目在多个槽内出现，<strong>ID 相同</strong>。</p>
+<a id="player-玩家状态移动受击交互仲裁手电"></a><h3 id="player--玩家状态移动受击交互仲裁手电">PLAYER —— 玩家状态、移动、受击、交互仲裁、手电</h3>
+<h4 id="02-player-001--换弹进度条由头顶横向线形改为半圆形">0.2-PLAYER-001 · 换弹进度条由头顶横向线形改为半圆形</h4>
+<ul>
+<li>提出日期：2026-09-24</li>
+<li>原始诉求：
+<blockquote>
+<p>换弹的表现，在头顶看不清楚，需要调整成半圆形的。</p>
+</blockquote></li>
+<li>主责模块：PLAYER ｜ 受影响：PRESENTATION、ASSET</li>
+<li>关联 FeatureID：<code>PLAYER-STATE</code>（换弹表现的当前载体）｜ 变更类型：表现</li>
+<li>影响面：
+<ul>
+<li><strong>进度表达要重写，不是换贴图</strong>。现在 <code>_update_reload_progress_bar()</code>（<code>src/player3d/PlayerAvatar3D.gd</code> L1337）用两行实现：<code>reload_progress_fill.scale.x = _reload_progress</code> + <code>position.x = -RELOAD_FILL_WIDTH * 0.5 * (1.0 - _reload_progress)</code>（缩放围绕中心，靠平移锁左边缘）。半圆形的填充必须换成<strong>按角度裁切/扇形遮罩</strong>，<code>scale.x</code> 这条路走不通。同一个函数里 <code>reload_progress_root.visible</code> 也管显隐，一并改。</li>
+<li><strong>几何寄居在资产 prefab（⇒ ASSET）</strong>：<code>ReloadProgress3D/Track</code> 与 <code>/Fill</code> 的 mesh 定义在 <code>assets/art/characters/player/chr_player_capsule01_3d/chr_player_capsule01_root_top3d_v001.tscn</code> L351–363 —— <code>MeshReloadTrack</code> = QuadMesh <code>Vector2(1.20, 0.18)</code>、<code>MeshReloadFill</code> = QuadMesh <code>Vector2(1.06, 0.09)</code>（青绿 <code>Color(0.22,0.92,0.76,0.98)</code> + emission），两个材质都开了 <code>billboard_keep_scale = true</code>；运行态版本在 <code>.../bunny01/production/v021/runtime/chr_bunny01_root_v021.tscn</code> L108 只 override 了 <code>position = (0, 1.6727, 0.0364)</code>。<strong>改半圆 = 改资产</strong> ⇒ 版本升版 + 台账同步。</li>
+<li><strong>"看不清楚"有据</strong>：1.20 × 0.18 m 的公告板横条挂在角色原点上方 1.67 m，默认第三人称距离下确实小。<strong>但真实主因是尺寸还是对比度/被自身模型遮挡，未验</strong>——裁决前不要先改数值。</li>
+<li><strong>数据源只读，WEAPON 不需要配合</strong>：<code>WeaponModel3D.reload_progress_changed</code> → <code>Player3D._on_weapon_reload_progress_changed</code>（L1659）→ <code>PlayerAvatar3D</code>；半圆的填充速率由该枪 <code>reload_time</code> 决定，只读不写，故 WEAPON 不计入受影响模块。</li>
+<li><strong>⚠️ 待裁决</strong>：弧角（180° / 240°）、半径、线宽、是否继续 billboard、与精英/Boss 头顶血条及对话气泡的层级避让。<strong>没拍板前不动资产。</strong></li>
+</ul></li>
+<li>登记人注：以上载体、行号、尺寸均为 2026-09-24 实测值，来源是本仓库工作区，不是设计文档口径。</li>
+<li>状态：待验收</li>
+<li>追记：
+<ul>
+<li><p>2026-09-24 · 与 <code>0.2-PRESENTATION-001</code> <strong>强耦合</strong>：诉求里那句「所有圈的进度条要统一」同时管到本条。两条的视觉语言必须一起定，<strong>建议同批裁决</strong>，否则会做出"半圆换弹 + 另一种圆环交互"两套皮。</p></li>
+<li><p>2026-10-04 · 主人裁决（原话）：「把搜索的时间条用一个圈的动画来做……帮我把这个 ui 动画替换掉换子弹的那个横着的进度条的 ui 动画，位置往下挪，在角色的下面的位置。」 ⇒ <strong>推翻了本文原来的「半圆形」口径</strong>，改成<strong>与搜索读条同一个整圈圆环</strong>（弧角 360°，扫描方向 12 点起顺时针，视觉语言与 <code>InteractionDot3D</code> 的读条环完全同源）。</p></li>
+<li><p>2026-10-04 · 载体选了 ASSET 对接条里的 <strong>(b) 代码生成 mesh</strong>：新增 <code>src/ui/RingProgressGeometry.gd</code> 作为<strong>绘圆几何的唯一真源</strong>（绕序、分段、起点、首尾淡出），<code>InteractionDot3D</code> 的读条环也改为调它 —— 两处各画一份圆正是 PRESENTATION 对接条警告过的分裂。prefab 里那两个 <code>QuadMesh</code> 因此不再是几何载体，只留作<strong>颜色真源</strong>（代码读 <code>get_active_material(0)</code> 后挂 <code>material_override</code>），未删、未升版、未动台账。</p></li>
+<li><p>2026-10-04 · 位置与朝向：锚点从 <code>(0, 1.6727, 0.0364)</code>（头顶）改为 <code>(0, 0.08, 0)</code>，并绕 X 转 −90° <strong>平铺地面</strong>。<strong>不能挂 billboard</strong>：本作相机近俯视（高 10.719 m / 后拉 4.038 m ⇒ 视轴离竖直 20.6°），<code>BILLBOARD_ENABLED</code> 只绕 Y 轴转会把环压成 0.36 高的椭圆；改绕相机基向量自摆又会把 r=0.42 的环斜插进地板（最低点 −0.03 m），下半圈被地板吃掉。平铺只被透视压扁到 0.936。</p></li>
+<li><p>2026-10-04 · 数值（设计半径口径 = <strong>角色母版尺寸</strong>，1.5 m 高的角色）：外半径 0.42 m、线宽比 0.2226（照抄读条环的 0.059/0.265）、64 段。父锚点带 BUNNY_LINEAR_SCALE ⇒ mesh 半径按 <code>世界半径 / 该倍率</code> 反算；<code>Player3D</code> 再给 avatar 乘一档体型倍率（实测 0.8），故<strong>实机世界外半径 = 0.336 m（直径 0.672 m）</strong>，随角色体型一起缩放。</p></li>
+<li><p>2026-10-04 · 进度不再走 <code>fill.scale.x</code>：改为按角度裁切网格（<code>RingProgressGeometry.build_arc</code>），与原登记的判断一致。快照键 <code>reload_fill_scale_x</code> 退役，换成 <code>reload_ring_progress</code> / <code>reload_ring_segments</code> / <code>reload_ring_outer_radius_m</code> / <code>reload_ring_anchor_local</code> / <code>reload_bar_below_character</code> / <code>reload_ring_ground_flat</code>。</p></li>
+<li><p>2026-10-04 · 验收：<code>verify_3d_reload_state_flow</code> 加了三类几何断言（进度 0 = 零三角面、半程 ≈ 64 面、近满 ≈ 128 面、内外半径与世界半径随角色缩放）后跑绿 <code>3D_RELOAD_STATE_FLOW_OK</code>。<strong>顺手修了这条脚本里一处既有陈旧红项</strong>：顶层状态数写死 8，而 <code>seated</code>/<code>climbing</code> 加入后实际是 10，改成从 <code>Player3D</code> 源码数 <code>register()</code> 调用数。视觉（尺寸/位置是否好看）仍待主人过目。</p></li>
+<li><p>2026-10-05 · 主人<strong>否掉「平铺地面」</strong>（原话）：「这个变成脚底了，不是这个意思，是要在角色的下方的、面对镜头的，层级还是在角色上方。」上一版把环绕 X 转 −90° 铺在地上，读起来是「地上画的圈 / 踩在脚底」。改口径为三条：</p>
+<ul>
+<li>① <strong>正对镜头</strong>：<code>PlayerAvatar3D._face_reload_ring_to_camera()</code> 每帧把环的局部基写成<strong>相机基</strong>（相机基 +Z 指向观察者，环网格正面法线也是 +Z，正好同向）。<strong>不走 <code>billboard_mode</code></strong> —— 着色器 billboard 会归一化模型基向量，把锚点的 <code>BUNNY_LINEAR_SCALE</code> 连同 <code>node.scale</code> 一起吃掉，环的世界尺寸就错，而 visible / 快照 / AABB 全绿；<code>InteractionDot3D._apply_placement</code> 已踩过同一个坑。</li>
+<li>② <strong>画在角色之上</strong>：两个材质 <code>no_depth_test = true</code>，照 HUD 口径处理。环心在角色下半身，正对镜头时上半圈必然压在腿上，不画在上面就会被腿切掉半圈。代价是环也会盖住后方的一切（含墙）；换弹提示是短时 HUD 信息，此取舍经主人指定。</li>
+<li>③ <strong>离地</strong>：锚点 <code>(0, 0.08, 0)</code> → <code>(0, 0.25, 0)</code>。不是手感值 —— 相机倾角 <strong>25.0°</strong>（位置 = 玩家 +(0, 10.719, 4.038)，注视点 = 玩家 +(0, 0.45, −0.75) ⇒ atan(4.788 / 10.269)），正对镜头的环面在竖直方向铺开 ±r·sin(25°) = ±0.42 × 0.4226 = ±0.1775；环心低于 0.18 时下半圈就插进地板（锚点 0.08 实测最低点 <strong>−0.078 m</strong>），一眼又读回「地上画的圈」。取 0.25 ⇒ 最低点 <strong>+0.073 m</strong>，整个环悬在角色小腿高度。</li>
+</ul></li>
+<li><p>2026-10-05 · <strong>修正一条上一版的口径错误</strong>：10-04 追记里「视轴离竖直 20.6°」是拿相机高度/后拉直接算的，漏了注视点偏移（抬 0.45、前送 0.75）。实算倾角是 <strong>25.0°</strong>，<code>sin</code> 从 0.352 变成 0.423。判决不变，数值口径以此条为准。</p></li>
+<li><p>2026-10-05 · 快照键：<code>reload_ring_ground_flat</code> 退役，换成 <code>reload_ring_camera_alignment</code>（环面法线与相机视轴的点积；无相机时 −1）与 <code>reload_ring_draws_over_character</code>。</p></li>
+<li><p>2026-10-05 · 验收：<code>verify_3d_reload_state_flow</code> 自己摆一台按 <code>TowerDescent3D</code> CAMERA_* 的 <code>Camera3D</code>（否则「无相机 ⇒ 保留 prefab 朝向」那条分支压根走不到），新增三条断言 —— 朝向点积 ≥ 0.999、快照值与实测一致、环最低点 &gt; 0（离地）。反证跑过三次：转回平铺 + 开深度测试 ⇒ 朝向与层级两条同时红；锚点退回 0.08 ⇒ 离地一条红。</p></li>
+<li><p>2026-10-05 · ⚠️ <strong>朝向判据的量级要说清楚</strong>：相机离竖直只有 25°，所以「平铺地面」的对齐度是 cos(25°) ≈ <strong>0.906 而不是 0</strong> —— 两条口径在世界空间里只差 25°。屏幕上的差别主要来自「正圆 vs 竖直压扁 0.906」＋「画在角色之上 vs 被腿遮挡」，不是一次肉眼可辨的大角度翻转。</p></li>
+<li><p>2026-10-05 · 顺带：<code>_reset_ring_instance()</code> 改为先 <code>duplicate()</code> 材质再改属性 —— prefab 里 <code>MatReloadTrack</code> / <code>MatReloadFill</code> 是场景内<strong>共享</strong>的 sub_resource，直接改会漏到同场景的其它实例。</p></li>
+<li><p>2026-10-08 · 主人第二轮返工（原话）：「现在的位置会直接挡住角色，缩小一点放在红色圈圈的位置。」环被居中摆在角色身上，正对镜头时<strong>把角色整个盖住</strong>。改两条：</p>
+<ul>
+<li>① <strong>半径缩小</strong> <code>RELOAD_RING_OUTER_RADIUS_M</code> 0.42 → <strong>0.30</strong>（外径 0.84 → 0.60 设计米；实机世界直径 <strong>0.672 → 0.48 m</strong>）。理由是它本来和角色等大（角色连耳宽约 0.90 m），怎么挪都压人。</li>
+<li>② <strong>横向让位</strong>：新增 <code>RELOAD_RING_LATERAL_OFFSET_M := 0.979</code>，沿<strong>屏幕右</strong>平移。方向 = 相机基 +X —— 相机是玩家的子节点、只在 Y/Z 上偏移，所以这个方向恒等于「玩家的右手边」，与角色当前朝哪无关（转身时环不会绕着角色转）。</li>
+</ul></li>
+<li><p>2026-10-08 · <strong>让位量是量出来的，不是调的</strong>：主人标注图（980×561）实测 —— 环心 (510.9, 298.8)、环<strong>外半径 16.5 px</strong>；手绘红圈中心 (549.4, 299.9) ⇒ Δx = 38.5 px = <strong>2.33 × 环外半径</strong>，Δy ≈ 0。比值 2.33 与相机远近无关（环半径与横向位移<strong>都落在像平面内</strong>，同一个投影尺度）。<strong>乘标注时那一版的半径 0.42</strong>：0.42 × 2.33 = 0.979。</p>
+<ul>
+<li>⚠️ 踩过的坑：<strong>不要</strong>用新半径重乘这个比值。0.30 × 2.33 = 0.699 会把环心拉近角色 0.28 设计米，环反而压回右肩/耳上 —— 实机重渲一次就看到了。主人标的是<strong>环心的落点</strong>，不是「环的左边贴着角色」。</li>
+</ul></li>
+<li><p>2026-10-08 · <strong>第二次修正相机倾角</strong>：10-04 记 20.6° 是漏了注视点偏移；10-05 改成 25.0° —— <strong>仍然错</strong>，那次拿的是「相机位置相对玩家原点」的距离，不是「相机→注视点」向量。真值：相机在玩家系 (0, 10.269009, 4.787671)、注视点 (0, 0.45, −0.75) ⇒ 相机→焦点 = (0, −9.819009, −5.537671)，<strong>atan(5.537671 / 9.819009) = 29.42°</strong>（sin = 0.4912）。判决不变，离地判据反而更宽裕：半径缩到 0.30 后竖直铺开 ±0.30 × 0.4912 = ±0.1474，锚点 0.25 ⇒ 最低点 +0.103 设计米 ≈ <strong>+8 cm 实机</strong>。</p></li>
+<li><p>2026-10-08 · 快照键：<code>reload_ring_anchor_local</code> 改报<strong>基准锚点常量</strong>（只管高度），新增 <code>reload_ring_lateral_offset_m</code>（设计值）与 <code>reload_ring_lateral_offset_world</code>（实测 Vector3）。<code>reload_bar_below_character</code> 语义收窄为<strong>只看高度带</strong> —— 旧版还要求「水平居中在角色上」，那是 10-05 口径，留着会把这次让位误判成「环跑掉了」。</p></li>
+<li><p>2026-10-08 · 验收：<code>verify_3d_reload_state_flow</code> 新增让位量的<strong>大小</strong>（对不上标定值就红）与<strong>方向</strong>（与相机基 +X 点积 &lt; 0.999 就红）两条，另加一条「环没压在角色身上」的可测代理。反证两次：让位归零 ⇒「压在角色身上（相交 0.24 m）」红；方向翻转 ⇒「没让到屏幕右侧（点积 −1.0000）」红。</p></li>
+<li><p>2026-10-08 · ⚠️ 「不压角色」这条判据本身返工过一次，值得记：第一版把角色 AABB 投到<strong>单轴</strong>（相机基 +X）取最大值，<strong>误报</strong> —— 换弹那把枪横在角色右上，横向投影天然越线、纵向却离环很远，屏幕上压根没重叠。改成<strong>相机平面 2D</strong>（投到 right / up 两个基向量，算环心到盒子最近距离）并<strong>滤掉 <code>is_visible_in_tree() == false</code> 的网格</strong>：bunny01 是叠在旧胶囊化身之上的，旧那套 <code>Body / Head / Scarf / StateVFX</code> 网格仍在树里却全被藏起来（实测一次列出 24 个）—— 不滤的话量到的是隐藏装饰环（<code>LockRing</code> / <code>LowHealthRing</code> / <code>Scarf</code> 领圈都是半径 0.5~0.67 m 的对称环），任何贴边的进度环都会被判成「压人」。手持武器（<code>WeaponSocket</code> 子树）同样排除：它随换弹动画大幅摆动，算进去这条就变成了「枪的动画有没有跑偏」。</p></li>
+<li><p>2026-10-08 · 新增<strong>渲染预览探针</strong> <code>tests/verification/preview_reload_ring.{gd,tscn}</code>（<strong>不注册进套件</strong>，按 <code>preview_*</code> 惯例）：按 <code>TowerDescent3D</code> 的真实相机姿态渲染玩家 + 换弹环存 PNG，出两档视角（1.0 = 游戏实机 / 0.30 = 放大细看）。<strong>这台探针是用来终结「看不见画面就盲改」的回路的</strong> —— 前两轮返工都因为改完只能描述、没法验证「看起来对不对」。</p></li>
+<li><p>2026-10-08 · 主人第三轮返工（原话）：「缩小一点，是现在的 70%」。半径 <code>RELOAD_RING_OUTER_RADIUS_M</code> 0.30 → <strong>0.21</strong>（＝ 0.30 × 0.70；设计外径 0.60 → 0.42 米；实机世界直径 0.48 → <strong>0.336 m</strong>）。</p>
+<ul>
+<li>⚠️ <strong>只缩小、不挪位</strong>：主人这次只说"缩小"，没说改位置，所以 <code>RELOAD_RING_LATERAL_OFFSET_M</code> <strong>保持 0.979</strong>，环心仍落在上一轮标定的红圈落点上。（若改成"按新半径重乘 2.33"，环会被拉回角色身上，违反上一轮的「别挡住角色」。）</li>
+<li><strong>线宽是比例不是绝对宽度</strong>：描边宽度 = 半径 × <code>RELOAD_RING_THICKNESS_RATIO</code>(0.2226)，所以缩半径时线宽等比变细，环不会变成"粗甜甜圈"—— <strong>改大小只需改半径这一个数</strong>。</li>
+<li><strong>离地判据随之自动变宽松</strong>：正对镜头的环在竖直方向铺开 ±r·sin(29.42°)，由 ±0.1474 降到 <strong>±0.1031</strong>；锚点 0.25 不动 ⇒ 最低点由 +0.103 升到 <strong>+0.147 设计米（≈ +12 cm 实机）</strong>。<strong>缩半径不需要动锚点。</strong></li>
+</ul></li>
+<li><p>2026-10-08 · <strong>实机像素复核</strong>（<code>preview_reload_ring</code> 三档同机位重渲，逐图连通域量环外径与环心，不靠 ROI 猜测）：</p>
+<ul>
+<li>细看图（相机拉近 0.30，px/m ≈ 162）：半径 0.42 ⇒ <strong>110.5 px</strong>、0.30 ⇒ <strong>78.5 px</strong>、0.21 ⇒ <strong>54.5 px</strong>；</li>
+<li>实机视角（px/m ≈ 49）：半径 0.42 ⇒ <strong>33.0 px</strong>、0.30 ⇒ <strong>23.5 px</strong>、0.21 ⇒ <strong>16.5 px</strong>。</li>
+<li>两条结论：① <strong>54.5 ÷ 78.5 = 0.694 ≈ 0.70</strong>，与主人的「70%」逐像素吻合（实机档 16.5 ÷ 23.5 = 0.702）； ② 0.30 与 0.21 两档的<strong>环心完全重合</strong>（细看 x = 767.5、实机 x = 678.5；y 一律 405.0 / 403.0）——这是"只缩小、不挪位"的机器证据。</li>
+</ul></li>
+<li><p>2026-10-08 · 缩小的<strong>副作用</strong>（预期、已跟主人说明）：环心不动而半径变小 ⇒ 近侧边缘离角色更远，间隙由 <strong>11 px 涨到 23 px</strong>（细看档；实机档 3 → 7 px）。若嫌"飘"，把 <code>RELOAD_RING_LATERAL_OFFSET_M</code> 从 0.979 减到约 <strong>0.886</strong> 就能把间隙压回上一轮的水平 —— 单点改动，不用重算比值。</p></li>
+<li><p>2026-10-08 · 验收：<code>verify_3d_reload_state_flow</code> 的半径相关断言<strong>全部从快照读数</strong>（<code>reload_ring_outer_radius_m × runtime_scale_multiplier</code>），没有硬编码 0.30 —— 所以缩半径<strong>不需要改验收脚本</strong>，跑完我这边全绿，只剩并行会话那条 <code>single_hand_reload</code> 契约红项（非本轮改动）。</p></li>
+<li><p>2026-10-08 · <strong>第五轮：环离开世界空间，搬到 HUD 的武器图标上</strong>（主人原话：「就是我换子弹的那个提示圈，帮我换到图片中的枪械图标的位置来，然后大小跟我红圈一样大。完成后，枪械的图标要放大缩小的弹一下。」）</p>
+<ul>
+<li><strong>不是"把 3D 环挪到图标的屏幕位置上"</strong>：<code>CanvasLayer</code> 恒在 3D 之上 —— 图标本体是不透明网格，会把摆在它屏幕坐标上的 3D 环<strong>压住</strong>，只有漏在图标外的部分看得见。要"套在图标上"只能画在 HUD 层 ⇒ 新增 <code>src/ui/HudReloadRing.gd</code>（<code>Control</code> + <code>_draw()</code>），由 <code>Dungeon3D</code> 建在 <code>ReferenceCombatHUD</code> 下。</li>
+<li><strong>尺寸取标注图实测，不取手感值</strong>：标注图 1280×720，而 <code>window/stretch/mode = canvas_items</code> + <code>aspect = expand</code> 在 1280×720 窗口下缩放因子恰为 <strong>1.0</strong> ⇒ 该图里 <strong>canvas px == 屏幕 px</strong>。程序化量主人红笔像素：外径 <strong>75 px</strong>、圈心 <strong>(1066.0, 675.5)</strong>；再由「内容右对齐」（<code>weapon_row.alignment = ALIGNMENT_END</code>）反算武器图标控件矩形 = 屏幕 x <code>1041.6..1092.8</code>，矩形中心 <strong>(1067.2, 676.4)</strong> —— 与红圈圈心差 <strong>1.2 px</strong>。</li>
+<li><strong>位置取结构量而非手绘像素</strong>：环心 = <code>CurrentWeaponModelIcon3D.get_global_rect().get_center()</code>，由 <code>_place_hud_reload_ring()</code> 每帧现算。若写死 (1066, 675.5)，换分辨率、挪面板、切到更短的弹药文案（内容右对齐 ⇒ 图标会横向漂）都会脱钩。外径走既有 <code>_hud_size()</code> × <code>HUD_UI_SCALE</code> 口径（常量写 <code>93.75</code> 设计 px），与旁边那排 <code>_hud_size(...)</code> 同一把尺子 —— 改 <code>HUD_UI_SCALE</code> 时不会只剩环不跟着缩。</li>
+<li><strong>视觉语言与世界环同源</strong>：线宽比 <code>THICKNESS_RATIO = 0.2226</code>（= 交互读条环的 <code>0.059/0.265</code> = 世界环的 <code>RELOAD_RING_THICKNESS_RATIO</code>）；起点 12 点顺时针（<code>RingProgressGeometry.START_ANGLE</code> 是 mesh 空间 +π/2 且角度递减，2D 画布 y 向下 ⇒ 等价取 −π/2 且递增）；首尾<strong>不</strong>淡出（这是"填充量"，淡出会读成"没走完"）。颜色真源仍是 prefab 里 <code>MatReloadFill</code> 的 <code>albedo_color</code> / <code>emission</code>，逐字抄进常量并注明出处，不另调一版绿。</li>
+<li><strong>图标弹跳</strong>（主人：「枪械的图标要放大缩小的弹一下」）：做成<strong>纯函数</strong> <code>Dungeon3D.hud_weapon_icon_pop_scale(t)</code> —— 三段曲线（起跳 22% 三次缓出 / 回落 40% smoothstep / 收尾 38%），<code>t=0</code> 与 <code>t=1</code> <strong>精确归 1</strong>、峰值 <code>1 + 0.30 = 1.30</code>、回落最低 <code>1 − 0.30×0.35 = 0.895</code>（回弹感）。总时长 <strong>0.42 s</strong>，比一次换弹（约 2 s）短一档 —— 它标的是"扣下换弹键"那一下，不是整个装填过程。只在<strong>本轮换弹的第一次</strong> <code>reload_progress_changed</code> 触发（不是每帧）。缩放<strong>绕控件中心</strong>（设 <code>pivot_offset = size × 0.5</code>）：<code>Control.scale</code> 的原点是左上角，不设 pivot 会朝右下角"长"出去、看着像整块 HUD 在抖。做成纯函数而不是内联动画曲线，是为了这条动画能被<strong>逐点断言</strong> —— 否则"弹得对不对"又只能靠人眼，正是前几轮吃过亏的地方。</li>
+<li><strong>世界环退役</strong>：<code>PlayerAvatar3D</code> 新增 <code>RELOAD_RING_IN_WORLD := false</code>；<code>_setup_reload_ring()</code> 不再建 mesh、<code>_update_reload_progress_bar()</code> 把它按住不许亮。prefab 里的 <code>ReloadProgress3D/Track|Fill</code> 节点<strong>不删</strong>（资产层不动、不升版、不动台账），<code>RELOAD_RING_*</code> 一族常量（半径 0.21 / 横向让位 0.979 / 锚点 0.25 / 朝向与深度测试）<strong>全部保留</strong> —— 它们是这个开关的另一半，改回 <code>true</code> 即恢复。换弹进度本身照旧供 <code>CharacterMotionLibrary3D</code> 驱动角色换弹动作，与本环显隐无关。</li>
+<li><strong>验收改造</strong>：<code>verify_3d_reload_state_flow</code>（core）里世界环的四条几何判据（弧带内外半径 / 环面正对镜头 / 世界半径随角色缩放 / 相机平面里判压人）连同四个助手函数一起下线，<strong>换成反向钉子</strong>：<code>reload_ring_in_world</code> 必须为 false、<code>reload_bar_visible</code> 在换弹中必须为 false、<code>Fill</code> 网格三角面数在<strong>换弹开始</strong>与<strong>半程</strong>两个采样点都必须为 0。理由写在断言旁边：HUD 环一切正常<strong>完全挡不住</strong>"世界环又被打开"（两圈会同时出现在画面上），只有这里能挡。<code>verify_reference_hud_fate_visual</code>（visual）新增 HUD 环契约（外径 75.0 ± 0.5 px / 未换弹不显示 / 环心与图标矩形中心偏差 ≤ 1.0 px / 弹跳曲线逐点 / 真跑一次换弹验进度跟随与收尾回正）与截图 <code>outputs/verification/hud_reload_ring.png</code>。</li>
+<li>⚠️ 自造的坑一：退役后 <code>Fill.mesh</code> 是 prefab 里的 <code>QuadMesh</code>（<strong>非空</strong>、但 cast 不成 <code>ArrayMesh</code>）—— 旧写法 <code>fill.mesh == null or (fill.mesh as ArrayMesh).get_surface_count() == 0</code> 会在 null 上调方法，把引擎错误写进日志（<code>check_verification_log.py</code> 因此判红）。改成先 <code>as ArrayMesh</code> 再判空。</li>
+<li>⚠️ 自造的坑二：新增的截图断言与既有 <code>reference_combat_hud.png</code> 截出来<strong>逐字节相同、差异 bbox 为空</strong> —— <code>_capture()</code> 直接读视口纹理，中间不 <code>await</code> 拿到的还是"换弹开始前"那一帧。补 <code>await RenderingServer.frame_post_draw</code> 后两张才真正不同。一张看不出环的"证据"比没有证据更糟。</li>
+<li>⚠️ 回弹下沿别当缺陷：曲线回落最低是设计好的 <strong>0.895</strong>，断言下界取 <strong>0.85</strong> 而不是 0.9 —— 0.9 会把设计好的回弹直接判红（第一次跑就踩了）。</li>
+<li>实测复核（<code>outputs/verification/hud_reload_ring.png</code> 半程 50%）：环心 y = 676.0 与图标中心一致；填充弧外径 ≈ <strong>77 px</strong>（含抗锯齿与外发光，目标 75）、线宽约 8 px；并排对照图 <code>outputs/hud_reload_ring_before_after_20261008.png</code>（左 = 主人标注图同一区域，右 = 成品）—— 环正好落在红圈的位置与大小上。</li>
+</ul></li>
+<li><p>2026-10-09 · <strong>主人返工「太粗了 细一点」</strong> —— 线宽比由 <strong>0.2226 下调 0.13</strong>，发光同批收紧。</p>
+<ul>
+<li><strong>0.13 是把主人的红笔当标尺量出来的</strong>，不是手感值。对标注图里那一圈红像素按「到圈心的半径」分桶（该图 canvas px == 屏幕 px），得到 <code>r = 34 35 36 37 38 39 40</code> / <code>56 120 204 220 164 112 27</code>（该半径上的红像素数） ⇒ <strong>核心亮带 = r 35..39 = 5 px</strong>，按像素加权的平均半径 36.84（红笔圈的中径）。外半径按水平 span 取 37.5 ⇒ <strong>笔宽 ÷ 外半径 = 5 / 37.5 = 0.1333</strong>。取 0.13 ⇒ 本环主干 = 37.5 × 0.13 = <strong>4.875 px</strong>，与红笔亮带逐像素吻合。（改之前 0.2226 ⇒ 8.35 px，<code>8.35 / 4.875 ≈ 1.71</code> —— 就是"太粗"。）</li>
+<li><strong>"看着粗"有一半出在发光上</strong>，所以同批把 <code>GLOW_WIDTH_RATIO</code> 由 <code>2.6 → 1.8</code>、<code>GLOW_COLOR.a</code> 由 <code>0.50 → 0.38</code>：旧参数下发光 = 主干 8.35 × 2.6 = <strong>21.7 px 宽</strong>的半透明绿，主干缩细也救不回来。现在 = 4.875 × 1.8 = <strong>8.8 px</strong>。⭐ 这条<strong>必须由断言钉住</strong>：只钉主干会放过"主干细了、发光还铺 20 px"这种"看着仍然粗"的形态，而那正是这次返工的原始症状 —— 故 <code>verify_reference_hud_fate_visual</code> 同时断 <code>thickness_px ∈ 4.0..5.8</code>、<code>glow_width_px ≤ 10.5</code>、<code>glow_color.a ≤ 0.45</code>。</li>
+<li>⚠️ 此处<strong>主动放弃</strong>"与世界环线宽同值"这条旧口径：世界环已退役（画面上只剩本环），没有再对齐它的必要；主人新给的"和红笔一样细"优先级更高。世界环那边 <code>RELOAD_RING_THICKNESS_RATIO</code> 保持 0.2226 不动（它是开关 <code>RELOAD_RING_IN_WORLD</code> 的另一半），两处不再同值是<strong>有意</strong>的，已在两处注释里写明原因，免得日后有人"顺手对齐"。</li>
+<li><strong>反向验证 + 渲染复核</strong>：把比例临时改回 0.2226 重建一版截图 ⇒ 该枚验收立即判红（<code>EXIT=1</code>），改回 0.13 ⇒ 绿。同一判据量两张截图：<strong>外径 粗 77 → 细 77 px（不变）</strong>、径向视觉厚度 <strong>粗 10 → 细 7 px（70%）</strong>；环心一律 (1092, 676) —— 机器证据表明这次<strong>只变细、没动尺寸与位置</strong>。对照图 <code>outputs/hud_reload_ring_thickness_20261009.png</code>（粗 / 细并排）与 <code>outputs/hud_reload_ring_vs_master_20261009.png</code>（主人红笔 / 成品并排）。</li>
+</ul></li>
+<li><p>2026-10-15 · <strong>最新位置/尺寸裁决</strong>（主人原话：「把换弹的UI动画 从右下角武器图标的位置 挪到角色身边的这个位置和大小。」）：绿色标注约 24×25 px，改为角色右下侧的 HUD 投影环。保留 <code>HudReloadRing</code> 与真实武器事件，不恢复退役世界环，也不删除原武器图标弹跳。1280×720 基准外径 25 canvas px，环心 = 当前相机的角色脚底投影 + 右 34/下 10 px；统一按 HUD/stretch 缩放，每帧跟随角色/当前相机。旧 75 px/武器图标中心仅保留为历史。<code>verify_reference_hud_fate_visual</code> 同步改为新几何、开始立即定位、角色与相机移动/切换、身后隐藏/恢复、真实完成与取消收尾断言；当前运行结果见<span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/CHANGELOG.md">开发日志</span>。</p></li>
+</ul></li>
+</ul>
+<h4 id="02-presentation-001--过门与可交互物体统一为一套白点--圆环进度交互-ui对接条">0.2-PRESENTATION-001 · 过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI（对接条）</h4>
+<ul>
+<li>本模块要配合：<code>PlayerInteractionController3D</code> 是全 3D 世界<strong>唯一的 <code>interact</code> 输入入口</strong>与焦点事实源（<code>get_focus_snapshot()</code> L43、candidate 协议 L65）。统一 UI 要能回答"这里有没有东西可交互""交互进行到几成"，前提是本模块在 <strong>candidate / 焦点快照里补字段</strong>——现在只回 <code>provider / interaction_id / prompt / priority / distance_m</code>，<strong>没有位置、没有时长、没有进度</strong>，UI 拿不到这些东西。</li>
+<li>主责槽：§4 PRESENTATION 分区</li>
+</ul>
+<a id="weapon-武器内容实例装配树命中与反馈"></a><h3 id="weapon--武器内容实例装配树命中与反馈">WEAPON —— 武器内容、实例、装配树、命中与反馈</h3>
+<p><em>暂无登记。</em></p>
+<a id="inventory-背包保险快捷物品扩容换装事务"></a><h3 id="inventory--背包保险快捷物品扩容换装事务">INVENTORY —— 背包、保险、快捷物品、扩容、换装事务</h3>
+<p><em>暂无登记。</em></p>
+<blockquote>
+<p>上方「暂无登记」是本槽登记时点的原状态，按 R1 第 1 条原样保留；以下为<strong>后追加</strong>的对接条。</p>
+</blockquote>
+<h4 id="02-presentation-002--物品与武器-3d-图标取景改为按模型投影自适应对接条">0.2-PRESENTATION-002 · 物品与武器 3D 图标取景改为按模型投影自适应（对接条）</h4>
+<ul>
+<li>本模块要配合：<strong>背包 / 装备 / 保险 / 配件格是 <code>ItemModelIcon3D</code> 的主要挂载点，格子几何直接决定取景结果</strong>。
+<ul>
+<li>取景改自适应后，图标的视口分辨率<strong>跟随格子长宽比</strong>。<code>verify_3d_inventory_weapon_flow</code> 里有两条与本模块强耦合的判据：背包格 <code>viewport_size == (96, 96)</code>、<code>camera_size ≤ 1.9</code>（可读性下限）。前者成立的前提是<strong>背包格保持正方形</strong>（<code>InventoryUI.SLOT_SIZE 78</code> − 上下左右各 4px inset = 70×70）；<code>BaseVendingMenu</code> 的 96×96、<code>BaseStorageSlot</code> 的 76×72、<code>WardrobeMenu3D</code> 的 118×124 同理。</li>
+<li>因此：<strong>若要给这些格子改宽高比，必须同时复跑 <code>verify_3d_inventory_weapon_flow</code> 与 <code>verify_item_model_icon_framing_visual</code></strong>，不能只看外观。正方形的格子不需要任何改动。</li>
+<li>本模块<strong>不需要</strong>改代码：挂载点只删掉了写死的取景倍率（<code>Dungeon3D</code> 的 <code>0.34</code> / <code>0.68</code> 属 PRESENTATION 侧），背包侧原本就没有传倍率。</li>
+</ul></li>
+<li>主责槽：§4 PRESENTATION 分区</li>
+</ul>
+<a id="fate-命运塔罗牌组三作用域"></a><h3 id="fate--命运塔罗牌组三作用域">FATE —— 命运塔罗、牌组、三作用域</h3>
+<p><em>暂无登记。</em></p>
+<a id="world-楼层计划房间图区块归属关卡入口门与区段"></a><h3 id="world--楼层计划房间图区块归属关卡入口门与区段">WORLD —— 楼层计划、房间图、区块归属、关卡入口、门与区段</h3>
+<h4 id="02-presentation-001--过门与可交互物体统一为一套白点--圆环进度交互-ui对接条-1">0.2-PRESENTATION-001 · 过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI（对接条）</h4>
+<ul>
+<li>本模块要配合：<strong>「过门」这一半归本模块</strong>。<code>RoomDoor3D._refresh_prompt()</code> 目前用一块 <code>Label3D</code> 表达 4 种态（覆盖 / <code>通道开启中…</code> / <code>通道关闭中…</code> / <code>[E] 关闭通道</code> / <code>通道已开启</code>），统一 UI 上线时必须<strong>逐态给出等价表达</strong>，不能退化成"能开/不能开"两态；门的 <code>_transitioning → motion_finished</code>（L140）本身就是<strong>有时长的过程</strong>，是"圆环进度"最自然的第一个落点（对应 <code>0.2-PRESENTATION-001</code> 的方案甲）。另需处理 <code>DungeonEntrance3D</code>（<code>[E] 进入 %s</code>）、<code>RoomFurniture3D</code>（<code>[E] 搜索</code>）、<code>RoomLightSwitch3D</code>、<code>ExtractionBeacon3D</code>、<code>ServiceStation3D</code> 的 <code>Label3D</code> 退役与 candidate 字段补齐。</li>
+<li>主责槽：§4 PRESENTATION 分区</li>
+</ul>
+<a id="enemy-普通怪-ai感知导航光照"></a><h3 id="enemy--普通怪-ai感知导航光照">ENEMY —— 普通怪 AI、感知、导航、光照</h3>
+<p><em>暂无登记。</em></p>
+<a id="elite-唯一精英名册预约跨局成长"></a><h3 id="elite--唯一精英名册预约跨局成长">ELITE —— 唯一精英名册、预约、跨局成长</h3>
+<p><em>暂无登记。</em></p>
+<a id="boss-boss-阶段下行权限"></a><h3 id="boss--boss-阶段下行权限">BOSS —— Boss 阶段、下行权限</h3>
+<h4 id="02-boss-001--武装平台机械臂落掌前让危险地格切红">0.2-BOSS-001 · 武装平台机械臂落掌前让危险地格切红</h4>
+<ul>
+<li>提出日期：2026-12-04</li>
+<li>原始诉求：
+<blockquote>
+<p>对boss的攻击进行调整优化， 巨大机械臂在攻击的时候，要落下方位内的地板的屏幕，要变成要变成红色的警告图样，不用重新画一个，直接拿已有的红色切换即可，动画做成比较紧张感的警告的。</p>
+</blockquote></li>
+<li>主责模块：BOSS ｜ 受影响：PRESENTATION</li>
+<li>关联 FeatureID：BOSS-STAGES ｜ 变更类型：表现</li>
+<li>影响面：01／99 共用平台实战；复用现有地面屏幕图集，不改伤害、场景装配或存档。</li>
+<li>状态：已验收</li>
+<li>追记：
+<ul>
+<li>2026-12-04 · 落掌地屏专项通过，完整战斗验收状态不变。<span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/CHANGELOG.md">开发记录</span></li>
+<li>2026-12-04 · 用户补充「手臂激活选择目标到攻击的时候中间间隔2秒，选择目标的时候地板就要变红，并且有一闪一闪的效果。 攻击完成后，机械臂抬起后，红色区块才会消失。」<span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/CHANGELOG.md">两秒前摇与抬臂退警</span>。</li>
+</ul></li>
+</ul>
+<h4 id="02-boss-002--武装平台八类优化网格原位替换">0.2-BOSS-002 · 武装平台八类优化网格原位替换</h4>
+<ul>
+<li>提出与确认日期：2026-12-05。主责：BOSS；关联 <code>BOSS-STAGES / ASSET-PIPELINE</code>；变更类型：资产。</li>
+<li>远征 01／99 共用正式 v002。全部八种已优化资产原路径替换，仅改视觉网格，不改玩法、骨骼动作或碰撞。实际加载后的房间几何量减少 40.0%。整关和目标设备帧耗不随此项升级验收状态。见<span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/CHANGELOG.md">接入记录</span>。</li>
+</ul>
+<a id="base-基地设施商店工坊能源设施侧"></a><h3 id="base--基地设施商店工坊能源设施侧">BASE —— 基地设施、商店、工坊、能源设施侧</h3>
+<h4 id="02-presentation-001--过门与可交互物体统一为一套白点--圆环进度交互-ui对接条-2">0.2-PRESENTATION-001 · 过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI（对接条）</h4>
+<ul>
+<li>本模块要配合：<code>BaseFacility3D</code> 自带 <code>$PromptLabel</code>（L40）且文案分三档（<code>[E] 使用 %s</code> / <code>[E] %s %s</code> 动词态 / 不可用时显示 <code>availability_reason</code>），统一 UI <strong>必须保留"设施不可用 + 原因"这一态</strong>，否则玩家在设施前看不到为什么不能用。另注意 <code>BaseFacility3D.get_interaction_candidate()</code>（L201）与 <code>DungeonEntrance3D</code>（L52）都在候选里回填 <code>prompt_label.text</code>——退役 Label3D 时<strong>不能只删节点</strong>，要同步这条回填链，否则 candidate 里 <code>prompt</code> 变空串、统一 UI 拿到空文案。</li>
+<li>主责槽：§4 PRESENTATION 分区</li>
+</ul>
+<a id="save-总档封套行动快照结算复活迁移"></a><h3 id="save--总档封套行动快照结算复活迁移">SAVE —— 总档封套、行动快照、结算、复活、迁移</h3>
+<p><em>暂无登记。</em></p>
+<a id="narrative-剧情触发时间轴跨局历史"></a><h3 id="narrative--剧情触发时间轴跨局历史">NARRATIVE —— 剧情触发、时间轴、跨局历史</h3>
+<p><em>暂无登记。</em></p>
+<a id="time-权威时间日夜能源恢复输入"></a><h3 id="time--权威时间日夜能源恢复输入">TIME —— 权威时间、日夜、能源恢复输入</h3>
+<p><em>暂无登记。</em></p>
+<a id="power-基地电力手电电力未来基地负载"></a><h3 id="power--基地电力手电电力未来基地负载">POWER —— 基地电力、手电电力、未来基地负载</h3>
+<p><em>暂无登记。</em></p>
+<a id="entry-启动分流外观衣柜脱困"></a><h3 id="entry--启动分流外观衣柜脱困">ENTRY —— 启动分流、外观、衣柜、脱困</h3>
+<h4 id="02-entry-001--全新存档loading-后播开场影片并无缝进游戏不进主页菜单">0.2-ENTRY-001 · 全新存档：loading 后播开场影片并无缝进游戏，不进主页菜单</h4>
+<ul>
+<li>提出日期：2026-10-14</li>
+<li>原始诉求：
+<blockquote>
+<p>C:\Users\zhuangmenghong\Downloads 下有个mv的文件，帮我做成游戏开场动画，如果是新存档，游戏loading后，将会播放这个动画，然后无缝衔接开场，就是进入游戏，不用进入主页菜单。 如果有存档的就照旧。更新到设计文档中。</p>
+</blockquote></li>
+<li>主责模块：ENTRY ｜ 受影响：PRESENTATION、ASSET</li>
+<li>关联 FeatureID：<code>ENTRY-AVATAR</code> ｜ 变更类型：新增玩法 + 表现 + 资产</li>
+<li>影响面：
+<ul>
+<li><strong>入口覆盖层从单选变二选一</strong>。<code>TowerDescent3D._install_main_entry_screen()</code> 原先把 <code>MainEntryScreen3D</code> 写死在 <code>_main_entry_screen</code> 槽位上；现在该槽位承载<strong>互斥二者之一</strong> —— 已有存档 → <code>MainEntryScreen3D</code>（主页菜单，照旧）、全新存档 → 新增 <code>OpeningMovieScreen3D</code>（开场影片）。塔楼只按 <code>prepare_gameplay_hud() / is_camera_override_active() / transition_finished</code> 三个契约调用，不按具体类型分支。<code>_main_entry_screen</code> 变量名与声明类型（<code>CanvasLayer</code>）<strong>刻意不动</strong> —— <code>tests/verification/verify_expedition_resume_entry.gd</code> 与 <code>verify_opening_script_runtime.gd</code> 直接 <code>get("_main_entry_screen")</code> 并 cast 成 <code>MainEntryScreen3D</code>，改名或改类型会连带弄红两个既有用例。</li>
+<li><strong>判据复用而非新立</strong>：<code>_should_play_opening_movie()</code> 直接复用 <code>_should_open_new_game_in_master_office()</code>。「播影片」与「98F 办公室开局」必须是同一判据 —— 若另立一套，就会出现「播了影片却落 99F 基地」这种只在真机复现的错位。复用同时白送三道否决：<code>is_expedition()</code>（远征无 98F 办公室）、<code>spawn_target == base_99f</code>（死亡返城／撤离返航）、<code>_returning_to_tower03</code>；再加「已有 runtime 快照」必然否决 ⇒ 与 <code>REASON_RUNTIME_RESTORE</code> 入口天然互斥，<strong>续档重进永不重播</strong>（这条是主人「有存档的就照旧」的底线）。</li>
+<li><strong>「无缝」的验收口径要写清</strong>：影片层不切场景、不复制角色、不读写存档，与主页同一套写法；播完按 <code>FADE_IN_BLACK(0.45s) → 交还 → FADE_OUT_BLACK(0.70s)</code> 两段渐黑收口，全黑时才归还输入与 HUD，结束后 <code>queue_free()</code> 自己并发一次 <code>transition_finished</code>，塔楼据此才发 <code>gameplay_started</code>（开场剧情 <code>nar_tower_opening_01_wake</code> 挂那一发）。跳过接受任意键／鼠标点击／手柄键。</li>
+<li><strong>ASSET：影片资产入包约 +10.9 MB</strong>。源 <code>mv.mp4</code>（854×480 60fps 20.06s，H.264+AAC）→ 运行 <code>assets/movie/opening_mv.ogv</code>（Theora+Vorbis，30fps）。<code>assets/</code> 不在 <code>export_presets.cfg</code> 的 <code>exclude_filter</code> 内，会进包；源文件归档 <code>art_source/movie/opening/</code>（不入包）。</li>
+<li><strong>⚠️ Windows 转码陷阱（已踩，留档）</strong>：Godot 4.x 的 <code>VideoStreamPlayer</code> 只吃 <code>.ogv</code>。<strong>gyan.dev 构建的 FFmpeg Theora 编码器是坏的</strong>，产出的视频是垃圾 —— ffmpeg 自己解码都报 <code>error in unpack_block_qpis</code>，Godot 里表现为整屏彩虹噪点（画面结构尚在、颜色全错）。该症状与 <code>-q:v</code> 质量、分辨率是否 16 倍数<strong>均无关</strong>，别往这两个方向排查；换 BtbN 构建即可。</li>
+<li><strong>⚠️ headless 铁律</strong>：headless 下 <code>load()</code> 一个 <code>.ogv</code> 会让<strong>整个 Godot 进程挂死</strong>（不报错、不返回，只能超时杀掉；<code>ResourceLoader.exists()</code> 正常）。故影片层在 <code>test_mode / headless</code> 下<strong>连 <code>VideoStreamPlayer</code> 节点都不创建</strong>，直接自我交接。自动验收只允许验「资源存在／分流判定／headless 自我交接」，<strong>真实播放必须走真实渲染</strong>。</li>
+<li><strong>PRESENTATION：loading 页改为真实进度</strong>。<code>StartupLoadingScreen</code> 由同步 <code>change_scene_to_file()</code> 改为后台 <code>load_threaded_request(..., true)</code> 预加载，进度条读真实进度、阶段文案由按时间分段改按进度分段。理由：主场景真实档启动实测 8～12 秒，同步切换会让进度条停在 100% 冻住十几秒再硬跳，而影片正接在这段之后 —— 玩家会误判成「卡死了、动画没了」。预加载失败则退回同步切换，不新增失败态。</li>
+<li><strong>存档隔离</strong>：本条目不改任何存档字段。判据读 <code>tutorial_completed</code> 与「有无 runtime 快照」，均只读。</li>
+</ul></li>
+<li>登记人注：以上判据、行号、时序、体积均为 2026-10-14 实测值，来源是本仓库工作区，不是设计文档口径。正式规则已写入 <a href="../v0.1/16_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E4%B8%BB%E9%A1%B5%E9%9D%A2%E4%B8%8E%E8%A7%92%E8%89%B2%E6%8D%A2%E8%A3%85.html">主页面与角色换装 §1.2</a>。</li>
+<li>状态：已验收</li>
+<li>追记：
+<ul>
+<li>2026-10-14 · 真机渲染实测交接时序：影片 20.06 s，<code>movie_ended</code> 起 +0.35 s 保留 → 渐黑 0.45 s 压黑 → 交还 → 淡出 0.70 s ⇒ 全程 <strong>21.81 s</strong> 完成 <code>transition_finished</code>，与设计值逐段吻合。</li>
+<li>2026-10-14 · 遗留：影片实际观感（节奏、是否需要音量单独可调、跳过提示文案）待主人过目。<code>StartupLoadingScreen</code> 的后台预加载在<strong>真实存档</strong>下的收益（原先 8～12 秒冻结是否消除）待真机确认。</li>
+</ul></li>
+</ul>
+<a id="presentation-hudvfx音频音乐对话-ui"></a><h3 id="presentation--hudvfx音频音乐对话-ui">PRESENTATION —— HUD、VFX、音频、音乐、对话 UI</h3>
+<h4 id="02-presentation-001--过门与可交互物体统一为一套白点--圆环进度交互-ui">0.2-PRESENTATION-001 · 过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI</h4>
+<ul>
+<li>提出日期：2026-09-24</li>
+<li>原始诉求：
+<blockquote>
+<p>过门的时候和可交互物体的时候，需要一个统一的ui，可以使用一个白点。然后交互的时候是一个圈的进度条，所有圈的进度条要统一。</p>
+</blockquote></li>
+<li>主责模块：PRESENTATION ｜ 受影响：PLAYER、WORLD、BASE、TRAINING、ASSET</li>
+<li>关联 FeatureID：<code>UI-HUD</code>（统一 UI 本体）、<code>PLAYER-INTERACT</code>（焦点事实源）、<code>WORLD-GATE</code>（过门）、<code>WORLD-ENTRY</code>（进入关卡）、<code>WORLD-LOOT</code>（搜索容器）、<code>BASE-FACILITY</code>、<code>TRAINING-RANGE</code> ｜ 变更类型：表现 + 接口契约</li>
+<li>影响面：
+<ul>
+<li><strong>现状是"各物体各挂一个 Label3D"，文案/位置/字号/颜色全不统一</strong>（实测 2026-09-24）：
+<ul>
+<li><code>DungeonEntrance3D</code> L18 <code>$PromptLabel</code>，<code>[E] 进入 %s</code>（L29）｜<code>BaseFacility3D</code> L40 <code>$PromptLabel</code>，<code>[E] 使用 %s</code>（L127）</li>
+<li><code>RoomDoor3D._refresh_prompt()</code>：<strong>同一块 <code>Label3D</code> 有 4 种文案态</strong>（覆盖提示 / <code>通道开启中…</code> / <code>通道关闭中…</code> / <code>[E] 关闭通道</code> / <code>通道已开启</code>），且各态 <code>modulate</code> 不同（覆盖 <code>Color(1.0,0.42,0.28)</code>、运动中 <code>Color(0.52,0.88,1.0)</code>）——统一 UI <strong>必须能表达这 4 态</strong>，不能只做一个静态白点</li>
+<li><code>RoomFurniture3D</code> <code>[E] 搜索</code>｜<code>RoomLightSwitch3D</code> <code>[E] 切换中央灯</code>｜<code>ExtractionBeacon3D</code> <code>[E] 启动撤离</code>｜<code>ServiceStation3D</code> <code>[E] %s</code>｜<code>TrainingRack3D</code> / <code>TrainingExit3D</code> 同构</li>
+<li><code>ThemedNPC3D</code> 是<strong>代码建</strong>的：<code>_make_label("PromptLabel", Vector3(0, 2.00, 0), 27, Color(1.0,0.82,0.32))</code>（L119）⇒ 三套建法并存（场景挂 / 代码建 / 资产 prefab 内）</li>
+</ul></li>
+<li><strong>焦点事实源缺字段（⇒ PLAYER）</strong>：UI 要"贴在物体上的白点"就需要 candidates 的<strong>世界坐标</strong>，要"圆环进度"就需要<strong>时长与当前进度</strong>。<code>PlayerInteractionController3D</code> 目前一个都没给。<strong>这是本条的真正技术门槛，不是画图问题。</strong></li>
+<li>🔴 <strong>交互根本没有"时长"概念，必须先裁决</strong>：<code>request_interaction()</code> 只认 <code>is_action_pressed("interact")</code> 瞬时触发（L22–L40），全仓没有交互读条时长（<code>charge_time</code> 是武器蓄力、<code>hold_seconds</code> 是气泡停留，都不是交互）。于是"圈的进度条"有两种解释，<strong>代价差很远</strong>：
+<ul>
+<li><strong>(甲) 只给本来就耗时的交互用</strong>：如门板运动 <code>RoomDoor3D._transitioning</code>→<code>motion_finished</code>、撤离、进关卡加载。改动小，不动输入手感。</li>
+<li><strong>(乙) 全面改成按住读条</strong>：所有交互统一"按住 E 走圈"。观感和诉求最贴，但<strong>改的是玩法手感 + 输入契约</strong>，且要处理"松开取消/打断"的失败语义。</li>
+<li>我倾向 <strong>(甲) 起步</strong>（不动手感、可增量），但这是主人的裁决项，不替他定。</li>
+</ul></li>
+<li>🔴 <strong>性能预算硬约束</strong>：<code>verify_3d_performance_budget</code>（world ≤2480，<strong>total 余量仅 11</strong>，见 <a href="../v0.1/08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08 §8.2</a>）。统一 UI 必须做成<strong>单例 + 按需显示</strong>，<strong>绝不能给每个 provider 常驻挂 UI 节点</strong>，否则直接挤爆门禁。</li>
+<li><strong>退役各物体自带 Label3D（⇒ ASSET）</strong>：<code>PromptLabel</code> 大量挂在<strong>资产 prefab</strong>里，退役它们要动 prefab / 升版本 / 同步台账；<code>ThemedNPC3D</code> 那种代码建的则只删代码。</li>
+<li><strong>皮肤统一走既有工厂</strong>：自绘 UI 必须带 <code>ui_style_exempt</code> meta 才豁免 <code>UIStyleFactory.apply_tactical_tree</code>（父 <code>_ready</code> 晚于子 <code>_ready</code>，子自设 StyleBox 会被父级打回）；白点与圆环若走 Control 层，要按这条来。</li>
+<li><strong>纯表现，不进存档</strong>：任何情况下不得写入 <code>BaseData</code> / 行动快照。</li>
+</ul></li>
+<li>登记人注：文案清单、行号、4 态语义、建法差异均为 2026-09-24 本仓实测。</li>
+<li>状态：待裁决</li>
+<li>追记：
+<ul>
+<li>2026-09-24 · 与 <code>0.2-PLAYER-001</code>（换弹半圆）<strong>强耦合</strong>：那条的「所有圈的进度条要统一」落在本条。<strong>建议同批裁决视觉语言</strong>（圆环几何、线宽、颜色、白点尺寸），否则会分裂成两套。</li>
+<li>2026-09-24 · 登记人提醒：本条<strong>跨 6 个模块槽</strong>（PRESENTATION 主责 + PLAYER/WORLD/BASE/TRAINING/ASSET 各一条对接条）。裁决后施工时，<strong>接口那半（candidate 补 <code>world_position</code> / <code>duration</code> / <code>progress</code>）应先落 PLAYER，再让各 provider 填字段，最后才表现层换皮</strong>——顺序反了会出现"UI 等字段、provider 等 UI"的对耗。</li>
+</ul></li>
+</ul>
+<h4 id="02-player-001--换弹进度条由头顶横向线形改为半圆形对接条">0.2-PLAYER-001 · 换弹进度条由头顶横向线形改为半圆形（对接条）</h4>
+<ul>
+<li>本模块要配合：诉求末句「<strong>所有圈的进度条要统一</strong>」把本条也纳进本模块的管辖 —— 换弹半圆与交互圆环必须共用同一套视觉规格（线宽、颜色、底轨透明度、完成瞬间的表现）。本模块是这套规格的所有者，<strong>先出规格再让两端各自实现</strong>；<code>0.2-PRESENTATION-001</code> 若最终做成圆环组件，优先考虑把半圆也做成同一个组件的参数（弧角 180° vs 360°），而不是写两份绘圆代码。</li>
+<li>主责槽：§4 PLAYER 分区</li>
+</ul>
+<h4 id="02-presentation-002--物品与武器-3d-图标取景改为按模型投影自适应">0.2-PRESENTATION-002 · 物品与武器 3D 图标取景改为按模型投影自适应</h4>
+<ul>
+<li>提出日期：2026-09-30</li>
+<li>原始诉求：
+<blockquote>
+<p>图标栏中，物品如果大于图标尺寸，会被切，而且居中位置不对。修改一下。</p>
+</blockquote></li>
+<li>主责模块：PRESENTATION ｜ 受影响：INVENTORY</li>
+<li>关联 FeatureID：<code>UI-HUD</code>（图标本体）、<code>INVENTORY-SLOTS</code>（背包/装备/配件格的挂载点）｜ 变更类型：表现</li>
+<li>影响面：
+<ul>
+<li><strong>改的是取景口径，不是调参</strong>。改前 <code>ItemModelIcon3D</code> 按模型种类<strong>写死相机米数</strong>（手枪一档、avatar 各部位各一档），调用点再各传一个<strong>取景倍率</strong>（<code>Dungeon3D</code> HUD 武器栏 <code>0.34</code>、快捷物品栏 <code>0.68</code>），模型位移也写死 ⇒ 换更大的枪出框被切、换宽高比不同的图标格看着不居中。这就是业主截图里的两条。</li>
+<li>改后：相机尺寸与位移<strong>全部由模型投影算出</strong>（<code>camera.size = max(span.y, span.x / viewport_aspect) / FIT_FILL_RATIO</code>；<code>model.position -= right × center.x + up × center.y</code>），调用点只删参数、不参与计算；视口分辨率改为<strong>跟随图标格长宽比</strong>（HUD 武器格 51.2×36.8 ⇒ 96×69，此前恒为 96×96，宽格子里左右各空一条，看着像"没居中"）。</li>
+<li><strong><code>set_camera_size_multiplier()</code> 的定义域由 <code>[0.45, 1.5]</code> 改为 <code>[1.0, 2.0]</code></strong>，语义从"展示距离"变成"只追加余量"。小于 1.0 一律封口 —— 那是"把模型放大到出框"的路径，与「永不切边」冲突。<strong>要整体缩放请改 <code>FIT_FILL_RATIO</code>。</strong></li>
+<li><strong>投影量取的坑（本次实测）</strong>：局部外接盒的 8 个角点是凸包顶点，但斜视方向上常常没有几何落在角上 ⇒ 投影包围盒偏胖且<strong>不对称</strong>（霰弹枪偏心 4.53px / 96px，机枪 3.54、发射器 2.92、钥匙 2.24）。改为<strong>真实顶点沿相机轴的支撑区间</strong>后同时修正尺寸与居中。另：投影原点必须是相机的（<code>point - camera_origin</code>），漏掉这个常量在 <code>span</code> 里会抵消、<strong>在 <code>center</code> 里不抵消</strong> ⇒ 整幅偏心而尺寸正常，只看 <code>fit_ratio</code> 永远发现不了。</li>
+<li>影响验收场景：<strong>新增</strong> <code>verify_item_model_icon_framing_visual</code>（注册 <code>visual</code>：4 种真实图标格几何 × 12 种物品 = 48 格，几何层查 <code>fit_ratio ≤ 1.0</code> 与中心偏差、<strong>渲染层</strong>查已绘像素不贴边/居中/填充）。<strong>可能影响</strong> <code>verify_3d_inventory_weapon_flow</code> 的 <code>viewport_size == (96,96)</code> 与 <code>camera_size ≤ 1.9</code> 两条契约（已复验通过）。</li>
+<li>不影响数据链与存档 schema；无禁令冲突（3D 预览分账实测 11 / 20 节点）。</li>
+</ul></li>
+<li>状态：已验收</li>
+<li>追记：
+<ul>
+<li>2026-09-30 · 基线 <code>ITEM_MODEL_ICON_FRAMING_VISUAL_OK</code>（48 格全绿，<code>EXIT=0</code>，修复前偏心最大 4.53px ⇒ 修复后全部 ≤ 2.0px）；回归 <code>verify_3d_inventory_weapon_flow</code> / <code>verify_hud_presenter_3d</code> / <code>verify_wardrobe_layout_visual</code> / <code>verify_reference_hud_fate_visual</code> / <code>verify_base_vending_visual</code> / <code>verify_tactical_inventory_minimap_visual</code> 全绿。见<span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/CHANGELOG.md">开发记录</span>。</li>
+<li>2026-09-30 · <code>verify_3d_performance_budget</code> 的 HUD 壳两条 + 总节点一条仍红（289/171、300/190、2571/2560）。<strong>已做对照实验</strong>：把 <code>ItemModelIcon3D.gd</code> / <code>Dungeon3D.gd</code> 临时还原到 HEAD 后数字完全相同 ⇒ 既有欠账，非本条引入。</li>
+<li>2026-09-30 · <strong>登记人注（待裁决，不在本条范围内）</strong>：近战三件（巨剑 / 战斧 / 球棒）在图标视角下几乎是一条细线 —— 长边顶满、短边极薄（实测填充 0.854–0.875，按"较长边"口径合格）。这是<strong>模型展示朝向</strong>与侧视取景叠加的结果，不是取景缺陷；要改善需 ASSET 侧给近战件定一个"图标展示姿态"，属另一条。本条只保证「不切边、居中、填满」。</li>
+</ul></li>
+</ul>
+<h4 id="02-boss-001--武装平台机械臂落掌前让危险地格切红对接条">0.2-BOSS-001 · 武装平台机械臂落掌前让危险地格切红（对接条）</h4>
+<ul>
+<li>本模块要配合：复用地板屏原红色图集，按落掌时钟提亮和加速扫光；减少动态效果时不扫光。</li>
+<li>主责槽：§4 BOSS 分区</li>
+</ul>
+<a id="performance-帧预算流送长测画质与后处理"></a><h3 id="performance--帧预算流送长测画质与后处理">PERFORMANCE —— 帧预算、流送、长测、画质与后处理</h3>
+<ul>
+<li>2026-11-29 · GRAPHICS-POSTFX · 99F 基地及远征 01 共用图 1 色调，远征 03 使用工程默认。场景可独立声明配方，P 键调色按场景保存。见<a href="../v0.1/design/%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E7%94%BB%E8%B4%A8%E8%AE%BE%E8%AE%A1.html#%E5%9C%BA%E6%99%AF%E4%B8%8E%E5%85%B3%E5%8D%A1%E8%89%B2%E8%B0%83graphics-postfx-r3">主设计</a>和<span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/2026-11-29_scene_color_grading.md">开发记录</span>。</li>
+</ul>
+<a id="training-独立靶场与武器预览"></a><h3 id="training--独立靶场与武器预览">TRAINING —— 独立靶场与武器预览</h3>
+<h4 id="02-presentation-001--过门与可交互物体统一为一套白点--圆环进度交互-ui对接条-3">0.2-PRESENTATION-001 · 过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI（对接条）</h4>
+<ul>
+<li>本模块要配合：<code>TrainingRack3D</code>（<code>[E] %s</code>）与 <code>TrainingExit3D</code>（<code>[E] 返回3D基地</code>）是同一套交互候选协议的第二个使用场。靶场是<strong>可以脱离战局独立启动与验收</strong>的功能（模块索引判为可独立），因此它也是<strong>统一 UI 的独立验收入口</strong> —— 在这里验不需要进关卡、不受性能门禁的战局预算干扰，建议作为首选落地与回归场地。</li>
+<li>主责槽：§4 PRESENTATION 分区</li>
+</ul>
+<a id="asset-模型组件导入台账与放置"></a><h3 id="asset--模型组件导入台账与放置">ASSET —— 模型、组件、导入、台账与放置</h3>
+<h4 id="02-player-001--换弹进度条由头顶横向线形改为半圆形对接条-1">0.2-PLAYER-001 · 换弹进度条由头顶横向线形改为半圆形（对接条）</h4>
+<ul>
+<li>本模块要配合：半圆几何的<strong>承载方式要先定</strong>——(a) 改 prefab 里的 <code>MeshReloadTrack</code> / <code>MeshReloadFill</code>，或 (b) 由 <code>PlayerAvatar3D</code> 代码生成 mesh。选 (a) 则动的是 <code>chr_player_capsule01_root_top3d_v001.tscn</code> 与运行态 <code>chr_bunny01_root_v021.tscn</code>，要走<strong>资产版本升版 + 分账本登记</strong>（角色属 <code>characters</code> 域，不是场景域）；选 (b) 则 prefab 里那两个 SubResource 与节点成为死代码，要一并清掉。<strong>两条路的资产作业量差一档，建议随视觉裁决一起定。</strong></li>
+<li>主责槽：§4 PLAYER 分区</li>
+</ul>
+<h4 id="02-presentation-001--过门与可交互物体统一为一套白点--圆环进度交互-ui对接条-4">0.2-PRESENTATION-001 · 过门与可交互物体统一为一套「白点 + 圆环进度」交互 UI（对接条）</h4>
+<ul>
+<li>本模块要配合：统一 UI 落地必然<strong>退役各物体自带的 <code>PromptLabel</code></strong>，而它们大量挂在<strong>资产 prefab</strong>（<code>BaseFacility3D</code> 的 <code>$PromptLabel</code>、<code>DungeonEntrance3D</code> 的 <code>$PromptLabel</code>、<code>RoomDoor3D</code> 的 <code>_prompt</code> 等），不是代码建的 ⇒ 属<strong>资产改版</strong>：逐件确认 Label3D 是 <code>index</code> 化在 prefab 内还是运行时生成的、升版、同步台账。<code>ThemedNPC3D</code> 那种 <code>_make_label()</code> 代码建的只需删代码，<strong>别当成同一种活</strong>。</li>
+<li>主责槽：§4 PRESENTATION 分区</li>
+</ul>
+<a id="tooling-验证套件脚本文档门禁"></a><h3 id="tooling--验证套件脚本文档门禁">TOOLING —— 验证套件、脚本、文档门禁</h3>
+<p><em>暂无登记。</em></p>
+<hr>
+<h2 id="5-状态词表">5. 状态词表</h2>
+<p>本册状态只记录<strong>主人对这条登记的处置口径</strong>，不替代实现状态。</p>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>待裁决</td>
+<td>已登记，规则本身还没定，需要主人决定</td>
+</tr>
+<tr class="even">
+<td>待设计</td>
+<td>归属明确、意图明确，但 Owner 设计文档还没写</td>
+</tr>
+<tr class="odd">
+<td>待施工</td>
+<td>设计已定，代码 / 内容 / 资产还没动</td>
+</tr>
+<tr class="even">
+<td>施工中</td>
+<td>正在做</td>
+</tr>
+<tr class="odd">
+<td>待验收</td>
+<td>实现完成，验收未过或未跑</td>
+</tr>
+<tr class="even">
+<td>已验收</td>
+<td>有基线、日期、结果</td>
+</tr>
+<tr class="odd">
+<td>已搁置</td>
+<td>本期不做，保留记录</td>
+</tr>
+<tr class="even">
+<td>已取代</td>
+<td>被另一条新条目顶掉，见追记</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="6-边界本册不是什么">6. 边界：本册不是什么</h2>
+<ul>
+<li>不是设计主源 → <a href="../v0.1/design/README.html">v0.1/design/</a> 与各 Owner 主题页。</li>
+<li>不是实现状态索引 → <a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a>、<code>feature_registry.json</code>、<a href="../v0.1/FEATURE_RELATIONSHIP_MATRIX.html">37 项跟踪表</a>。</li>
+<li>不是交付日志 → <span class="local-ref" title="原工程路径（本次未同步）：../v0.1/development/CHANGELOG.md">development/CHANGELOG.md</span>。</li>
+<li>不是排期表、不是里程碑、不是发布说明。</li>
+</ul>
+<hr>
+<a id="附录-av01-中已挂v02-待裁决-待施工标签的既存项"></a><h2 id="附录-av01-中已挂v02--待裁决--待施工标签的既存项">附录 A：v0.1 中已挂「v0.2 / 待裁决 / 待施工」标签的既存项</h2>
+<p><strong>这是引用区，不是本册条目。</strong> 列出来只是为了主人登记时能直接挑编号（"登记 A3、A7"），避免每次重新考古。</p>
+<table>
+<thead>
+<tr class="header">
+<th>编号</th>
+<th>事项</th>
+<th>建议主责模块</th>
+<th>关联 FeatureID</th>
+<th>来源</th>
+<th>现状口径</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A1</td>
+<td>剧情演出改为时间轴模型（按时刻派发、不等信号）</td>
+<td>NARRATIVE</td>
+<td>NARRATIVE-TRIGGER</td>
+<td><a href="../v0.1/08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a> §1、§12</td>
+<td><strong>v0.2 设计已冻结，实现未建立</strong></td>
+</tr>
+<tr class="even">
+<td>A2</td>
+<td>触发条件必填 + 跨局历史落盘（把 v0.2 明确推迟的两件事做掉）</td>
+<td>NARRATIVE（受影响：SAVE）</td>
+<td>NARRATIVE-TRIGGER</td>
+<td><a href="../v0.1/design/2026-09-23_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91%E8%AF%AD%E4%B9%89%E8%A7%84%E8%8C%83%E4%B8%8E%E8%B7%A8%E5%B1%80%E5%8E%86%E5%8F%B2_%E6%96%B9%E6%A1%88.html">方案</a> §0.2</td>
+<td>待裁决</td>
+</tr>
+<tr class="odd">
+<td>A3</td>
+<td><code>retry/never</code> 新语义 + 通用条件引擎</td>
+<td>NARRATIVE</td>
+<td>NARRATIVE-TRIGGER</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2、<a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §8</td>
+<td>待裁决</td>
+</tr>
+<tr class="even">
+<td>A4</td>
+<td><code>NarrativeCatalog</code> 剧本索引与稳定剧本 ID</td>
+<td>NARRATIVE</td>
+<td>NARRATIVE-TRIGGER</td>
+<td><a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §8</td>
+<td>待建</td>
+</tr>
+<tr class="odd">
+<td>A5</td>
+<td>对话 UI 契约 6 处差异收敛（队列、<code>skippable</code>、BBCode、带参命令）</td>
+<td>PRESENTATION</td>
+<td>DIALOGUE-UI</td>
+<td><a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §8</td>
+<td>待收敛</td>
+</tr>
+<tr class="even">
+<td>A6</td>
+<td><code>Dungeon3D</code> 身份化击杀事件与精英遭遇上行事件</td>
+<td>WORLD（受影响：ENEMY、ELITE）</td>
+<td>WORLD-LOOT、ELITE-ROSTER</td>
+<td><a href="../v0.1/08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a> §4.4</td>
+<td>独立任务，是 A1 切片的前置</td>
+</tr>
+<tr class="odd">
+<td>A7</td>
+<td>新增 30 张塔罗的独立玩法执行器（48 → 78）</td>
+<td>FATE</td>
+<td>FATE-RULES</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2、<a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §4</td>
+<td>待施工</td>
+</tr>
+<tr class="even">
+<td>A8</td>
+<td>多域存档清单与原子事务（基地/精英/剧情不半套成功）</td>
+<td>SAVE</td>
+<td>SAVE-PROFILE</td>
+<td><a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §9</td>
+<td>P0 未闭环</td>
+</tr>
+<tr class="odd">
+<td>A9</td>
+<td>卡/精英/剧情/电梯/区段提交的统一版本迁移</td>
+<td>SAVE</td>
+<td>SAVE-RUN</td>
+<td><a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §9</td>
+<td>P0 未闭环</td>
+</tr>
+<tr class="even">
+<td>A10</td>
+<td><code>RevivalPolicy</code> 复活玩法本体</td>
+<td>SAVE</td>
+<td>RUN-REVIVE</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2</td>
+<td>契约已建，玩法未实现</td>
+</tr>
+<tr class="odd">
+<td>A11</td>
+<td>工坊成本数据外置 + 工坊详情表现</td>
+<td>BASE</td>
+<td>BASE-WORKSHOP</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2</td>
+<td>待做</td>
+</tr>
+<tr class="even">
+<td>A12</td>
+<td>局内商人正式表现</td>
+<td>BASE（受影响：INVENTORY）</td>
+<td>RUN-MERCHANT</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2</td>
+<td>逻辑已验，表现未验</td>
+</tr>
+<tr class="odd">
+<td>A13</td>
+<td>剩余 11 只唯一精英内容投放</td>
+<td>ELITE</td>
+<td>ELITE-ROSTER</td>
+<td><a href="../v0.1/12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">12</a> §6</td>
+<td>当前 1/12</td>
+</tr>
+<tr class="even">
+<td>A14</td>
+<td>基地灯光与设施负载接统一电网（含真实表现）</td>
+<td>POWER</td>
+<td>POWER-SYSTEM</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2</td>
+<td>开发中</td>
+</tr>
+<tr class="odd">
+<td>A15</td>
+<td>PostFX 调参转正范围裁决、保存失败结果与真渲染</td>
+<td>PERFORMANCE</td>
+<td>GRAPHICS-POSTFX</td>
+<td><a href="../v0.1/MODULE_INDEX.html">MODULE_INDEX</a> §2</td>
+<td>待裁决</td>
+</tr>
+<tr class="even">
+<td>A16</td>
+<td>远征 01 走廊白模与 BOSS 房席位</td>
+<td>WORLD</td>
+<td>WORLD-PLAN</td>
+<td><a href="../v0.1/design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征 01 设计</a></td>
+<td>设计源只有 7 房、无 Boss 房席位</td>
+</tr>
+</tbody>
+</table>
+<p>挑中哪条，说一句编号即可。我会按 R1/R2 判定主责与受影响模块、生成 <code>0.2-&lt;模块&gt;-NNN</code> 正式条目并写入对应槽位，同时在 §3 追加索引行。</p>
+</main></body></html>

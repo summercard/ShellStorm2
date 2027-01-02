@@ -1,0 +1,162 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>赛博虚空</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>赛博虚空</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（6项）</summary><ul class="toc"><li><a href="#赛博虚空">赛博虚空</a></li><li><a href="#表现契约">表现契约</a></li><li><a href="#可选的物理开口">可选的物理开口</a></li><li><a href="#玩家坠入赛博虚空死亡">玩家坠入赛博虚空死亡</a></li><li><a href="#接入状态与恢复">接入、状态与恢复</a></li><li><a href="#独立验收">独立验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/scene_void_erosion.md</p><h1 id="赛博虚空">赛博虚空</h1>
+<p>归属 <code>VFX-POOL</code> 的宿主持有效果，工程 0.1.0，设计 r7，资产 <code>VFX-ENV-VOID-EROSION-3D</code>。正式名称为「赛博虚空」，特效账本编号 <code>FX03-04</code>。来源为用户参考图、2026-11-25 的可选坠落要求和 2026-11-26 的坠亡与独立镜头要求。</p>
+<h2 id="表现契约">表现契约</h2>
+<ul>
+<li>宿主场景放置一个可旋转的侵蚀盒，以米编辑三轴尺寸。地板、墙和栏杆共享盒子的网格。大块缺口与细小剥落共同构成轮廓。浅层网格贴在原模型表面，开口内由相机射线绘制深浅不同的体素断面和侧壁。少量暖色高光沿断面外缘出现，格面和深处侧壁以冷紫为主。</li>
+<li>蚀边网格限于幸存表面及开口交界。开口内部的深空使用与墙面片元前后高低无关的共同射线基准，跨墙板接缝和墙地交界连贯。布置时让侵蚀盒在法线方向覆盖预期吞噬区域的整个墙厚及其接缝背板。</li>
+<li>洞内的独立方块以与蚀边一致的 <code>cell_size</code> 为基础格宽。近处方块为 2–4 格，远处方块为 2–3 格。每块有沿网格缺掉的角或边，有多种缺口布局，射线可以穿过空格看到后面。由朝向和景深决定屏幕上的格子大小。</li>
+<li>方块在各自景深内持续漂移与摆动。近层和远层分别可调数量，包含遮挡、冷暖色与景深亮度差。星屑分布在洞口之后的多个三维深度区间，每颗有固定空间中心和实际粒径。视线经过不同深度的星屑，在相机平移时产生不同视差。体积雾、方块和前景场景模型按空间深度参与合成。</li>
+<li>默认只显示视觉开口。格宽、边缘过渡、颜色、空间深向和漂浮物可按场景设置。</li>
+</ul>
+<h2 id="可选的物理开口">可选的物理开口</h2>
+<ul>
+<li>打开检查器「物理开口」组中的 <code>Remove Collision In Void</code>（<code>remove_collision_in_void</code>）后，虚空在选中的环境静态碰撞中切出局部开口。共享地板可以只切掉洞口，洞外仍承重。同一个开口盒供 Shader 和物理使用，发光过渡带保留实体阻挡。开启物理开口时，深空与实体的交界沿盒面，网格和内侧断面保留。展开期间随进度更新开口，关闭或收回时恢复。</li>
+<li><code>Collision Roots</code> 为空时沿用视觉目标树，另填时可绑定同房间中独立的承重层。范围要贯穿地板或墙体的碰撞厚度。编辑器仅预览开口。运行支持局部裁切静态盒与静态三角网，其他静态形状可在完全被包住时移除，部分相交会保留并在运行时报告。排除子树、刚体角色和触发区由原宿主管理。</li>
+<li>每个虚空持有自己的开口请求，同一静态碰撞上的多个开口合并处理。收回、关闭、改目标、卸载会撤销该虚空的请求；最后一个请求撤销时恢复原形状资源与形状所有者。无额外存档或事件。晚装配的目标可由宿主调用 <code>refresh_targets()</code>。</li>
+<li><strong>v006 当前实现</strong>。角色通过现有重力下落，遇下层支撑可以落地，玩家坠落超过 15 米可安全回位。此行为已冻结为碰撞开口的基线。</li>
+</ul>
+<h2 id="玩家坠入赛博虚空死亡">玩家坠入赛博虚空死亡</h2>
+<p><strong>目标设计，待实现。</strong> 归属 <code>PLAYER-STATE</code>，开口范围来自 <code>VFX-POOL</code>，死亡结算交由 <code>RUN-SETTLE</code>。普通地板型赛博虚空启用物理开口后，玩家真正坠过破口时立即死亡。镜头负责呈现死亡后的持续坠落。关闭物理开口时，该实例只提供 Shader 表现。</p>
+<h3 id="坠入判定">坠入判定</h3>
+<ul>
+<li>宿主将坠入面贴到原本能承重的地板顶面，随开口盒配置多块或不同高度的地面。坠入面的有效范围取它和<strong>当前已经切开的承重区域</strong>的交集。墙洞和纯视觉补面没有坠入面。使用同一帧的开口快照做判定，避免画面与物理进度不同步。</li>
+<li>连续检测玩家脚底从上往下越过有效开口。临界抖动容差初值为 3 厘米。洞缘仍有承重、跳过洞口或掉进普通楼梯井，继续走原移动。冲刺和受击位移跨越开口时同样检查，避免漏判。</li>
+<li>同一物理步若既越过洞口又有机会碰到下层楼板，按首次有效穿越判坠入，再处理后续接触。死亡一经提交，结束玩法角色位移、撤离读条和操作，跳过这次下落的下层落地和 15 米回位。演出里的角色只沿虚空深处坠落。环境死亡跳过战斗无敌、护盾和普通濒死保命判定。</li>
+</ul>
+<h3 id="固定镜头坠入赛博虚空">固定镜头「坠入赛博虚空」</h3>
+<p>一镜到底，首版目标总长 <strong>2.2 秒</strong>。触发时取洞口的安全侧作为相机起始方向。相机设在洞缘侧上方，朝内下方约 30°，视野角约 45°。开口边缘压在画面上沿或一侧，角色从上半部落向中下部。短暂接镜后锁定机位、朝向和焦距，角色自身的下坠带来透视变化。</p>
+<table>
+<thead>
+<tr class="header">
+<th>时间</th>
+<th>镜头与表演</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.00–0.16 秒</td>
+<td>从玩法视角短切到固定机位，留住一段真实地板和发光蚀边，让玩家看清从哪跌下去。</td>
+</tr>
+<tr class="even">
+<td>0.16–0.70 秒</td>
+<td>角色保持入洞时的运动方向，带着惯性向下倾斜，从近处缺角方块和网格断面后方坠过。方块保持慢速漂移，角色轮廓仍清晰。</td>
+</tr>
+<tr class="odd">
+<td>0.70–1.65 秒</td>
+<td>角色越过近处碎块，向深处加速并缩小。近层保留冷紫边光，远层逐步偏蓝、压暗。星屑保持前后深度，洞口边缘持续留在固定构图里。</td>
+</tr>
+<tr class="even">
+<td>1.65–2.20 秒</td>
+<td>角色轮廓沉入深紫黑，末尾留约 0.2 秒给暗下来的开口，随后显示现有死亡结算。</td>
+</tr>
+</tbody>
+</table>
+<p>演出用独立三维视图承载角色表现和片段化的洞缘、网格、星屑与方块，从本次开口读取尺寸、姿态、格宽和色板。洞缘提供真实前景遮挡，洞内角色可见性由演出视图的深度控制，原楼板的深度写入与下层模型不参与这段构图。角色表现复用入洞时的外观和姿态，镜头内没有落地点、反弹或敌方击杀动作。</p>
+<h3 id="接线异常与验收">接线、异常与验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>所有者</th>
+<th>目标接口与行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宿主与赛博虚空控制器</td>
+<td>配置坠入面和可选固定相机锚点。开口控制器只提供已生效的空间范围。相机锚点为空时，由洞口和入洞方向生成构图。</td>
+</tr>
+<tr class="even">
+<td><code>Player3D</code></td>
+<td>移动链检测有效穿越，提交一次 <code>DeathRequest</code>。死亡原因用 <code>void_fall</code>，携带行动代际、来源实例、跨越位置、入洞速度和开口姿态。先锁存死亡原因，再由生命系统写入死亡并通知宿主，确保宿主收到生命归零时即可选择对应表现。场景实例数据仅当次演出使用。</td>
+</tr>
+<tr class="odd">
+<td>行动宿主与结算</td>
+<td>按死亡原因选坠亡镜头 <code>void_fall_death</code>。其完成信号推进现有死亡结算的表现门槛，死亡确认与物资规则沿用 <code>RUN-SETTLE</code>。将来若明确传送或其他结果，由各自判定选择自己的镜头。</td>
+</tr>
+</tbody>
+</table>
+<p>重叠开口以本次移动最先越过的有效入洞面作为来源，完全同时时按宿主配置顺序取一个。同一行动已经提交的死亡不可重入。镜头创建失败时用短淡黑接回原有死亡结算，2.7 秒仍未结束则走同一回退。关闭开口只影响后续穿越。离场释放相机、表现代理和本次输入锁，旧行动回调按行动代际作废。新增镜头无需添加存档字段。</p>
+<p>独立物理验收从带有紧邻下层楼板的地板开口启动，用正式玩家实测一次死亡、零次落地与回位。再覆盖洞缘仍有支撑、跳过、纯墙面、开口关闭、同帧冲刺穿越、重叠开口和撤离进行中。Forward+ 验收用带上层墙和下层地板的预览，验证角色向下远去、近远遮挡、机位锁定、镜头失效回退，以及结算只出现一次。目标专项将在实现时登记。</p>
+<h2 id="接入状态与恢复">接入、状态与恢复</h2>
+<ul>
+<li>实例化 <code>assets/art/vfx/environment_3d/void_erosion/runtime/vfx_env_void_erosion_root_top3d.tscn</code>。实例唯一持有本次范围、进度和临时覆盖材质，宿主负责触发与释放，无需池化或存档字段。</li>
+<li>将预制体置于房间或组件组的根节点下。空的 <code>target_roots</code> 默认递归收集父节点下的 <code>MeshInstance3D</code>，墙地、栏杆、箱柜和装饰使用同一空间遮罩。构件跨过破口时，按片元处理范围内的部分，留出蚀边过渡。显式填写 <code>target_roots</code> 可限定参与的子树。用 <code>excluded_roots</code> 排除玻璃、带顶点变形的材质、角色或应保持原貌的组件。遍历去重，单个目标只接受一个侵蚀盒。已有材质覆盖或被其他盒持有的网格保留原效果。</li>
+<li>宿主可用 <code>seam_fill_planes</code> 声明隐藏的 <code>PlaneMesh</code> 节点，覆盖墙板接缝背后。组件复制这些标记的平面，只在已经侵蚀的范围显示深空。补面使用场景深度测试，关闭和卸载时随覆盖层释放。静态碰撞以宿主原始形状为准计算物理开口。</li>
+<li><code>progress</code> 从 0 到 1 展开至设定尺寸，并可逆向动画。0 或关闭 <code>enabled</code> 清除临时覆盖；大于 0 时可由检查器、<code>AnimationPlayer</code> 或 Tween 驱动。室内模型晚于组件创建时由宿主调用 <code>refresh_targets()</code>，返回本次绑定的网格数。路径失效时跳过，关闭、换目标或卸载会归还各目标当前的材质覆盖。编辑器预览只写渲染实例，目标场景序列化属性由原场景所有者维护。</li>
+</ul>
+<h2 id="独立验收">独立验收</h2>
+<p>打开 <span class="local-ref" title="原工程路径（本次未同步）：../../../tests/visual/scene_void_erosion_preview.tscn">预览场景</span>，选中 <code>VoidErosion</code>，改变 <code>progress</code>、盒位置和相机角度。运行预览后用 <code>1</code>、<code>2</code>、<code>3</code> 切换关闭、半开、全开，用空格播放展开或收回，方向键旋转相机，<code>P</code> 切换正交与透视。</p>
+<table>
+<thead>
+<tr class="header">
+<th>检查器参数</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Target Roots / Excluded Roots</td>
+<td>默认覆盖父节点下的场景组件。填写 Target Roots 可限定参与的子树，Excluded Roots 可保留指定组件。楼面若由留缝砖块拼成，可将现有连续基板一起选入。</td>
+</tr>
+<tr class="even">
+<td>Seam Fill Planes</td>
+<td>选填。把隐藏的 PlaneMesh 放在墙板或地砖背后，补齐真实拼缝中断开的深空。标记调整后可刷新侵蚀目标。</td>
+</tr>
+<tr class="odd">
+<td>Box Size / Transform</td>
+<td>用米设三轴尺寸，用节点的移动和旋转对齐房间。</td>
+</tr>
+<tr class="even">
+<td>Progress</td>
+<td>动画轨道驱动这一项，或移动节点做扫过场景的效果。</td>
+</tr>
+<tr class="odd">
+<td>Remove Collision In Void / Collision Roots</td>
+<td>打开局部切除阻挡。承重节点和模型分组不在同一子树时，另填碰撞根。留空沿用视觉目标树。</td>
+</tr>
+<tr class="even">
+<td>Cell Size / Edge Width / Edge Irregularity</td>
+<td>调整台阶格宽、亮网格带宽和纯视觉模式下的边缘参差程度。</td>
+</tr>
+<tr class="odd">
+<td>Rim Depth</td>
+<td>设定体素断面的基础深度，单位为米。设为 0 可查看纯表面网格与洞内深空。</td>
+</tr>
+<tr class="even">
+<td>Edge Color / Nebula Color / Warm Accent</td>
+<td>调整表面网格、星云及暖色高光。</td>
+</tr>
+<tr class="odd">
+<td>Interior Axis / Depth Scale</td>
+<td>设定相对节点的虚空深向，以及方块群随深度的间距。</td>
+</tr>
+<tr class="even">
+<td>Cube Count / Far Cube Count / Drift Speed</td>
+<td>分别调整近处与深处的方块数量，以及持续漂移的速度。0 速度便于静帧预览。</td>
+</tr>
+<tr class="odd">
+<td>Star Density</td>
+<td>调整洞内空间星屑的密度，设为 0 可独立验收星屑层。</td>
+</tr>
+</tbody>
+</table>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../../../scripts/run_scene_void_erosion_qa.py">独立验收命令</span>在 Autoload 启动前隔离用户数据。运行 <code>python scripts/run_scene_void_erosion_qa.py --godot &lt;Godot console 路径&gt;</code> 复核展开、方块开关对照、互斥、排除目标、关闭与删除后的画面恢复。截图保存在工程外工作目录，用于检查墙地连续性、前景遮挡及方块视差。</p>
+<p>同一命令追加 <code>--movie</code> 可用 Godot Movie Maker 录制固定 30 帧的绕拍，再通过 FFmpeg 生成 MP4。<a href="https://docs.godotengine.org/en/stable/tutorials/animation/creating_movies.html">Godot Movie Maker 文档</a></p>
+<p>追加 <code>--physics</code> 用正式玩家场景检查 v006 物理基线，覆盖洞内外碰撞、原有下落与落地、重叠开口和恢复。<span class="local-ref" title="原工程路径（本次未同步）：../../../tests/visual/scene_void_opening_physics.tscn">物理开口验收场景</span></p>
+<p>开发记录见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-26_cyber_void_fatal_design.md">坠亡玩法与镜头设计</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-25_cyber_void_collision.md">可选物理开口</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-21_cyber_void_component_scope.md">场景组件覆盖</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-21_cyber_void_wall.md">墙面连贯性修复</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-21_cyber_void.md">赛博虚空正式登记与景深改版</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-21_scene_void_erosion_depth.md">体素断面与动态绕拍</span>和<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-21_scene_void_erosion.md">首版接入</span>。</p>
+</main></body></html>

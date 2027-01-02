@@ -1,0 +1,276 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征墙高与场景资产路由规范</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征墙高与场景资产路由规范</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#远征墙高与场景资产路由规范">远征墙高与场景资产路由规范</a></li><li><a href="#1-先看结论">1. 先看结论</a></li><li><a href="#2-远征01非boss正式布局恢复原高墙boss保留专项深井">2. 远征01：非Boss正式布局恢复原高墙，Boss保留专项深井</a></li><li><a href="#3-远征03白盒下段与全高外围墙">3. 远征03：白盒下段与全高外围墙</a></li><li><a href="#4-明确禁止的复用">4. 明确禁止的复用</a></li><li><a href="#5-skill路由">5. Skill路由</a></li><li><a href="#6-机器验收">6. 机器验收</a></li><li><a href="#7-关联文档与唯一事实源">7. 关联文档与唯一事实源</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征墙高与场景资产路由规范.md</p><h1 id="远征墙高与场景资产路由规范">远征墙高与场景资产路由规范</h1>
+<p>状态：现行规则。功能归属：<code>WORLD-PLAN</code> / <code>ASSET-PIPELINE</code>。 机器契约：<code>assets/registry/expedition_scene_height_contract.json</code>。</p>
+<h2 id="1-先看结论">1. 先看结论</h2>
+<p><strong>新制目标与现有运行值分列。</strong> <a href="../10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html#%E6%B5%81%E7%A8%8B">新关场景流程</a>规定：新通用墙从完成地面至连续墙顶 <strong>12.9 m</strong>，直墙、L 两臂和门墙外沿等高。门洞、门扇、门楣、逻辑与碰撞另验；不得给现有上段再叠一整墙，或整件拉伸。新建或明确重制时先用白盒剖面核对顶盖、楼板净空与镜头；现有高度族不兼容时先明确新资产与接入契约，不得套旧族 ID 或改旧关常量。</p>
+<p>下表区分<strong>存量运行时</strong>与<strong>新制 S1 白盒</strong>。远征 00 的<span class="local-ref" title="原工程路径（本次未同步）：../../../data/level_plans/expedition_00/level_plan.json">现有结构投影</span>与 01 共用高墙，视觉 11.9 m、逻辑 12.0 m；不能当成 12.9 m 的实测证明。新版远征 02「破旧医院」S1 白盒自 2026-12-17 起使用独立 <code>expedition_02_hospital_h12</code> 口径，并已接入正式运行时白盒；它不能套用 00/01 的 11.9 m 存量墙或 03 的 12.9 m 公馆墙族，正式美术资产仍待 S2/S3。</p>
+<p>远征可共用高墙与遮挡体验，不互换墙、门墙、地砖和房型。00继承01；99采用塔楼模块与原深井；03使用公馆全高外围墙。</p>
+<table>
+<thead>
+<tr class="header">
+<th>关卡</th>
+<th style="text-align: right;">逻辑/阻挡墙高</th>
+<th style="text-align: right;">视觉墙高</th>
+<th style="text-align: right;">墙厚</th>
+<th>结构资产族</th>
+<th>运行时结构 Owner</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>expedition_01</code> 非Boss12间正式布局</td>
+<td style="text-align: right;"><strong>12.0m</strong> 逻辑；实际碰撞沿用原Prefab</td>
+<td style="text-align: right;"><strong>11.9m</strong></td>
+<td style="text-align: right;">标准墙0.30m；异形件沿用原包络</td>
+<td><code>expedition_01_high_walls</code></td>
+<td>按原房间复用11种墙Prefab；门位/门扇不变</td>
+</tr>
+<tr class="even">
+<td><code>expedition_01</code> Boss深井例外</td>
+<td style="text-align: right;">按 <code>boss_deep_shaft_80x100</code></td>
+<td style="text-align: right;">按Boss深井/平台坑</td>
+<td style="text-align: right;">0.30m</td>
+<td>Boss专项包络</td>
+<td>保留Boss深井、桥坑与桥上路线</td>
+</tr>
+<tr class="odd">
+<td><code>expedition_02</code> 新版破旧医院 S1 白盒</td>
+<td style="text-align: right;"><strong>12.0m</strong></td>
+<td style="text-align: right;"><strong>12.0m</strong></td>
+<td style="text-align: right;">0.30m</td>
+<td><code>expedition_02_hospital_h12</code></td>
+<td><code>TowerDescent3D</code> + <code>DungeonRoom3D</code> 程序化白盒；已接入 <code>ExpeditionLevel02_3D.tscn</code> 与 ESC 场景测试入口；正式美术/怪物未接入</td>
+</tr>
+<tr class="even">
+<td><code>expedition_02</code> 旧旅馆 / 历史塔楼</td>
+<td style="text-align: right;"><strong>12.0m</strong></td>
+<td style="text-align: right;"><strong>11.9m</strong></td>
+<td style="text-align: right;">0.30m</td>
+<td><code>tower_h12</code></td>
+<td>仅历史与远征01 Boss用途；不属于新版02</td>
+</tr>
+<tr class="odd">
+<td><code>expedition_03</code></td>
+<td style="text-align: right;">白盒与内护墙 2.8m</td>
+<td style="text-align: right;">完成面以上 <strong>12.9m</strong></td>
+<td style="text-align: right;">0.30m</td>
+<td>v024 公馆组件</td>
+<td><code>ManorShellPlan</code> 按实际端口装配</td>
+</tr>
+</tbody>
+</table>
+<p>远征01非Boss正式布局的公式是：</p>
+<pre class="text"><code>逻辑墙高 = 楼层间距 = 12.0m
+视觉墙高 = 12.0m − 0.1m = 11.9m
+实际碰撞 = 各历史Prefab原碰撞，不统一重做
+黑幕门洞顶 = 实际门槛标高 + 2.8m（不是 + 11.9m 或 + 12.0m）</code></pre>
+<p>远征03的公式是：</p>
+<pre class="text"><code>公馆下段 = 门墙上沿 = 2.8m
+v024 外围墙高 = 12.9m（相对完成面）
+黑幕门洞顶 = 真实门槛 + 2.8m
+普通门洞 = 2.2m宽 × 2.5m净高</code></pre>
+<p>远征02新版医院的 S1 公式是：</p>
+<pre class="text"><code>逻辑/白盒阻挡墙高 = 视觉墙高 = 12.0m（顶盖净空 0.0m）
+墙厚 = 0.30m
+普通门洞 = 2.2m宽 × 2.5m净高，门楣下沿 = 2.8m
+三层东西向主路：3F 东→西、2F 西→东、1F 东→西并北折；南墙摄像机拉起默认开启
+2F 塌陷连廊：旋转 90° 落地 60×30m，中央 30×30m 坑，坑深 12m，东西向桥面 30×10m；仅作 S1 白盒例外</code></pre>
+<p>远征02 当前冻结在 <strong>S1 白盒</strong>：设计源在 <code>art_source/design/whitebox/tower_zones/expedition_02/v001/</code>，运行投影在 <code>data/level_plans/expedition_02/</code>；正式白盒入口 <code>res://scenes/ExpeditionLevel02_3D.tscn</code>（ESC → 场景测试 → 远征02（测试），经正式读取页进入），独立几何走查保留为 <code>res://scenes/Expedition02S1Walkthrough.tscn</code>。<code>level_plan.json</code> 的 <code>runtime_enabled=true</code> 仅表示 S1 白盒已接入正式运行时；正式美术/怪物、S2/S3/S4 未完成。此前的 <code>hospital_3f_s2_v005</code> 只是 3F 方向样板，其 <code>expedition_02_hospital_h129_study</code> 命名不属于正式资产族，后续需按 12.0 m 墙高与当前 S1 东西向房表复跑确认。</p>
+<p>远征03 <code>level_plan.json</code> 里的 <code>floor_height_m=12.0</code> 只表示独立关卡的垂直分层/场景标高间隔，不得解释成房间墙高。远征03是单层 flow 关卡：白盒保留2.8m，正式场景显式声明完成面与墙高，不从楼层间距推导；普通门、Boss门、窗及家具不改。</p>
+<h2 id="2-远征01非boss正式布局恢复原高墙boss保留专项深井">2. 远征01：非Boss正式布局恢复原高墙，Boss保留专项深井</h2>
+<h3 id="21-真源">2.1 真源</h3>
+<ul>
+<li>关卡计划：<code>art_source/design/whitebox/tower_zones/expedition_01/v001/data/level_plan.json</code>
+<ul>
+<li><code>floor_height_m = 12.0</code> / <code>floor_spacing_m = 12.0</code>（垂直标高间隔）</li>
+<li><code>logical_wall_height_m = 12.0</code></li>
+<li><code>visible_wall_height_m = 11.9</code></li>
+<li><code>wall_thickness_m = 0.3</code>（标准墙）</li>
+<li><code>asset_family = expedition_01_high_walls</code></li>
+</ul></li>
+<li>运行投影：<code>data/level_plans/expedition_01/level_plan.json</code></li>
+<li>12.0m楼层间距仍由统一塔楼常量提供；当前房间的逻辑高由关卡与布局元数据声明，网格和实体碰撞由历史Prefab持有。</li>
+<li>七个非Boss模板：<code>data/level_plans/expedition_01/room_templates/*.json</code>，<code>wall_height_m=11.9</code>、<code>logical_wall_height_m=12.0</code>、<code>visual_wall_height_m=11.9</code>，门洞仍为2.2×2.5m。</li>
+<li>12间非Boss正式布局（入口安全屋、01–10号房、撤离屋）保留当前TSCN布局、原运行路线、原门位和门扇。黑幕保持纯视觉；门洞开口按门槛标高加2.8m截断，门楣以上不开放视线。</li>
+</ul>
+<h3 id="22-允许资产">2.2 允许资产</h3>
+<p>远征01非Boss正式布局按墙件逐一恢复 <code>2b3c0478</code> 的Prefab引用：战局通用墙/门墙、走廊模块、办公室异形门墙/墙件、桥房异形墙和转角墙。不把它们统一替换为远征通用 <code>*_h12</code>。11项正式路径见机器契约 <code>allowed_runtime_wall_prefabs</code>，不共享单一前缀或后缀。原 <code>expedition_01_low_h28</code> 资源保留作历史，不再接入。</p>
+<p>下列远征通用 <code>*_h12</code> 组件仅继续用于历史塔楼和远征01 Boss专项；不属于新版远征02破旧医院，也与远征01本次恢复的11种历史Prefab不是同一组。不移动、不改名、不删除，也不授权带入远征03。消费前须核对关卡ID、Prefab元数据和正式布局引用。</p>
+<p>对应路径保持稳定，不移动、不改名、不在 <code>assets/art/**/runtime</code> 目录附加版本号：</p>
+<pre class="text"><code>art_source/environments/tower_zones/expedition/source/common_components/v015/component_packages_v015/wall_standard_5m_h12/
+art_source/environments/tower_zones/expedition/source/common_components/v015/component_packages_v015/wall_door_5m_h12/
+assets/art/environments/tower_zones/expedition/components/common_components/wall_standard_5m_h12/
+assets/art/environments/tower_zones/expedition/components/common_components/wall_door_5m_h12/
+assets/art/environments/tower_zones/expedition/runtime/common_components/wall_standard_5m_h12/
+assets/art/environments/tower_zones/expedition/runtime/common_components/wall_door_5m_h12/</code></pre>
+<h3 id="23-深井例外">2.3 深井例外</h3>
+<p>远征01桥房坑、Boss深井和桥上路线不随普通高墙修改。桥坑继续使用12.0m下沉深度，Boss继续使用<code>boss_deep_shaft_80x100</code>深井包络。以下坑壁缩放式仅为历史追溯，不用于本次恢复普通墙。</p>
+<p>历史公式（仅作追溯）如下：</p>
+<pre class="text"><code>坑壁实例高度 = 12.0m坑深 + 0.8m护栏 = 12.8m
+实例 scale_y = 12.8 / 11.9</code></pre>
+<p>这条只属于远征01多层桥房的 <code>pit_wall</code> 实例，不得复制到远征03。</p>
+<h2 id="3-远征03白盒下段与全高外围墙">3. 远征03：白盒下段与全高外围墙</h2>
+<h3 id="31-真源">3.1 真源</h3>
+<ul>
+<li>关卡计划：<code>art_source/design/whitebox/tower_zones/expedition_03/v001/data/level_plan.json</code>
+<ul>
+<li><code>floor_height_m = 12.0</code>：垂直标高间隔字段，不能当房间墙高。</li>
+<li><code>visible_wall_height_m = 2.8</code>：白盒及公馆下段，不含正式场景的上段。</li>
+<li><code>wall_thickness_m = 0.3</code></li>
+</ul></li>
+<li>运行投影：<code>data/level_plans/expedition_03/level_plan.json</code></li>
+<li>房间模板：<code>data/level_plans/expedition_03/room_templates/*.json</code>
+<ul>
+<li>所有模板的 <code>wall_height_m</code> 必须为 <code>2.8</code>。</li>
+<li><code>door_contract.lintel_bottom_z_m</code> 必须为 <code>2.8</code>。</li>
+</ul></li>
+<li>运行时壳体：<code>ManorShellPlan</code> 按本局端口装配 v024 全高公馆组件；<code>manor_finished_wall_height_m=12.9</code>，完成面标高 0.10m。</li>
+</ul>
+<h3 id="32-允许资产">3.2 允许资产</h3>
+<p>远征03结构件使用 <code>manor_h28</code> 族：</p>
+<ul>
+<li><code>ENV-EXP03-MANOR-WALL-STANDARD</code></li>
+<li><code>ENV-EXP03-MANOR-WALL-DOOR</code></li>
+<li><code>ENV-EXP03-MANOR-WALL-WINDOW</code></li>
+<li><code>ENV-EXP03-MANOR-WALL-DOOR-BOSS</code></li>
+<li><code>ENV-EXP03-MANOR-DOOR-DOUBLE</code></li>
+<li><code>ENV-EXP03-MANOR-FLOOR-WOOD</code></li>
+<li><code>ENV-EXP03-MANOR-FLOOR-STONE</code></li>
+<li><code>ENV-EXP03-MANOR-FLOOR-BATH</code>：当前资产有UV/亮度缺陷，修复前不用于铺地。</li>
+</ul>
+<p>稳定运行路径：</p>
+<pre class="text"><code>assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_standard/
+assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door/
+assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_window/
+assets/art/environments/tower_zones/expedition/runtime/common_components/manor_wall_door_boss/
+assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_wood/
+assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_stone/
+assets/art/environments/tower_zones/expedition/runtime/common_components/manor_floor_bath/</code></pre>
+<p>源与派生入口：</p>
+<pre class="text"><code>art_source/environments/tower_zones/expedition/source/common_components/v017/
+art_source/environments/tower_zones/expedition/source/common_components/v018/
+art_source/environments/tower_zones/expedition/source/common_components/v019/
+art_source/environments/tower_zones/expedition/source/common_components/v020/</code></pre>
+<h3 id="33-远征03桥房下沉装饰">3.3 远征03桥房/下沉装饰</h3>
+<p><code>data/level_plans/expedition_03/room_templates/bridge_60x50.json</code> 保留了历史模板名和12m下沉深度，但它不改变03墙高：</p>
+<ul>
+<li><code>wall_height_m = 2.8</code> 仍是白盒及公馆下段契约；</li>
+<li><code>sunken_pit.depth_m = 12.0</code> 只是不可达的视觉下沉深度；</li>
+<li>坑壁/护栏属于本房多层装饰结构，不能写成远征01的 <code>wall_standard_5m_h12</code>；</li>
+<li>03桥房当前不进入六张 flow 的实际房型池，模板记录只作为兼容与历史追溯，不能据此把01资产接入03。</li>
+</ul>
+<h2 id="4-明确禁止的复用">4. 明确禁止的复用</h2>
+<table>
+<thead>
+<tr class="header">
+<th>禁止动作</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>在远征03放 <code>wall_standard_5m_h12</code> / <code>wall_door_5m_h12</code></td>
+<td>会在2.8m公馆壳体内生成11.9m高墙和空阻挡</td>
+</tr>
+<tr class="even">
+<td>在远征01非Boss布局使用 <code>manor_wall_standard</code> 或统一换成远征 <code>*_h12</code></td>
+<td>远征01逐件引用各自历史Prefab，不拿其它关的墙替代</td>
+</tr>
+<tr class="odd">
+<td>用 <code>floor_height_m=12.0</code> 推导远征03房间墙高</td>
+<td>该字段在03表示关卡垂直标高间隔，不是房间壳体高度</td>
+</tr>
+<tr class="even">
+<td>用房间模板的历史 <code>ENV-EXPEDITION-L01-ROOM-*</code> AssetID 选择03运行Prefab</td>
+<td>03模板保留历史白盒对位ID，运行结构仍由<code>manor_h28</code>路由</td>
+</tr>
+<tr class="odd">
+<td>以整件纵向缩放修复普通墙高</td>
+<td>只能在已声明的远征01 <code>pit_wall</code> 多层实例按公式伸长，普通墙禁止缩放凑高</td>
+</tr>
+<tr class="even">
+<td>把“共享组件”理解为“共享尺寸契约”</td>
+<td>共享材质/Prefab技术链不等于跨关卡墙高可互换</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-skill路由">5. Skill路由</h2>
+<table>
+<thead>
+<tr class="header">
+<th>任务</th>
+<th>先加载</th>
+<th>墙高入口</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>新关场景、结构复用与组件生产</td>
+<td><code>shellstorm2-level-scene</code></td>
+<td>先读目标关卡主设计、对应墙高契约与白盒；保留地墙门的固定 UV</td>
+</tr>
+<tr class="even">
+<td>远征03房间工坊/陈设</td>
+<td><code>11-expedition03-scene-workshop-layout</code></td>
+<td>只认 <code>expedition_03</code> + <code>manor_h28</code>；不调用远征01布局链</td>
+</tr>
+<tr class="odd">
+<td>新关导入、预制件与验收</td>
+<td><code>shellstorm2-level-scene</code></td>
+<td>核实真实轴向、门槽、包络和整关三图，按 <a href="../10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">10.3</a> 复测</td>
+</tr>
+<tr class="even">
+<td>既有独立旧设施维护</td>
+<td><code>blender-game-prop-standard</code></td>
+<td>仅沿用原资产契约，不套用到新关卡</td>
+</tr>
+<tr class="odd">
+<td>具体房间布局</td>
+<td><code>shellstorm2-level-scene</code>；既有 03 工坊走其专用入口</td>
+<td>先确认 <code>block_id + level_id + asset_family</code>，不能只按 slug 匹配</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-机器验收">6. 机器验收</h2>
+<p>机器契约检查远征01 12间非Boss布局、11种历史墙Prefab、七个非Boss模板、room_08内部15围挡、Boss深井/桥坑例外及黑幕参数；开口实际几何和无碰撞由 <code>verify_expedition01_room_curtain</code> 验收。</p>
+<p>本轮新增机器契约：</p>
+<pre class="text"><code>assets/registry/expedition_scene_height_contract.json</code></pre>
+<p>专项门禁：</p>
+<pre class="text"><code>python scripts/check_expedition_scene_height_contract.py</code></pre>
+<p>门禁至少必须证明：</p>
+<ol type="1">
+<li><code>expedition_01</code> 的计划字段为 <code>floor_spacing=12.0 / logical_wall_height=12.0 / visual_wall_height=11.9</code>；</li>
+<li><code>expedition_03</code> 的计划字段为 <code>12.0 / 2.8</code>；</li>
+<li>远征03全部房间模板 <code>wall_height_m=2.8</code>；</li>
+<li>远征03数据层没有引用远征01 <code>h12</code> 墙族；</li>
+<li>远征03公馆墙Prefab存在且包络高度为2.8m；</li>
+<li>远征03桥房的12m下沉描述不再把11.9m标准墙当作可用墙族；</li>
+<li>远征01与远征03不混用；远征01采用11种历史墙Prefab，正式布局不得引用原低墙，黑幕门洞顶保持门槛 + 2.8m，Boss、桥坑和08号房围挡例外不变。</li>
+<li>新版 <code>expedition_02</code> 的计划、三个楼层、七个模板、几何和家具投影一致：<code>asset_family=expedition_02_hospital_h12</code>，逻辑/视觉墙高均 12.0m，墙厚 0.30m，普通门洞 2.2×2.5m、门楣下沿 2.8m；2026-12-18 起三层为 3F 11 房 / 2F 9 房 / 1F 8 房，共 28 房、168 件家具（3F 66 / 2F 54 / 1F 48，小/中/大各 56），三层东西向主路与 2F 东西向桥面；3F 另有 10m 手电感应双扇推拉门（<code>room_01↔︎room_02</code>）、两扇 5m 手动双扇推拉门（<code>room_02↔︎room_03</code>、<code>room_03↔︎room_04</code>）和四扇 2.2m 五杆铁栏门（<code>room_03↔︎cell_n1/n2/s1/s2</code>），2F/1F 仍为普通 2.2m 门；且 <code>runtime_enabled=true</code>、正式白盒场景 <code>ExpeditionLevel02_3D.tscn</code> 已存在；南墙拉起仅远征02默认开启，正式美术/S2–S4 仍待办。</li>
+</ol>
+<h2 id="7-关联文档与唯一事实源">7. 关联文档与唯一事实源</h2>
+<ul>
+<li>本规范：墙高分支与资产路由。</li>
+<li><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a>：远征01关卡目标、11.9m高墙、黑幕门洞、12m楼层间距和Boss/桥坑例外。</li>
+<li><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A102%E8%AE%BE%E8%AE%A1.html">远征关卡02设计</a>：新版破旧医院三层东西向 S1 正式白盒、12.0m 墙高、3F→2F→1F 读取切层、南墙摄像机拉起与 S2–S4 待办边界。</li>
+<li><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征关卡03设计</a>：远征03关卡目标、2.8m公馆壳体和门墙契约。</li>
+<li><a href="%E8%BF%9C%E5%BE%8103%E5%A4%8D%E5%8F%A4%E5%85%AC%E9%A6%86%E7%BB%84%E4%BB%B6%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">远征03复古公馆组件制作规范</a>：40件公馆组件的2.8m源、Prefab和工坊使用。</li>
+<li><a href="../11_%E8%BF%9C%E5%BE%8103%E5%9C%BA%E6%99%AF%E5%B7%A5%E5%9D%8A%E5%B8%83%E5%B1%80%E4%B8%8E%E9%99%88%E8%AE%BE%E6%B5%81%E7%A8%8B.html">远征03场景工坊布局与陈设流程</a>：正式TSCN陈设、门前净空、灯光和易碎件验收。</li>
+<li><a href="../10_%E8%B5%84%E4%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%A7%84%E8%8C%83.html">资产与内容规范</a>：公共色盘、资产目录、稳定运行路径和账本分册。</li>
+<li><code>assets/registry/ledger_index.json</code> 与场景分账本：AssetID、版本、路径、哈希和制作状态唯一权威。</li>
+</ul>
+</main></body></html>

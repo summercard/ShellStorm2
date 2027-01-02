@@ -1,0 +1,69 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>滚屏球怪｜七屏 CRT 重型近战怪</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>滚屏球怪｜七屏 CRT 重型近战怪</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（5项）</summary><ul class="toc"><li><a href="#滚屏球怪七屏-crt-重型近战怪">滚屏球怪｜七屏 CRT 重型近战怪</a></li><li><a href="#体型与伤害范围r4">体型与伤害范围（r4）</a></li><li><a href="#攻击与视觉语言">攻击与视觉语言</a></li><li><a href="#移动受击与死亡">移动、受击与死亡</a></li><li><a href="#制作入口和交接">制作入口和交接</a></li></ul></details><p class="source">来源：docs/v0.1/design/滚屏球怪设计.md</p><h1 id="滚屏球怪七屏-crt-重型近战怪">滚屏球怪｜七屏 CRT 重型近战怪</h1>
+<p><code>ENEMY-AI / ASSET-PIPELINE</code>；工程 <code>0.1.0</code>；<code>ENM-CRT-ORB</code> / <code>crt_orb</code>；2026-12-05 用户设计 r4。重型七屏球，七块屏全部朝外；保留机壳、球芯、机背短线和十四根天线，移除内芯伸出的六根粗触手，不依赖触手站立、翻滚或攻击。展示灯光、目标和弹道预演不进入游戏模型；不影响其它五只 CRT。</p>
+<h2 id="体型与伤害范围r4">体型与伤害范围（r4）</h2>
+<ul>
+<li><code>Enemy3D</code> 统一应用 <code>S = 0.70 × 1.10 × 1.20 = 0.924</code>：保留部件与实际圆柱碰撞同根等比放大，制作模型保持米制，碰撞局部参数不重复乘倍率。世界碰撞半径 <code>1.20 × S = 1.1088 m</code>，高度 <code>1.85 × S = 1.7094 m</code>；翻滚读同一实际圆柱，不另叠一套伤害半径。碰撞直径 <code>2.2176 m</code>，不承诺穿过 <code>2.20 m</code> 的标准门洞；不为它修改门洞或房间尺寸。</li>
+<li>灰屏近身由整球前顶表现；原近战选距和命中同时改为水平 <code>2.60 × 1.20 = 3.12 m</code>。水平扇面仍为朝向 ±24°，视线仍须无遮挡。滚动扫过时的范围随圆柱扩大；接触消抖、落地限制、墙夹条件、推开距离和伤害量不变。远征 00 灰屏近身基础伤害 46，普通碾压仍为 23。</li>
+</ul>
+<h2 id="攻击与视觉语言">攻击与视觉语言</h2>
+<table>
+<thead>
+<tr class="header">
+<th>屏组</th>
+<th>眼形</th>
+<th>攻击</th>
+<th>本次交付边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>灰</td>
+<td>冷灰方瞳</td>
+<td>整球前顶，作为主近战</td>
+<td><code>Enemy3D</code> 结算 3.12 m 正面扇区；灰屏闪讯与球心骨前顿只负责表现</td>
+</tr>
+<tr class="even">
+<td>黄</td>
+<td>金黄圆形同心瞳</td>
+<td>发射一颗追踪弹</td>
+<td>Blender 只演示蓄光和出瞳；追踪算法与技能参数留待技能施工</td>
+</tr>
+<tr class="odd">
+<td>橙</td>
+<td>橙色菱形瞳</td>
+<td>屏幕微仰，抛一颗短弧弹</td>
+<td>Blender 演示抛物线；落点、遮挡、伤害留待运行层</td>
+</tr>
+</tbody>
+</table>
+<p><strong>预演、未实装：</strong> 翻滚停稳、开始前摇时，按实际姿态选择最朝向玩家的屏。<code>score = dot(屏幕世界外法线, normalize(玩家位置 - 球心))</code>；取最高正分，平分取较小屏幕编号，无有效方向则不出手。选定后锁定到收招，按该屏颜色出招，不设灰屏近身优先，不同时启动多屏。攻击回收后经过全局间歇才能再次选屏。当前 Godot 的近战固定使用灰屏，不执行选屏、黄弹或橙弹预演。</p>
+<h2 id="移动受击与死亡">移动、受击与死亡</h2>
+<p>整球沿移动方向向前翻滚，不以原地摇摆代替。<code>Enemy3D</code> 决定实际位移，<code>EnemyAvatar3D</code> 以实走距离采样球心骨姿势：<code>θ = 实走距离 / (1.25 m × S)</code>。滚动不靠触手支撑；壳体接地用球心骨动画修整。受击有短促偏转。通电后被击杀时先停攻、短抖和断讯，再原位切换到独立的 14 件预切碎块（7 壳、7 玻璃），不切活体、不用 Shader 切割，也不从身体爆出旧粗断线。碎块继承本体缩放，仅为表现；击杀、掉落和清房不由碎片驱动。</p>
+<h3 id="翻滚碾压r32026-12-02-用户设计">翻滚碾压（r3，2026-12-02 用户设计）</h3>
+<ul>
+<li><strong>触发</strong>：<code>Enemy3D</code> 只在滚屏球开机后自主贴地翻滚时结算；巡逻、追击、搜索、回位均可。沿移动意图的实际水平前进速度至少 0.35 m/s；碰撞解重叠产生的后移不算翻滚。球被目标实体挡停时，只承认本帧有同等前进意图且确实撞到了该目标。静止、前摇、收招、受击外推、掉落、关机和房间冻结均不结算。</li>
+<li><strong>目标</strong>：不按阵营。玩家及可被伤害的活体怪物均可触发。用真实世界水平碰撞半径，不读美术 AABB 或血量：<code>目标半径 + 0.01 m &lt; 球半径</code>，且两个碰撞体的竖向重叠大于 0.10 m。球半径使用上文定义的 r4 现行圆柱；与球同大或更大的单位仍免疫。判定沿本帧真实轨迹扫过，不从背后命中，也不能隔墙、跨层命中。</li>
+<li><strong>结果</strong>：正常命中 <code>D = max(1, round(0.5 × 当前接触伤害))</code>，远征00接触伤害 46 时为 23 点。幸存目标沿滚动方向弹出，最多 0.55 m，位移受其自身体型和场景碰撞限制。只有向前净位移不足 0.18 m，且命中的是反向阻挡的固定环境（墙、关门、立柱等），才判定墙夹致死；另一单位或可移动物挡住不算墙夹。贴墙但有足够空间或沿墙滚动都只受普通伤害。</li>
+<li><strong>边界</strong>：一次连续接触只结算一次，脱离后才可再次结算；死亡、掉落与清房仍走目标的共用流程。墙夹越过普通护盾、受伤后的短时无敌和复活保命，不越过闪避、剧情保护或阶段无敌。记录只是本次接触的运行态，不新增存档字段。灰屏近战仍独立于滚动接触结算。</li>
+</ul>
+<h2 id="制作入口和交接">制作入口和交接</h2>
+<p>当前 <code>enm_crt_orb_wake.glb</code> 使用优化 v007：1,648 三角、23 骨、3 个蒙皮网格和八段状态剪辑。七台机壳、弧屏、图集和指示灯不换，短线、天线保留。远征 00 沿用 <code>crt_orb</code>，不进入旧随机池。</p>
+<p>Blender 制作入口：<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/crt_orb/source/model/enm_crt_orb_model_v005.blend">模型 v005</span>／<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/crt_orb/source/animation/enm_crt_orb_animation_v005.blend">动作 v005</span>。<code>SKEL-CRT-ORB-002</code> 为固定 <code>Root</code>、球心 <code>Body</code>、七屏和十四根天线，保留件刚性随骨；独立优化母版保持一米单位。48 帧内围绕球心向前滚一整圈，Root 保持静止。前滚入／出及黄、橙、顶部黄屏动作只作预演。</p>
+<p>24 fps 主剪辑：待机 <code>1–49</code>、前滚 <code>53–101</code>、灰屏前顶 <code>105–130</code>（<code>119</code> 为 <code>14/25</code> 出手参考）、受击 <code>193–199</code>、通电死亡 <code>201–244</code>、断电 <code>285–297</code>、开机 <code>301–337</code>、未通电死亡 <code>341–364</code>。通电死亡仍在 <code>211</code> 取交接骨姿，对应<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/vfx/combat_3d/crt_orb_break/export/v002/vfx_crt_orb_break_optimized_v002.blend">独立碎块优化 v002</span>第一个样本。<code>EnemyAvatar3D</code> 在 <code>10/24</code> 秒交给 <code>VFX-CRT-ORB-BREAK-3D</code>，播放 <code>33/24</code> 秒；碎片无伤害、无碰撞。仅在验证碎裂可用后隐藏整机；未通电死亡只从当前骨姿塌伏，不出碎片。验收入口为 <code>verify_crt_wake</code> 和 <code>verify_expedition_level00_flow</code>；回滚按<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">开发记录</span>恢复配套资源和规则。</p>
+<p>登记状态：制作源、优化文件和正式运行指纹见<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/crt_orb/asset_manifest.json">滚屏球清单</span>与<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/vfx/combat_3d/crt_orb_break/asset_manifest.json">碎裂清单</span>。敌人分账本第 73 行仍保留旧版登记；当前本体以运行清单为准。特效分账本登记待补。选屏战斗和旧随机池未接入。</p>
+</main></body></html>

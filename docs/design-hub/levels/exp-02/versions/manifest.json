@@ -1,0 +1,245 @@
+{
+  "id": "EXP02-H001",
+  "date": "2026-12-28",
+  "status": "design_only",
+  "root": "docs/design-hub",
+  "base": "world-hologram/versions/W016/index.html",
+  "entry": "levels/exp-02/index.html",
+  "before": {
+    "path": "levels/exp-02/world-before-H001.html.bak",
+    "bytes": 94351,
+    "sha256": "bcc8711e47e18068d897251647d030f491bff2f5dbc2d0822c71e61adeb450ec"
+  },
+  "world": {
+    "path": "world-hologram/index.html",
+    "bytes": 95029,
+    "sha256": "4351117f36ff2a0d11455c50d35a80b53168c39b63981dd6b526e5bc411247fb"
+  },
+  "original_data_preserved": true,
+  "archive": "levels/exp-02/versions/H001.zip",
+  "rollback": [
+    "先另存当前版本并校验 SHA-256。",
+    "回看 W016 可直接进入 base，不写回任何文件。",
+    "精确还原旧入口时以 before.path 恢复 world.path。旧入口受 V035 时间线不兼容影响。",
+    "重建 H001 时以 docs/design-hub 为根按清单解压。仅恢复 levels/exp-02 与 world-hologram/index.html。保留原有依赖及其他区域。"
+  ],
+  "dependencies": [
+    {
+      "path": "world-hologram/world-data.json",
+      "bytes": 1307752,
+      "sha256": "01c192f6568af95a4f849d3bbfcfebf96b315c0496f57ee8c273d08d18608d03"
+    },
+    {
+      "path": "world-hologram/versions/W016/world-data.json",
+      "bytes": 1307752,
+      "sha256": "01c192f6568af95a4f849d3bbfcfebf96b315c0496f57ee8c273d08d18608d03"
+    },
+    {
+      "path": "world-hologram/versions/W016/index.html",
+      "bytes": 94344,
+      "sha256": "cca56e6a4b7345ea2c2990487664cc5fe2b9351694c3a1f017eedfae8a493c2f"
+    },
+    {
+      "path": "world-hologram/versions/W016/exp00-revision-data.json",
+      "bytes": 576959,
+      "sha256": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6"
+    },
+    {
+      "path": "levels/exp-00/three.module.js",
+      "bytes": 670681,
+      "sha256": "3e690ac7d180b0aadf0891bea39eec643e29e2d3e75c99b18689518665f69ba6"
+    },
+    {
+      "path": "levels/exp-00/OrbitControls.js",
+      "bytes": 29868,
+      "sha256": "5a44a9e86a2a0fb11933eed69bc2cd33c76a496854c1aed6ed776efa87d7b064"
+    },
+    {
+      "path": "levels/exp-00/revision-data.json",
+      "bytes": 639225,
+      "sha256": "facef83830e6486b07c91b39d714a38e21570a9757ef35ab1169c86ce46625f6"
+    }
+  ],
+  "files": [
+    {
+      "path": "levels/exp-02/ACCEPTANCE.md",
+      "bytes": 4676,
+      "sha256": "26b68589192e3c40554cc10a0516c316edb5cbfaa4128279cd3fafa8d3a48c0c"
+    },
+    {
+      "path": "levels/exp-02/boss-plan.json",
+      "bytes": 5250,
+      "sha256": "394109a9398834216ec8a9a086c31059bf22949b22f96be9efa7ba5a173f2cc4"
+    },
+    {
+      "path": "levels/exp-02/boss.js",
+      "bytes": 32151,
+      "sha256": "4f415cd18ef931c397eb098078fbee0a4bcb3432de76100551076a1bdba539b3"
+    },
+    {
+      "path": "levels/exp-02/build.cjs",
+      "bytes": 22464,
+      "sha256": "7152f0e286ec7f9d174100ee91f5f21739af39fe498a34b89b978aaac7bfa9f8"
+    },
+    {
+      "path": "levels/exp-02/capture.cjs",
+      "bytes": 3961,
+      "sha256": "7ee6e04df12245dcf07e6678c46fa0ddbe3772eab7de898929cb53587de18992"
+    },
+    {
+      "path": "levels/exp-02/DESIGN.md",
+      "bytes": 2500,
+      "sha256": "16823c08125f9a168365999d6474d99c605a95d100fb6d7d4ef6480efc46fc4d"
+    },
+    {
+      "path": "levels/exp-02/hospital.json",
+      "bytes": 601018,
+      "sha256": "ca8a1dc0d391fd9e35236b1f749b15e963a35e9ec0989e10f0da5e8ec0e10057"
+    },
+    {
+      "path": "levels/exp-02/index.html",
+      "bytes": 6415,
+      "sha256": "2875e8d934f76fcfc72f7138bbfab3be9aaa0d8517df0b839a961b76cadf2fb1"
+    },
+    {
+      "path": "levels/exp-02/main.js",
+      "bytes": 26683,
+      "sha256": "38b39b08aa13e5af5b5d3907da2932f44060e8eccaed06ed01d54e7f5f8642d4"
+    },
+    {
+      "path": "levels/exp-02/network.md",
+      "bytes": 4988,
+      "sha256": "3517523c8dd4f2d6845d5b46a20b56b4a7d15ead7106b4bef91340864d13d343"
+    },
+    {
+      "path": "levels/exp-02/proof/01-station.png",
+      "bytes": 1236135,
+      "sha256": "6001ac4f89492e96e76787913fcda80482e86ad19433db4bcbc4f33724933352"
+    },
+    {
+      "path": "levels/exp-02/proof/02-before.png",
+      "bytes": 1091679,
+      "sha256": "ea42c53a2b395eacf2954514b6f1c4c062e40a9f1c8fd0fbc24eecf064fcc542"
+    },
+    {
+      "path": "levels/exp-02/proof/03-network.png",
+      "bytes": 977254,
+      "sha256": "a8c8946fd4d90365c487cec981f51f9474c55a4bc929fd8b789dbb4941ef9b72"
+    },
+    {
+      "path": "levels/exp-02/proof/04-section.png",
+      "bytes": 864525,
+      "sha256": "f7aaf11c13509799922df833b17994234a7b89cb7e3495cfd5234eb9218e261c"
+    },
+    {
+      "path": "levels/exp-02/proof/05-call.png",
+      "bytes": 1198039,
+      "sha256": "364e90ab073f30860e5630637ccb8bdd654e53a8561c9f83c9996cf32afe8988"
+    },
+    {
+      "path": "levels/exp-02/proof/06-south.png",
+      "bytes": 1132082,
+      "sha256": "6fc26de020f9aa7960ffd651ef98081f56fb1c19c2602a939489e573e35d2eb8"
+    },
+    {
+      "path": "levels/exp-02/proof/07-flash.png",
+      "bytes": 913527,
+      "sha256": "b045f40e1b8a93d7886911ce24fd7f477a029fc13e1bcf30831784b255027c14"
+    },
+    {
+      "path": "levels/exp-02/proof/08-return.png",
+      "bytes": 1221011,
+      "sha256": "6263536339d57860c3c9e22e3834ba330a79ba3c2e0532f3bc350cc9ac5cc28b"
+    },
+    {
+      "path": "levels/exp-02/proof/09-front.png",
+      "bytes": 537868,
+      "sha256": "607fb625daa813235f5f7277b7eeb59f593b8d12d34445aa4013666555fa8085"
+    },
+    {
+      "path": "levels/exp-02/proof/10-inpatient.png",
+      "bytes": 1312446,
+      "sha256": "4c1a8adfd9df1dd85537f8e1b945c54367428fa9dca95dd2aae5e92f2de4a3b8"
+    },
+    {
+      "path": "levels/exp-02/proof/11-theatre.png",
+      "bytes": 995969,
+      "sha256": "032ef9002fef4dd8f826e988a344491d534c649fd5240b600010c2598111601a"
+    },
+    {
+      "path": "levels/exp-02/proof/12-crossfire.png",
+      "bytes": 877986,
+      "sha256": "b7362199e54cb2e4f2fe1546227b0d056e4ca29448688e3a306f31a1d5744ddb"
+    },
+    {
+      "path": "levels/exp-02/proof/13-arena.png",
+      "bytes": 763526,
+      "sha256": "38c6556a7401f5e05265676e987322e0b1f707e67160a59070ac1c792b86551a"
+    },
+    {
+      "path": "levels/exp-02/proof/14-ride.png",
+      "bytes": 696287,
+      "sha256": "3ae5a12fc8b62515fb77112b53408f7fd4c3f8b755a83081af343c34a1b53b9d"
+    },
+    {
+      "path": "levels/exp-02/proof/15-beam.png",
+      "bytes": 709513,
+      "sha256": "62ccf112cc39563c15966f0e57bc48b08ce38b24f70dcd57dbc054e2747db471"
+    },
+    {
+      "path": "levels/exp-02/proof/16-exit.png",
+      "bytes": 891910,
+      "sha256": "a58da5c56558f090e23fa156c832d74db05b1b52f754061254e4ed5b1dd001da"
+    },
+    {
+      "path": "levels/exp-02/proof/browser.json",
+      "bytes": 2654,
+      "sha256": "1a319abdc5eb1ab8a29daca5e12ffb18b580c117ce7c44fd33098c0de302b365"
+    },
+    {
+      "path": "levels/exp-02/proof/frames.json",
+      "bytes": 6137,
+      "sha256": "2542110cd808997b1a0e940ea4cd7340a8bd6112d280aeb3e684b716ee217c78"
+    },
+    {
+      "path": "levels/exp-02/proof/timeline.json",
+      "bytes": 27136,
+      "sha256": "bfe67aa99f79d92393b7b65ffadd5e18011791dc111ca5b34c70ec9f0c8002eb"
+    },
+    {
+      "path": "levels/exp-02/props.js",
+      "bytes": 13141,
+      "sha256": "c463faf934541cff8089efb710365ae6a90fb8bc91ee8d91780b66e550b1a091"
+    },
+    {
+      "path": "levels/exp-02/verify.cjs",
+      "bytes": 8445,
+      "sha256": "08d8d701d3d8c09e6668c2908ae20423263180aae2779c62acd9fa05beb5a0ba"
+    },
+    {
+      "path": "levels/exp-02/versions/index.html",
+      "bytes": 3611,
+      "sha256": "c36f54acff9ca954af326296a075c5dabfe1afe742e720ed3236b9123e53f904"
+    },
+    {
+      "path": "levels/exp-02/ward.css",
+      "bytes": 12181,
+      "sha256": "75a6413a6af3e7a4e38617b8eb7b00ba86ab4d1abb036e1479d2eceec75c09d6"
+    },
+    {
+      "path": "levels/exp-02/ward.js",
+      "bytes": 23573,
+      "sha256": "07f0750ba0a36db0bbc5fd7c14880d87f79e305d1193b749656b9d53d493fc70"
+    },
+    {
+      "path": "levels/exp-02/world-before-H001.html.bak",
+      "bytes": 94351,
+      "sha256": "bcc8711e47e18068d897251647d030f491bff2f5dbc2d0822c71e61adeb450ec"
+    },
+    {
+      "path": "world-hologram/index.html",
+      "bytes": 95029,
+      "sha256": "4351117f36ff2a0d11455c50d35a80b53168c39b63981dd6b526e5bc411247fb"
+    }
+  ]
+}

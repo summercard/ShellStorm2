@@ -159,14 +159,72 @@
           "box": "box_corner_ambush",
           "center_m": [
             -10.0,
-            -12.5
+            -7.5
+          ],
+          "size_m": [
+            7.0,
+            5.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
           "box": "box_corner_ambush",
           "center_m": [
-            0.0,
+            -5.0,
+            -12.5
+          ],
+          "size_m": [
+            7.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            5.0,
             -7.5
+          ],
+          "size_m": [
+            8.0,
+            5.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            -5.0,
+            2.5
+          ],
+          "size_m": [
+            8.0,
+            5.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -174,6 +232,35 @@
           "center_m": [
             10.0,
             -2.5
+          ],
+          "size_m": [
+            7.0,
+            5.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            0.0,
+            12.5
+          ],
+          "size_m": [
+            8.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -182,28 +269,14 @@
             10.0,
             7.5
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
-            4.0,
-            4.0
-          ]
-        },
-        {
-          "box": "box_corner_ambush",
-          "center_m": [
-            0.0,
-            2.5
+            7.0,
+            6.0
           ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 3,
+              "count": 5,
               "delay_sec": 0.0
             }
           ]
@@ -217,7 +290,9 @@
               1,
               2,
               3,
-              4
+              4,
+              5,
+              6
             ]
           }
         ],
@@ -273,17 +348,62 @@
       ],
       "spawn_placements": [
         {
-          "box": "box_room_spread",
+          "box": "box_corner_ambush",
           "center_m": [
-            -12.5,
-            -2.5
+            -7.5,
+            -7.5
+          ],
+          "size_m": [
+            7.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
-          "box": "box_room_spread",
+          "box": "box_corner_ambush",
           "center_m": [
-            12.5,
-            -2.5
+            -7.5,
+            2.5
+          ],
+          "size_m": [
+            6.0,
+            5.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_wall_arc",
+          "center_m": [
+            2.5,
+            -7.5
+          ],
+          "size_m": [
+            7.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "ranged_caster",
+              "count": 3,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -292,7 +412,61 @@
             2.5,
             2.5
           ],
-          "delay_sec": 1.0
+          "size_m": [
+            7.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "ranged_caster",
+              "count": {
+                "min": 2,
+                "max": 5
+              },
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            7.5,
+            -2.5
+          ],
+          "size_m": [
+            6.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            12.5,
+            2.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
         },
         {
           "box": "box_corner_ambush",
@@ -300,16 +474,16 @@
             -2.5,
             -2.5
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "exploder",
+              "count": 2,
+              "delay_sec": 0.0
+            }
           ]
         }
       ],
@@ -320,7 +494,10 @@
               0,
               1,
               2,
-              3
+              3,
+              4,
+              5,
+              6
             ]
           }
         ],
@@ -419,7 +596,7 @@
         "completion": "clear",
         "stage_advance": "clear",
         "intermission_sec": 0.0,
-        "max_alive": 12,
+        "max_alive": 30,
         "min_player_distance_m": 6.0,
         "seal_room": true,
         "light_on_finish": true,
@@ -430,11 +607,11 @@
             "monsters": [
               {
                 "type": "ranged_caster",
-                "count": 1
+                "count": 2
               },
               {
                 "type": "melee_chaser",
-                "count": 4
+                "count": 13
               }
             ]
           },
@@ -447,11 +624,11 @@
               },
               {
                 "type": "ranged_caster",
-                "count": 2
+                "count": 4
               },
               {
                 "type": "melee_chaser",
-                "count": 4
+                "count": 16
               }
             ]
           },
@@ -468,11 +645,11 @@
               },
               {
                 "type": "ranged_caster",
-                "count": 2
+                "count": 4
               },
               {
                 "type": "melee_chaser",
-                "count": 4
+                "count": 20
               }
             ]
           },
@@ -484,11 +661,11 @@
               },
               {
                 "type": "ranged_caster",
-                "count": 3
+                "count": 5
               },
               {
                 "type": "melee_chaser",
-                "count": 6
+                "count": 28
               }
             ]
           }
@@ -612,7 +789,7 @@
         "completion": "clear",
         "stage_advance": "clear",
         "intermission_sec": 0.0,
-        "max_alive": 6,
+        "max_alive": 18,
         "min_player_distance_m": 6.0,
         "seal_room": true,
         "light_on_finish": true,
@@ -622,12 +799,12 @@
           {
             "monsters": [
               {
-                "type": "ranged_caster",
-                "count": 2
+                "type": "melee_chaser",
+                "count": 16
               },
               {
-                "type": "melee_chaser",
-                "count": 4
+                "type": "exploder",
+                "count": 2
               }
             ]
           },
@@ -635,11 +812,11 @@
             "monsters": [
               {
                 "type": "ranged_caster",
-                "count": 2
+                "count": 4
               },
               {
                 "type": "melee_chaser",
-                "count": 4
+                "count": 14
               }
             ]
           },
@@ -655,24 +832,32 @@
                 "count": 2
               },
               {
-                "type": "ranged_caster",
+                "type": "exploder",
                 "count": 2
               },
               {
+                "type": "ranged_caster",
+                "count": 3
+              },
+              {
                 "type": "melee_chaser",
-                "count": 4
+                "count": 19
               }
             ]
           },
           {
             "monsters": [
               {
-                "type": "ranged_caster",
-                "count": 2
+                "type": "exploder",
+                "count": 3
               },
               {
                 "type": "melee_chaser",
-                "count": 4
+                "count": 13
+              },
+              {
+                "type": "ranged_caster",
+                "count": 2
               }
             ]
           }
@@ -728,58 +913,96 @@
       ],
       "spawn_placements": [
         {
-          "box": "box_room_spread",
+          "box": "box_bridge_center",
           "center_m": [
             -7.5,
-            -17.5
+            -22.5
           ],
-          "count_bonus": 1
-        },
-        {
-          "box": "box_corner_ambush",
-          "center_m": [
-            7.5,
-            -17.5
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 7,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
-          "box": "box_center_elite",
+          "box": "box_bridge_center",
+          "center_m": [
+            2.5,
+            -22.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            7.5,
+            -22.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "ranged_caster",
+              "count": 4,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
           "center_m": [
             -7.5,
-            17.5
+            -17.5
           ],
-          "count_bonus": 2,
+          "size_m": [
+            4.0,
+            4.0
+          ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
               "count": 1,
-              "delay_sec": 0.5
+              "delay_sec": 0.0
             },
             {
-              "type": "melee_chaser",
+              "type": "exploder",
               "count": 1,
               "delay_sec": 0.0
             }
           ]
         },
         {
-          "box": "box_room_spread",
-          "center_m": [
-            7.5,
-            17.5
-          ],
-          "count_bonus": 2
-        },
-        {
           "box": "box_bridge_center",
           "center_m": [
-            2.5,
+            -2.5,
             -17.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
           ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 2,
+              "count": 5,
               "delay_sec": 0.0
             },
             {
@@ -787,33 +1010,88 @@
               "count": 1,
               "delay_sec": 0.0
             }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            2.5,
+            -17.5
           ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            7.5,
+            -17.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "ranged_caster",
+              "count": 2,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            2.5,
+            -12.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
           "box": "box_bridge_center",
           "center_m": [
             -2.5,
-            -12.5
-          ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            },
-            {
-              "type": "ranged_caster",
-              "count": 1,
-              "delay_sec": 0.0
-            }
+            -7.5
           ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "fat_zombie03",
+              "count": 1,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -822,21 +1100,16 @@
             2.5,
             -7.5
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            },
-            {
-              "type": "fat_zombie03",
-              "count": 1,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -845,21 +1118,21 @@
             -2.5,
             -2.5
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            },
-            {
-              "type": "ranged_caster",
-              "count": 1,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -868,10 +1141,14 @@
             2.5,
             2.5
           ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 2,
+              "count": 4,
               "delay_sec": 0.0
             },
             {
@@ -879,10 +1156,6 @@
               "count": 1,
               "delay_sec": 0.0
             }
-          ],
-          "size_m": [
-            4.0,
-            4.0
           ]
         },
         {
@@ -891,33 +1164,50 @@
             -2.5,
             7.5
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            },
-            {
-              "type": "ranged_caster",
-              "count": 1,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
           "box": "box_bridge_center",
           "center_m": [
             2.5,
-            12.5
+            7.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
           ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 2,
+              "count": 4,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            -2.5,
+            12.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
               "delay_sec": 0.0
             },
             {
@@ -925,10 +1215,29 @@
               "count": 1,
               "delay_sec": 0.0
             }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            -7.5,
+            17.5
           ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "ranged_caster",
+              "count": 1,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -937,10 +1246,60 @@
             -2.5,
             17.5
           ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 2,
+              "count": 5,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "fat_zombie03",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            2.5,
+            17.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            7.5,
+            17.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
               "delay_sec": 0.0
             },
             {
@@ -948,10 +1307,70 @@
               "count": 1,
               "delay_sec": 0.0
             }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            -7.5,
+            22.5
           ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "ranged_caster",
+              "count": 4,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            2.5,
+            22.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "fat_zombie03",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_bridge_center",
+          "center_m": [
+            7.5,
+            22.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
           ]
         }
       ],
@@ -970,7 +1389,17 @@
               8,
               9,
               10,
-              11
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21
             ]
           }
         ],
@@ -1064,7 +1493,7 @@
         "completion": "clear",
         "stage_advance": "clear",
         "intermission_sec": 0.0,
-        "max_alive": 13,
+        "max_alive": 33,
         "min_player_distance_m": 6.0,
         "seal_room": true,
         "light_on_finish": true,
@@ -1075,35 +1504,39 @@
             "monsters": [
               {
                 "type": "fat_zombie03",
-                "count": 1
-              },
-              {
-                "type": "ranged_caster",
                 "count": 2
               },
               {
                 "type": "melee_chaser",
-                "count": 7
+                "count": 21
+              },
+              {
+                "type": "ranged_caster",
+                "count": 5
+              },
+              {
+                "type": "exploder",
+                "count": 2
               }
             ]
           },
           {
             "monsters": [
               {
-                "type": "fat_zombie03",
-                "count": 1
+                "type": "melee_chaser_strong",
+                "count": 2
               },
               {
-                "type": "melee_chaser_strong",
+                "type": "ranged_caster_strong",
                 "count": 1
               },
               {
                 "type": "ranged_caster",
-                "count": 2
+                "count": 6
               },
               {
                 "type": "melee_chaser",
-                "count": 7
+                "count": 24
               }
             ]
           },
@@ -1120,19 +1553,19 @@
               },
               {
                 "type": "melee_chaser_strong",
-                "count": 1
-              },
-              {
-                "type": "ranged_caster_strong",
-                "count": 1
-              },
-              {
-                "type": "ranged_caster",
                 "count": 3
               },
               {
-                "type": "melee_chaser",
+                "type": "ranged_caster_strong",
+                "count": 2
+              },
+              {
+                "type": "ranged_caster",
                 "count": 8
+              },
+              {
+                "type": "melee_chaser",
+                "count": 32
               }
             ]
           },
@@ -1144,19 +1577,19 @@
               },
               {
                 "type": "melee_chaser_strong",
-                "count": 1
+                "count": 2
               },
               {
                 "type": "ranged_caster_strong",
-                "count": 1
+                "count": 2
               },
               {
                 "type": "ranged_caster",
-                "count": 3
+                "count": 7
               },
               {
                 "type": "melee_chaser",
-                "count": 8
+                "count": 32
               }
             ]
           }
@@ -1222,55 +1655,91 @@
         {
           "box": "box_corner_ambush",
           "center_m": [
+            -5.0,
+            -5.0
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 8,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
             0.0,
+            -5.0
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 8,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            5.0,
+            -5.0
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 8,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            -5.0,
             0.0
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 2,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
             4.0,
             4.0
-          ]
-        },
-        {
-          "box": "box_corner_ambush",
-          "center_m": [
-            -5.0,
-            -5.0
           ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 3,
+              "count": 6,
               "delay_sec": 0.0
             }
-          ],
-          "size_m": [
-            4.0,
-            4.0
           ]
         },
         {
           "box": "box_corner_ambush",
           "center_m": [
             5.0,
-            5.0
-          ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 3,
-              "delay_sec": 0.0
-            }
+            0.0
           ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
+              "delay_sec": 0.0
+            }
           ]
         },
         {
@@ -1279,52 +1748,16 @@
             -5.0,
             5.0
           ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 3,
-              "delay_sec": 0.0
-            }
-          ],
           "size_m": [
             4.0,
             4.0
-          ]
-        },
-        {
-          "box": "box_corner_ambush",
-          "center_m": [
-            5.0,
-            -5.0
           ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 3,
+              "count": 8,
               "delay_sec": 0.0
             }
-          ],
-          "size_m": [
-            4.0,
-            4.0
-          ]
-        },
-        {
-          "box": "box_corner_ambush",
-          "center_m": [
-            0.0,
-            -5.0
-          ],
-          "spawn_overrides": [
-            {
-              "type": "melee_chaser",
-              "count": 3,
-              "delay_sec": 0.0
-            }
-          ],
-          "size_m": [
-            4.0,
-            4.0
           ]
         },
         {
@@ -1333,16 +1766,34 @@
             0.0,
             5.0
           ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 3,
+              "count": 8,
               "delay_sec": 0.0
             }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            5.0,
+            5.0
           ],
           "size_m": [
             4.0,
             4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 8,
+              "delay_sec": 0.0
+            }
           ]
         }
       ],
@@ -1356,7 +1807,8 @@
               3,
               4,
               5,
-              6
+              6,
+              7
             ]
           }
         ],
@@ -1446,12 +1898,58 @@
         {
           "box": "box_corner_ambush",
           "center_m": [
-            -5.0,
+            -10.0,
             -7.5
           ],
           "size_m": [
-            24.0,
-            11.0
+            9.0,
+            5.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 8,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            -10.0,
+            -12.5
+          ],
+          "size_m": [
+            9.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 7,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "ranged_caster",
+              "count": 2,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            0.0,
+            -7.5
+          ],
+          "size_m": [
+            8.0,
+            4.0
           ],
           "spawn_overrides": [
             {
@@ -1461,7 +1959,76 @@
             },
             {
               "type": "exploder",
-              "count": 2,
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            0.0,
+            -12.5
+          ],
+          "size_m": [
+            7.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "ranged_caster",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "melee_chaser",
+              "count": 3,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            -5.0,
+            -2.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 4,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            0.0,
+            7.5
+          ],
+          "size_m": [
+            8.0,
+            6.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 9,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
               "delay_sec": 0.0
             }
           ]
@@ -1473,18 +2040,59 @@
             7.5
           ],
           "size_m": [
-            15.0,
-            15.0
+            8.0,
+            6.0
           ],
           "spawn_overrides": [
             {
               "type": "melee_chaser",
-              "count": 10,
+              "count": 9,
+              "delay_sec": 0.0
+            },
+            {
+              "type": "exploder",
+              "count": 1,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            5.0,
+            12.5
+          ],
+          "size_m": [
+            8.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 6,
               "delay_sec": 0.0
             },
             {
               "type": "ranged_caster",
               "count": 2,
+              "delay_sec": 0.0
+            }
+          ]
+        },
+        {
+          "box": "box_corner_ambush",
+          "center_m": [
+            15.0,
+            2.5
+          ],
+          "size_m": [
+            4.0,
+            4.0
+          ],
+          "spawn_overrides": [
+            {
+              "type": "melee_chaser",
+              "count": 5,
               "delay_sec": 0.0
             },
             {
@@ -1500,7 +2108,14 @@
           {
             "boxes": [
               0,
-              1
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8
             ]
           }
         ],
@@ -1595,7 +2210,7 @@
         "requires_event_resolution": false,
         "stage_advance": "clear",
         "intermission_sec": 0.0,
-        "max_alive": 21,
+        "max_alive": 39,
         "min_player_distance_m": 6.0,
         "seal_room": true,
         "light_on_finish": true,
@@ -1610,11 +2225,15 @@
               },
               {
                 "type": "ranged_caster",
-                "count": 3
+                "count": 7
               },
               {
                 "type": "melee_chaser",
-                "count": 11
+                "count": 33
+              },
+              {
+                "type": "exploder",
+                "count": 4
               }
             ]
           },
@@ -1626,15 +2245,15 @@
               },
               {
                 "type": "melee_chaser_strong",
-                "count": 1
+                "count": 3
               },
               {
                 "type": "ranged_caster",
-                "count": 4
+                "count": 9
               },
               {
                 "type": "melee_chaser",
-                "count": 12
+                "count": 43
               }
             ]
           },
@@ -1651,19 +2270,19 @@
               },
               {
                 "type": "melee_chaser_strong",
-                "count": 2
-              },
-              {
-                "type": "ranged_caster_strong",
-                "count": 1
-              },
-              {
-                "type": "ranged_caster",
                 "count": 5
               },
               {
+                "type": "ranged_caster_strong",
+                "count": 3
+              },
+              {
+                "type": "ranged_caster",
+                "count": 10
+              },
+              {
                 "type": "melee_chaser",
-                "count": 13
+                "count": 51
               }
             ]
           },
@@ -1675,19 +2294,23 @@
               },
               {
                 "type": "melee_chaser_strong",
-                "count": 3
-              },
-              {
-                "type": "ranged_caster_strong",
-                "count": 2
-              },
-              {
-                "type": "ranged_caster",
                 "count": 6
               },
               {
+                "type": "ranged_caster_strong",
+                "count": 4
+              },
+              {
+                "type": "ranged_caster",
+                "count": 11
+              },
+              {
+                "type": "exploder",
+                "count": 3
+              },
+              {
                 "type": "melee_chaser",
-                "count": 13
+                "count": 54
               }
             ]
           }
@@ -1764,7 +2387,7 @@
         "completion": "clear",
         "stage_advance": "clear",
         "intermission_sec": 0.0,
-        "max_alive": 13,
+        "max_alive": 39,
         "min_player_distance_m": 6.0,
         "seal_room": true,
         "light_on_finish": true,
@@ -1774,28 +2397,32 @@
           {
             "monsters": [
               {
-                "type": "ranged_caster",
-                "count": 2
+                "type": "melee_chaser",
+                "count": 31
               },
               {
-                "type": "melee_chaser",
-                "count": 11
+                "type": "ranged_caster",
+                "count": 5
+              },
+              {
+                "type": "exploder",
+                "count": 3
               }
             ]
           },
           {
             "monsters": [
               {
-                "type": "ranged_caster",
-                "count": 2
+                "type": "melee_chaser_strong",
+                "count": 4
               },
               {
-                "type": "melee_chaser_strong",
-                "count": 1
+                "type": "ranged_caster",
+                "count": 6
               },
               {
                 "type": "melee_chaser",
-                "count": 12
+                "count": 35
               }
             ]
           },
@@ -1811,32 +2438,40 @@
                 "count": 2
               },
               {
-                "type": "ranged_caster",
-                "count": 2
+                "type": "melee_chaser_strong",
+                "count": 4
               },
               {
-                "type": "melee_chaser_strong",
-                "count": 1
+                "type": "ranged_caster_strong",
+                "count": 3
+              },
+              {
+                "type": "ranged_caster",
+                "count": 6
               },
               {
                 "type": "melee_chaser",
-                "count": 12
+                "count": 38
               }
             ]
           },
           {
             "monsters": [
               {
-                "type": "ranged_caster",
-                "count": 2
+                "type": "melee_chaser_strong",
+                "count": 3
               },
               {
-                "type": "melee_chaser_strong",
-                "count": 1
+                "type": "ranged_caster",
+                "count": 4
+              },
+              {
+                "type": "exploder",
+                "count": 4
               },
               {
                 "type": "melee_chaser",
-                "count": 12
+                "count": 34
               }
             ]
           }

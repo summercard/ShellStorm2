@@ -68,7 +68,11 @@ def cutout(key):
 def overhead(key, side):
     with Image.open(src/'overhead'/f'{key}_{side}.png') as file:
         art = file.convert('RGBA')
-    if art.getbbox() != (0, 0, *art.size) or max(art.size) > BASE_PITCH-2*MARGIN:
+    bounds = art.getbbox()
+    # Keep each pre-existing atlas slot and the actual 2.1 silhouette's aspect.
+    padded = key in ('fat_zombie03', 'fat_zombie03_strong', 'crt_lasher', 'crt_shooter',
+                     'crt_orb', 'interferer_a')
+    if not bounds or (not padded and bounds != (0, 0, *art.size)) or max(art.size) > BASE_PITCH-2*MARGIN:
         raise ValueError(f'Invalid overhead frame for {key}/{side}')
     return art
 

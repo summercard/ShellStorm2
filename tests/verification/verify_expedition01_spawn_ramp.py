@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""远征01 2026-11-16冻结规则、源投影及正式Validator只读验收。"""
+"""远征01 2026-12-29手摆敌群、源投影及正式Validator只读验收。"""
 from __future__ import annotations
 import hashlib
 import json
@@ -15,14 +15,10 @@ SOURCE_ROOT = ROOT / 'art_source/design/whitebox/tower_zones/expedition_01/v001/
 RUNTIME_ROOT = ROOT / 'data/level_plans/expedition_01'
 ORDINARY = ('room_01', 'room_02', 'room_05', 'room_07', 'room_08')
 TIMED = ('room_03', 'room_04', 'room_06', 'room_09', 'room_10')
-COUNTS = {'room_01': (8, 8), 'room_02': (9, 10), 'room_05': (39, 39), 'room_07': (20, 20), 'room_08': (25, 25)}
-WAVES = {'room_03': [5, 7, 9, 12], 'room_04': [6, 6, 9, 6], 'room_06': [10, 11, 16, 15], 'room_09': [15, 19, 24, 27], 'room_10': [13, 15, 18, 15]}
-# 2026-11-17 业主授权（仅 room_03）：末模板 ×1.5（2/2/4 → 3/3/6），cap 8 → 12（= 最大模板），
-# 消除「模板 9 被 cap 8 截成 8+1」的孤儿余量。其余四房仍逐字沿用 2026-11-16 冻结值。
-TERMINAL_TEMPLATE_OVERRIDE = {
-    'room_03': [{'type': 'fat_zombie03', 'count': 3}, {'type': 'ranged_caster', 'count': 3}, {'type': 'melee_chaser', 'count': 6}],
-}
-MAX_ALIVE_OVERRIDE = {'room_03': 12}
+COUNTS = {'room_01': (33, 33), 'room_02': (27, 30), 'room_05': (117, 117), 'room_07': (60, 60), 'room_08': (75, 75)}
+BOXES = {'room_01': 7, 'room_02': 7, 'room_05': 22, 'room_07': 8, 'room_08': 9}
+WAVES = {'room_03': [15, 21, 27, 36], 'room_04': [18, 18, 27, 18], 'room_06': [30, 33, 48, 45], 'room_09': [45, 57, 72, 81], 'room_10': [39, 45, 54, 45]}
+MAX_ALIVE = {'room_03': 30, 'room_04': 18, 'room_06': 33, 'room_09': 39, 'room_10': 39}
 
 
 def load(path):
@@ -31,7 +27,7 @@ def load(path):
 
 def baseline(name):
     # 固定本轮改动前最近提交；不依赖本机备份，也不把当前数据反抄成期望。
-    raw = subprocess.check_output(['git', 'show', f'e81c3bc5f22339a9bb4da329bc947a35f3281c25:art_source/design/whitebox/tower_zones/expedition_01/v001/data/{name}'], cwd=ROOT)
+    raw = subprocess.check_output(['git', 'show', f'abaaa175d2b1dcd49437419ad565fb4beafd2739:art_source/design/whitebox/tower_zones/expedition_01/v001/data/{name}'], cwd=ROOT)
     return json.loads(raw.decode('utf-8'))
 
 
@@ -59,7 +55,7 @@ def box_count(placement, bound):
 def validate_runtime_plan():
     sys.path.insert(0, str(ROOT / 'scripts'))
     import workspace_paths as wp
-    base = f'sessions/2026-11-16_exp01_combat/shellstorm-verification/{time.time_ns()}_validator'
+    base = f'verification/exp01_combat/shellstorm-verification/{time.time_ns()}_validator'
     script = wp.work_path(base + '/validate.gd')
     script.write_text('''extends Node
 func _ready() -> void:
@@ -117,17 +113,24 @@ def main():
         encounter = room['encounter']
         wanted = dict(old['encounter'], stages=[{'boxes': list(range(len(room['spawn_placements'])))}])
         check(encounter == wanted and encounter['spawn_mode'] == 'preplaced' and encounter['min_player_distance_m'] == 6.0 and encounter['intermission_sec'] == 0.0, f'单波预摆/6m契约变化:{key}')
+        placements = room['spawn_placements']
+        check(len(placements) == BOXES[key], f'手摆盒数量漂移:{key}')
+        check(len({tuple(p['center_m']) for p in placements}) == len(placements), f'盒心重合:{key}')
+        for i, placement in enumerate(placements):
+            check('count_multiplier' not in placement and 'count_bonus' not in placement, f'禁止原位翻倍:{key} #{i}')
+            check(placement.get('rotation_deg', 0) == 0, f'{key}盒{i}预期为轴对齐')
+            clearance = min(room_size / 2 - abs(center) - box_size / 2
+                            for room_size, center, box_size in zip(room['size_m'], placement['center_m'], placement['size_m']))
+            check(clearance >= 5.0, f'{key}盒{i}边缘至外墙{clearance:.2f}m，不足5m')
+        if key == 'room_05':
+            segments = [sum(1 for p in placements if lo <= p['center_m'][1] < hi)
+                        for lo, hi in [(-30, -15), (-15, 15), (15, 30)]]
+            check(segments == [7, 8, 7], '通道桥两岸/桥面布置漂移')
+        if key == 'room_07':
+            check(all(p['center_m'] != [0, 0] for p in placements), '标准房中心未留空')
         if key == 'room_08':
-            placements = room['spawn_placements']
-            for i, placement in enumerate(placements):
-                check(placement.get('rotation_deg', 0) == 0, f'08盒{i}预期为轴对齐')
-                clearance = min(room_size / 2 - abs(center) - box_size / 2
-                                for room_size, center, box_size in zip(room['size_m'], placement['center_m'], placement['size_m']))
-                check(clearance >= 5.0, f'08盒{i}边缘至外墙{clearance:.2f}m，不足5m')
-            check([(p['center_m'], p.get('size_m')) for p in placements] == [([-5.0, -7.5], [24.0, 11.0]), ([10.0, 7.5], [15.0, 15.0])], '08必须沿横纵路径保留分离实例域')
-            check(room['spawn_placements'][0]['spawn_overrides'] == [{'type':'melee_chaser','count':10,'delay_sec':0.0}, {'type':'exploder','count':2,'delay_sec':0.0}] and room['spawn_placements'][1]['spawn_overrides'] == [{'type':'melee_chaser','count':10,'delay_sec':0.0}, {'type':'ranged_caster','count':2,'delay_sec':0.0}, {'type':'exploder','count':1,'delay_sec':0.0}], '08总数25及M20/R2/X3不得改变')
-        else:
-            check(len(room['spawn_placements']) > len(old['spawn_placements']), f'未新增分散盒:{key}')
+            check(all(not ((x < -7.5 and z > -5) or (x > 7.5 and z < 0))
+                      for x, z in (p['center_m'] for p in placements)), '08盒心落入封舱')
         actual = tuple(sum(box_count(p, bound) for p in room['spawn_placements']) for bound in ('min', 'max'))
         check(actual == COUNTS[key], f'{key}总量{actual}!={COUNTS[key]}')
         for p in room['spawn_placements']:
@@ -138,43 +141,30 @@ def main():
         e, old = rooms[key]['encounter'], old_rooms[key]['encounter']
         for field, value in {'duration_sec':40.0,'freeze_player_sec':1.0,'start_delay_sec':2.0,'intermission_sec':0.0,'preparation_sec':0.0,'completion':'clear','stage_advance':'clear','deadline_behavior':'close_dispatch_and_clear','repeat_last_stage':True,'min_player_distance_m':6.0}.items():
             check(e.get(field) == value, f'{key}:{field}冻结规则不符')
-        # room_03 的 cap 属 2026-11-17 授权项，单列核对；其余四房仍按冻结值逐字比对。
-        frozen_keys = ('duration_sec', 'stages') + (('max_alive',) if key in MAX_ALIVE_OVERRIDE else ())
-        if key == 'room_09':
-            frozen_keys += ('requires_event_resolution',)
+        frozen_keys = ('stages', 'max_alive')
         check({k:v for k,v in e.items() if k not in frozen_keys} == {k:v for k,v in old.items() if k not in frozen_keys}, f'{key}非授权事件字段变化')
-        if key == 'room_09':
-            check(e.get('requires_event_resolution') is False, 'room_09频道管理者事件必须是可选交互')
-        if key in MAX_ALIVE_OVERRIDE:
-            check(e['max_alive'] == MAX_ALIVE_OVERRIDE[key], f'{key}授权cap不符:{e["max_alive"]}')
-        check(e['stages'][:2] == old['stages'][:2], f'{key}前两波变化')
+        check(e['max_alive'] == MAX_ALIVE[key], f'{key}存活上限不符')
+        check(len(e['stages']) == 4, f'{key}必须有四个波次模板')
         third = e['stages'][2]['monsters']
         strong = [m for m in third if m['type'] == 'fat_zombie03_strong']
         check(strong == [{'type':'fat_zombie03_strong','count':1,'spawn_vfx_asset_id':'VFX-FAT-ENTRY-BREACH-3D'}], f'{key}强化胖子/VFX错误')
         check([m for m in third if m['type'] == 'fat_zombie03'] == [{'type':'fat_zombie03','count':2}], f'{key}普通胖子非严格2')
-        original_third = old['stages'][2] if len(old['stages']) > 2 else old['stages'][-1]
-        check([m for m in third if not m['type'].startswith('fat_zombie03')] == [m for m in original_third['monsters'] if not m['type'].startswith('fat_zombie03')], f'{key}第三波其它原小怪被改')
-        allowed_terminal = TERMINAL_TEMPLATE_OVERRIDE.get(key)
-        if allowed_terminal is None:
-            check(len(e['stages']) == 4 and e['stages'][3] == old['stages'][-1], f'{key}普通末模板必须保持原末模板')
-        else:
-            check(len(e['stages']) == 4 and e['stages'][3] == {'monsters': allowed_terminal}, f'{key}授权末模板不符')
         check(sum(m['count'] for s in e['stages'] for m in s['monsters'] if m['type'] == 'fat_zombie03_strong') == 1, f'{key}强化胖子重复')
         counts = [sum(m['count'] for m in s['monsters']) for s in e['stages']]
         check(counts == WAVES[key], f'{key}波次总量漂移:{counts}')
         print(f'EXPEDITION01_TIMED {key} templates={counts} max_alive={e["max_alive"]} repeat=last_only strong_fat=third_once')
     expected = baseline('level_plan.json')
-    rules = expected['monster_rules']
-    rules['stats']['per_kind']['melee_chaser']['hp'] = 99
-    rules['stats']['per_kind']['fat_zombie03']['hp'] = 198
-    rules['strong_variant']['chance'] = .03
-    rules['strong_variant']['suppressed_rooms'] = list(TIMED)
-    rules['strong_variant']['note'] = level['monster_rules']['strong_variant']['note']
-    rules['death_explosion']['fat_zombie03']['warning_sec'] = 1.0
-    check(level == expected, '关卡非授权规则变化（含伤害、速度、ranged150、Boss18000和奖励）')
+    layouts = level['monster_rules']['secret_guards']
+    check(set(layouts) == {'corridor_45x40','bridge_60x50','office_60x70'}, '暗室模板缺失')
+    for key, layout in layouts.items():
+        anchors = layout['anchors_m']
+        check(len(anchors) == len(set(map(tuple, anchors))) == 21, f'{key}暗室站位不符')
+        check(layout['guards'] == ['melee_chaser']*10 + ['fat_zombie03']*2 + ['ranged_caster']*2, f'{key}暗室追加编成错误')
+    expected['monster_rules']['secret_guards'] = layouts
+    check(level == expected, '关卡非授权规则变化（含伤害、速度、远程、首领和奖励）')
     check(99 / 33 == 3 and 198 / 33 == 6, '基准击杀枪数错误')
     validate_runtime_plan()
-    print('EXPEDITION01_DATA_OK hp=99/198 chance=0.03 timed=40s boss_and_secret_unchanged=true')
+    print('EXPEDITION01_DATA_OK hp=99/198 chance=0.03 timed=40s boss_unchanged=true secret_guards=21')
 
 
 if __name__ == '__main__':

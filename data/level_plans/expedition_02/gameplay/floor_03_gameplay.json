@@ -1,6 +1,6 @@
 {
   "schema": "shellstorm2.expedition02.floor3_gameplay",
-  "schema_version": 2,
+  "schema_version": 3,
   "level_id": "expedition_02",
   "floor_number": 3,
   "labels": {
@@ -10,16 +10,23 @@
   "first_wave": {
     "room_key": "room_01",
     "kind": "melee_chaser",
-    "count": 5,
-    "origin_local_m": [
-      1.0,
-      8.0
-    ],
-    "axis_local_m": [
-      -2.0,
-      1.0
-    ],
-    "spread_m": 3.02
+    "points": [
+      [7, 6],
+      [4, 8],
+      [1, 10],
+      [-2, 12],
+      [-6, 14],
+      [7, -1],
+      [3, -2],
+      [-1, -2],
+      [-5, -1],
+      [-8, 2],
+      [-8, 6],
+      [-6, 9],
+      [-4, 5],
+      [0, 4],
+      [4, 3]
+    ]
   },
   "flashlight_door": {
     "from_room_key": "room_01",
@@ -28,16 +35,32 @@
     "aim_dot_min": 0.68,
     "rush": {
       "kind": "melee_chaser",
-      "count": 8,
-      "origin_local_m": [
-        10.0,
-        13.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.2
+      "points": [
+        [9, 16],
+        [12, 10],
+        [12, 16],
+        [15, 10],
+        [15, 16],
+        [18, 10],
+        [6, 16],
+        [10, 7],
+        [10.5, 13],
+        [13, 7],
+        [13.5, 13],
+        [16, 7],
+        [16.5, 13],
+        [9, 4],
+        [18, 16],
+        [12, 4],
+        [19.5, 13],
+        [15, 4],
+        [19, 7],
+        [9, 1],
+        [18, 4],
+        [12, 1],
+        [18, 1],
+        [15, 1]
+      ]
     }
   },
   "red_groups": [
@@ -45,32 +68,42 @@
       "id": "north",
       "room_key": "room_02",
       "kind": "melee_chaser",
-      "count": 4,
-      "center_local_m": [
-        6.0,
-        -10.0
-      ],
+      "center_local_m": [6.0, -10.0],
       "radius_m": 5.0,
-      "spread_m": 1.25,
-      "axis_local_m": [
-        1.0,
-        0.0
+      "points": [
+        [2, -12],
+        [4.5, -14],
+        [7.5, -14],
+        [10, -12],
+        [10, -9],
+        [8, -6],
+        [5, -5.5],
+        [2, -8],
+        [4, -10.6],
+        [7, -11.4],
+        [7.5, -8.5],
+        [5, -8]
       ]
     },
     {
       "id": "south",
       "room_key": "room_02",
       "kind": "melee_chaser",
-      "count": 4,
-      "center_local_m": [
-        5.0,
-        10.0
-      ],
+      "center_local_m": [5.0, 10.0],
       "radius_m": 5.0,
-      "spread_m": 1.25,
-      "axis_local_m": [
-        1.0,
-        0.0
+      "points": [
+        [1, 8],
+        [1, 11],
+        [2, 14],
+        [4, 12],
+        [2.5, 6],
+        [5, 6],
+        [7.5, 6],
+        [7.5, 9],
+        [7, 12],
+        [4.5, 9],
+        [-1, 6],
+        [-2, 10]
       ]
     }
   ],
@@ -85,10 +118,7 @@
       0.78
     ],
     "text": "迷宫里的病人都在爬……那些护士，她们不从地面来。药我留了一份，拿上就走吧，抢救室不是病房。",
-    "position_local_m": [
-      -5.0,
-      -4.0
-    ],
+    "position_local_m": [-5.0, -4.0],
     "supplies": [
       {
         "item_id": "item_health_potion",
@@ -104,348 +134,330 @@
     {
       "room_key": "m1",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        2.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [9, 2],
+        [6, 1],
+        [3, 0],
+        [0, -1],
+        [-3, -2],
+        [-3, 1]
+      ]
     },
     {
       "room_key": "m2",
       "kind": "melee_chaser",
-      "count": 3,
-      "origin_local_m": [
-        0.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-5, -2.7],
+        [-5, 0],
+        [-5, 2.7],
+        [-1, 1.4],
+        [-1, -1.4],
+        [3, -2.7],
+        [3, 2.7],
+        [5, 0],
+        [7, -2.7]
+      ]
     },
     {
       "room_key": "t0",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        4.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [2, 2],
+        [4.7, 2],
+        [8, 2],
+        [8, -1],
+        [11, -1],
+        [14, -1]
+      ]
     },
     {
       "room_key": "t1",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        12.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [7, -2],
+        [7, 1],
+        [10, -1],
+        [12, 1],
+        [15, 2],
+        [15, -2]
+      ]
     },
     {
       "room_key": "t2",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        -2.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-6, -1],
+        [-3, -2],
+        [0, -1],
+        [3, -2],
+        [-5, 2],
+        [2, 2]
+      ]
     },
     {
       "room_key": "b0",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        -4.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-10, 2],
+        [-7, 2],
+        [-4, 2],
+        [-3, -1.5],
+        [-6, -1.5],
+        [-9, -1.5]
+      ]
     },
     {
       "room_key": "b1",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        0.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-7, -2],
+        [-5, 1],
+        [-2, 2],
+        [1, 1],
+        [4, 0],
+        [5, -2.5]
+      ]
     },
     {
       "room_key": "b2",
       "kind": "melee_chaser",
-      "count": 3,
-      "origin_local_m": [
-        2.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-2, -2.5],
+        [-2, 0],
+        [-2, 2.5],
+        [1, 0],
+        [4, -2.5],
+        [4, 2.5],
+        [7, 0],
+        [10, -2.5],
+        [10, 2.5]
+      ]
     },
     {
       "room_key": "m0",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        -2.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-10, -1],
+        [-7, 1],
+        [-4, -1],
+        [-1, -2.5],
+        [2, -1],
+        [2, 2]
+      ]
     },
     {
       "room_key": "v5",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        0.0,
-        -8.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-2, -13],
+        [-2, -10],
+        [-2, -7],
+        [1, -6],
+        [2, -3],
+        [2, 0]
+      ]
     },
     {
       "room_key": "v1",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        0.0,
-        -10.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [2, -14],
+        [0, -12],
+        [-2, -10],
+        [1, -8],
+        [1, -5],
+        [-2, -3]
+      ]
     },
     {
       "room_key": "v2",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        0.0,
-        -8.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [0.5, -13],
+        [2, -9],
+        [2, -6],
+        [-1, -8],
+        [-1, -5],
+        [-1, -2]
+      ]
     },
     {
       "room_key": "v6",
       "kind": "melee_chaser",
-      "count": 3,
-      "origin_local_m": [
-        0.0,
-        2.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-2, -4],
+        [1, -4],
+        [-1, -1],
+        [1.5, -1],
+        [0, 2],
+        [-1.5, 5],
+        [1, 5],
+        [-1, 8],
+        [2, 8]
+      ]
     },
     {
       "room_key": "v3",
       "kind": "melee_chaser",
-      "count": 3,
-      "origin_local_m": [
-        0.0,
-        0.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-2.7, -6],
+        [0, -5],
+        [2.7, -4],
+        [-2.7, -1],
+        [0, 0],
+        [2.7, 1],
+        [-2, 3.5],
+        [0, 5],
+        [2.7, 6]
+      ]
     },
     {
       "room_key": "v4",
       "kind": "melee_chaser",
-      "count": 2,
-      "origin_local_m": [
-        0.0,
-        8.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.6
+      "points": [
+        [-2, 4],
+        [1, 4],
+        [-2, 7],
+        [1, 7],
+        [-2, 10],
+        [-1, 13]
+      ]
     }
   ],
   "dead_end_packs": [
     {
       "room_key": "room_20_a1",
-      "count": 3,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        -3.0,
-        0.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-5, -5],
+        [-2, -5],
+        [1, -5],
+        [-6, -2],
+        [-3, -1],
+        [-5, 2],
+        [-2, 3],
+        [1, 4],
+        [4, 3.5]
+      ]
     },
     {
       "room_key": "room_20_b1",
-      "count": 3,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        -2.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-5, -4],
+        [2, -4],
+        [5, -4],
+        [-4, -1],
+        [0, 0],
+        [4, -1],
+        [-3, 3],
+        [0, 4],
+        [2.5, 2.5]
+      ]
     },
     {
       "room_key": "room_20_b3",
-      "count": 3,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        2.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-5, -3],
+        [-2, -4],
+        [1, -4],
+        [-5, 0],
+        [-4, 3],
+        [-1, 4],
+        [2, 4],
+        [5, 3],
+        [4, 0]
+      ]
     },
     {
       "room_key": "room_20_b7",
-      "count": 3,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        -2.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-4, -4],
+        [-1, -4],
+        [2, -4],
+        [5, -4],
+        [-4, -1],
+        [-1, -1],
+        [2, -1],
+        [5, -1],
+        [5, 2]
+      ]
     },
     {
       "room_key": "room_20_b8",
-      "count": 4,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        3.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-4, -5],
+        [-1, -6],
+        [2, -5],
+        [5, -4],
+        [5, -1],
+        [4.5, 1.5],
+        [3.5, 5],
+        [1, 5],
+        [-5, 3],
+        [-2, 2],
+        [1, 0],
+        [2, -2.5]
+      ]
     },
     {
       "room_key": "room_20_a2",
-      "count": 2,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        -4.0,
-        0.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 2.0
+      "points": [
+        [-3.4, -4],
+        [-1, -5],
+        [2, -5],
+        [-5, 1],
+        [-3, 4],
+        [1, 5]
+      ]
     },
     {
       "room_key": "room_20_b4",
-      "count": 2,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        -3.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-5, -4],
+        [-5, -1],
+        [-2, -1],
+        [1, -2],
+        [4, -1],
+        [2, 2]
+      ]
     },
     {
       "room_key": "room_20_b6",
-      "count": 2,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        3.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-4, 4],
+        [-2, 1],
+        [1, 2],
+        [4, 3],
+        [1, -2],
+        [4, -1.5]
+      ]
     },
     {
       "room_key": "room_20_b5",
-      "count": 3,
       "kind": "melee_chaser",
-      "origin_local_m": [
-        0.0,
-        2.0
-      ],
-      "axis_local_m": [
-        1.0,
-        0.0
-      ],
-      "spread_m": 1.8
+      "points": [
+        [-4, 1],
+        [0, 1],
+        [4, 1],
+        [-2, 3],
+        [2, 3],
+        [-5, 5],
+        [-1, 6],
+        [2, 6],
+        [5, 5]
+      ]
     }
   ],
   "corner_ambush": {
     "room_key": "corner_hall",
-    "trigger_local_m": [
-      0.0,
-      0.0
-    ],
+    "trigger_local_m": [0.0, 0.0],
     "trigger_radius_m": 2.5,
     "seal_on_trigger": true,
     "zombie_kind": "melee_chaser",
@@ -459,30 +471,32 @@
           {
             "room_key": "corner_hall",
             "kind": "melee_chaser",
-            "count": 4,
-            "origin_local_m": [
-              8.0,
-              -8.0
-            ],
-            "axis_local_m": [
-              1.0,
-              1.0
-            ],
-            "spread_m": 1.5
+            "points": [
+              [2, -8],
+              [5, -8],
+              [8, -8],
+              [8, -5],
+              [6.5, -2],
+              [8, 1],
+              [5, -5],
+              [2, -5],
+              [-2, -6],
+              [-5, -5],
+              [-7, -3],
+              [-6, 0]
+            ]
           },
           {
             "room_key": "corner_hall",
             "kind": "ranged_caster",
-            "count": 2,
-            "origin_local_m": [
-              -5.0,
-              9.0
-            ],
-            "axis_local_m": [
-              1.0,
-              0.0
-            ],
-            "spread_m": 1.6
+            "points": [
+              [-8, 7],
+              [-5, 8],
+              [-2, 8],
+              [-7, 4],
+              [-4, 5],
+              [1, 8]
+            ]
           }
         ]
       },
@@ -492,30 +506,26 @@
           {
             "room_key": "corner_hall",
             "kind": "melee_chaser",
-            "count": 1,
-            "origin_local_m": [
-              -5.0,
-              4.0
-            ],
-            "axis_local_m": [
-              1.0,
-              0.0
-            ],
-            "spread_m": 1.0
+            "points": [
+              [-7, 5],
+              [-4, 7],
+              [-3, 4]
+            ]
           },
           {
             "room_key": "corner_hall",
             "kind": "ranged_caster",
-            "count": 3,
-            "origin_local_m": [
-              6.0,
-              4.0
-            ],
-            "axis_local_m": [
-              0.0,
-              1.0
-            ],
-            "spread_m": 1.6
+            "points": [
+              [7, -6],
+              [6, -3],
+              [8, 0.5],
+              [7, 3],
+              [6, 6],
+              [3, 8],
+              [3, -8],
+              [0, -7],
+              [-4, -7]
+            ]
           }
         ]
       }
@@ -530,15 +540,9 @@
       "kind": "ranged_caster",
       "display_name": "怪物护士",
       "from_room_key": "room_01",
-      "from_local_m": [
-        2.5,
-        -20.0
-      ],
+      "from_local_m": [2.5, -20.0],
       "to_room_key": "room_02",
-      "to_local_m": [
-        10.0,
-        17.0
-      ]
+      "to_local_m": [10.0, 17.0]
     },
     {
       "id": "n2",
@@ -548,14 +552,8 @@
       "duration_sec": 2.5,
       "kind": "ranged_caster",
       "display_name": "怪物护士",
-      "from_local_m": [
-        12.0,
-        -3.0
-      ],
-      "to_local_m": [
-        -12.0,
-        -3.0
-      ]
+      "from_local_m": [12.0, -3.0],
+      "to_local_m": [-12.0, -3.0]
     },
     {
       "id": "n3",
@@ -565,14 +563,8 @@
       "duration_sec": 2.5,
       "kind": "ranged_caster",
       "display_name": "怪物护士",
-      "from_local_m": [
-        -12.0,
-        -3.0
-      ],
-      "to_local_m": [
-        12.0,
-        -3.0
-      ]
+      "from_local_m": [-12.0, -3.0],
+      "to_local_m": [12.0, -3.0]
     },
     {
       "id": "n4",
@@ -582,14 +574,8 @@
       "duration_sec": 4.0,
       "kind": "ranged_caster",
       "display_name": "怪物护士",
-      "from_local_m": [
-        -3.0,
-        -18.0
-      ],
-      "to_local_m": [
-        -3.0,
-        18.0
-      ]
+      "from_local_m": [-3.0, -18.0],
+      "to_local_m": [-3.0, 18.0]
     },
     {
       "id": "n5",
@@ -599,14 +585,8 @@
       "duration_sec": 2.5,
       "kind": "ranged_caster",
       "display_name": "怪物护士",
-      "from_local_m": [
-        -12.0,
-        -3.0
-      ],
-      "to_local_m": [
-        12.0,
-        -3.0
-      ]
+      "from_local_m": [-12.0, -3.0],
+      "to_local_m": [12.0, -3.0]
     },
     {
       "id": "n6",
@@ -616,14 +596,8 @@
       "duration_sec": 2.5,
       "kind": "ranged_caster",
       "display_name": "怪物护士",
-      "from_local_m": [
-        12.0,
-        -3.0
-      ],
-      "to_local_m": [
-        -12.0,
-        -3.0
-      ]
+      "from_local_m": [12.0, -3.0],
+      "to_local_m": [-12.0, -3.0]
     }
   ],
   "miniboss": {
@@ -635,22 +609,41 @@
     "damage": 18,
     "speed": 2.2,
     "boss_scale": 0.92,
-    "position_local_m": [
-      0.0,
-      -8.0
-    ],
+    "position_local_m": [0.0, -8.0],
     "minions": {
       "kind": "melee_chaser",
-      "count": 10,
-      "origin_local_m": [
-        3.0,
-        -3.0
-      ],
-      "axis_local_m": [
-        0.0,
-        1.0
-      ],
-      "spread_m": 1.35
+      "points": [
+        [-6, -13],
+        [-3, -13],
+        [3, -13],
+        [6, -13],
+        [-9, -10],
+        [9, -10],
+        [-6, -8],
+        [6, -8],
+        [-9, -6],
+        [9, -6],
+        [-4, -5],
+        [4, -5],
+        [-8, -2],
+        [8, -2],
+        [-4, -1],
+        [4, -1],
+        [-8, 2],
+        [8, 2],
+        [-5, 4],
+        [5, 4],
+        [-8, 7],
+        [8, 8],
+        [-5.5, 8],
+        [5.5, 8],
+        [-3, 9],
+        [3, 9],
+        [-6, 12],
+        [6, 12],
+        [-3, 13],
+        [3, 13]
+      ]
     },
     "hook": {
       "interval_sec": 3.2,

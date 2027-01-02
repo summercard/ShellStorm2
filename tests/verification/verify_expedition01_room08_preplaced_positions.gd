@@ -124,8 +124,8 @@ func _ready() -> void:
 	var entries: Array[Dictionary] = []
 	if waves.size() == 1:
 		entries.assign(waves[0])
-	if entries.size() != 25:
-		failures.append("正式编译数量非25:" + str(entries.size()))
+	if entries.size() != 75:
+		failures.append("正式编译数量非75:" + str(entries.size()))
 	var report := {"seed": tower.run_seed, "compiled": entries.size(), "placements": room.spawn_placements, "requests": requested, "routes": routes, "sample_count": samples.size(), "reachable_cells": reachable.size(), "excluded_exact": excluded_exact, "samples": [], "failed": 0, "success": 0, "candidates": [], "real_commit": {}}
 	for i in room.spawn_placements.size():
 		var points := []
@@ -156,7 +156,7 @@ func _ready() -> void:
 						failures.append("跨盒不足1.7m")
 				occupied.append(point)
 				points.append([local.x, local.z])
-			if points.size() != 25 or minimum < 6.0 - 0.001:
+			if points.size() != 75 or minimum < 6.0 - 0.001:
 				failures.append("数量/6m门槛失败")
 			report.success += 1
 		else:
@@ -170,9 +170,15 @@ func _ready() -> void:
 		var p: Vector3 = cells[anchors[4]]
 		tower.player.global_position = room.to_global(p + Vector3.UP * 0.05)
 		tower.force_enter_room_for_test("room_08")
+		room.set_stream_state(DungeonRoom3D.STREAM_ACTIVE)
+		for tick in 100:
+			if tower._reserved_spawn_count("room_08") == 0:
+				break
+			await get_tree().process_frame
+			tower._tick_preplaced_spawn_budget()
 		var actual: Array = tower._enemy_nodes_by_room.get("room_08", [])
 		report.real_commit = {"count": actual.size(), "blocked": tower._room_spawn_blocked.has("room_08"), "delayed": tower._pending_delayed_spawn_count("room_08"), "reserved": tower._reserved_spawn_count("room_08")}
-		if actual.size() != 25 or report.real_commit.blocked or report.real_commit.delayed != 0 or report.real_commit.reserved != 0:
+		if actual.size() != 75 or report.real_commit.blocked or report.real_commit.delayed != 0 or report.real_commit.reserved != 0:
 			failures.append("中庭真实提交未全量成功")
 		for enemy: Enemy3D in actual:
 			var local := room.to_local(enemy.global_position)

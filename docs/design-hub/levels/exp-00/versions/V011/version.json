@@ -1,0 +1,17 @@
+{
+  "version": "V011",
+  "title": "怪物预警及激活状态",
+  "status": "historical_preview",
+  "source_html_sha256": "b6750385bd6f85bbe4f201dc3123c4011526b2eac419dc8a6747b210d090ae5f",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

@@ -1,0 +1,1000 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜关卡生成、爬楼、刷新与地图产出 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜关卡生成、爬楼、刷新与地图产出 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（15项）</summary><ul class="toc"><li><a href="#技术施工关卡生成爬楼刷新与地图产出-v01">技术施工｜关卡生成、爬楼、刷新与地图产出 v0.1</a></li><li><a href="#1-职责与边界">1. 职责与边界</a></li><li><a href="#2-保留的现有空间口径">2. 保留的现有空间口径</a></li><li><a href="#3-关卡入口跨层门与逐层生成触发">3. 关卡入口、跨层门与逐层生成触发</a></li><li><a href="#4-先算面积的楼层预算">4. 先算面积的楼层预算</a></li><li><a href="#5-主路支路与下行楼梯生成">5. 主路、支路与下行楼梯生成</a></li><li><a href="#6-boss-层9594-唯一电梯与区段隔离间">6. Boss 层、95→94 唯一电梯与区段隔离间</a></li><li><a href="#7-生成事务确定性与回退">7. 生成事务、确定性与回退</a></li><li><a href="#8-几何门与走廊不变量">8. 几何、门与走廊不变量</a></li><li><a href="#9-门楼层流送区段卸载与刷怪">9. 门、楼层流送、区段卸载与刷怪</a></li><li><a href="#10-地图与玩家可读信息">10. 地图与玩家可读信息</a></li><li><a href="#11-floorplan-数据契约">11. FloorPlan 数据契约</a></li><li><a href="#12-生成验收标准">12. 生成验收标准</a></li><li><a href="#13-当前差距与施工边界">13. 当前差距与施工边界</a></li><li><a href="#14-物理楼层权威与基地五米楼中楼2026-08-20">14. 物理楼层权威与基地五米楼中楼（2026-08-20）</a></li></ul></details><p class="source">来源：docs/v0.1/05_技术施工_关卡生成与爬楼.md</p><h1 id="技术施工关卡生成爬楼刷新与地图产出-v01">技术施工｜关卡生成、爬楼、刷新与地图产出 v0.1</h1>
+<p>塔楼场景树、四区块分布、简化命名和资产来源对照由<a href="05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html">关卡区块设计</a>统一管理。本文件继续负责生成、门、流送和爬楼玩法契约。</p>
+<p>系统编号：3<br>
+上级设计：<a href="README.html#8-%E6%A0%B8%E5%BF%83%E7%B3%BB%E7%BB%9F%E4%B8%89%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E7%88%AC%E6%A5%BC%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E4%B8%8E%E5%9C%B0%E5%9B%BE%E4%BA%A7%E5%87%BA">游戏设计文档 §8</a><br>
+内容表：<span class="local-ref" title="原工程路径（本次未同步）：data/ShellStorm2_游戏内容数据库_v010.xlsx">游戏内容数据库</span> 的 <code>怪物与Boss</code>、<code>掉落物品</code></p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-09-18 主线修订]</strong> 本文件的关卡入口分为<strong>两条并存的路线</strong>，完整契约见 <strong>§3.0</strong>：</span></p>
+<ol type="1">
+<li><strong>正式主线｜首战入口／基地传送 + 读取界面 + 切换地图</strong>：新档先从98F北裂口下至97F手作附楼长廊末门，按 E 直达远征00；该关最终首领胜利保存后永久开放99F中央情报室。之后玩家可在情报室选定关卡，经<strong>读取界面</strong>进入独立<strong>单层远征关卡</strong>。原塔3天台入口及四钥匙规则保持不变；撤离房间（含撤离信号塔）按原规则收尾。</li>
+<li><strong>隐藏关卡｜塔楼连续爬楼</strong>：100F天台→99F基地→98F到达门→逐层生成→94–90F/89–85F区段→隔离间卸载。整条链路<strong>本轮不改动</strong>，作为后续隐藏关卡保留，不再出现在关卡列表里。</li>
+</ol>
+<p>下文凡涉及“到达门逐层生成”“下行楼梯”“95→94唯一电梯”“隔离间区段卸载”的条款，除特别标注外，均属第 2 条隐藏关卡路线；第 1 条路线的差异以 §3.0 为准，<code>battle</code> 与 <code>expedition</code> 是独立两套关卡分支，各自维护拓扑、楼层、房间表与推进规则；可显式复用底层实现和已验收组件，但不继承另一分支的空间规则。</p>
+<p><span style="color:#B26A00"><strong>[优先级裁决｜2026-09-23]</strong> 连续爬塔不是当前主要玩法，97F及以下继续关闭。与98—95/94—90/89—85区段、Boss下行门、隔离间和区段卸载有关的旧失败不再作为当前P0修复目标；当前只保证正式远征主线、99F基地与98F区块00。未来重新开放连续爬塔时，必须重新启用对应设计、资产、存档、流送和长时验收，不得把本次降级理解为功能已通过或删除历史合同。裁决记录见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-09-23_hidden_tower_priority_adjudication.md">连续爬塔与遗留合同优先级裁决</span>。</span></p>
+<p>2026-12-01 例外：<a href="05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html#97f-%E5%8C%97%E5%90%91%E7%94%B5%E7%BC%86%E6%94%AF%E8%B7%AF">98F 办公室楼梯的 97F 北向电缆支路</a>是固定小区段，只包含一条走廊与两间办公室。进入不提交 97F 整层 FloorBundle，不解锁电梯或继续下一层。</p>
+<h2 id="1-职责与边界">1. 职责与边界</h2>
+<p>关卡系统拥有整层边界、结构占位、房间拓扑、组件坐标、房间类型、连接边、门用途、走廊、楼梯、流送、小地图几何、刷新槽和掉落槽。怪物系统决定刷出什么敌人，掉落系统决定槽位产出什么物品，相机和 UI 只读取已提交的楼层计划。</p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-08-05]</strong> 独立纯数据 <code>src/map/FloorPlanGenerator.gd</code> 已成为楼层规划事实源；<code>TowerDescent3D</code> 提交种子、楼层号、入口侧和 Boss 规则，并按返回的稳定房间/父边记录装配场景。规划器不依赖场景树，可独立进行批量性质测试。</span></p>
+<h2 id="2-保留的现有空间口径">2. 保留的现有空间口径</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th style="text-align: right;">正式值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>世界单位</td>
+<td style="text-align: right;">1 unit = 1m</td>
+</tr>
+<tr class="even">
+<td>标准网格</td>
+<td style="text-align: right;">5×5m</td>
+</tr>
+<tr class="odd">
+<td>内容房最小尺寸</td>
+<td style="text-align: right;">30×25m（6×5 格）</td>
+</tr>
+<tr class="even">
+<td>楼层入口安全屋</td>
+<td style="text-align: right;">15×15m（3×3 格，与当前楼梯大厅一致）</td>
+</tr>
+<tr class="odd">
+<td>远征关卡内容房</td>
+<td style="text-align: right;">25×25m（5×5 格，仅远征关卡，见 §3.0）</td>
+</tr>
+<tr class="even">
+<td>99 层基地核心</td>
+<td style="text-align: right;">30×30m（6×6 格）</td>
+</tr>
+<tr class="odd">
+<td>标准层高</td>
+<td style="text-align: right;">12m</td>
+</tr>
+<tr class="even">
+<td>标准地砖</td>
+<td style="text-align: right;">5×5×0.30m</td>
+</tr>
+<tr class="odd">
+<td>标准实墙</td>
+<td style="text-align: right;">5×0.30×12m逻辑体；可见墙高11.9m</td>
+</tr>
+<tr class="even">
+<td>标准门净空</td>
+<td style="text-align: right;">2.2×2.5m</td>
+</tr>
+<tr class="odd">
+<td>当前整层边界</td>
+<td style="text-align: right;">250×250m，以楼层实际边界多边形为准</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装｜更新至2026-09-13]</strong> 塔楼连续爬楼路线由楼顶、99 层基地和 98–95 层战斗区组成；5m 平面组件、12m 层高、楼梯、动态水平通道和房间流送继续保留。该路线现定位为隐藏关卡（§3.0）；5m 网格、12m 层高与房间流送契约同时被独立关卡沿用。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 当前普通层由面积预算得出14个内容房：10个必经主路房与4个支路房，另有15×15m入口/出口安全屋；种子会在南/北外围路线变体中决定实际排列，正式场景不再使用固定12房表。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 30×25、40×25、30×40、35×30、40×35 与 90×90 Boss 区已按真实外框组合；普通层不生成跳关电梯，95→94楼梯间会创建唯一楼层电梯。</span></li>
+<li><span style="color:#2E7D32"><strong>[楼梯间正式美术接入｜2026-09-15]</strong> 通用/楼顶楼梯使用Blender v021 / 12m GLB v002及对应PackedScene；15×30米平面占地、门槽、折返接口与楼层放置合同不变。运行时每套合并为3个可视网格，碰撞由1个Walkable与1个EnclosureWall网格生成。</span></li>
+</ul>
+<h2 id="3-关卡入口跨层门与逐层生成触发">3. 关卡入口、跨层门与逐层生成触发</h2>
+<h3 id="30-关卡入口模型基地传送与远征关卡2026-09-19-主线修订">3.0 关卡入口模型：基地传送与远征关卡（2026-09-19 主线修订）</h3>
+<p>现行入口为“97F末门直达首战／解锁后的99F基地选关 + 读取界面 + 切换地图”，另保留原塔3天台入口。不由塔楼到达门逐层推进远征：<code>TowerDescent3D</code> 在真实97F末门生成 <code>office_97_expedition</code> 候选，由 <code>GameDesignConfig.FIRST_EXPEDITION_LEVEL_ID</code> 解析00，复用 <code>ExpeditionDepartureService</code> 与 <code>GameEntryFlow</code>；现有门不物理打开。情报室整体门槛与四个目标各自的权限独立，见<a href="07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html#22-%E8%BF%9C%E5%BE%81%E6%83%85%E6%8A%A5%E5%AE%A4%E6%AD%A3%E5%BC%8F%E5%85%B3%E5%8D%A1%E5%85%A5%E5%8F%A32026-09-18-%E4%B8%BB%E7%BA%BF%E4%BF%AE%E8%AE%A2">设施契约</a>。进入独立关卡后仍用原撤离规则收尾。</p>
+<pre class="text"><code>99F基地 Blocks/Base
+→ 中央圆形全息平台（远征情报室，facility_id = mission_operations）按 E
+→ 打开 RogueMapSelectMenu（res://scenes/RogueMapSelectMenu.tscn）
+→ 选择关卡后点“传送进入远征关卡”＝ 切换地图（change_scene_to_file）
+→ 读取界面 ExpeditionLoadingScreen（res://scenes/ExpeditionLoadingScreen.tscn）
+     面包屑「远征情报室 → 远征关卡01」+ 步骤文案 + 进度条
+→ 远征关卡场景 ExpeditionLevel01_3D.tscn（expedition_mode = true，runtime_map_id = expedition_01）
+→ 单层远征关卡：入口安全房15×15 → room_01…room_05（各25×25）→ 撤离房间25×25（含撤离信号塔）
+→ 撤离成功、死亡或安全房主动弃局 → 远征结算 → 返回塔楼主场景99F基地</code></pre>
+<ul>
+<li><strong>入口分工</strong>：中央平台是99F唯一正式情报室选关设施；旧墙边终端不得恢复。97F现有末门仅直接进入00，并不会开启塔楼新层，原塔3天台仍使用自己的入口。00与99不加入正式情报室导航。</li>
+<li><strong>菜单只负责选择与切换</strong>：<code>RogueMapSelectMenu</code> 显示关卡列表并执行场景切换，不生成关卡内容、不持有房间或楼层数据。列表选中项决定目标场景路径（当前为读取界面 <code>res://scenes/ExpeditionLoadingScreen.tscn</code>，其常量 <code>LEVEL_SCENE</code> 再指向 <code>res://scenes/ExpeditionLevel01_3D.tscn</code>）。</li>
+<li><strong>读取界面是独立场景，不拥有玩法</strong>：<code>ExpeditionLoadingScreen</code> 负责黑底、跑动剪影、逐字波浪、状态及真实进度；目标由 GameDesignConfig 选关意图或 IrisTransition 的显式返航路径决定。先显示完整读取页，再分批预读模型/贴图并后台请求 PackedScene；Tower 负责房间、碰撞、出生点和所有权交接，读取页不生成地图、不写存档。<code>TOTAL_DURATION_S</code> 仅保留兼容，实际以资源状态及目标就绪为准，最低展示 2 秒。无头仅跳过渲染等待，仍执行真实加载与就绪门禁。</li>
+<li><strong>读取与首次渲染交接</strong>：LoadingResourceWarmup 由原生 load_threaded_request 逐资源预读（返基地仅预读纹理）；资源保留强引用到交接完成，依赖扫描分帧。Tower 在读取状态下逐房间/楼层装配，处理与输入保持锁定，装配未完成时拒绝激活持久化。读取期间暂停目标主视口 3D 与目标物品预览视口，兔子独立视口继续运行；内容淡出后在全黑覆盖下恢复目标显示、预览和真实渲染，完成两帧渲染门禁后才释放玩家并开圈。错误显示重试或原有返回入口，不以失败上报 100%。正常入口和 test_mode 专项维持同步初始化。</li>
+<li><strong>99F出发入场仪式（2026-11-11）</strong>：读取预热完成并release后，在黑幕内prepare角色材质/后方近景及输入锁；先隐藏Backdrop，完整开圈后notify才启动计时。A=3.15s、B=3.60s，回原精确相机/景深后归还操作；仅base_99f、mission_operations_teleport、start且非runtime_restore，塔3/续档/返航不播。pending/active取消与同request中断重试由正式导演统一收口。规则见<a href="design/%E5%85%B3%E5%8D%A1%E8%BF%9B%E5%85%A5%E4%B8%8E%E5%86%B7%E5%90%AF%E5%8A%A8%E9%A2%84%E7%83%AD%E8%AE%BE%E8%AE%A1.html#85-99f%E5%9F%BA%E5%9C%B0%E5%87%BA%E5%8F%91%E7%9A%84%E5%85%A5%E5%9C%BA%E4%BB%AA%E5%BC%8F%E4%BA%A4%E6%8E%A52026-11-11">设计§8.5</a>，<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-11_expedition_entry_hologram_ceremonies.md">真实专项及账本记录</span>已有六张fixture、四条正式host装配及双seed真实读取页→正式Level01 E2E（<code>20261111_222806</code>）证据；2026-11-12 修掉「基地点出发恒报保存失败」（<code>BaseWorld3D</code> 无运行快照提供者却强制 flush，见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-11_expedition_entry_hologram_ceremonies.md">记录§6</span>）。基地菜单链已能点击出发并接上读取页，但装配停在11/13未签通过；人工点击与移动端仍未验，整体partial不提升。</li>
+<li><strong>读取页布局</strong>：基准 1280×720。兔子舞台 180×200（原 360×400 的 50%），仍站在底部进度条；状态与重试按钮放在舞台左侧，右边界与 LOADING 文案区域一致。保留隐藏的 <code>Root/Center/{Breadcrumb,Title,Progress,Step}</code> 验收节点。</li>
+<li><strong>远征关卡不经到达门即可开始</strong>：进入场景时直接提交自身首个（也是唯一）楼层，玩家出生于入口安全房的原入口门口。不需要先由上一层楼梯间开门触发。</li>
+<li><strong>两套分支、显式复用</strong>：远征走 <code>FloorPlanGenerator.generate_expedition()</code> 与 <code>Blocks/Expedition</code>；塔楼战局属于 <code>Blocks/Battle</code>。公共房间、门、组件和玩法基础实现可以复用，但不据此混用拓扑、楼层编号、房间模板/尺寸、连接或终局规则。房间内部视觉布局由各自正式 TSCN 持有；组件跨分支引用只共享资源，不合并两套系统。</li>
+<li><strong>存档隔离</strong>：行动快照新增 <code>runtime_map_id</code>。塔楼连续爬楼为空串（兼容旧档），远征关卡为 <code>expedition_01</code>。读档时只有键值匹配的快照才会被续用，两套路线互不续局。旧档缺字段按空串处理。远征关卡<strong>全部房间的存档作用域都是 <code>combat</code></strong>（含入口安全房，<code>_runtime_scope_for_save()</code> 对 <code>is_expedition()</code> 直接返回 <code>combat</code>），因此进入关卡时产生的首个快照是可续局的。</li>
+<li><strong>远征关卡为固定单层 7 房</strong>：入口安全房（15×15）+ room_01…room_05（各 25×25）+ 撤离房间（25×25）。不向下逐层生成、不生成下行楼梯、不生成95→94电梯、不经过Boss区段隔离间，改由撤离房间收尾。5 个内容房的房型从 <code>COMBAT / COMBAT / SCAVENGE / STORAGE / EVENT</code> 池洗牌分配（<code>_shuffle_expedition_types()</code>），房间排列由 seed 决定并支持 4 种旋转与可选 Z 镜像。</li>
+<li><strong>返回契约</strong>：成功撤离与死亡都按远征结算回到 <code>return_scene_path</code>（塔楼主场景99F基地），不复用塔楼“带物返航基地”逻辑，也不执行98F反向撤退的清空物品步骤。</li>
+<li><strong>出生安全房退出门</strong>：远征关卡出生安全房的无目标抵达侧门（提示 <code>[E] 退出战局</code>，运行时节点名 <code>ExpeditionExitWarning</code>）是主动弃局入口，物品契约与塔楼98F首门反向撤退一致（背包/装备枪/装备背包丢失、保险格按契约保留），落点为 <code>return_scene_path</code> 场景切换。远征关卡不生成99F基地房，<strong>禁止</strong>复用 <code>_reset_initial_loop_world_after_retreat()</code> 做场景内复位。本门在“刚进图”与“关卡内重新上线回到安全房”两条入口下都必须成立（见<a href="09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档结算与复活 §5.1</a>）。</li>
+</ul>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-09-19]</strong> 中央全息平台交互、远征情报室菜单、读取界面、地图切换、<code>expedition_mode</code> 分支、<code>Blocks/Expedition</code> 区块、25×25 房间规划器（<code>generate_expedition</code> / <code>validate_expedition</code>）、撤离房间与撤离信号塔、<code>runtime_map_id</code> 存档隔离、<code>combat</code> 作用域与“出生于入口安全房门口”均已接入。专项验收 <code>verify_expedition_level01_flow</code> <strong>已注册进</strong> <code>scripts/run_verification_suite.sh</code> 的 <code>core</code> 集合；<code>verify_central_expedition_hologram_facility</code> 同步保留。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-09-19 玩法内容｜2026-10-14 购卡制]</strong> 远征关卡完整承载基础游戏玩法：内容房按房型刷怪（含首波与清房门锁）、穿门时触发命运卡牌购买（三张全出 · 按稀有度用局内金币买）、房内可搜索容器（<code>RoomFurniture3D.searchable</code>，<code>searched</code> 信号驱动产出）、撤离房间常驻 <code>STANDARD</code>（非锁定、随时可用）撤离信标。入口安全房与撤离房间不刷怪。</span></p>
+<p><span style="color:#B26A00"><strong>[口径变更｜2026-12-02]</strong> 可搜索容器<strong>整类停止生成</strong>（<code>DungeonRoom3D.SEARCH_CONTAINERS_ENABLED = false</code>）。上面那条里的「房内可搜索容器」是 2026-09-19～2026-12-01 的实现事实，现在不再成立：家具循环只用 <code>FURNITURE_SCENE</code>（普通陈设），不再实例化 <code>SEARCH_SCENE</code>，<code>searchable_prop_3d</code> 组为 0。与房间级 <code>search_facilities_enabled</code>（只决定「这批能不能搜」）是两层开关，后者的口径不变。<strong>副作用：局内搜索产出归零</strong>，物资来源只剩宝箱、地面掉落与商人补给。恢复 = 把该常量改回 <code>true</code>。</span></p>
+<p><strong>2026-12-09：</strong> 远征00/01另按<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html#16-%E4%B8%8D%E5%86%8D%E8%87%AA%E5%8A%A8%E6%91%86%E6%94%BE%E6%90%9C%E7%B4%A2%E8%AE%BE%E6%96%BD">关卡设计 §1.6</a>将 <code>furnishing.enabled</code> 关闭。与仅关闭搜索互动不同，主路和密室均不实例化该循环的箱柜与碰撞；手摆物件、宝箱、服务及撤离走原分支。旧容器状态不参与生成。</p>
+<p><span style="color:#777777"><strong>[口径说明]</strong> 本关卡的房型池与 25×25 房型仅用于远征关卡；塔楼 98–95F 仍按 §2 的 30×25 起跳面积预算与 14 房规则，不受本条影响。</span></p>
+<p><span style="color:#B26A00"><strong>[口径说明｜2026-09-24 补充]</strong> 上面的「固定单层 7 房」是<strong>已落地</strong>的运行时形态。本关的<strong>设计意图</strong>已扩到 <strong>9 个房型</strong>（安全屋 15×15 / 拐角走廊01、02 各 45×40 / 办公室01 60×70 / 通道桥房间 60×50 / 数据库房间01、02 各 70×50 / Boss竞技场 50×40 / 撤离屋 25×25，包络 210×170m），<strong>尚未落设计源</strong>，故本节表仍是运行时实际认得的房。设计页 = <a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01 设计</a>（本关设计意图的归属页，含房型图与资产完成度对账）；改版图先读设计页，再走 <code>09-level-plan-authoring</code> 的《新关卡设计表》，<strong>不要手改 <code>floor_00.json</code></strong>。运行时按字面量认房的规则（入口 key 必 <code>start</code>、撤离 key 必 <code>extraction</code>）见设计页 §7 与 §10。两套口径并存的边界见设计页 §9.3。</span></p>
+<h4 id="301-撤离房间与撤离信号塔">3.0.1 撤离房间与撤离信号塔</h4>
+<p>撤离房间是远征关卡的终局设施，取代塔楼路线的“Boss 专用下行门 + 隔离间区段卸载”。</p>
+<ul>
+<li>房间类型为 <code>EXTRACTION</code>（撤离信标），房内常驻撤离信号塔。信号塔沿用现有资产 <code>res://assets/art/props/dungeon_3d/prp_extraction_beacon_root_top3d.tscn</code>（<code>Dungeon3D.EXTRACTION_SCENE</code>），不得为远征关卡另造一套。信标以 <code>_create_extraction_beacon(room, STANDARD, …)</code> 挂为房间子节点，<code>locked = false</code>、随时可用。</li>
+<li>玩家在信号塔完成读条后走“成功返航”结算：保留已拾取战利品、当前背包、主副武器、装备背包、快捷栏与保险格，随后返回99F基地。不得调用死亡或98F反向撤退的清空步骤。</li>
+<li>撤离房间不刷怪、不计入必经主路节点，且必须与内容房一起通过可达性验证：从入口安全房存在一条不依赖当前未拥有钥匙即可到达的路线。<code>validate_expedition()</code> 会断言撤离房间存在且父边指向 <code>room_05</code>。</li>
+<li>撤离房间不承担永久遗失提示与区段卸载职责——远征关卡为单层，不存在“旧区段未拾取物永久丢失”的提交点。</li>
+<li><span style="color:#777777"><strong>[当前实现]</strong> 远征关卡不设终点 Boss，撤离条件为 <code>STANDARD</code>（非锁定信标），不使用塔楼的 <code>BOSS_KILL</code> 条件撤离。是否后续加入终点 Boss 由后续设计决定。</span></li>
+</ul>
+<h4 id="302-远征关卡03flow-骨架生成mode--flow待施工">3.0.2 远征关卡03：flow 骨架生成（<code>mode = "flow"</code>，<strong>待施工</strong>）</h4>
+<p><span style="color:#B26A00"><strong>[未施工｜2026-10-27]</strong> 本节是 <code>mode = "flow"</code> 的施工契约，<strong>生成器尚未实现</strong>。 <code>data/level_plans/expedition_03/level_plan.json</code> 已落设计源但 <code>runtime_enabled = false</code>。 设计意图与逐房配额见<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征关卡03 设计</a>。改本节任一字段前先读那份设计页。</span></p>
+<p><span style="color:#2E7D32"><strong>[情报室入口已登记｜2026-10-27]</strong></span> <code>GameDesignConfig.EXPEDITION_LEVELS</code> 已加 <code>expedition_03</code>（<code>nav_order = 40</code>、<code>nav_visibility = always</code>），99F 远征情报室的全息城里<strong>已经能看到并选中它</strong>（后排右席，与 02 左右对称），但牌面与点击回执都是「尚未开放」——因为 <code>scenes/ExpeditionLevel03_3D.tscn</code> 还没建。</p>
+<blockquote>
+<p>2026-12-17 现状：本段为历史登记。<code>expedition_03</code> 现行配置为 <code>nav_order = 20</code>、<code>nav_visibility = hidden</code>，正式情报室不再列出；场景 <code>scenes/ExpeditionLevel03_3D.tscn</code> 已存在，编辑器测试入口为 99F 基地地面 Esc → 场景测试 →「远征03（测试）」。正式权限、稀土钥匙与旧档字段不变，详见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-17_expedition03_esc_test_entry.md">开发记录</span>。</p>
+</blockquote>
+<p>可进与否的判定<strong>只有一个真源</strong>：<code>HologramCity3D.entry_available()</code> 查 <code>ResourceLoader.exists(scene_3d)</code>。不设 <code>status</code> 配置字段 —— 场景建好并导入后入口自动转为可进，不需要再改一次配置，也不会出现「配置写可玩、场景其实没建」的假按钮。</p>
+<p>与远征01/02 的差别只在<strong>版图从哪来</strong>，其余（入口、撤离、命运卡、存档隔离、结算）走同一套远征语义：</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>远征01</th>
+<th>远征02</th>
+<th><strong>远征03</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>generation_policy.mode</code></td>
+<td><code>constrained</code></td>
+<td><code>authored</code></td>
+<td><strong><code>flow</code>（新）</strong></td>
+</tr>
+<tr class="even">
+<td>版图真源</td>
+<td>L2 单份蓝图</td>
+<td>L2 单份 authored 蓝图</td>
+<td><strong><code>flows/flow_0N.json</code> 六张骨架</strong></td>
+</tr>
+<tr class="odd">
+<td><code>floor_00.json</code> 的角色</td>
+<td>拓扑蓝图 + 兜底样例</td>
+<td>唯一版图</td>
+<td><strong>仅兜底样例</strong>（= flow_01 展开）</td>
+</tr>
+<tr class="even">
+<td>每局房间数</td>
+<td>13 固定</td>
+<td>26 固定</td>
+<td><strong>16~18 + 注入 0~3</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>输入契约</strong>（<code>data/level_plans/&lt;level_id&gt;/flows/flow_0N.json</code>）：</p>
+<pre class="text"><code>schema / schema_version / level_id / flow_id / flow_name_zh
+node_count                  # 必须等于 nodes 长度
+room_quota{}                # 房型 → 数量，只做对照与断言，不由生成器消费
+nodes[] { node_id, kind, template_id, template_pool?, size_m[], parent_node_id }
+tree_edges[] { from, to, kind="tree" }
+loop_edges[] { from, to, kind="loop" }     # 只声明，不改树拓扑
+injections[] { inject_id, kind, anchor_policy, probability, scope, condition }
+design_note</code></pre>
+<p><strong>生成管线</strong>（五段，<code>_generate_flow_floor()</code> 的职责边界）：</p>
+<pre class="text"><code>1. flow_id = hash(run_seed, level_id, 0) % flow_count          # 抽骨架
+2. 注入：按 injections[] 在图上插节点（只加节点，不改边）
+3. 模板：NORMAL 从 content_template_pool 抽；其余按 nodes[].template_id 钉死
+4. 摆位：tree_edges → parent_key → 复用 _place_constrained_slots（树 DFS + 回溯）
+5. 总装：连接最多的房间优先；loop_edges 逐条尝试闭合，失败记 closure_skipped</code></pre>
+<p><strong>三条硬约束：</strong></p>
+<ol type="1">
+<li><strong><code>loop_edges</code> 不得成为任何节点的唯一入口</strong> —— 终点必须已有树父房。阶段 A 只声明不建门。</li>
+<li><strong>注入房不计入 <code>room_quota</code></strong> —— 单局房间数是一个区间（骨架 16~18 + 注入 0~3）， 任何写死 18 的断言都会误报。</li>
+<li><strong><code>layout_id</code> 必须含 <code>flow_id</code></strong> —— 六张骨架共用同一份 L2，不含 <code>flow_id</code> 会让不同骨架撞存档指纹。 远征01/02 是单骨架，没有这个问题，<strong>不要</strong>照抄它们的 <code>_data_driven_layout_id</code>。</li>
+</ol>
+<p><strong>分阶段</strong>（不得混提交）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>范围</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td><code>mode="flow"</code> 分支 + <code>_generate_flow_floor</code> + <code>normalize_floor</code> 保留 <code>flow_kind</code>/<code>loop_edges</code>/<code>injections</code> + <code>layout_id</code> 含 <code>flow_id</code></td>
+<td><strong>未施工</strong></td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td><code>_prepare_floor_bundle</code> 读 <code>loop_edges</code> 建门、<code>edge_policy</code> 覆盖回连边、<code>open_edges</code> 存档、全层地图画环</td>
+<td><strong>未施工</strong></td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>复合对象切分（最小环切出后分别拼装）</td>
+<td><strong>未施工</strong>（B 之后才有意义）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong><code>normalize_floor</code> 是本节的第一个坑。</strong> 它按白名单逐字段拷贝， <code>flow_kind</code> / <code>loop_edges</code> / <code>injections</code> 三个字段今天<strong>会被静默丢弃</strong> —— 数据写得再对，进了生成器也看不见。阶段 A 第一件事是补这三个白名单项。</p>
+</blockquote>
+<p><strong>门禁：</strong> <code>python3 scripts/check_expedition03_flow_quotas.py</code>（<strong>已建，当前通过</strong>）。 它盯房型配额与树结构，参照表独立硬写游戏实测值，不从本仓库数据反推。</p>
+<h3 id="31-跨层连续性">3.1 跨层连续性</h3>
+<p><span style="color:#2E7D32"><strong>[已实装基线]</strong> 98–95F 均由上一层下行楼梯连接固定 15×15m 安全屋；安全屋禁用战斗且不刷怪。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-08-06]</strong> 正式循环已改为“逐层向前生成”：初始场景快照只有楼顶、99F基地与98F入口壳体3个房间节点；到达门提交 N 层完整布局、出口大厅、N→N-1真实楼梯和N-1入口壳体后才放行，不再启动时预建98–95F全部房间节点。</span></p>
+<p>当层计划必须同时提交 <code>next_floor_entry_anchor</code>，它定义本层下行楼梯和下一层安全屋的同一组空间接口。下一层不得在加载或开门时重新选择入口；楼梯两端必须有真实门槽、实体门、围护、楼板洞口和可通行落地平台。</p>
+<h3 id="32-floor_seed_gate-的正式位置">3.2 <code>floor_seed_gate</code> 的正式位置</h3>
+<p><span style="color:#777777"><strong>[历史基线｜已取代]</strong> 旧版曾把安全屋通往首个内容房的前门登记为 <code>floor_seed_gate</code>，并在场景初始化时预分配隐藏候选节点；该逻辑已不再使用。</span></p>
+<p><span style="color:#2E7D32"><strong>[当前工程口径｜用户确认2026-09-12]</strong> <code>floor_seed_gate</code> 是“上一层下行楼梯间通往本层入口安全屋的到达门”。玩家站在楼梯间侧交互时触发本层生成；FloorBundle生成、验证和运行态登记成功前，门扇、门碰撞和导航连接保持关闭。完成这些内存步骤后即可开门，行动快照写盘成功不是开门条件。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-08-28 严格房间归属]</strong> 开门、提交FloorBundle和进入房间是三个独立事实。到达门开启只改变门扇、碰撞和路线状态；只有角色中心真正跨过墙体内沿，才能将<code>current_room_id</code>切换到安全屋。楼梯平台、门槛和房间外部不属于安全屋。</span></p>
+<p>房间归属统一由<code>DungeonRoom3D.contains_world_position()</code>给出严格内部体积，水平边界位于墙体内沿。以下范围不得复用为房间归属：</p>
+<ul>
+<li>读档位置容错：可在房间外放宽2米，只用于接受旧快照坐标。</li>
+<li>统一交互候选距离：只用于选择门/设施，不代表角色已进房。</li>
+<li>楼层预加载与流送范围：只决定节点活性，不改<code>current_room_id</code>。</li>
+<li>基地禁射外壳、自动门防夹和楼层高度容差：是各自独立的安全/物理合同，不作为普通房间归属。</li>
+</ul>
+<h4 id="320-统一玩家交互合同2026-08-29">3.2.0 统一玩家交互合同（2026-08-29）</h4>
+<p><code>PlayerInteractionController3D</code>是3D玩法中唯一读取<code>interact</code>动作的节点。门、设施、NPC、家具、灯开关、事件终端、撤离信标和训练场对象不得实现自己的E键监听，只能实现以下候选协议：</p>
+<pre class="text"><code>get_interaction_candidate(player) -&gt; {available, interaction_id, position, priority, prompt}
+set_interaction_focus(candidate, focused)
+perform_interaction(player, candidate) -&gt; consumed
+get_interaction_dot_anchor() -&gt; Vector3            # 可选：单个圆点锚点
+get_interaction_dot_anchors() -&gt; Array[Vector3]    # 可选：多圆点锚点，覆盖上一条
+is_interaction_dot_visible() -&gt; bool               # 可选：圆点是否常驻
+get_interaction_progress() -&gt; Dictionary           # 可选：读条进度</code></pre>
+<p>控制器每帧在同一<code>World3D</code>内收集候选，先比较明确优先级，再比较距离，最后用稳定实例顺序消除同分歧义；任何时刻只能有一个世界提示和一个执行目标。当前优先级为：撤离/关键流程100，门与事件/入口90–95，设施/NPC/训练设备60，灯开关50，可搜索家具40。角色死亡、菜单、背包、地图、命运选择或其他输入锁生效时，世界交互必须整体停止。</p>
+<p><span style="color:#B26A00"><strong>[口径变更｜2026-12-02]</strong> 上文「世界提示」<strong>只剩圆点，不再有按键文字</strong>：<code>InteractionDot3D.SHOW_KEY_HINT = false</code>。所有走常驻圆点的交互（门、容器、撤离信标、灯开关、传送口）都只显示白点，形态与宝箱一致；<code>prompt</code> 文案仍供给候选协议与探针，只是不画到画面。基地设施（<code>BaseFacility3D</code>）与 NPC 走各自的黄字提示牌，本来就不挂圆点，不受影响。可搜索家具这一档仍在优先级表里，但 2026-12-02 起该类实体不再生成（见 §3.0 口径变更）。</span></p>
+<p><span style="color:#B26A00"><strong>[口径变更｜2026-12-02 同日二轮：门两侧双圆点]</strong> 业主「门去掉文字，但是没有这个交互可用的白点，如果是陷进门里头的话，就在门的两边一边放一个」。病根是 <code>RoomDoor3D</code> 的锚点一直沿用已退役 <code>DoorPrompt</code> 的位置 —— 离地 <code>门高 2.5 + 0.62 = 3.12 m</code>，整块埋进门楣上方那段墙里（圆点开深度测试，于是节点在、<code>visible=true</code>、快照全对，画面什么都没有）。</span></p>
+<ul>
+<li><code>RoomDoor3D.DOT_SIDE_HEIGHT_M = 1.5</code>、<code>DOT_SIDE_OFFSET_M = 0.55</code>：沿门法线（节点局部 ±Z）在<strong>两侧各一个</strong>锚点。门板关着时正好挡在两点之间，玩家从哪一侧过来就只看得见自己这侧那个。</li>
+<li>控制器按 <code>get_interaction_dot_anchors()</code> 逐个建点（键 = <code>provider_id:anchor_index</code>），索引 0 为主圆点；<code>get_interaction_dot_snapshot()</code> 仍只报主圆点。</li>
+<li>门的候选由 <code>Dungeon3D</code> 统一路由（门不是独立 provider），所以两侧锚点经 <code>Dungeon3D.get_interaction_dot_anchors()</code> 透传，单帧缓存与旧锚点同一处。</li>
+<li>验收：<code>verify_interaction_dot_presentation</code> 新增 ⑪（门锚点两个、落在门洞 0.6~2.4m、对称、单锚点接口与 <code>[0]</code> 同值）与 ⑫（多锚点 provider 真的建出两个圆点且各在自己的锚点上）。</li>
+</ul>
+<p>门的输入层只选择门，不决定命运、钥匙或FloorBundle。门候选必须携带显式<code>owner_room_id / target_room_id / edge_key / mode</code>；业务执行再进入普通交通门、到达门或战局推进门各自的处理器。禁止用<code>current_room_id + door.target_room_id</code>反推连接边，因为角色站在楼梯间门外时当前房间合法地仍可能属于上一层。</p>
+<pre class="text"><code>玩家在楼梯间侧与 floor_seed_gate 交互
+→ 显示生成中状态，门保持实体关闭，并拒绝重复请求
+→ FloorGenerationRequest(run_seed, floor_id, entry_anchor, floor_rule_version)
+→ 生成并验证 FloorBundle(N层 + N→N-1楼梯 + N-1入口壳体)
+→ 在当前场景登记 FloorPlan / VerticalConnector / 下一入口壳体
+→ 首次放行同步写入并校验行动快照；失败则门保持关闭、允许重试（见存档施工 §5.4）
+→ 写盘成功后登记到达状态、打开到达门
+→ 角色真正跨过墙体内沿后才进入本层安全屋</code></pre>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 入层到达门免普通钥匙、免清房条件，且一律不触发门后命运卡；命运卡购买只属于后续内容房推进门。</span></li>
+<li>生成失败时不弹卡、不消费普通钥匙、不部分开门；丢弃候选计划后确定性重试。</li>
+<li>已提交楼层再次交互只读取原 <code>layout_id</code>，不重随机。</li>
+<li>楼顶和 99 层长期基地不参与随机楼层生成，作为显式例外。</li>
+</ul>
+<h3 id="321-门用途归纳与阻塞条件">3.2.1 门用途归纳与阻塞条件</h3>
+<table>
+<thead>
+<tr class="header">
+<th>门类别</th>
+<th>例子</th>
+<th>清房/钥匙</th>
+<th>是否生成楼层</th>
+<th>失败时行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>base_transit</code></td>
+<td>100F→99F基地</td>
+<td>否</td>
+<td>否</td>
+<td>只报告交通门状态，不读取FloorBundle</td>
+</tr>
+<tr class="even">
+<td><code>floor_arrival</code></td>
+<td>99F→98F及后续下端到达门</td>
+<td>否</td>
+<td>是</td>
+<td>验证失败保持关闭，不进入空层</td>
+</tr>
+<tr class="odd">
+<td><code>room_progression</code></td>
+<td>普通房间之间</td>
+<td>清房/事件/非物品权限</td>
+<td>否</td>
+<td>明确提示当前非物品门闸条件；不读取普通钥匙</td>
+</tr>
+<tr class="even">
+<td><code>boss_descent</code></td>
+<td>95F Boss后下行门</td>
+<td>Boss下行权限</td>
+<td>下一层由下端隔离事务生成</td>
+<td>没有权限保持关闭</td>
+</tr>
+<tr class="odd">
+<td><code>airlock_exit</code></td>
+<td>隔离间→下一安全屋</td>
+<td>否</td>
+<td>已在隔离确认时准备</td>
+<td>先锁后门并卸载旧段，再开前门</td>
+</tr>
+<tr class="even">
+<td><code>vertical_transit</code></td>
+<td>不承担生成职责的普通垂直交通</td>
+<td>否</td>
+<td>否</td>
+<td>只切换楼层/房间</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#2E7D32"><strong>[2026-08-06修复]</strong> 基地到达门不再按物理层索引盲目提交FloorBundle；只有登记为<code>floor_arrival</code>的边才能请求战斗层规划。Boss下行边也不再在楼梯上端开门时提前把下一层标成已生成。专项快照必须覆盖六类用途，避免后续新增门复用错误策略。</span></p>
+<h3 id="33-98f95f-首个-boss-区段">3.3 98F→95F 首个 Boss 区段</h3>
+<p><span style="color:#777777"><strong>[适用路线：塔楼连续爬楼｜隐藏关卡]</strong> 本节描述第 2 条路线（§3.0 开头所列）的逐层推进结构。远征关卡不走本节的到达门链条。</span></p>
+<p>首局入口与逐层循环固定如下：</p>
+<pre class="text"><code>初始常驻：99→98楼梯 + 98F安全屋壳体 + 98F到达门
+打开98F到达门 → 创建98F整层 + 98→97楼梯 + 97F安全屋壳体
+打开97F到达门 → 创建97F整层 + 97→96楼梯 + 96F安全屋壳体
+打开96F到达门 → 创建96F整层 + 96→95楼梯 + 95F安全屋壳体
+打开95F到达门 → 创建95F整层 + Boss路线 + 95→94过渡设施</code></pre>
+<p>98–95F 是开局特殊 Boss 区段，共 4 个战斗楼层；此后 94–90F、89–85F 等按 5 个战斗楼层组成后续 Boss 区段。Boss 仍固定出现在楼层号为 5 的整数倍的楼层，不能为了名称统一而虚构 99F 战斗层。</p>
+<h4 id="331-98f首门的大循环边界">3.3.1 98F首门的大循环边界</h4>
+<p><span style="color:#B26A00"><strong>[2026-09-21 需求变更：本节契约整体停用]</strong> 主人要求「98F 这个区域的门都按普通门办：可以自由开关、不用条件，参考 99F 基地两边的门」，并点名 98↔︎99 楼梯间那扇门（98F 门厅东门）从里面必须随时能开。因此本节的<strong>两条现行行为整体停用</strong>：① 进入 98F 后首门在身后重新关闭；② 从 98F 侧反向开启＝撤退二次确认。该门现与 99F 基地门共用同一套普通交通门组件（<code>SimpleTransitDoor3D</code>：E 开、走远自动关）。下面 08-06 至 08-28 的条目保留为历史实现记录，<strong>不再是当前口径</strong>。开关：<code>TowerDescent3D.INITIAL_LOOP_GATE_SEAL_ENABLED</code>（置回 <code>true</code> 即整体恢复），三处消费点为 <code>_try_open_room_door</code> 的封印早退、<code>_activate_stair_arrival</code> 的武装、<code>_on_initial_loop_entry_physically_entered</code> 的封门。验收：<code>verify_block00_floor98_assembly</code> L 段。</span></p>
+<p><strong>当前重开契约：</strong> 98F 门厅东门在楼梯间一侧首次按 E，仍执行楼层生成与同步保存；写盘失败时不可放行。此后，若路线已授权、该边已登记到达、对应楼层已提交、门挂有普通交通门组件且不是 Boss 隔离门，门关着时仍可在 <code>距离(玩家原点, 门原点) ≤ 3.4m</code> 处按 E 重开。<code>TowerDescent3D</code> 只请求当前门板开合，不清到达标记、不联动 99F 端门、不重复生成或写档。门的开合、防夹、自动关闭仍由普通交通门组件负责；房间归属要等跨过门槛，剧情输入锁照常生效。验收入口：在 Godot 进程启动前隔离用户数据目录（Windows 新建独立 <code>APPDATA</code> 与 <code>LOCALAPPDATA</code>，并将 <code>SS2_F98_QA_USER_ROOT</code> 设为同一个隔离 <code>APPDATA</code> 根），以 <code>--scene res://tests/verification/verify_arrival_gate_floor_bundle_flow.tscn -- --f98-stair-reopen-only</code> 运行，覆盖首开写盘失败重试、楼梯侧自动关后同站位重开和房内侧回归。</p>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 99F→98F安全屋到达门同时是98–95F Boss大循环的唯一起点边界。首次开门只负责生成98F，玩家整体进入安全屋后门扇和碰撞必须在身后重新关闭，不得保持常开。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜更新至2026-08-13]</strong> 从98F安全屋反向开启该门定义为“放弃本次大循环并撤退”，必须显示二次确认。确认后清空背包、两个真实快捷物品槽与主/副装备枪位；保险格仍按其独立保险契约保留，不得复制或遗留已丢失物品。</span></p>
+<p><span style="color:#2E7D32"><strong>[撤退复位已修复｜2026-08-06]</strong> 确认撤退后必须同时回滚首区段运行世界：销毁首门开启后生成的98–95F房间、走廊、楼层Stage、敌人、掉落、门状态、到达状态和房间缓存；<code>generated_floor_indices</code>恢复为仅含楼顶，场景恢复楼顶/99F基地/98F入口壳体3房与2段楼梯。再次从基地前往98F时，下端到达门必须关闭，重新交互并通过FloorBundle校验后才重新生成98F；玩家再次完整进入安全屋后，首门仍须在身后关闭。不得持久化上一次撤退行动的 <code>_vertical_arrival_open</code>、首门armed/sealed或已提交楼层状态。撤退后的入口壳体重建必须与正常FloorBundle使用同一施工顺序：先计算连接两端共享的5m门槽，再生成房间壳体、门碰撞和楼梯接驳；禁止使用默认门槽先建墙，否则会出现门已打开但错位墙碰撞仍挡路的空气墙。</span></p>
+<p><span style="color:#2E7D32"><strong>[二次进入封门事务修复｜2026-08-28]</strong> 安全屋首门关闭由严格房间归属确认后的房间切换事务负责，不得仅依赖可被流送停用的<code>Area3D.body_entered</code>。封门必须先于<code>room_transition</code>行动快照写入，使实体门、路线<code>edge_states</code>、<code>initial_loop_gate_sealed</code>与<code>vertical_arrival_open</code>保持原子一致；撤退重建后的第二轮进入必须走真实物理跨门验收，禁止直接调用封门回调伪造通过。</span></p>
+<h4 id="332-普通撤离点成功返航">3.3.2 普通撤离点成功返航</h4>
+<p>普通撤离信标、条件撤离点和合法返航设施完成读条后统一进入“成功返航”：保留已拾取战利品、当前 I 键背包、主副武器、装备背包、快捷栏与保险格，清理本轮战斗楼层后将角色放回99层 <code>facility</code> 基地房间。不得重新加载塔楼场景或把玩家放到100层天台；不得调用98F反向撤退的清空物品步骤。</p>
+<p><span style="color:#2E7D32"><strong>[新战局生命周期修复｜2026-08-30]</strong> 成功返航与确认撤退同时是新战局边界：下一次探索必须生成新的 <code>run_seed</code> 和楼层 <code>layout_id</code>，并清除上一局小地图揭示集合、战斗房运行快照及流送状态。<code>configure()</code> 在同一战局追加楼层时不得误清雷达，因此探索集合只能由明确的新战局入口重置。开门造成的流送刷新也不得向仍活跃的当前房回灌旧快照；运行快照只在房间从 <code>DATA_ONLY</code> 真正重新载入时恢复。</span></p>
+<h3 id="34-开门与生成失败的安全语义">3.4 开门与生成失败的安全语义</h3>
+<ul>
+<li>禁止“先开门、再生成”。生成时门必须具有实体阻挡，玩家、投射物、AI 和导航均不能提前穿过。</li>
+<li>同一 <code>generation_transaction_id</code> 重复交互只附着到原任务；不得重复创建房间、楼梯、门、怪物或掉落。</li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 可装备背包通过现有掉落权重进入搜索容器与怪物战利品：2格包偏浅层/普通搜索，4格包偏中层/精英，8格包偏深层/Boss；地面拾取、主动丢弃和容量缩减溢出均复用同一个 <code>GroundLootPickup3D</code>，不得为溢出物创建不可拾取的临时节点。</span></li>
+<li>FloorBundle 中任一楼梯端门、碰撞、导航、面积或可达性校验失败，整包回滚；当前门保持关闭并允许玩家退回上一层。</li>
+<li>24 次确定性重试和安全模板均失败时显示明确错误，不得用透明墙、瞬移或假门掩盖残缺布局。本条的“瞬移”指关卡<strong>内部</strong>用假出口掩盖生成缺陷，与 §3.0 的关卡入口地图切换无关。</li>
+</ul>
+<h2 id="4-先算面积的楼层预算">4. 先算面积的楼层预算</h2>
+<h3 id="41-面积口径">4.1 面积口径</h3>
+<p><span style="color:#2E7D32"><strong>[已实装｜首批]</strong> 规划器计算 250×250m 总面积，扣除 0.30m 外墙、65m 核心和 6500m² 楼梯/井道/门前净空/不可规整区，再以 0.42 占用率和约 1450m²参考房成本得到普通层 14 个内容房目标；每个计划同时保存房间、内墙与走廊估算成本。</span></p>
+<pre class="text"><code>A_gross = area(floor_boundary_polygon)
+
+A_fixed = union_area(
+  perimeter_keepout
+  structural_core / columns / shafts
+  entry_stair + entry_safe_room
+  candidate_exit_stair_reservation
+  unique_95_94_elevator_bay
+  transition_airlock
+  authored_holes / facilities / forbidden_zones
+)
+
+A_usable = A_gross - A_fixed
+A_play_budget = A_usable × target_occupancy_ratio</code></pre>
+<ul>
+<li><code>target_occupancy_ratio</code> 可配范围为 0.35–0.48，当前默认 0.42；剩余面积用于结构留白、绕行、性质检验和后续内容扩展，禁止为塞满面积而贴边硬挤。</li>
+<li><code>union_area</code> 必须去重，重叠的核心/楼梯禁建区不可重复扣除。</li>
+<li>面积计算使用组件真实 <code>placement_bounds</code>，不只用可见地面面积。</li>
+</ul>
+<h3 id="42-墙体走廊与设施成本">4.2 墙体、走廊与设施成本</h3>
+<p>每个候选房间的预算成本为：</p>
+<pre class="text"><code>C_room = area(expand(max(mesh_bounds, collision_bounds), placement_clearance))
+C_corridor = path_length × corridor_outer_width + turn_and_junction_area
+C_door = door_leaf + trigger + interaction + projectile_clearance 的联合占位
+C_total = ΣC_room + ΣC_corridor + ΣC_door + 楼梯/设施专用占位</code></pre>
+<ul>
+<li>0.30m 墙厚必须包含在 Mesh/碰撞外框中；共墙只有在使用同一墙组件时才允许去重。</li>
+<li>水平走廊使用 5m 模块外宽，净宽由两侧真实墙厚扣除；楼梯通道使用楼梯资产声明的 6m 通行宽和完整围护外框。</li>
+<li>楼梯、电梯、结构井、楼板洞口使用资产 <code>bounds</code> 再向外扩展至少一个 5m 检修/安全带；普通房间不得占用。</li>
+<li>转角、T/X 路口、门扇旋转和交互区单独计算，禁止将其当作零面积节点。</li>
+</ul>
+<h3 id="43-房间数估算">4.3 房间数估算</h3>
+<p>使用标准 30×25m 房间、一格外扩安全带和平均 10m 走廊份额定义参考成本 <code>C_ref</code>：</p>
+<pre class="text"><code>C_ref = area((30m + 2×5m) × (25m + 2×5m))
+      + 10m × 5m
+≈ 1450m²
+
+N_estimated = floor(A_play_budget / C_ref)
+N_main = clamp(round(N_estimated × 0.72), 10, floor_rule.main_room_max)
+N_branch_budget = max(0, N_estimated - N_main)</code></pre>
+<p><code>floor_rule.main_room_max</code> 默认为 18。<code>N_estimated</code> 只用于初始估算；真正放置每个房间后都必须按其实际外框、走廊和门占位扣减剩余预算。标准 250×250m 楼层的初始目标是约 14–16 个内容房，其中主路不少于 10 个；最终数量以实际占位验证为准。</p>
+<h3 id="44-房型尺寸组合">4.4 房型尺寸组合</h3>
+<p><span style="color:#2E7D32"><strong>[已实装]</strong> 所有内容房按长边≥30m、短边≥25m校验，并组合标准、宽型、纵深型、中型、大型与 Boss 竞技场；15×15m仅用于楼梯安全屋。</span></p>
+<table>
+<thead>
+<tr class="header">
+<th>房型</th>
+<th style="text-align: right;">外轮廓尺寸</th>
+<th style="text-align: right;">格数</th>
+<th>主要用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>STANDARD</code></td>
+<td style="text-align: right;">30×25m</td>
+<td style="text-align: right;">6×5</td>
+<td>基础战斗、普通搜刮、事件</td>
+</tr>
+<tr class="even">
+<td><code>WIDE</code></td>
+<td style="text-align: right;">40×25m</td>
+<td style="text-align: right;">8×5</td>
+<td>横向火线、多入口、阵地战</td>
+</tr>
+<tr class="odd">
+<td><code>DEEP</code></td>
+<td style="text-align: right;">30×40m</td>
+<td style="text-align: right;">6×8</td>
+<td>纵深推进、分波、追逐</td>
+</tr>
+<tr class="even">
+<td><code>MEDIUM</code></td>
+<td style="text-align: right;">35×30m</td>
+<td style="text-align: right;">7×6</td>
+<td>精英、储藏、复合事件</td>
+</tr>
+<tr class="odd">
+<td><code>LARGE</code></td>
+<td style="text-align: right;">40×35m</td>
+<td style="text-align: right;">8×7</td>
+<td>高密度战斗、多目标房</td>
+</tr>
+<tr class="even">
+<td><code>ARENA</code></td>
+<td style="text-align: right;">50×40m 以上</td>
+<td style="text-align: right;">10×8 以上</td>
+<td>精英终点、小型 Boss、特殊防守</td>
+</tr>
+<tr class="odd">
+<td><code>BOSS_ARENA</code></td>
+<td style="text-align: right;">当前 90×90m</td>
+<td style="text-align: right;">18×18</td>
+<td>阶段 Boss，保留现有口径</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>30×25m 是内容房硬下限，不得因布局剩余面积不足而缩小；放不下时应更换出口锚点、路线形状、大房房型或减少支路。</li>
+<li>房型允许整体旋转 90°；以较长边不小于 30m、较短边不小于 25m 验证下限，因此 25×30m 是 30×25m 的合法旋转，不是小房。</li>
+<li>15×15m 入口安全屋、楼梯大厅、走廊节点和纯设施间属于交通/设施空间，不计入内容房数，也不允许以“小房”身份代替 10 房主路要求。</li>
+<li>房型选择使用楼层数据的 <code>room_shape_weights</code>，标准层建议约 45%–60% <code>STANDARD</code>、20%–30% <code>WIDE/DEEP</code>、15%–25% <code>MEDIUM/LARGE</code>；<code>ARENA</code> 受楼层和房型配额限制。</li>
+<li>同一主路上不连续放置 3 个完全相同尺寸且同向的房间；宽房、深房、大房和标准房交替，使战斗距离、视线和路线节奏发生可感知变化。</li>
+<li>房间尺寸只决定空间与遭遇容量上限，不能直接等同于怪物数；怪物数仍由 <code>EncounterPlan</code> 在楼层战斗预算内决定。</li>
+</ul>
+<h2 id="5-主路支路与下行楼梯生成">5. 主路、支路与下行楼梯生成</h2>
+<h3 id="51-必达主路">5.1 必达主路</h3>
+<p><span style="color:#2E7D32"><strong>[已实装]</strong> 普通层从 <code>floor_seed_gate</code> 到下行楼梯大厅固定经过 10 个内容房；支路只以树边挂接，不产生下楼捷径。Boss层在90×90 Boss区前经过11个主路/整备内容房。</span></p>
+<ul>
+<li>主路是从 <code>entry_safe_room</code> 到 <code>down_stair_lobby</code> 的简单路径，不允许重复经过同一房间或走廊。</li>
+<li>任何支路回连或特殊门都不得创造低于 10 房的下楼捷径；验证器按“最短路径”而不是作者标记的主路计数。 <span style="color:#777777"><strong>[适用范围｜2026-10-18]</strong> 本条只约束<strong>塔楼连续爬楼路线</strong>（含"下楼"这一推进概念）。远征关卡为单层、无下行楼梯、终局是撤离房间，不存在"下楼捷径"；其传送支线允许跳向未清理房间，边界改由 §5.5 的 B1–B3 三条硬约束承担。<strong>不改本条文字，只标适用边界。</strong></span></li>
+<li>下行楼梯大厅是最终路线节点，必须实际连接下一层安全屋，不能是地图图标或瞬移假出口。本条适用于塔楼连续爬楼路线；远征关卡不使用下行楼梯大厅，改由撤离房间收尾（§3.0.1）。</li>
+<li>楼梯资产的 <code>UpperFlight_Walkable / LowerFlight_Walkable</code> 除了承担角色行走碰撞，还必须分别声明 <code>camera_stair_slab=upper/lower</code>。相机只对这两块斜楼板做垂直净高检测；命中时限制在楼板下方，禁止通过隐藏楼板、修改普通楼板碰撞或全局缩短镜头来规避穿模。</li>
+</ul>
+<h3 id="52-几何生成顺序">5.2 几何生成顺序</h3>
+<pre class="text"><code>1. 读取 floor_boundary 与全部结构占位
+2. 固定 entry_stair + entry_safe_room + floor_seed_gate
+3. 在合法楼梯接口中选择候选 exit_anchor
+4. 在 5m 占用网格上生成自避交主路骨架
+5. 沿骨架放置 N_main 个实际房间外框
+6. 解析两端真实门槽，用正交 5m 通道连接
+7. 把剩余面积预算分配给支路
+8. 放置下行楼梯大厅、N→N-1楼梯、下一层入口安全屋壳体并写出 next_floor_entry_anchor
+9. 分配房型、遭遇槽、掉落槽、门策略和地图元数据
+10. 全量验证后一次提交</code></pre>
+<p>出口候选必须与入口楼梯保持足够的图距离，且其完整楼梯资产、楼板洞口、围护、接驳走廊和下一层安全屋投影都必须在放房前预留。</p>
+<h3 id="53-支路与路线趣味">5.3 支路与路线趣味</h3>
+<ul>
+<li>标准层目标生成 2–5 条支路，单条 1–4 房；面积不足时先减支路，不减 10 房主路。</li>
+<li>支路接入点分布在主路 20%–80% 区间，不得全部挂在同一个枢纽。</li>
+<li>死胡同末端必须是可读的高价值、事件、升级或精英目标；纯战斗无额外回报的长死路禁止提交。</li>
+<li>最多一半支路可以回连主路或另一支路形成小环；回连边不得跳过 Boss、专用门或将主路最短房数降到 10 以下。</li>
+<li><span style="color:#777777"><strong>[远征关卡例外｜2026-10-18]</strong> 远征关卡的支线不是物理挂接的房间，而是<strong>传送支线</strong>；它允许跳过主路中间房间（业主裁定：捷径当奖励），约束见 §5.5。塔楼层不适用该例外。</span></li>
+<li>主路不连续出现 3 个以上同类房；入层前 2 房不放 Boss/高压精英，最后 2 房不同时为纯搜刮房。</li>
+<li>两房门之间的单段直走廊目标不超过 30m；超出时需放置合法中继节点或重排，避免空洞长跑。</li>
+<li>房型分配服从楼层生态预算，但每个普通层至少有战斗、搜刮/储藏和事件/升级三种决策语义。</li>
+<li>生成器在放置每个房间时从上表选择合法房型，用真实尺寸计算墙体、门槽、走廊和碰撞外框后再组合，禁止先生成抽象点位、事后强行缩放房间。</li>
+</ul>
+<h3 id="54-门闸与防卡死普通钥匙退役">5.4 门闸与防卡死（普通钥匙退役）</h3>
+<ul>
+<li>普通房间钥匙已从全图经济中退役：不发开局钥匙、不搜索、不掉落、不进箱、不做清房返还、不消费、不售卖，也不设普通钥匙保底。</li>
+<li>普通主路门使用清房、事件、权限或剧情条件等非物品门闸；<code>floor_seed_gate</code> 仍免钥匙。Boss 下行门和剧情稀土钥匙按专属契约处理，不转成普通钥匙。</li>
+<li>生成器不再执行“钥匙流量验证”或用普通钥匙数量保证路线；应验证每个门闸的非物品条件可达，奖励解析失败不得把路线永久锁死。</li>
+</ul>
+<blockquote>
+<p>下方旧“钥匙与防卡死”规则仅保留为历史对照，不是当前契约；当前新增关卡不得引用普通钥匙经济。</p>
+</blockquote>
+<h3 id="541-历史对照退役不得实现">5.4.1 历史对照（退役，不得实现）</h3>
+<ul>
+<li>（历史）<code>floor_seed_gate</code> 免钥匙；普通主路门继续使用普通房间钥匙与门后命运选择。</li>
+<li>（历史）每个消耗普通钥匙后可进入的房间，必须在清房、完成事件或打开主容器后保底返还 1 把普通钥匙。</li>
+<li>（历史）生成器对主路每个前缀执行钥匙流量验证：保底可获钥匙数不得少于到达下一必经门的必需消耗。</li>
+<li>（历史）可选支路不得永久消耗唯一一把主路钥匙；支路完成保底回补，中途失败可原路退回。</li>
+<li>（历史）房间遭遇、事件或掉落解析失败时使用安全清房/保底钥匙结果，不允许因空刷怪、空事件或空容器永久锁死路线。</li>
+</ul>
+<p><span style="color:#2E7D32"><strong>[历史记录｜2026-11-05]</strong> 远征03曾单独关闭钥匙经济；2026-11-24 起该例外扩展为全图当前契约：普通房间钥匙整体退役。此处保留旧记录仅用于解释历史迁移，不得把塔楼或远征01/02理解为仍需普通钥匙。见<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html">战斗奖励与物品流转设计 r10</a>。</span></p>
+<h3 id="55-远征关卡传送支线2026-10-18-冻结2026-11-10-外围封闭与门净空无头验收通过2026-11-11-追加死路反向回退规则表现待真机">5.5 远征关卡传送支线（2026-10-18 冻结；2026-11-10 外围封闭与门净空无头验收通过；2026-11-11 追加死路反向回退规则，表现待真机）</h3>
+<p>主设计：<a href="design/%E6%94%AF%E7%BA%BF%E7%A7%98%E5%AF%86%E6%88%BF%E9%97%B4%E8%AE%BE%E8%AE%A1.html">支线秘密房间设计</a>。本节只写施工边界与硬约束，规则原文以主设计为准。</p>
+<p><span style="color:#2E7D32"><strong>[本轮施工结果｜2026-11-10]</strong> <code>SecretBranch3D</code> 已在 <code>ensure_shell_built</code> 后调用 <code>_reconcile_branch_shell</code> 及 helper：递归封旧门/共享边/缺墙，按真实地砖边界补外围，真实 prefab 门槽保留正式通透门墙，并移除碰撞净空内的 <code>safe_box_proxy</code> 烘焙半隔断/陈设；永久结构才算闭合，家具不计入闭合。新墙标记 <code>camera_lower_wall</code>，流程幂等。A31/A32 的默认专项与 full-flow 无头验收通过，故障注入按预期只使 A31 变红、A32 正常；最终版 <code>final_full_level.log</code> 输出 <code>SECRET_BRANCH_WALL_GAPS_OK rooms=7</code>，exit 0，1900 条 UID 警告，0 <code>SCRIPT ERROR</code>/<code>ERROR</code>。表现待真机，不将整个 <code>WORLD-SECRET</code> 标为完结。</span></p>
+<p><span style="color:#2E7D32"><strong>[第二阶段已施工｜2026-10-18]</strong> 在相位一基础上补齐：</span></p>
+<ul>
+<li><p><strong>入口板锁定</strong>：入口房未清时木板存在但打不动（不掉血、发 <code>hit_locked</code> 信号）；清房后由 <code>_mark_room_cleared</code> → <code>_refresh_secret_locks_after_clear()</code> 解锁，只解锁不重锁。</p></li>
+<li><p><strong>撤离门阈值</strong>：<code>已清内容房数 ≥ ceil(内容房总数 × 0.4)</code>，远征 01 = 5（内容房 11 间）。未达标时同样锁着；拿不到总数时保守判锁。</p></li>
+<li><p><strong>子图连通（按生成规范返工）</strong>：子图房从 L3 模板集合取<strong>真房型</strong>（<code>corridor_45x40</code> / <code>office_60x70</code> / <code>bridge_60x50</code>），按显式端口拼装：房间自己开洞并建 <code>RoomDoor3D</code>，房与房之间用<strong>主路同一条</strong>走廊构建器（<code>Dungeon3D._build_corridor</code>）连接。<strong>内部不再用传送串联</strong>；只有主图↔︎子图两跳仍是传送（§1 物理不相连）。子图普通连接门是免费双向门，不要求清房，不因死路关闭；入口传送口在破板后长期保留，允许从首间反向退回主图。</p>
+<ul>
+<li>门位取链内合法槽与真实地砖交集（不是简单 <code>nearest_offset(墙长)</code>）；门洞切口、门扇和走廊中心线共用同一个 <code>wall_door_lane_&lt;side&gt;</code>。走廊常驻启用（子图房不进流送集合，否则永远不可见且无碰撞）。</li>
+<li>上一版是「四面封死盒子 + <code>Area3D</code> 传送串联」，A16 只断言了「传送门数量对」——<strong>把走不通验收成了通过</strong>。现 A16 改为：无串联传送门、每间是真 <code>DungeonRoom3D</code>、相邻门互指、门扇在 lane 上、走廊可见且中心线与门位重合。</li>
+</ul></li>
+<li><p><strong>外围封闭（新增施工契约，Owner <code>SecretBranch3D</code>）</strong>：共享壳装配后必须递归收口嵌套壳层。真实连接 <code>door side + lane</code> 是唯一保留物理开口；烘焙候选门、旧共享边和缺墙段用正式实墙补齐，真实门槽以正式通透门墙替换，不能只建门扇。墙体/承重按真实地砖边界逐段生成，保留 L 形凹口、桥坑与桥坑护栏，不铺满包围盒，不加隐形空气墙。撤离房无普通门时完全封闭；隐藏传送交互与 §4.3 不变；不改主路共墙所有权和存档。对应独立专项 <code>probe_secret_branch_wall_gaps</code>：默认四房型+东西单门/双门组合，撤离房不开普通门，其余房间覆盖东单/西单/双门；<code>SS2_FULL_LEVEL=1</code> 全关验证，<code>SS2_BREAK_WALL=1</code> 故障注入。默认 12 样本与 full-flow 通过，最终版 <code>final_full_level.log</code> 输出 <code>SECRET_BRANCH_WALL_GAPS_OK rooms=7</code>，exit 0，1900 条 UID 警告，0 <code>SCRIPT ERROR</code>/<code>ERROR</code>；负向为删除撤离房补墙故障（不是删除撤离房），只使 A31 变红、A32 正常。文档门禁 exit 1 的 11 条断链均为既有问题，本事务新增链接 0 条断链。</p></li>
+<li><p><strong>内容房口径修正</strong>：运行时 <code>room_type</code> 是语义类型，原排除表漏了 <code>STAIR_LOBBY</code>，导致入口大厅被算成内容房 —— 总数虚高到 12、已清数开局白送 1（所有木板 +20 血）。补 <code>STAIR_LOBBY</code>/<code>SAFE_ROOM</code> 后总数 11、开局 0。</p></li>
+<li><p><strong>撤离信标（复用现成实现）</strong>：子图撤离房内含一个 <code>STANDARD</code>、非锁定的 <code>ExtractionBeacon3D</code>，由 <code>Dungeon3D._create_extraction_beacon</code> 创建 —— 与主撤离房同一份实现，自动进 <code>extraction_beacon_3d</code> 组、吃全局撤离时长倍率，结算走同一条 <code>extraction_completed → _finish_run(true)</code>。<strong>唯一差异</strong>：子图信标打 <code>secret_branch</code> 标记，<code>_on_extraction_started</code> 据此跳过防线遭遇（子图房不在 <code>_room_by_id</code>，那份遭遇会落到玩家已离开的主图房间上）。验收 A17。</p></li>
+<li><p><strong>子图房间美术（不新建资产）</strong>：每间借主路同模板房间的正式 tscn，走「共享房壳」——壳根不写 <code>metadata/room_id</code>（空值时 <code>DungeonRoom3D._build_shell</code> 跳过 id 比对），路径由 <code>SecretBranch3D</code> 按模板显式下发，运行时按现有对齐逻辑摆位。四个壳：<code>corridor_45x40</code>→room_01、<code>office_60x70</code>→room_03、<code>bridge_60x50</code>→room_05（转置 60×30）、<code>extraction_25x25</code>→f00_extraction。验收 A18（未退回程序化灰盒）。 验收 A18（未退回程序化灰盒）。</p></li>
+<li><p><strong>子图遭遇编成（业主 2026-10-18 定稿）</strong>：每间子图房<strong>固定 5 只强化怪 + 2 只普通怪</strong>，不进掉落加成，不随楼层/进度漂移。</p>
+<ul>
+<li>编成唯一真源：<code>MonsterInjector.build_secret_branch_encounter()</code>。该函数以 <code>allow_strong = false</code> 生成，<strong>关掉</strong> 15% 强化升级掷骰 —— 不关的话那 2 只「普通怪」会随机变成强化怪，玩家数出来就是 6+1。</li>
+<li>强化怪从 <code>melee_chaser_strong</code> / <code>fat_zombie03_strong</code> / <code>ranged_caster_strong</code> 按种子轮转（5 只恒为 2/2/1）；普通怪只取有强化版的三类，让「同一个怪的两个档」能一眼对上。</li>
+<li><strong>首次进房才刷</strong>：子图房不在 <code>_records</code>，<code>_on_room_entered</code> 收不到它们，所以 <code>SecretBranch3D</code> 把房间自带的 <code>player_entered</code> 转成一条上报（<code>_room_enter_handler</code>），由 <code>Dungeon3D._on_secret_branch_room_entered</code> 切 <code>_current_room_id</code> 并调 <code>_spawn_enemy_batch</code>。</li>
+<li><code>_current_room_id</code> 必须切：<code>MonsterAIManager._target_is_legal</code> 只允许「本房敌人」追玩家 —— 不切，7 只怪会站在原地不动。</li>
+<li>清房走 <code>_on_secret_branch_room_cleared</code>，<strong>不调 <code>_mark_room_cleared</code></strong>：后者会走主图清房奖励、推进命运卡与撤离信标锁，全是主图语义；普通房间钥匙产出已退役。</li>
+<li>房间门是<strong>免费通行门</strong>（<code>door_policies</code> 三项全关），不依赖普通钥匙；且支线是可选内容，不能因为打不过就出不去。</li>
+<li>撤离房不刷编成（与主撤离房一致，延续「跳过防线遭遇」口径）。</li>
+</ul></li>
+<li><p><strong>位点改成固定槽位（业主 2026-10-18）</strong>：「门扇和门墙都是固定的，暗门的出口和入口也做成固定的位置，这个位置做入口还是出口可以自由控制」。</p>
+<ul>
+<li><p>位点用 <code>wall</code> + <code>lane</code>（沿墙偏移，缺省 0 = 墙中点）表达，都在<strong>房间自己的坐标系</strong>里，与 <code>connection_ports.position_m</code> 同一局部系；与模板 <code>wall_lane_table</code> 同一套槽位语言。</p></li>
+<li><p><code>secret_site</code> 必须和端口走<strong>同一套两道刚体旋转</strong>：落位姿态（<code>placed_room.rotation_deg</code>，桥房族转置 40×30→30×40）+ 整层旋转（远征01 恒 180°）。两处都调 <code>_rotated_secret_site()</code>。</p></li>
+<li><p>漏转的后果不是「位置偏一点」：<code>S3</code> 声明在「南墙」，实机落到 <code>room_06 → room_07</code> 的主路门洞上（实测中心距 <strong>0.00m</strong>），2.2m 木板带碰撞把主路钉死，破板后按 E 还会被传到 1320m 外。</p></li>
+<li><p>角色与位置解耦：<code>role</code> 决定入口/出口，同一对两个槽互换角色不需要动几何。</p></li>
+<li><p>新增断言 <strong>A20</strong>：运行时拿真实 <code>Door_*</code> 门扇节点量距离，&lt; 2.3m（两块 2.2m 门不重叠）即报红。A1 从「该墙面不许有端口」放宽为「离端口 ≥ 2.3m」（一墙多门合法），A2 增 <code>lane</code> 越界判据。</p></li>
+<li><p>新增断言 <strong>A25</strong>（2026-10-19 晚，业主「按 E 传送到空房间，好像没装配支线」后补）：<code>_rebase_door()</code> / <code>_shift_door()</code> 曾把<strong>门自己的位移</strong>同时加到传送落点上（老注释说「出口侧落点就定在门前面」）。改版后入口/出口落点都是<strong>子图房间中心</strong>（世界 <code>x≈1015</code>），跟门在主图哪个墙角无关 —— 手摆把 S1 挪了 39.135m，落点被同一个 delta 推出去 39m，人落在子图房间外 39m 的空中往下掉（实测 <code>on_floor=false</code>），眼里就是一间没装配的空房。修法：<strong>门挪多少，落点一寸不动</strong>。A25 用几何判据盯住：落点必须落在某一间子图房间的 <code>get_dimensions()</code> 平面范围内（高度容差 1.5m），不看碰撞、不看 Area3D。A9 当时只比「玩家位置 vs 落点」，两边一起歪照样绿，所以这条必须独立存在。</p></li>
+<li><p>新增断言 <strong>A26</strong>（2026-10-21，业主「打门后有破碎动画、但木板没消失、也不能点 E 进支线」后补）：真因是<strong>同一处叠了两扇门</strong>。<code>SecretBranch3D._create_secret_branches()</code> 跑在 <code>_prepare_floor_bundle()</code> 里 —— 那一刻房间记录齐了，房间节点与壳体都没建（<code>_instantiate_dynamic_room</code> / <code>_ensure_structural_shells_resident</code> 都在其后），<code>_adopt_authored_door()</code> 的 <code>find_child</code> 必然落空，于是自己建一扇；等壳体建好，房间 TSCN 里那扇<strong>没被 <code>configure()</code> 认领</strong>的副本才冒出来（子图借 <code>room_03</code> 房壳又各带一份，实测共 6 扇）。玩家打中副本时：<code>_boards</code> 为 null（缩放/隐藏全打在 null 上 ⇒ 木板不消失）、<code>_has_teleport</code> 为 false（<code>can_teleport()</code> 恒假 ⇒ 按 E 无候选），而 <code>_spawn_board_debris()</code> 不依赖这两者（碎块照飞）—— 三个症状一次对上。修法：<code>_arm_room_copy_watch()</code> 监听 <code>node_added</code> 按事件清副本（判据 <code>site_id</code> 为空，deferred 判以免误杀刚登记的正主）、<code>settle_sites()</code> 收尾再全场景扫一遍；<code>take_damage()</code> 另加「未认领门不受伤害」第二道闸。A26 要求场上每一扇 <code>SecretDoor3D</code> 都在 <code>_doors</code> 里且 <code>site_id</code> 非空。⚠️ 这条断言第一版<strong>空过</strong>：套件 <code>test_mode</code> 下房间壳体没建、副本 0 扇，关掉清道夫照样绿；现在断言里先 <code>ensure_shell_built()</code> 催建、等两帧再数。</p></li>
+<li><p>新增断言 <strong>A24</strong>（2026-10-19，业主「要能在房间预制体 tscn 里看到、手动摆放」后补）：暗门做成整樘预制体 <code>secret_door_root_top3d.tscn</code>，由房间场景生成器写进 <code>f00_&lt;room&gt;_static_layout.tscn</code>（节点名 <code>SecretDoor_&lt;site_id&gt;</code>，<strong>名字即契约</strong>）。运行时房间本来就实例化这份 TSCN（<code>DungeonRoom3D._build_shell()</code>），所以 <code>SecretBranch3D._build_door()</code> 先 <code>_adopt_authored_door()</code> 接管那扇门，不再另建；晚一步读到 TSCN 时由 <code>_rebase_door()</code> 搬家并摘掉重复。生成器读旧 TSCN 的 <code>transform</code> 优先（<code>kept_manual=1</code>），重跑不会覆盖手调。A24 要求 <code>房间.global_transform × (静态根 × 门局部)</code> 与 <code>sites[].position</code> 差 ≤1cm、朝向点积 ≥0.99。</p></li>
+<li><p>新增断言 <strong>A23</strong>（2026-10-19 傍晚，业主「开手电也没看到」后补）：装配时把「墙面可视面 − 门心投影」写进 <code>sites[].protrude_m</code>，验收要求 <code>≥ 0.25m</code>，装配目标值 <strong>0.40m</strong>。旧的 <code>WALL_FACE_CLEARANCE_M = 0.03</code> 只保证不穿模 —— 门框离墙 3cm，在塔内夜间光下等于齐平，A21 射线照样命中门（判据全绿、人眼全黑）。墙件识别同时改成 <code>VisualInstance3D</code>（含 <code>MultiMeshInstance3D</code>），<code>SecretDoor3D</code> 在门框背后补 <code>MountBox</code> 安装箱填缝。</p></li>
+<li><p>新增断言 <strong>A21/A22</strong>（2026-10-18 业主反馈「两局打到第 4 间找不到入口」后补）：A21 从房间内 4m、人眼高度朝门中心打射线，首个命中必须是这扇门本身；A22 <code>sites[].blocker</code> 必须为空（门前 2.4m 不得被工作台/货架挡住）。同时装配侧改成<strong>按实测墙面外沿把整樘门推到墙外</strong>（<code>_push_site_out_of_wall</code> + <code>settle_sites</code> 幂等补做），S1 外推 0.50m、S3 0.35m。A3（设计源朝外撞房）降级为 NOTE —— 设计源坐标与实机差 200m 量级，静态结论无效。<code>S2</code> 从 <code>room_06 north +7.5</code>（实机西墙，被工作台挡）改为 <code>south +2.5</code>（实机东墙，离门 24.7m）。</p></li>
+</ul></li>
+</ul>
+<p>历史记录曾将 <code>verify_secret_branch_flow</code> 写为 26 条断言（A1–A11、A14–A26），并记录部分反向对照；该计数与通过结论只对 2026-10-22 当时成立，不能作为本轮外围封闭验收。当前设计口径为 A1–A30，A12/A13 仍未实现；A31/A32 由独立 <code>probe_secret_branch_wall_gaps</code> 负责。2026-11-10 默认专项四房型 × 东单/西单/双门共 12 样本、full-flow 两条子图共 7 房（含 2 撤离房）均通过，撤离房补墙删除的负向故障注入按预期只使 A31 变红、A32 正常；最终版 <code>final_full_level.log</code> 输出 <code>SECRET_BRANCH_WALL_GAPS_OK rooms=7</code>，exit 0，1900 条 UID 警告，0 <code>SCRIPT ERROR</code>/<code>ERROR</code>。文档门禁 exit 1 的 11 条断链均为既有问题，本事务新增链接 0 条断链。表现待真机，不将整个 <code>WORLD-SECRET</code> 标为完结。见<a href="design/%E6%94%AF%E7%BA%BF%E7%A7%98%E5%AF%86%E6%88%BF%E9%97%B4%E8%AE%BE%E8%AE%A1.html#111-%E6%96%B0%E5%A2%9E%E9%97%A8%E7%A6%81-verify_secret_branch_flow">支线秘密房间设计 §11.1</a>与<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-10_secret_branch_wall_closure.md">本轮开发记录</span>。</p>
+<blockquote>
+<p><strong>A22 追加「可视遮挡」判据（2026-10-19，拍照核对时发现）</strong>：A21 的射线只认碰撞体，而墙体外壳的 <strong>碰撞代理盒往往比美术面薄</strong> —— <code>room_06</code> 东墙上一个 5.15×5.15×11.9 的转角壳体把整樘门包在肚子里， 射线一路穿到门、A21 判「可见」，实拍却只见一面平墙。装配侧因此加 <code>_measure_visual_cover()</code>： 按 <code>VisualInstance3D</code> 的可视包围盒（含 <code>MultiMeshInstance3D</code>）量门前方，沿墙方向必须真压过门宽、 竖直方向必须盖住门高主体，才算「盖住」；结果走 <code>sites[].covered_by</code>，A22 一并对它判红。 外推救不了这类位点（要挪 5m 门就飘在房间当中），只能换 <code>lane</code> —— <code>S2</code> 因此从 <code>south +2.5</code> 改到 <code>south -7.5</code>（实机东墙 <code>+7.5</code>，离那面转角壳 7.5m）。</p>
+</blockquote>
+<p><span style="color:#2E7D32"><strong>[第一阶段｜2026-10-18]</strong> 已落地：四个位点声明与五级透传、隐藏门（两件正式美术组件：常驻半掩门 + 可打掉木板）、入口/出口两处传送区、配对与种子刷出规则、存档导出/恢复（幂等）。<span style="color:#B26500">当时子图是「2–3 间等距白盒盒子」，该形态已于同日按生成规范返工为真房型 + 门 + 走廊，见上方第二阶段条目。</span>见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_branch_phase1.md">开发记录</span>与<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_secret_door_asset.md">资产记录</span>。</span></p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-10-18 裁定]</strong> 远征关卡沿墙布置 4 个静态位点，运行时分 2 对、保底 1 对。玩家打破位点上的隐藏板后<strong>传送</strong>进入一条与主图物理不相连的子图（2–3 间现有房型直线串联），走完后从<strong>另一个位点</strong>传回主图。子图中途可再开第二道隐藏门进入撤离房。<strong>出口允许跳向未清理房间，捷径视为奖励。</strong></span></p>
+<p><strong>四条裁定前提</strong>（改动任一条须重开裁定）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>事项</th>
+<th>裁定</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R1</td>
+<td>出口跳向未清理房间</td>
+<td>允许</td>
+</tr>
+<tr class="even">
+<td>R2</td>
+<td>传送即捷径</td>
+<td>接受，当奖励</td>
+</tr>
+<tr class="odd">
+<td>R3</td>
+<td>撤离房形态</td>
+<td>子图中途第二道隐藏门 → 单间撤离房，不是子图里的一间房</td>
+</tr>
+<tr class="even">
+<td>R4</td>
+<td>首通与复玩差异</td>
+<td>开放提前撤离 / 可跳过支线直冲 Boss / 提高难度与奖励，三者都要</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三条硬约束</strong>（全部可断言；违反任一条即拒绝提交）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>约束</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>B1</td>
+<td>不得跳过 Boss 房</td>
+<td>出口位点与撤离房均不得位于 <code>f00_boss</code> 之后，也不得直连 <code>f00_extraction</code></td>
+</tr>
+<tr class="even">
+<td>B2</td>
+<td>单条支线跳过房数 ≤ 3</td>
+<td>按主路序数差计算</td>
+</tr>
+<tr class="odd">
+<td>B3</td>
+<td>两条支线累计跳过 ≤ 5，且不连续覆盖同一区段</td>
+<td>跳过集合两两不重叠</td>
+</tr>
+</tbody>
+</table>
+<p>远征 01 现值：对 0 跳 <code>room_04/05</code>、对 1 跳 <code>room_08/09</code>，单条 2 ≤ 3、累计 4 ≤ 5、区段不重叠，出口在 Boss 前 —— 全部满足。</p>
+<p><strong>四个位点（静态声明，运行时不改位置）</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>位点</th>
+<th>房间</th>
+<th>墙面</th>
+<th>世界坐标（m）</th>
+<th>朝外</th>
+<th>角色</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>S1</code></td>
+<td><code>f00_room_03</code></td>
+<td>南</td>
+<td><code>(-45.0, 70.0)</code></td>
+<td><code>(0,+1)</code></td>
+<td>对 0 入口</td>
+</tr>
+<tr class="even">
+<td><code>S2</code></td>
+<td><code>f00_room_06</code></td>
+<td>北</td>
+<td><code>(-50.0, -100.0)</code></td>
+<td><code>(0,-1)</code></td>
+<td>对 0 出口</td>
+</tr>
+<tr class="odd">
+<td><code>S3</code></td>
+<td><code>f00_room_07</code></td>
+<td>南</td>
+<td><code>(-17.5, -75.0)</code></td>
+<td><code>(0,+1)</code></td>
+<td>对 1 入口</td>
+</tr>
+<tr class="even">
+<td><code>S4</code></td>
+<td><code>f00_room_10</code></td>
+<td>南</td>
+<td><code>(50.0, -30.0)</code></td>
+<td><code>(0,+1)</code></td>
+<td>对 1 出口</td>
+</tr>
+</tbody>
+</table>
+<p>位点合法性四条（须由校验器断言，不靠人工）：① 该墙面无 <code>connection_ports</code>；② 沿墙居中、门宽 2.2 m、两侧留 ≥1.5 m 到墙角；③ 朝外方向不与其他房间包围盒相交；④ 坐标在所属房间世界包围盒内。</p>
+<p><strong>生成时机与公式</strong></p>
+<p>进入关卡、生成布局的那一帧用 <code>run_seed</code> 一次性抽定，之后整局不变。不做逐房间惰性生成 —— 板体一旦可见，其内容必须已确定，否则读档会出现"板还在但内容变了"。</p>
+<pre><code>spawn(pair_k)  = 100                                        , k == 0
+               = hash(run_seed, "secret_pair", k) % 100 &lt; 50 , k == 1
+n_rooms(pair_k)= 2 + (hash(run_seed, "secret_len", pair_k) % 2)</code></pre>
+<p>结果只能是 1 对或 2 对，不存在 0 对或奇数个。</p>
+<p><strong>新增构件（4 个，不改主链）</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>构件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>隐藏门（两层）</td>
+<td>门叶常驻 + 木板可打掉；<strong>门板装配时就在，不等清房</strong>；血量 <code>HP = 60 + 20 × 已清内容房数</code>；锁定态打不动；不吃爆炸多次结算</td>
+</tr>
+<tr class="even">
+<td>传送口</td>
+<td><strong>按 E 触发</strong>（与搜索同款 <code>InteractionDot3D</code> 白点，<strong>2026-12-02 起不再配「(e) 进入暗门」文字</strong>），走近 2.6 m 且有候选才按得动；瞬移改坐标并清零速度；落点是真房间内部，由房间自带进入触发区照常走 <code>_on_room_entered</code>，不许跳；入口门破板后长期保留，死路可沿免费双向门退回首间再回主图</td>
+</tr>
+<tr class="odd">
+<td>常开门</td>
+<td>子图末间东墙（回主路）、撤离房南墙（回支线）两处<strong>没有木板层</strong>：已经在里面了，不该为了出去再打一块板</td>
+</tr>
+<tr class="even">
+<td>子图拼接</td>
+<td>主图外 <code>+X 1000m</code>（对 0）、<code>+X 1300m</code>（对 1）；L3 模板池取 2–3 间<strong>真房型</strong>，墙面净距 5 m 用主路同一条走廊连接；不做拐弯；桥房只排中间且用转置姿态</td>
+</tr>
+<tr class="odd">
+<td>串联门</td>
+<td><strong>不存在</strong>。子图内部靠房间自带的 <code>RoomDoor3D</code> + 走廊走通（上一版的 <code>Area3D</code> 串联已删除）</td>
+</tr>
+<tr class="even">
+<td>撤离门</td>
+<td>子图中途第二道门；可破条件 <code>已清内容房数 ≥ ceil(总内容房数 × 0.4)</code>，远征 01 = 5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>隐藏门资产</strong>：<span style="color:#2E7D32"><strong>[已换正式美术｜2026-10-18]</strong> 原「复用 <code>prp_room_door_3d</code> 占位」与中途的程序化 Box 方案均已作废。现为两件正式组件：</span></p>
+<table>
+<thead>
+<tr class="header">
+<th>组件</th>
+<th>AssetID</th>
+<th>尺寸</th>
+<th>破坏</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>secret_door_leaf</code></td>
+<td><code>ENV-EXPEDITION-SECRET-DOOR-LEAF</code></td>
+<td>2.48×2.64m（含门腔深 1.82m）</td>
+<td>否，常驻</td>
+</tr>
+<tr class="even">
+<td><code>secret_door_boards</code></td>
+<td><code>ENV-EXPEDITION-SECRET-DOOR-BOARDS</code></td>
+<td>2.38×2.51×0.14m</td>
+<td>是，可整体打掉</td>
+</tr>
+</tbody>
+</table>
+<p>源 <code>art_source/.../secret_door/v001/secret_door_v001.blend</code>，构建脚本 <code>tools/blender/build_secret_door_v001.py</code>（可重跑）；运行 GLB 在 <code>assets/art/environments/tower_zones/expedition/components/common_components/</code>。台账见《资产主表》967–968 行。</p>
+<p><strong>两条不可改的尺寸契约</strong>：</p>
+<ul>
+<li><strong>门腔 1.70m</strong>。单扇 2.14m 门开 45° 需 <code>2.14×sin45°≈1.51m</code> 行程，0.85m 会让门叶穿出腔体背面（已实测踩过）。</li>
+<li><strong>两件共用同一装配系</strong>：原点在地面、门洞中心，<code>Y=0</code> = 房间侧墙面（Blender <code>+Y</code> → Godot <code>-Z</code>）。<strong>禁止按各自包围盒分别居中</strong> —— 那样木板会被推到门扇后面。</li>
+</ul>
+<p><strong>破坏语义</strong>：破板只拆木板层，门叶留在原地。<code>SecretDoor3D</code> 的碰撞只覆盖木板层，打掉时只关那一层；门框在 2.2m 洞口之外，不参与碰撞。</p>
+<p><strong>受击反馈</strong>：只改木板主体那个 surface 的材质副本。<strong>禁止 <code>material_override</code></strong> —— 那是整件覆盖，会把钉子从金属变成木头。</p>
+<p><strong>怪物与掉落</strong>：每间子图房固定 5 只强化怪 + 2 只普通怪（<code>MonsterInjector.build_secret_branch_encounter</code>），<strong>不加掉落加成</strong>，走常规击杀掉落。实例化/击杀/掉落仍走 <code>Dungeon3D._spawn_enemy_batch</code> 与 <code>RuntimeRewardCoordinator</code>，不新建第六套系统；<code>monster_rules.secret_branch</code> 段<strong>没有实装</strong>（将来要加旋钮再说）。</p>
+<p><strong>存档</strong>：写入现有 <code>_runtime_save_snapshot</code> 的 <code>secret_branches[]</code>，不新建存档文件。读档必须逐字复现：哪几对刷了、每对几间、每间房型、哪块板破了。</p>
+<p><strong>全层地图隔离</strong>：子图房间不进 <code>_records</code>、不进全层地图；隐藏门破开前后均不显示。</p>
+<p><strong>门禁</strong>：<code>verify_secret_branch_flow</code> 的 A1–A30 历史断言与 A12/A13 未实现状态见主设计 §11.1；旧文档中的“16 条/13 条”是过期计数，不再作为当前断言总数。A31/A32 由独立 <code>probe_secret_branch_wall_gaps</code> 负责：默认四房型+东西单门/双门组合，撤离房不开普通门，其余房间覆盖东单/西单/双门；<code>SS2_FULL_LEVEL=1</code> 全关验证，<code>SS2_BREAK_WALL=1</code> 故障注入。2026-11-10 默认专项与 full-flow 正向通过，最终版 <code>final_full_level.log</code> 输出 <code>SECRET_BRANCH_WALL_GAPS_OK rooms=7</code>，exit 0，1900 条 UID 警告，0 <code>SCRIPT ERROR</code>/<code>ERROR</code>；负向为删除撤离房补墙故障（不是删除撤离房），按预期只使 A31 变红、A32 正常。文档门禁 exit 1 的 11 条断链均为既有问题，本事务新增链接 0 条断链。每条必须配一次反向对照（故意破坏 → 看它变红），只跑正向不算通过。</p>
+<p><strong>A11 的坑</strong>：只比对「锁定态 == 应该解锁」是假绿 —— 装配时房间未建完，<code>_extraction_unlocked()</code> 会走 <code>total &lt;= 0</code> 的保守分支直接返回 false，阈值比较根本没执行。必须主动调一次 <code>refresh_extraction_locks()</code> 并断言「进度不足时仍锁」，这条才能抓住阈值失效。</p>
+<h2 id="6-boss-层9594-唯一电梯与区段隔离间">6. Boss 层、95→94 唯一电梯与区段隔离间</h2>
+<p><span style="color:#777777"><strong>[适用路线：塔楼连续爬楼｜隐藏关卡]</strong> 本节全部条款（Boss 下行门、95→94 唯一电梯、双门隔离间、区段卸载与永久遗失提示）只属于塔楼连续爬楼路线。远征关卡为单层，不生成下行门、电梯与隔离间，其终局由撤离房间承担（见 §3.0.1）。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜规划器与内容]</strong> <code>floor_number % 5 == 0</code> 已进入生成规则；95F、90F、85F分别生成不可绕过的Boss区与Boss前整备房，并绑定三套不同的稳定内容ID、Boss模型、三阶段技能袋、竞技场模型和掩体碰撞。后续80F及更深内容按同一合同扩展。</span></p>
+<ul>
+<li>Boss 房必须在主路上且不能被支路绕过；它位于下行楼梯之前的最后阶段。</li>
+<li>Boss 层仍需满足入口安全屋到下行楼梯之间至少 10 个内容房；Boss 房可计入这 10 个，两个楼梯大厅不计入。</li>
+<li>保留现有“Boss 前升级/整备房”；整备房和 Boss 房之间不放额外普通钥匙锁，避免战前软锁。</li>
+<li>Boss 死亡只签发一次 <code>item_boss_descent_key</code>；它只能打开本阶段唯一 <code>boss_descent_gate</code>。</li>
+<li><code>boss_descent_gate</code> 后必须是真实 <code>post_boss_stairwell</code>，不能以传送或地图按钮替代。本条只约束<strong>关卡内部</strong>的楼层推进手段；关卡<strong>入口</strong>由基地远征情报室的地图切换承担，不属本禁令范围（§3.0）。</li>
+<li><span style="color:#1565C0"><strong>[用户设计｜唯一电梯规则]</strong> 全游戏关卡内的下行电梯只存在于 95→94 楼梯间；普通楼层、普通支路、安全屋、其他 Boss 后楼梯间均不得生成电梯。99F 基地既有接口属于基地设施，不计入本条关卡电梯。</span></li>
+<li>95F Boss 房、专用门、95→94 楼梯间、电梯、隔离间和 94F 安全屋壳体的完整占位必须在 95F FloorBundle 提交前共同验证。</li>
+<li>每个Boss区段结束后都使用同一隔离提交结构以释放上一段：95→94、90→89、85→84……均有双门隔离间；只有95→94额外装配电梯，后续Boss楼梯明确没有电梯。</li>
+</ul>
+<h3 id="61-9594-固定过渡结构">6.1 95→94 固定过渡结构</h3>
+<pre class="text"><code>95F Boss房
+→ 95F出口间
+→ boss_descent_gate（Boss专钥匙）
+→ 95→94真实楼梯间（唯一电梯位于此处）
+→ isolation_entry_gate
+→ 15×15m隔离间
+→ isolation_exit_gate / 94F floor_seed_gate
+→ 94F入口安全屋</code></pre>
+<p>唯一电梯位于隔离卸载点之前。玩家在进入隔离间前仍可返回本区段收集物品或使用电梯；前门交互并卸载后，当前会话不能再通过电梯或楼梯返回98–95F。若卸载后的行动快照尚未成功保存，重新启动可能回到最后成功快照。</p>
+<p>后续区段沿用以下无电梯结构：</p>
+<pre class="text"><code>Boss楼层B出口 → B→B-1真实楼梯间（无电梯）
+→ 双门隔离间 → B-1入口安全屋 → 下一Boss区段</code></pre>
+<h3 id="62-隔离间双门互锁">6.2 隔离间双门互锁</h3>
+<p>隔离间是与安全屋同尺寸、无敌人、无掉落、无命运选择的独立交通设施。两扇门遵循硬互锁：</p>
+<ol type="1">
+<li>后门开启时前门保持关闭且有实体碰撞。</li>
+<li>玩家全部进入隔离间后，后门自动关闭并锁定。</li>
+<li>后门关闭后先纯数据生成并验证下一FloorBundle；验证失败且尚未提交永久遗失时，可以取消过渡并重新打开后门让玩家返回。</li>
+<li>下一计划有效且玩家从活动隔离间交互前门时，当前处理先关闭后侧路线，同步调用旧区段卸载，然后继续请求开启前门。</li>
+<li>旧区段卸载函数当前返回<code>void</code>，没有独立的持久化成功、失败回滚或续跑结果；运行中的本次会话以已卸载状态继续。</li>
+<li>后续行动快照按普通保存时机记录<code>unloaded_segment_floor_indices</code>；若进程在下一次成功保存前结束，重载按最后一份成功快照恢复，本版本不承诺跨重启保持刚完成的区段卸载。</li>
+</ol>
+<h3 id="63-永久遗失提示与提交点">6.3 永久遗失提示与提交点</h3>
+<p><span style="color:#1565C0"><strong>[当前版本设计｜用户确认2026-09-12]</strong> 玩家从活动隔离间交互前门时，系统先关闭后侧路线并卸载旧区段；当前运行会话中未拾取物随旧场景释放。该边界采用运行态先行、快照最终一致，不把写盘成功设为卸载或开门条件。</span></p>
+<ul>
+<li><code>isolation_entry_gate</code> 交互必须显示二次确认：“进入后无法返回；{当前区段楼层范围}未拾取物品将永久丢失。”首区段显示98–95F，默认焦点为“暂不进入”。</li>
+<li>提示可显示“当前区段仍有已发现未拾取物 X 件、玩家主动丢弃物 Y 件”，但不得泄露未探索房间的具体物品名称或品质。</li>
+<li>永久遗失范围包括自然掉落、容器已生成未拾取物、玩家主动丢在地面的武器/配件/道具和未领取房间奖励；已经进入装备、背包或保险格的物品不受影响。</li>
+<li>当前提交点是玩家位于活动隔离间并交互前门：处理器关闭后侧边，调用<code>_unload_completed_segment()</code>清除旧房间、地面物、楼层Stage及运行缓存，再由普通开门流程打开前门。</li>
+<li>运行态使用<code>_active_airlock_room_id</code>防止非活动隔离间触发；卸载结果记录到<code>_unloaded_segment_floor_indices</code>，但当前没有<code>segment_commit_id</code>、独立持久化回执或重复提交结果对象。</li>
+<li>Boss边界是到达门规则的特殊编排：隔离前门同时连接下一楼层安全屋。下一结构在前门交互前已准备；前门处理不等待行动快照落盘。</li>
+</ul>
+<h2 id="7-生成事务确定性与回退">7. 生成事务、确定性与回退</h2>
+<pre class="text"><code>FloorGenerationRequest(
+  run_seed, floor_id, floor_number, floor_rule_version,
+  floor_boundary, entry_anchor, structural_reservations,
+  segment_id, generation_transaction_id
+)
+→ MeasureUsableArea
+→ ReserveEntryAndExitStructures
+→ BuildCriticalPath(min_content_rooms = 10)
+→ AttachBranchesWithinRemainingBudget
+→ AssignRoomContent / EncounterSlots / LootSlots
+→ ResolveDoorSocketsAndCorridors
+→ ValidateFloorPlan
+→ BuildVerticalConnectorAndNextEntryShell
+→ ValidateFloorBundle
+→ CommitFloorBundle
+→ PersistPlanSnapshot
+→ OpenArrivalGateAndRevealSafeRoom</code></pre>
+<ul>
+<li><code>layout_id = hash(run_seed + floor_id + floor_rule_version)</code>；同一输入必须生成完全相同的结果。</li>
+<li>每个候选使用可追踪 <code>attempt_salt</code>，最多进行 24 次确定性尝试；重试时先减少支路和大型房，不降低 10 房主路不变量。</li>
+<li>24 次失败后加载与当层边界/楼梯接口匹配的预验证安全模板；安全模板仍需 10 房主路和真实下行楼梯。</li>
+<li>候选计划验证失败时不得实例化任何房间、墙、门、走廊或刷怪节点。</li>
+<li>连安全模板也无法验证时，门保持关闭、显示开发诊断并允许玩家退回上层；禁止生成残缺地图让玩家进入。</li>
+<li>生成事务只追加当前层和下一跨层接口，不能顺带预生成整个 Boss 区段；区段生命周期服务只管理已提交 FloorBundle 的所有权和卸载顺序。</li>
+</ul>
+<h2 id="8-几何门与走廊不变量">8. 几何、门与走廊不变量</h2>
+<ol type="1">
+<li>地砖、实墙、门墙、拐角、楼梯、走廊和设施是独立可复用 Mesh/Scene。</li>
+<li>所有 <code>placement_bounds</code> 边界对齐 5m 网格；奇数格中心可位于半格。</li>
+<li>房间及走廊的 Mesh、实体碰撞、子弹碰撞、导航、相机代理与地图外框必须来自同一组组件记录。</li>
+<li>门墙的门扇、触发区、碰撞、相机代理和目标边使用同一门槽局部坐标。远征01静态布局的 camera-only 代理由 <code>DungeonRoom3D</code> 在门槽规划、真实 owner 门构建完成后同步，以真实门 transform 转入静态艺术根坐标；旧烘焙空代理退出运行树，每个自持门仅一份独立启用的 <code>5×12×0.08m BoxShape3D</code>（中心高6m、layer16/mask0）。代理不挂 <code>DoorPanel</code>，开门后原位保留，仅相机 mask17 命中，角色/子弹 mask1/5/8 不命中。<code>camera_only_door_wall</code>、<code>tower_wall_direction</code> 标明用途与本局门向，<code>camera_lower_wall</code> 按盒体真实世界长轴重放；重复同步幂等，共享边非owner不创建代理。验收入口 <code>verify_expedition_camera_door_proxies</code>（core）覆盖新局/旧快照、真实开门、物理射线、唯一所有权及旋转恢复；不修改门FSM、静态作者布局或生成器。</li>
+<li>房间硬外框、走廊扫掠外框、门交互外框、楼梯/电梯禁建区两两不重叠，只允许已声明的共墙或门接口相交。</li>
+<li>走廊模块数依真实门中心距离计算：<code>round(door_to_door_distance / 5m)</code>，所有段长必须是 5m 整数。</li>
+<li>入口楼梯、下行楼梯、楼板洞口、围护和落地平台使用同一资产占位，禁止房间占用楼梯预留区或洞口上方。</li>
+<li>不得用隐藏大平面、透明墙或超出 Mesh 的不可见碰撞修补生成结果。</li>
+</ol>
+<p><span style="color:#2E7D32"><strong>[已实装｜更新至2026-09-15 楼梯间正式美术合同]</strong> 通用与楼顶两套12m U形楼梯使用Blender v021 / GLB v002 / PackedScene v002，外廓继续为15×30m并落在5m组件网格。上下门槽、两跑楼梯、折返平台和上层落地楼板接口不变；墙、地板、楼梯仍为通用组件，装饰按内容组件归类。导出网格为<code>StairwellArt_VisualOnly</code>、<code>FloorAndFlight_Walkable</code>、<code>EnclosureWall_VisualCollision</code>；围护继续生成同形玩法碰撞，合并Walkable仅保留来源追溯且不参与物理查询。角色通行由Godot的单一封闭<code>StairUnifiedSupport</code>覆盖上下楼板、两跑坡面及折返平台；每跑楼梯严格使用一张从坡脚到坡顶的连续斜坡面，端点直接贴合楼板标高，不生成逐级或中间分段碰撞。只有下跑拥有独立camera-only坡面，上跑/北向台阶不触发动态镜头。两跑左右侧共4段全长栏杆阻挡；上层楼板边缘阻挡与可见梯跑扶手中心搭接0.15m以封闭转角缝，中间入口及折返通路保持开放。全部碰撞随楼梯流送启停。合并围护另生成世界南侧camera-only代理，恢复墙后抬镜/收镜功能。</span></p>
+<h2 id="9-门楼层流送区段卸载与刷怪">9. 门、楼层流送、区段卸载与刷怪</h2>
+<p>楼梯间内部的上层楼板、单平面上跑坡面、整宽折返平台、单平面下跑坡面及下层楼板统一由<code>StairUnifiedSupport</code>的一个封闭三角碰撞模型承重。共享边使用同一顶点，仅外轮廓生成侧面，内部接缝不得生成竖直阻挡；上下门外接驳段独立。Godot运行时拥有此碰撞与流送开关，Blender/GLB只作为原有美术源。验收入口为<code>verify_stair_unified_support.tscn</code>，检查完整平台覆盖、每跑仅一张坡面、栏杆转角闭合及双向角色通行。</p>
+<p>统一门记录至少包含：</p>
+<pre class="text"><code>door_id / edge_id / from_room_id / to_room_id
+socket_a / socket_b / door_kind / required_key_content_id
+open_state / fate_choice_policy / camera_wall_proxy / map_visibility</code></pre>
+<p>已提交布局继续使用现有刷怪时序：</p>
+<pre class="text"><code>门打开
+→ 目标房 reveal
+→ 实例化目标房 Mesh/碰撞/内容槽
+→ 请求 EncounterPlan 并创建首批敌人
+→ 敌人实例存在但 AI 暂停
+→ 玩家进入目标房
+→ 激活同一批敌人</code></pre>
+<ul>
+<li><p><span style="color:#2E7D32"><strong>[已实装]</strong> 正式 3D 已采用“开门生成、进房激活”的首波逻辑。</span></p></li>
+<li><p>手作外部几何的同层开放接口也必须参与同一个 <code>RoomGraphRuntime</code> 流送决策：装配器提交额外的 <code>{a, b, open}</code> 流送连接，<code>a/b</code> 为已登记房间 ID。不写生成器 <code>_declared_edges</code>、常规门 <code>door_targets</code>、持久化 <code>edge_states</code> 或小地图揭示事实。永久开口双向保持一跳邻房；独立交通门从开始开启到完全关合之前保持邻房就绪。不存在的端点、重复的常规边及无有效门的门控连接不新增通路。离开已开放邻接范围才沿原路径回写、休眠和恢复。首次刷物限制 <code>spawn_on_entry</code> 与自然唤醒限制 <code>activate_on_entry</code> 分开，显式声明后者的预置敌群可以先存在、进房后才按原 AI 运行；主动命中仍走既有响应。视野范围与物理遮挡始终由 <code>PlayerVision3D</code> 决定。具体 98F/97F 连接和办公室剧情例外见<a href="design/97F%E5%8C%97%E5%90%91%E7%94%B5%E7%BC%86%E6%94%AF%E8%B7%AF%E6%89%8B%E6%91%86%E5%B8%83%E6%80%AA%E8%AE%BE%E8%AE%A1.html#3-owner%E6%8E%A5%E5%85%A5%E5%92%8C%E7%8A%B6%E6%80%81">支路布怪设计</a>。</p></li>
+<li><p><span style="color:#2E7D32"><strong>[历史记录｜2026-10-09｜98F区块00内容例外]</strong> <code>floor_01_entry</code>、<code>floor_01_hub</code>、<code>floor_01_main_02</code>、<code>floor_01_exit</code> 四房曾关闭房间钥匙与搜索设施；普通房间钥匙现已全图退役，因此 <code>_room_produces_room_key()</code> 不再是当前奖励出口。搜索设施仍由房间级 <code>search_facilities_enabled</code> 独立控制。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[交通门口径已由2026-08-29统一方案替代]</strong> 99层基地西、东两侧交通门现在只由<code>PlayerInteractionController3D</code>接收<code>interact</code>意图，门自身不监听E键；门板、碰撞和提示由同一普通交通门组件同步，并在离开范围后自动关闭。100F↔︎99F西侧楼梯为永久建筑，门板回关不改变楼梯拓扑；98F下端到达门仍独立管理生成/封闭。基地室内的开火锁定继续只按真实30×30m室内范围判定，门状态、房间进入事件和楼梯交通区均不参与禁射判断。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[统一普通交通门｜2026-08-29]</strong> 100/99F区域的四扇非玩法门统一挂接<code>SimpleTransitDoor3D</code>：100F西侧上端、99F西侧下端、99F东侧下行上端与99F阁楼东侧外梯门使用同一模型和动画，由统一玩家交互控制器选中后开启，并在玩家离开后自动关闭。它们自身不读取E键，也不处理钥匙、清房、命运、FloorBundle或撤退。100F↔︎99F西侧楼梯是永久建筑，不再拥有授权状态，东侧阁楼门不会影响西侧楼梯；98F下端玩法门仍独立管理楼层生成和首循环封闭。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[100F西侧两格扩展｜2026-08-29]</strong> 原16×16格主天台只向西扩展2格，正式轮廓为18×16格（90×80米），世界矩形为<code>Rect2(-50, -35, 90, 80)</code>。东边<code>x=40m</code>、北边<code>z=-35m</code>、南边<code>z=45m</code>及99F基地坐标保持不动。地砖、承重碰撞、矮墙、门洞墙和边界碰撞必须共同读取二维尺寸，不得再用单一边长生成正方形；西栏杆中心为<code>x=-49.85m</code>，必须位于西侧楼梯外廓<code>x=-45m</code>以西并保留净空。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[天台TSCN可编辑布局与细分阻挡｜2026-08-31]</strong> <code>ENV-ROOFTOP-SHELTER-90X80</code> v017沿用18×16/5米原生天台契约；Blender中的234块地砖仅作源文件布局参照，不进入正式设施包装。通信高台固定在东北角<code>Rect2(30.5,34,9.5,10.5)</code>；棚屋贴北边缘布置于其西侧<code>Rect2(7.5,27.5,21,17.5)</code>并保持2米净距；种植继续向西收拢到<code>Rect2(-24,22,12.5,20)</code>；黄色门前动线<code>Rect2(15.25,-6,24,20)</code>内阻挡数保持0。运行包装场景将68个语义组件按五组展开在<code>布局_可手动编辑</code>下，每个组件父节点均可直接平移/旋转，视觉与阻挡共同随动。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[天台组合碰撞规范｜2026-08-31]</strong> v017使用39个组件级<code>StaticBody3D</code>和82个细分形状。圆形物体采用<code>CylinderShape3D</code>；沙发、桌椅、棚架、高台及栏杆使用多形状贴合；温室只阻挡四根立柱；太阳能板使用薄斜面；木梯与高台楼梯使用连续坡面。禁止用覆盖装饰空隙或棚内空间的整块Box制造空气墙。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[100F正式接入策略｜2026-08-31]</strong> <code>TowerFloorStage3D</code>仅在<code>floor_index=0/floor_kind=rooftop</code>时实例化<code>env_rooftop_shelter_90x80m_facilities_root_top3d_v017.tscn</code>。正式v017只承担68个可编辑设施组件及39组/82形状的设施阻挡，明确排除Blender地板、围护、灯光、植被、VFX与远景；100F原生地砖、围栏、门洞、承重面及外围边界碰撞全部保持可见和启用。设施布局根统一下移0.34米，以对齐原生地面Y=0。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[100F旧核心内墙移除｜2026-08-30]</strong> 100F <code>start/rooftop</code>不再按旧65×65米房间壳生成北、南、西三排9米连续实墙及其长段碰撞。天台边界只由90×80米<code>TowerFloorStage3D</code>外圈矮墙承担；西侧楼梯口仅保留一块5米门洞墙、独立交通门及精确门框碰撞，中央30×30米基地上层建筑保持不变。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[走廊墙高度统一｜更新至2026-09-13]</strong> 普通水平走廊和垂直楼梯上下端接驳走廊必须共用<code>ENV-TOWER-WALL-SOLID-5M</code> v003：Blender/GLB视觉网格原生高11.9米、底边贴楼层基准、对象缩放保持1，墙顶预留0.1米；不得在某一生成分支重新使用旧墙GLB或以运行时非等比缩放凑高度。玩法碰撞独立保持12米。100/99F下端接驳墙从<code>Y=-12m</code>起时，视觉顶必须为<code>Y=-0.1m</code>，禁止与100F地面<code>Y=0m</code>共面。</span></p></li>
+</ul>
+<p><span style="color:#2E7D32"><strong>[天台门内侧交互修复｜更新至2026-08-29]</strong> 垂直楼梯采用双端实体门。角色反向上楼时，在完整穿过上端门之前仍保留下层房间上下文，因此交互系统必须额外查询永久基础楼梯或已开放战局路线的上端门，不能只查询当前房间门表。现在99F→天台的上行门可在楼梯内侧显示提示并按 <code>E</code> 独立开启；它不会联动重开已经自动关闭的99F基地侧门，也不会消耗钥匙、触发命运或生成FloorBundle。100F↔︎99F西侧楼梯永久可查询，其他垂直交通继续遵循各自战局开放状态，防止楼梯内部形成单向陷阱。</span></p>
+<ul>
+<li><span style="color:#2E7D32"><strong>[99F→100F西侧楼梯门改为不可开启｜2026-10-30]</strong> 业主口径：「99层基地西边那个门，就是通往100层天台的那个门，做成不可开启的状态，过去点击后显示无法开启、需要钥匙。」该门是<code>_declare_edge("start","facility","vertical","west","west","west")</code>这条垂直边<strong>两端的两块门板</strong>（99F <code>facility</code> west 于世界 <code>(-15, -12, 2.5)</code>、100F <code>start</code> west 于 <code>(-30, 0, 2.5)</code>），中间由 <code>Stair_A</code> 连接。两端同锁：只锁一端等于单向放行，玩家从天台推门下来照样能过。实现上<code>openable=false</code> + <code>set_open(false, true)</code>（门板当场落下、碰撞继续挡路）+ <code>set_prompt_override("[E] 无法开启 · 需要钥匙")</code>，并在门顶挂常驻 <code>LockedDoorSign</code>。<strong>所有开门入口都必须先看 <code>openable</code></strong>：<code>_open_bound_simple_room_edge_door</code>（E 交互通道）、<code>_activate_stair_arrival</code>、<code>_activate_stair_return_interaction</code>，以及 <code>SimpleTransitDoor3D.request_open()</code>。后两处原本有 <code>if not request_open(): set_open(true)</code> 的兜底硬开门，若不看 <code>openable</code> 就能从天台一侧绕过锁。<code>requires_key=true</code> 只服务文案与快照语义，本局<strong>不发放</strong>这把钥匙。东侧阁楼门（<code>BaseRooftopTransitDoor</code>，100F 东侧上层门墙的外梯接口）不在本次范围内，仍是可开启的普通交通门。注意 <code>status_label</code> 所在面板自 2026-10-17 起整体隐藏，<code>RoomDoor3D</code> 的 <code>DoorPrompt</code> 也已退役（<code>set_prompt_visible()</code> 为空实现），因此完整文案只能由门顶 <code>LockedDoorSign</code> 承担；圆点按键牌只显示「(e) 无法开启」。开关常量：<code>TowerDescent3D.BASE99_ROOFTOP_STAIR_DOOR_LOCKED</code>。验收：<code>tests/verification/probe_base99_rooftop_door_lock.tscn</code>。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 楼层计划只分配 <code>encounter_slot_id</code>；怪物系统返回不可变 <code>EncounterPlan</code>，房间不得用循环临时随机凑数。</span></li>
+<li>无合法敌人计划时写诊断并使用安全清房结果，禁止永久卡门。</li>
+</ul>
+<h3 id="91-区段生命周期与内存释放">9.1 区段生命周期与内存释放</h3>
+<p>房间流送与区段卸载是两层不同机制：流送只停用远处房间，区段卸载则彻底释放旧区段的 Node、Mesh、碰撞、导航、敌人、掉落、门、VFX、音频、小地图缓存和运行时引用。</p>
+<pre class="text"><code>玩家进入当前活动隔离间并交互前门
+→ 关闭并锁定后门，切断返回路线
+→ 同步调用旧区段卸载
+→ 取消旧区段信号、计时器、对象池借用和导航任务
+→ 销毁旧区段未拾取物与全部场景节点
+→ 清理小地图/怪物/相机/剧情缓存中的旧引用
+→ 记录运行态已卸载楼层并清空活动隔离间ID
+→ 继续普通开门流程
+→ 后续按既有自动保存时机写入行动快照</code></pre>
+<ul>
+<li>当前Boss区段只在活动隔离间前门交互链路中整体卸载；首段为98–95F，后续为94–90F、89–85F等。Boss死亡、专用门开启、玩家位于下行楼梯间或电梯交互均不直接触发卸载。</li>
+<li>当前活动区段、当前隔离间和下一入口安全壳体始终保留；更早区段不得继续以隐藏 Node 形式占用内存。</li>
+<li>当前卸载函数没有成功/失败结果、持久化门禁或失败重试界面；下一次成功快照前结束进程时，读档允许回到最后成功快照。失败结果和重试交互属于后续生命周期服务的设计输入，不能写成当前已实现能力。</li>
+</ul>
+<h3 id="92-区段计划与房间表现分离">9.2 区段计划与房间表现分离</h3>
+<p><span style="color:#1565C0"><strong>[冻结方案｜2026-08-12]</strong> 98–95F仍是允许完整往返的玩法区段，但目标运行结构改为“进入区段时一次生成并验证纯数据 <code>SegmentPlan</code>，门按原节奏提交已冻结的 <code>FloorSlice</code>，房间场景表现按拓扑距离加载和释放”。流送只释放可重建的Mesh、碰撞、灯光、交互体和AI节点；门、容器、敌人HP/死亡、地面物、灯开关、事件与Boss阶段保存在稳定 <code>SegmentRuntimeState</code> 中。返回上层时恢复同一内容，绝不重新抽取随机结果。</span></p>
+<p>该方案的模块所有权、五态房间流送、35m/55m滞回建议、空间注册表、施工顺序和完整验收矩阵统一以<a href="13_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E4%B8%8E%E7%83%AD%E7%AE%A1%E7%90%86.html#38-p0boss-%E5%8C%BA%E6%AE%B5%E6%95%B0%E6%8D%AE%E5%B8%B8%E9%A9%BB%E8%A1%A8%E7%8E%B0%E6%B5%81%E9%80%81%E9%87%8D%E6%9E%84%E6%96%B9%E6%A1%882026-08-12%E5%86%BB%E7%BB%93">性能优化、长时运行与热管理 §3.8</a>为准。本关卡文档继续拥有玩法边界：95→94隔离提交前可返回98F；区段内表现卸载不产生永久遗失；只有隔离事务可以永久销毁旧区段状态和未拾取物。</p>
+<p>EVENT 房不是敌对房，未结算时不得显示“战斗未结束”或“清理怪物”。其必做目标契约为：</p>
+<pre class="text"><code>首次/再次进入未结算 EVENT
+→ 确认 event ServiceStation 存在；丢失则在房间中部安全区自动重建
+→ 常驻紫色地标、光柱和“事件目标”标签，近距离显示 [E] 结算房间事件
+→ 事件终端只保留交互 Area，不使用角色实体阻挡
+→ 非战斗结果立即 cleared；召唤/诅咒结果转入事件敌群清理
+→ 已结算非战斗事件若 cleared 丢失，自动修复为已清理
+→ 终端实例化仍失败则记录错误并安全解锁，禁止软锁</code></pre>
+<p>门检查必须先执行房间进度修复，再决定是否阻挡。EVENT 未结算提示“前往紫色光柱按 E”，事件敌群未清提示“清除事件召唤的敌群”；只有真正的敌对房才使用“清理当前房间”。</p>
+<h2 id="10-地图与玩家可读信息">10. 地图与玩家可读信息</h2>
+<p>小地图不自行推断房间，只读取已提交 <code>FloorPlan</code> 并叠加未知、已发现、已进入、已清理、门锁、Boss 门、楼梯、电梯、撤离、玩家与敌人状态。</p>
+<p><strong>形态：挺进地牢式固定版图（2026-10-28 起）。</strong> 圆形雷达（玩家居中、地图反向平移、圆外裁掉）已于 2026-09-28 退役，不再恢复。现行实现在 <code>src/ui/DungeonMinimap3D.gd</code>，规格见 <span class="local-ref" title="原工程路径（本次未同步）：reference/挺进地牢/minimap实现方式.md">参考页</span>，开发记录见 <span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-28_egt_minimap_replication.md">2026-10-28</span>。</p>
+<ul>
+<li>本层生成前，安全屋只显示已知的入层楼梯、安全屋和未开的 <code>floor_seed_gate</code>，不泄露候选布局。</li>
+<li><strong>楼层隔离按 <code>floor_index</code>，不按 y 容差（2026-12-10 修正）</strong>：塔楼层高与垂直通道容差同为 12m，按"该高度上有楼梯房"放行会把<strong>邻层整层</strong>当成通道（99F 基地画出 98F 地形）。现行判据是 <code>DungeonMinimap3D._is_current_floor(record)</code>：数据带 <code>floor_index</code> 时 y 不符即不是本层；不带索引的旧数据集才允许单间垂直通道跨层。所有绘制、包围盒、屏幕矩形查询共用它，探针用 <code>get_current_floor_room_ids()</code> 取同一结果。记录见 <span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-10_minimap_floor_isolation.md">2026-12-10</span>。</li>
+<li>布局提交后只显示已侦测部分；下行楼梯的实际存在可记录，但未侦测时不提前标出位置。</li>
+<li><strong>固定缩放</strong>：整层每米像素数是常量（<code>ROOM_PX_PER_M</code>），只按全层包围盒与<strong>面板实测可用尺寸</strong>一次性夹紧（<code>DungeonMinimap3D._map_scale()</code>；代码里没有 <code>MAP_MAX_SIZE</code> 这个常量，写死像素上限会让满层溢出面板）；<strong>探索过程中不重缩放、不跟随玩家平移</strong>。</li>
+<li>房间使用真实宽高绘制等比矩形，形态为「填充 + 一周描边 + 门洞断开 + 门侧角标」；走廊是连接两侧门槽中心的一根细线。</li>
+<li><strong>房型靠图标区分，底色一律统一</strong>（原作口径）：底色不承担房型语义。</li>
+<li>未探索但已侦测到的房间只画问号，不画轮廓；更远的未知不提前暴露。</li>
+<li>玩家使用实时世界坐标，是版图上的一个点；当前楼层已侦测且存活的敌人使用真实 <code>Enemy3D</code> 位置显示红点。</li>
+<li>显示三档（<code>ALWAYS</code> / <code>NON_COMBAT</code> / <code>NEVER</code>），当前默认 <code>ALWAYS</code>；设置界面入口尚未接入。</li>
+<li><strong>局部态无背板（2026-10-29 业主裁定）</strong>：右上角角落态<strong>不画</strong>半透明底板，房间块与图标直接浮在实景上；全屏态（M 键大地图）保留背板与双层边框，两者是不同形态。</li>
+<li><strong>角落盒尺寸 382×265 设计 px</strong>（×<code>HUD_UI_SCALE = 0.80</code> ⇒ canvas 305.6×212）：锚点 <code>_anchor_control(minimap, 1.0, 0.0, 1.0, 0.0, -398, 50, -16, 315)</code>，运行时实测 canvas 矩形 x 961.6..1267.2、y 40..252。尺寸由业主在实机截图上标红框后确定。</li>
+<li>95→94 楼梯间在侦测后显示唯一电梯图标；其他楼层和其他 Boss 下行楼梯不得显示电梯占位图标。</li>
+<li>接近隔离间时，HUD显示"区段离开点"；二次确认必须明确不可返回和未拾取物永久遗失，不能只用普通开门提示。</li>
+</ul>
+<h2 id="11-floorplan-数据契约">11. <code>FloorPlan</code> 数据契约</h2>
+<pre class="text"><code>layout_id / floor_rule_version / run_seed / floor_id / floor_number
+floor_boundary_polygon / gross_area / fixed_area / usable_area / play_budget
+segment_id / segment_floor_range
+entry_anchor / entry_safe_room_id / arrival_floor_seed_gate_id
+exit_anchor / down_stair_lobby_id / vertical_connector_id / next_floor_entry_anchor
+next_entry_safe_room_shell_id / next_arrival_gate_id
+is_boss_floor / boss_room_id? / boss_descent_gate_id?
+unique_95_94_elevator_id? / isolation_room_id? / isolation_entry_gate_id? / isolation_exit_gate_id?
+room_records[] / edge_records[] / corridor_records[]
+structural_reservations[] / encounter_slots[] / reward_slots[]
+critical_path_room_ids[] / branch_records[]
+generation_transaction_id / generation_attempt / fallback_used / validation_report / committed_at</code></pre>
+<p><code>room_records</code> 保存真实外框、内容类型、主/支路角色和门槽；<code>edge_records</code> 是唯一拓扑事实；走廊、小地图、刷怪、存档和剧情通过稳定 ID 引用它们，不保存 Node 引用。</p>
+<p><code>reward_slots[]</code> 是掉落调度的运行时投影：每条 = <code>{slot_id, room_id, trigger, spec_id, ref}</code>，<code>trigger ∈ {clear, search, kill}</code>。设计源侧写在各房间的可选字段 <code>reward_plan</code>（见 <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04</a> §22.7 与《新关卡设计表》1.9 节），由 <code>LevelPlanLoader.normalize_floor</code> → <code>FloorPlanGenerator.room_from_source</code> 逐级透传，再由 <code>FloorPlanGenerator.reward_slots_from_rooms()</code> 投影成槽位。<strong>它不参与存档指纹 <code>layout_id</code></strong>，也不得由场景层重算。该字段替代本契约历史上长期悬空、从未落地的 <code>loot_slots[]</code>，不新造第二套概念。</p>
+<p><code>slot_id</code> = <code>"&lt;room_id&gt;:&lt;trigger&gt;"</code>（房间与触发唯一确定一条），<code>room_id</code> 取运行时房间 ID。<code>spec_id</code> 只在槽位写命名规格时非空；<code>ref</code> 保存设计源原文 —— <strong>必须有</strong>，否则 <code>{pool_id}</code> 简写与内联 <code>{entries}</code> 两种写法（它们没有 <code>spec_id</code>）会在投影时静默丢内容。三条判据：① 投影是纯投影，不校验不解释（合法性归 <code>LevelPlanValidator</code>、解析归 <code>RewardService</code>）；② 未写 <code>reward_plan</code> 的房间不产槽位，但 <code>reward_slots</code> 键<strong>恒存在</strong>（消费方不必区分"没有这个键"与"没有槽位"）；③ 内置房表与远征两条程序化路径恒投影为空数组，契约形状一致。</p>
+<h2 id="12-生成验收标准">12. 生成验收标准</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>同一 <code>run_seed + floor_number + entry_side</code> 生成完全相同布局；1000种子×4层共4000计划通过确定性验收。持久化存读档仍待施工。</label></li>
+<li><label><input type="checkbox" checked>当前基线已具备15×15m安全屋和 <code>floor_seed_gate</code> 提交接口。</label></li>
+<li><label><input type="checkbox" checked><code>floor_seed_gate</code> 已迁移到楼梯间→本层安全屋到达门；运行时FloorBundle验证和实例化完成前保持关闭，完成后直接开门，不等待行动快照写盘。</label></li>
+<li><label><input type="checkbox" checked>打开N层到达门只创建N层整层、N→N-1楼梯和N-1入口安全屋壳体；启动快照为3房节点，不再预分配98–95F全部Node。</label></li>
+<li><label><input type="checkbox" checked>普通层安全屋→下行楼梯路径经过10个内容房，树形支路不存在捷径或假出口。<span style="color:#777777"><strong>[仅塔楼层｜2026-10-18]</strong> 远征关卡无下行楼梯，其传送支线允许跳向未清理房间，边界见 §5.5 B1–B3。</span></label></li>
+<li><label><input type="checkbox" checked>房间数由总面积、外墙、核心、设施禁建、0.42占用率和1450m²参考成本计算；实际房/内墙/走廊成本写入快照。</label></li>
+<li><label><input type="checkbox" checked>内容房不小于30×25m；标准、宽、深、中、大和90×90 Boss房按真实外框组合。</label></li>
+<li><label><input type="checkbox" checked>房间边界、地面洞、门轴与Mesh/碰撞一致，组件场景验收通过。</label></li>
+<li><label><input type="checkbox" checked>每段楼梯仅下跑保留一块camera-only坡面；上跑/北向台阶不触发动态镜头，普通楼板隔离及离开后平滑恢复通过专项回归。</label></li>
+<li><label><input type="checkbox" checked>房间不互相重叠，普通房不侵入65m核心和上下楼梯预留矩形。</label></li>
+<li><label><input type="checkbox" checked>60条水平通道长度均为5m模块整数，墙/地砖/碰撞覆盖通过。</label></li>
+<li><label><input type="checkbox" checked>当前树形拓扑全部可返回入口或继续前进；seed gate免钥匙免清房。</label></li>
+<li><label><input type="checkbox" checked>普通层4个支路房按两条奖励支线分布，Boss层3个支路房，不形成主路捷径。<span style="color:#777777"><strong>[仅塔楼层｜2026-10-18]</strong> 远征关卡的支线是传送支线，不产生物理挂接房间，不适用本条。</span></label></li>
+<li><label><input type="checkbox"><span style="color:#2E7D32"><strong>[远征关卡｜2026-11-10 状态]</strong> 传送支线基础链路与外围封闭已施工；4 个静态位点、保底 1 对 + 第二对 50%、子图 2–3 房直线串联、子图中途撤离门、出口跳向未清理房间及 B1–B3 见 §5.5。A31/A32 默认 12 样本与 full-flow 无头验收通过，默认样本中撤离房不开普通门，其余房间覆盖东单/西单/双门；最终版 <code>final_full_level.log</code> 输出 <code>SECRET_BRANCH_WALL_GAPS_OK rooms=7</code>，exit 0，1900 条 UID 警告，0 <code>SCRIPT ERROR</code>/<code>ERROR</code>。负向为删除撤离房补墙故障（不是删除撤离房），按预期只使 A31 变红、A32 正常；文档门禁 exit 1 的 11 条断链均为既有问题，本事务新增链接 0 条断链。A12/A13 保留未实现，外围与门净空无头验收通过、表现待真机，不将整个 <code>WORLD-SECRET</code> 标为完结。</span></label></li>
+<li><label><input type="checkbox" checked>95F/90F/85F独立Boss、整备房、正式后续楼梯及跨段生成/卸载已完成；Boss专钥匙与专用门的完整跨重启事务仍按存档门禁单列。</label></li>
+<li><label><input type="checkbox" checked>已生成首段时，关卡内仅95→94楼梯间存在1个电梯；普通层、支路和安全屋为0，专项验收通过。后续Boss边界连续实机 traversal 仍需补测。</label></li>
+<li><label><input type="checkbox" checked>95→94隔离间默认取消确认；确认后后门与前门按序互锁，跨过前门时卸载98–95F，旧段不能再返回。</label></li>
+<li><label><input type="checkbox">隔离确认明确提示未拾取物永久丢失；提交后旧区段场景、掉落、导航与缓存全部释放，随身/背包/保险物不受影响。</label></li>
+<li><label><input type="checkbox" checked>当前隔离前门交互先关闭后侧路线并同步卸载旧段，再继续开门；卸载接口无持久化门禁、失败回滚或跨重启承诺。</label></li>
+<li><label><input type="checkbox">敌对房开门创建首波、进房只激活；无敌人计划时安全清房。</label></li>
+<li><label><input type="checkbox" checked>EVENT 空房不伪报漏怪：终端常驻可见且无实体透明阻挡，目标丢失自动重建，结算状态可自愈并解除门锁。</label></li>
+<li><label><input type="checkbox" checked><s>小地图使用真实房间宽高和存活敌人红点；玩家固定在圆形雷达中心，地图随玩家反向移动，方向延长线/扫描线已移除，越界房间与标记不绘制到圆框外。</s><span style="color:#777777"><strong>[两次改定，读这条要看全部三行]</strong><br><strong>① 2026-09-28 退役</strong>：圆形雷达（玩家居中 / 反向平移 / 圆周裁剪）不再显示，<code>minimap.visible = false</code>。<br><strong>② 2026-10-28 改回，但换形态</strong>：业主指令"和挺进地牢一致的地图"。右上角地图恢复显示，形态改为 <strong>EGT 式固定版图</strong> —— 固定缩放、右上贴边、矩形拼图、房型靠图标。<strong>圆形雷达本身不恢复</strong>。<br>节点名 <code>DungeonMinimap3D</code> 与 <code>HUD/DungeonMinimap3D</code> 路径<strong>始终未改</strong> —— 多枚探针直接读该节点 <code>get_snapshot()</code>，且全层地图靠 <code>_full_map_control.copy_state_from(minimap)</code> 取状态；改名等于断掉两处消费方。<br>现行口径以 <a href="README.html">README §1.1</a> 与 <a href="#10-%E5%9C%B0%E5%9B%BE%E4%B8%8E%E7%8E%A9%E5%AE%B6%E5%8F%AF%E8%AF%BB%E4%BF%A1%E6%81%AF">05 §10</a> 为准。</span></label></li>
+</ul>
+<h3 id="121-关卡入口与远征关卡2026-09-19-主线修订">12.1 关卡入口与远征关卡（2026-09-19 主线修订）</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>99F基地中央远征情报室可交互并打开 <code>RogueMapSelectMenu</code>；<code>mission_operations</code> 目录动作为 <code>menu</code>，路径指向菜单场景。旧墙边远征情报终端不再存在。</label></li>
+<li><label><input type="checkbox" checked>菜单“传送进入远征关卡”通过场景切换进入读取界面 <code>ExpeditionLoadingScreen</code>；菜单自身不生成房间、楼层或敌人。</label></li>
+<li><label><input type="checkbox" checked>读取界面展示面包屑「远征情报室 → 远征关卡01」、步骤文案与进度条；无头/编辑器环境下跳过延时，正式运行按 <code>TOTAL_DURATION_S</code> 播完后切场景进入关卡。</label></li>
+<li><label><input type="checkbox" checked>远征关卡进入场景时直接提交自身唯一的单层楼层，玩家出生于入口安全房的原入口门口；不需要先经到达门。</label></li>
+<li><label><input type="checkbox" checked>远征关卡为单层 7 房：入口安全房15×15 + room_01…room_05 各25×25 + 撤离房间25×25；不向下逐层、不生成下行楼梯与95→94电梯、不生成设施房与 <code>floor_01_entry</code>。</label></li>
+<li><label><input type="checkbox" checked>远征关卡含撤离房间与撤离信号塔（<code>STANDARD</code> 非锁定）；信号塔读条完成后走成功返航结算，撤离房间存在性与父边关系纳入 <code>validate_expedition()</code> 提交验证。</label></li>
+<li><label><input type="checkbox" checked>远征关卡完整承载基础玩法：内容房刷怪+清房门锁、穿门命运卡牌购买（三张全出 · 按稀有度用局内金币买）、可搜索容器、撤离信标；入口安全房与撤离房间不刷怪。</label>
+<ul>
+<li>⚠️ <strong>2026-12-02 起「可搜索容器」这一项撤销</strong>（<code>SEARCH_CONTAINERS_ENABLED = false</code>，业主「关卡种，可搜索的组件物体，全部去掉」）。本项其余部分仍成立。</li>
+</ul></li>
+<li><label><input type="checkbox" checked>远征关卡与塔楼连续爬楼按 <code>runtime_map_id</code> 隔离：塔楼为空串并兼容旧档，远征关卡为 <code>expedition_01</code> 且全部房间作用域为 <code>combat</code>（入口快照可续局）。</label></li>
+<li><label><input type="checkbox" checked>远征关卡成功撤离、死亡与安全房主动弃局都按远征结算返回99F基地，不复用塔楼带物返航或98F反向撤退的清空步骤。</label></li>
+<li><label><input type="checkbox" checked>旧塔楼行为未被改动：默认塔楼仍规划到 85F，仍含100F天台与99F基地，<code>Blocks/</code> 仍只有 Rooftop/Base/Battle/Stairs 四个区块，专项回归通过。</label></li>
+<li><label><input type="checkbox" checked><code>verify_expedition_level01_flow</code> 已注册进 <code>scripts/run_verification_suite.sh</code> 的 <code>core</code> 集合，入口主线有持续门禁。</label></li>
+<li><label><input type="checkbox" checked><code>FloorPlanGenerator.generate_expedition()/validate_expedition()</code> 对 seed 1–96 全部生成合法版图，且至少产出 4 种不同房间排列，随机性成立。</label></li>
+</ul>
+<p><strong>房间级掉落计划 <code>reward_plan</code>（2026-09-22 新增，设计冻结见 <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04</a> §22）</strong></p>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>设计源 <code>floors[].rooms[].reward_plan</code> 经四道白名单（<code>LevelPlanLoader.normalize_floor</code> → <code>FloorPlanGenerator.room_from_source</code> → <code>TowerDescent3D._append_plan_room_record</code> → 两处 <code>DungeonRoom3D.configure</code>）逐级透传，房实例上 <code>reward_plan</code> 非空；<code>verify_test_level_99_flow</code>用手写patch防空样本假绿。</label></li>
+<li><label><input type="checkbox" checked>静态校验覆盖<code>reward_plan</code>结构、trigger、房型、未知spec/pool与多写法冲突；<strong>未知 ID 拒绝而不是回退</strong>。</label></li>
+<li><label><input type="checkbox" checked><code>reward_slots[]</code> 已由生成器纯投影进 <code>FloorPlan</code>，且不进<code>layout_id</code>；计数与不改布局指纹均有专项断言。</label></li>
+<li><label><input type="checkbox" checked>运行时<code>clear/search/kill</code>已通过<code>RuntimeRewardCoordinator → RewardService.resolve_dispatch</code>消费房间覆盖与默认链；四级优先级纯逻辑反向对照由<code>verify_reward_service_flow</code>覆盖。</label></li>
+<li><label><input type="checkbox">专项用例 <code>verify_reward_service_flow</code> 已注册进 <code>scripts/run_verification_suite.sh</code> 的 <code>core</code> 集合。</label></li>
+<li><label><input type="checkbox">远征关卡01 的<strong>表现</strong>与现状逐值一致：地面实体数量、颜色、金币落死亡点均无变化（<code>max_drops</code> 默认恒为 1）。</label></li>
+</ul>
+<h2 id="13-当前差距与施工边界">13. 当前差距与施工边界</h2>
+<p><span style="color:#2E7D32"><strong>[现有基线已完成]</strong> <code>FloorPlanGenerator</code>、面积预算、14内容房普通层、10房必达主路、多房型、支路、楼梯禁建、24次确定性回退接口、现有seed gate提交、95F Boss及楼层诊断快照已接入正式3D；EVENT 空房目标、门锁提示与无透明阻挡兜底已完成专项回归。</span></p>
+<p><span style="color:#EF6C00"><strong>[部分完成｜更新至2026-09-12]</strong> 到达门逐层FloorBundle、跨层楼梯、95→94唯一电梯、隔离警告与区段卸载已有正式接入，行动快照与重载路径也已存在。当前版本明确采用运行态先行、快照最终一致，不再把写盘失败阻断开门/卸载列为缺口。尚未完成的是生命周期服务抽取、区段事务ID/故障结果、完整人工巡检和连续区段长测。</span></p>
+<p><span style="color:#2E7D32"><strong>[已完成｜2026-09-19 主线修订]</strong> 关卡入口已切换为“基地传送 + 读取界面 + 切换地图”，远征关卡（单层 7 房、25×25 内容房、撤离房间与 <code>STANDARD</code> 撤离信标）、<code>Blocks/Expedition</code> 区块、菜单、读取界面、存档隔离与出生点均已实装，<code>verify_expedition_level01_flow</code> 已在 <code>core</code> 集合内持续把关。塔楼连续爬楼整条链路定位为后续隐藏关卡，本轮未改动，其专项回归（<code>verify_tower_level_blocks</code>、<code>verify_tower_descent_flow</code>、<code>verify_tower_extraction_return_flow</code> 等）通过。</span></p>
+<p><span style="color:#2E7D32"><strong>[远征传送支线状态｜2026-11-10]</strong> 外围与真实门净空已完成无头验收：默认 12 样本与 full-flow 通过；最终版 <code>final_full_level.log</code> 输出 <code>SECRET_BRANCH_WALL_GAPS_OK rooms=7</code>，exit 0，1900 条 UID 警告，0 <code>SCRIPT ERROR</code>/<code>ERROR</code>。负向为删除撤离房补墙故障（不是删除撤离房），按预期只使 A31 变红、A32 正常；文档门禁 exit 1 的 11 条断链均为既有问题，本事务新增链接 0 条断链。表现待真机，真实渲染/手动游玩/Android 未执行；A12/A13 未实现，不将整个 <code>WORLD-SECRET</code> 标为完结。</span></p>
+<p><span style="color:#777777"><strong>[口径说明]</strong> 05.2 §4 生成范式与 §9 待裁决事项（D1–D5）仍为设计方案，未施工；远征关卡的 25×25 房间表与洗牌规则是本轮<strong>已落地</strong>的具体实现，两者不冲突，但不得用后者反证前者的通用性结论。</span></p>
+<p><span style="color:#EF6C00"><strong>[拟建方案｜2026-09-19]</strong> 关卡版图真源、白盒三层 schema、门槽 lane 规范、受约束随机作用域与存档兼容策略见 <a href="05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html"><code>05.2_关卡版图白盒与生成规范.md</code></a>。该文为设计方案，<strong>未施工</strong>，其中 §4 生成范式与 §9 待裁决事项（D1–D5）在裁决前不得作为施工依据，也不得据此修改本文 §5.2/§7/§11 的状态标记。</span></p>
+<h2 id="14-物理楼层权威与基地五米楼中楼2026-08-20">14. 物理楼层权威与基地五米楼中楼（2026-08-20）</h2>
+<p>楼层显示与空间作用域不得依赖“玩家是否经过指定门”。正式权威由角色世界高度计算：</p>
+<pre class="text"><code>floor_index = max(0, round(-player.global_position.y / 12.0))
+floor_number = 100 - floor_index</code></pre>
+<p>门、楼梯到达门和隔离间仍负责生成、开关、钥匙与不可逆事务，但不拥有角色当前楼层。角色从基地5米平台走到12米天台、从上一层坠落、传送或读档恢复时，系统按高度刷新楼层；若目标物理层存在包含角色坐标的房间，则同步<code>current_room_id</code>、小地图、设施作用域、太阳作用域和存档快照。旧门链仍被调用，不新增旁路功能补丁。</p>
+<p>基地局部坐标合同为：99层地面<code>0m</code>，楼中楼完成面<code>5m</code>，100层地面<code>12m</code>。L型楼梯继续连接<code>0→2.5→5m</code>；东侧上行楼梯连接<code>5→12m</code>，保持东门平面位置不变，并以20级、0.35米级高和连续坡面碰撞完成通行。可见踏步与真实行走碰撞分离；平台和楼梯边缘使用独立栏杆阻挡。低于12米的结构继续标记<code>camera_stair_slab</code>供摄像机净空探针使用。</p>
+<p>2026-09-29 实装更新：东侧上行斜梯已从 99F 正式布局移除，改为独立道具 <code>PRP-BASE99-TELESCOPIC-LADDER-3D</code>。运行时物理探针确认 99F 东阁楼可站面在局部 <code>y=6m</code>、100F 东门外可站面在 <code>y=12m</code>，因此直梯实际攀爬高差为 6m；以上一段固定、下一段落下 2.5m 的双段模型覆盖。正式摆位为基地局部 <code>(14.5, 6, -7.5)</code>、绕 Y 轴 <code>-90°</code>，踏棍正面朝阁楼室内，底部落点 <code>(13.05, 6.1, -7.5)</code>，顶部经东门洞落到 <code>(15.5, 12.1, -7.5)</code>。只在 100F 门外按 E 首次放下，放下状态写入基地存档；展开后保持第二形态，两端按 E 自动攀爬，攀爬时按反方向输入可掉头，松开后继续自动行进。顶部最后一段经既有东门洞到门外平台，提前打开原交通门；西北 L 型楼梯不受影响。角色 <code>climbing</code> 状态使用 Bunny v024 母版动作，攀爬结束恢复角色世界碰撞。梯子 Blender v002 源复用基地母版已有的四种材质角色，不另建材质球，也不改共用色盘导入参数。</p>
+<p>上升坡面与墙面门槛相接时，不能只用门洞中心射线判断通行。角色胶囊会在到达墙面前一个半径处先接触墙体上沿，因此墙体结构碰撞必须在门洞净宽内预留坡面提前接触净空；门洞两侧仍保持完整墙高，门扇碰撞继续由既有<code>RoomDoor3D</code>开关。基地东侧100层接口使用2.2米门洞净宽、99层下墙碰撞顶高8.45米，并以真实角色胶囊从内侧走到天台作为回归合同。</p>
+</main></body></html>

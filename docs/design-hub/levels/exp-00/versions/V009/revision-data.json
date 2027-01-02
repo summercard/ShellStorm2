@@ -1,0 +1,105 @@
+{
+  "version": "V009",
+  "status": "historical_preview",
+  "source_hash": "10d3a8e76a4f037b84857378eacd83e3b748f0786917a2fbf108af7ef0489cf4",
+  "baseline_file": "baseline-layout.json",
+  "room_revisions": {},
+  "boss": {
+    "route_local_xz": [
+      [
+        0,
+        -22.5
+      ],
+      [
+        -25,
+        -22.5
+      ],
+      [
+        -25,
+        7.5
+      ],
+      [
+        -15,
+        7.5
+      ],
+      [
+        -15,
+        22.5
+      ],
+      [
+        -30,
+        22.5
+      ],
+      [
+        -30,
+        37.5
+      ],
+      [
+        0,
+        37.5
+      ],
+      [
+        0,
+        12.5
+      ],
+      [
+        15,
+        12.5
+      ],
+      [
+        15,
+        32.5
+      ],
+      [
+        30,
+        32.5
+      ],
+      [
+        30,
+        2.5
+      ],
+      [
+        10,
+        2.5
+      ],
+      [
+        10,
+        -12.5
+      ],
+      [
+        10,
+        -17.5
+      ],
+      [
+        2,
+        -20
+      ]
+    ],
+    "route_length_m": 293.3815,
+    "preview_phase_times": {
+      "first": 15,
+      "loop": 29,
+      "loopEnd": 140,
+      "armEnd": 162,
+      "riseEnd": 167,
+      "finish": 179,
+      "duration": 188
+    },
+    "marked_side_bridge_retraction": true,
+    "grid_m": 5,
+    "display_retreat_z": {
+      "center": -47,
+      "sides": -44
+    },
+    "shaft_depth_m": 36,
+    "outer_ring_collapse": {
+      "outer_tiles": 16,
+      "core_tiles": 9
+    },
+    "engagement_beats": 6,
+    "rise_sec": 0.42,
+    "fall_sec": 2
+  },
+  "visual_features": [],
+  "source": "Historical runnable HTML + preserved baseline; reconstructed design summary."
+}

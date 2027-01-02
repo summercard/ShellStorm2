@@ -1,0 +1,17 @@
+{
+  "version": "V014",
+  "title": "04房仅封闭区灰色",
+  "status": "historical_preview",
+  "source_html_sha256": "c465446e4fd736788b9cd825e486b7bdf85bae4608e560021d0813450ffbf1e3",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

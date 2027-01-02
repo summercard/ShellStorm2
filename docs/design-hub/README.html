@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>弹壳风暴2</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>弹壳风暴2</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（3项）</summary><ul class="toc"><li><a href="#弹壳风暴2">弹壳风暴2</a></li><li><a href="#开始开发">开始开发</a></li><li><a href="#目录">目录</a></li></ul></details><p class="source">来源：README.md</p><h1 id="弹壳风暴2">弹壳风暴2</h1>
+<p>Godot 4.6 顶视角 3D 搜打撤肉鸽。当前项目版本为 <code>0.1.0</code>。</p>
+<p>关卡入口分两条并存路线，共用同一套房间、门、楼梯、美术与掉落实现：</p>
+<ul>
+<li><strong>正式主线</strong>：99F 基地中央<strong>远征情报室</strong>选关 → “传送进入副本”＝切换地图 → 独立关卡（目标为单层完整肉鸽关卡 + 撤离房间/撤离信号塔）。</li>
+<li><strong>隐藏关卡</strong>：塔楼连续爬楼，入口 <code>scenes/TowerDescent3D.tscn</code>（100F 天台 → 99F 基地 → 98F 到达门逐层下潜）。本轮不改动。</li>
+</ul>
+<p>契约见<a href="docs/v0.1/05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a> §3.0。单层化与撤离房间目前<strong>尚未施工</strong>。</p>
+<h2 id="开始开发">开始开发</h2>
+<p><span class="local-ref" title="原工程路径（本次未同步）：docs/v0.1/development/2026-12-12_p0_p1_repair.md">12 月 12 日 P0 / P1 修复与复测</span></p>
+<p>先阅读 <a href="docs/README.html">工程文档入口</a>、<a href="docs/DOCUMENTATION_STANDARD.html">文档驱动开发规范</a>与<a href="docs/v0.1/MODULE_INDEX.html">功能契约索引</a>。设计规范和开发记录已分离；当前风险与验证基线见<span class="local-ref" title="原工程路径（本次未同步）：docs/v0.1/audits/2026-09-12_engineering_audit.md">工程健康审计</span>。</p>
+<ol type="1">
+<li>使用 Godot 4.6.x 打开仓库根目录。</li>
+<li>运行项目进入塔楼主循环。</li>
+<li>修改前先阅读 <a href="docs/v0.1/README.html">游戏设计文档 v0.1</a>；性能施工同时阅读 <a href="docs/v0.1/13_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E4%B8%8E%E7%83%AD%E7%AE%A1%E7%90%86.html">性能优化与热管理</a>。</li>
+<li>提交前运行 <code>./scripts/run_verification_suite.sh smoke</code>；涉及关卡、角色、战斗或资产时运行对应专项或 <code>full</code>。</li>
+</ol>
+<h2 id="目录">目录</h2>
+<table>
+<thead>
+<tr class="header">
+<th>路径</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>scenes/</code></td>
+<td>可运行场景、UI 页面和场景装配入口</td>
+</tr>
+<tr class="even">
+<td><code>src/framework/</code></td>
+<td>跨系统稳定契约，不保存具体玩法状态</td>
+</tr>
+<tr class="odd">
+<td><code>src/core/</code></td>
+<td>全局基础设施、状态机、存储与音频</td>
+</tr>
+<tr class="even">
+<td><code>src/world3d/</code></td>
+<td>当前 3D 关卡、房间、门、撤离和塔楼生成</td>
+</tr>
+<tr class="odd">
+<td><code>src/player3d/</code> / <code>src/enemy3d/</code></td>
+<td>当前 3D 角色与怪物运行时</td>
+</tr>
+<tr class="even">
+<td><code>src/game/</code></td>
+<td>供正式 3D 运行时复用的维度无关玩法模块</td>
+</tr>
+<tr class="odd">
+<td><code>assets/art/</code></td>
+<td>可替换美术资产及其源文件</td>
+</tr>
+<tr class="even">
+<td><code>assets/registry/</code></td>
+<td>美术资产唯一登记源</td>
+</tr>
+<tr class="odd">
+<td><code>tests/verification/</code></td>
+<td>自动回归场景</td>
+</tr>
+<tr class="even">
+<td><code>docs/v0.1/</code></td>
+<td>当前唯一有效开发文档</td>
+</tr>
+</tbody>
+</table>
+<p><code>outputs/</code>、<code>.dev-cycle/</code> 和 <code>.codex-tmp/</code> 都是可丢弃工作产物，不进入版本控制。</p>
+<p>开发临时产物放在上层 <code>ShellStorm2-work/</code>，历史制作源放在 <code>ShellStorm2-backup/</code>；见<span class="local-ref" title="原工程路径（本次未同步）：docs/v0.1/development/2026-10-11_workspace_slimming.md">管理与恢复记录</span>。</p>
+<p>运行贴图遵循<a href="docs/v0.1/design/runtime_texture_budget.html">尺寸与共享规则</a>：玩家最长边1024、怪物512、全部不超过1024；共享图在<code>assets/art/shared/textures/</code>。导出或重导入模型后运行<code>python scripts/check_runtime_texture_policy.py</code>，检查贴图超限、丢引用及内嵌图片回归。本次<span class="local-ref" title="原工程路径（本次未同步）：docs/v0.1/development/2026-10-11_runtime_texture_optimization.md">优化记录</span>保留实际包体和验收证据。</p>
+</main></body></html>

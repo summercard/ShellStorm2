@@ -1,3 +1,7 @@
+- 2026-12-30 · WORLD-PLAN / ENCOUNTER-EVENT · [远征 00–03 普通敌群逐房重排](2026-12-30_expedition_populations.md)。按原编成三倍设计，限时房按波次计算。桥房性能未达标，状态 partial。
+
+- 2026-12-29 · WORLD-INTERACTIVE-CLUTTER / WORLD-PLAN / VFX-POOL · [远征00 设施受击与爆炸](2026-12-28_exp00_reactive.md)。原模型分件、碰撞单次结算、房间快照与 [FX01-59 登记](2026-12-28_exp00_reactive_registry.md)。
+
 - 2026-12-22 · WEAPON-COMBAT / VFX-POOL · [玩家附魔子弹改用普通子弹样式](2026-12-22_player_enchant_normal_bullet.md)：附魔标准弹恢复普通手枪梭形与标准弹色，附魔圆弹恢复普通圆弹样式；关闭属性混色/图标标记/飞行附件/独立灯，附魔功能与命中不变，敌弹与滚石不改。
 - 2026-12-22 · WEAPON-COMBAT / VFX-POOL · [玩家圆形子弹放大 30% 并使用弹体颜色](2026-12-22_player_bullet_scale30_tint.md)：玩家圆形弹图标视觉 ×1.30、核心/光刃去除白热混色改用本次弹色；敌弹保持原尺寸与白热核心，碰撞和战斗数值不变。
 - 2026-12-21 · WORLD-PLAN / EXPEDITION-02 · [远征02 办公桌白盒碰撞分段](2026-12-21_exp02_desk_collision_segmentation.md)：`L06_reception` / `L14_desk_bank` 改按 L/U 形分段碰撞盒，去掉拐角与 U 形空腔的误阻挡；白盒 867 项、S1 走查 382 项通过。

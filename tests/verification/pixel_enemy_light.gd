@@ -48,24 +48,36 @@ func _run() -> void:
 	cam.position = Vector3(0,6,3.2)
 	cam.look_at(Vector3(0,.65,0))
 	cam.make_current()
+	await _check_skin("melee_chaser","")
+	var path := "res://assets/art/pixel/ensemble/index.json"
+	if FileAccess.file_exists(path):
+		var index: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(path))
+		for kind in ["ranged_caster","crt_shooter","egt_hollowpoint"]:
+			if index.has(kind):
+				await _check_skin(kind,kind+"_")
+	print("PIXEL_BEAM ",good)
+	get_tree().quit(0 if good else 1)
+
+func _check_skin(kind: String, prefix: String) -> void:
 	var enemy := preload("res://assets/art/enemies/enemy_3d/enm_ecosystem_kit_root_top3d.tscn").instantiate() as Enemy3D
 	enemy.stage_configure_after_ready()
 	add_child(enemy)
-	enemy.configure_from_enemy_data({"enemy_type":"melee_chaser","body_presentation_required":true},null,true)
+	enemy.configure_from_enemy_data({"enemy_type":kind,"crt_start_powered":true,"body_presentation_required":true},null,true)
 	enemy.set_physics_process(false)
 	await get_tree().process_frame
 	await get_tree().process_frame
+	assert(enemy.avatar._pixel.rig!=null)
 	enemy.avatar._pixel.set_process(false)
 	for side in 4:
 		player.position = Vector3.BACK.rotated(Vector3.UP,side*PI*.5)*6.0
 		player.aim_direction = -player.position.normalized()
 		lamp.set_light_enabled(false)
-		var dim := await _sample("off%d"%side)
+		var dim := await _sample(prefix+"off%d"%side)
 		lamp.set_light_enabled(true)
-		var lit := await _sample("on%d"%side)
+		var lit := await _sample(prefix+"on%d"%side)
 		player.aim_direction *= -1.0
-		var away := await _sample("away%d"%side)
-		print("BEAM ",side," off=",dim," on=",lit," away=",away)
+		var away := await _sample(prefix+"away%d"%side)
+		print("BEAM ",kind," ",side," off=",dim," on=",lit," away=",away)
 		good = good and lit > dim*1.08 and absf(away-dim)<dim*.02
-	print("PIXEL_BEAM ",good)
-	get_tree().quit(0 if good else 1)
+	enemy.queue_free()
+	await get_tree().process_frame

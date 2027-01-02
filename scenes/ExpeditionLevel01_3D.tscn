@@ -29,6 +29,7 @@ gameplay_theme = ExtResource("3_gameplay")
 visual_theme = ExtResource("4_visual")
 color_grading_profile = ExtResource("6_color")
 expedition_mode = true
+require_entry_reachable_spawns = true
 expedition_run_id = "expedition_01"
 room_door_opening_style = "lower"
 room_door_panel_visual = ExtResource("5_door")

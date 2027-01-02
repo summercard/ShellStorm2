@@ -1863,7 +1863,10 @@ func _position_overhead_health_bar() -> void:
 	if monitor_combat != null:local_height = maxf(local_height,4.2)
 	var world_height := local_height * maxf(scale.y, 0.01)
 	# top_level 根节点保持世界轴向和单位缩放，跟位时一次写入，静止时不重复通知子节点。
-	var wanted := Transform3D(Basis.IDENTITY, global_position + Vector3.UP * (world_height + 0.58))
+	var offset := avatar.pixel_head_offset() if avatar != null else Vector3.ZERO
+	if offset.is_zero_approx():
+		offset = Vector3.UP * (world_height + 0.58)
+	var wanted := Transform3D(Basis.IDENTITY, global_position + offset)
 	if _overhead_health_root.global_transform != wanted:
 		_overhead_health_root.global_transform = wanted
 
@@ -3715,6 +3718,10 @@ func _fire_projectile(
 		var projectile := PROJECTILE_SCRIPT.new() as Projectile3D
 		get_tree().current_scene.add_child(projectile)
 		projectile.activate(config, world_position)
+	# Delayed volleys can resolve long after the common strike pose. An entire
+	# spread resets one visual envelope, never an additional projectile.
+	if is_instance_valid(avatar):
+		avatar.pixel_shot()
 
 
 func _fire_crt_shooter_round(to_target: Vector3) -> bool:
@@ -6991,6 +6998,9 @@ func _commit_death() -> void:
 	if _overhead_health_root != null:
 		_overhead_health_root.visible = false
 	_crt_hide_markers()
+	# Dedicated death timelines own CRT, mimic, and monitor retirement.
+	if _death_cause!=DeathCause.OTHER and not crt_death and chest_mimic_combat==null and monitor_combat==null and is_instance_valid(avatar):
+		avatar.scatter_pixel_parts(_last_hit_direction)
 	if crt_death:
 		velocity = Vector3.ZERO
 		_external_velocity = Vector3.ZERO
@@ -7834,6 +7844,9 @@ func _spawn_heal_number(amount: int) -> void:
 
 ## 飘字出生点：怪物头顶。按体型轮廓高度 × 当前根缩放换算，与血条/吼叫图标同一口径。
 func _damage_number_spawn_position() -> Vector3:
+	var offset := avatar.pixel_head_offset() if avatar != null else Vector3.ZERO
+	if not offset.is_zero_approx():
+		return global_position + offset
 	var footprint := EnemyAvatar3D.get_footprint_profile(enemy_kind)
 	var world_height := float(footprint.get("height", 1.3)) * maxf(scale.y, 0.01)
 	return global_position + Vector3.UP * (world_height + 0.72)

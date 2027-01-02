@@ -1,0 +1,307 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>测试与发布 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>测试与发布 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（11项）</summary><ul class="toc"><li><a href="#测试与发布-v01">测试与发布 v0.1</a></li><li><a href="#1-原则">1. 原则</a></li><li><a href="#2-当前测试入口">2. 当前测试入口</a></li><li><a href="#3-分层测试">3. 分层测试</a></li><li><a href="#4-七系统最低回归集">4. 七系统最低回归集</a></li><li><a href="#5-本次设计新增的-p0-验证">5. 本次设计新增的 P0 验证</a></li><li><a href="#6-可视验收机位">6. 可视验收机位</a></li><li><a href="#7-发布门槛">7. 发布门槛</a></li><li><a href="#8-缺陷优先级">8. 缺陷优先级</a></li><li><a href="#9-2026-08-07体验升级验收集">9. 2026-08-07体验升级验收集</a></li><li><a href="#10-2026-08-14高档画面验收集">10. 2026-08-14高档画面验收集</a></li></ul></details><p class="source">来源：docs/v0.1/11_测试与发布.md</p><h1 id="测试与发布-v01">测试与发布 v0.1</h1>
+<p><span style="color:#2E7D32"><strong>[2026-08-31 五项战局修复专项]</strong> 新增<code>verify_finite_ammo_flow</code>，验证5发备弹只能部分装填5发、精确扣除、零备弹拒绝换弹、切枪往返不回满、精英稳定掉落8—16发，同时检查长期保险柜不少于20格以及状态提示位置、枪械/快捷栏60%尺寸和HUD底板50%透明度。新增<code>verify_avatar_return_persistence_flow</code>，使用隔离存档直接重建玩法场景，验证不经过主页也能恢复六类衣柜外观。扩展<code>verify_celestial_fate_scope_flow</code>，真实搜索容器消费下一箱效果，并断言命运门目标房在选牌前不生成、选牌关闭后才消费下一房增援/血量/伤害/金币倍率。对应实现文件为<code>Dungeon3D.gd</code>、<code>Player3D.gd</code>、<code>WeaponModel3D.gd</code>、<code>LootModule.gd</code>、<code>ItemRegistry.gd</code>、<code>BaseManager.gd</code>、<code>VaultMenu.gd</code>、<code>UIPalette.gd</code>和<code>UIStyleFactory.gd</code>。本轮完整<code>core</code>为57/57通过；Metal真实渲染<code>verify_reference_hud_fate_visual</code>通过并重采集紧凑塔楼HUD。</span></p>
+<p>更新日期：<strong>2026-09-12</strong></p>
+<p>上级文档：<a href="README.html">游戏设计文档</a><br>
+完成度：<a href="12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">全游戏完成度清单</a></p>
+<p>独立测试类功能：<a href="11.1_%E6%B5%8B%E8%AF%95%E5%8A%9F%E8%83%BD_%E7%8B%AC%E7%AB%8B%E8%AE%AD%E7%BB%83%E5%9C%BA.html">训练场1.0</a>。该文档维护训练会话边界与功能验收，本文件维护全项目测试和发布规则。</p>
+<h2 id="1-原则">1. 原则</h2>
+<p>“已实装”需要代码事实、自动验证和必要的可视检查共同支持。测试不能写正式存档或覆盖正式资产；视觉输出统一写入 <code>outputs/verification/</code>。</p>
+<h2 id="2-当前测试入口">2. 当前测试入口</h2>
+<p><span style="color:#2E7D32"><strong>[已实装]</strong> 工程已有 <code>tests/verification/</code> 独立 Godot 场景与统一脚本。</span></p>
+<p><span style="color:#2E7D32"><strong>[E13/E14已完成｜2026-09-12；场景级隔离补强｜2026-09-23]</strong> <code>run_verification_suite.sh</code>每次启动先创建独立项目壳，导入与每个验收场景各用唯一Godot用户目录；同场景的预检与正片共用目录，跨场景不能相互污染长期档。Autoload从第一帧起不会读取正式玩家<code>user://</code>。每个场景的stdout/stderr由<code>check_verification_log.py</code>检查：未声明的<code>ERROR</code>或<code>SCRIPT ERROR</code>即使进程退出0也会失败；资源／ObjectDB泄漏以独立失败码报告；确属故障注入预期的错误必须在<code>tests/verification/expected_errors/&lt;场景&gt;.txt</code>逐行声明正则。</span></p>
+<p><span style="color:#2E7D32"><strong>[修复计划最终回归｜2026-08-30]</strong> aggregate core 55/55通过；楼梯网格契约、四面同形围护碰撞、基地北侧可见墙前通行带、98F南侧扫掠、仓库三面实体墙和性能预算全部通过。计划第8步<code>QA-01</code>按项目指示归入忽略的美术模块：太阳能量只输出非阻断记录，光照层、阴影遮罩与玩法照明功能仍为门禁。P2测试退出资源警告仍记录为工程债务。</span></p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> smoke</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> core</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> full</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> visual</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> soak</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> scene verify_tower_descent_flow</span></code></pre></div>
+<p><span style="color:#C62828"><strong>[当前工作树复核｜2026-08-27]</strong> 统一脚本当前发现86个<code>verify_*.tscn</code>：<code>smoke</code> 5项、<code>core</code> 45项、<code>full</code> 66项（排除20个需要真实渲染或归入渲染器集合的场景）、<code>visual</code> 17项（不含soak）。本次实际运行<code>smoke</code>，前4项通过，<code>verify_full_3d_game_flow</code>在“拾取初始霰弹枪后通过真实UI信号路径装备”处失败。该结果先记录为“当前代码/测试口径待核验”，不凭单项自动测试直接删除既有玩法设计或判定游戏内功能不存在；但在定位并复跑前，也不得沿用2026-08-20的完整套件结果宣称当前自动验收全绿。</span></p>
+<p><span style="color:#2E7D32"><strong>[3D清理回归｜更新至2026-08-13]</strong> 旧2D专用测试已移除；手电筒充能、低电量、耗尽三条OGG已补齐，运行音频合同为36/36、无缺失、无非OGG、<code>mobile_safe=true</code>。</span></p>
+<p><span style="color:#2E7D32"><strong>[基地综合改造验收｜2026-08-20]</strong> 新增<code>verify_base_overhaul_flow</code>：一次覆盖5米平台、L梯与4米外梯连接高度、平滑坡面、扶手/栏杆、物理高度楼层、99/100基地安全体积、2075起始时间、20分钟/日、太阳峰值1、基地能源、恢复舱、主页同场景镜头、六类换装和基地限定脱困。旧70%设施专项仍保留历史意义；五件正式设施现按当前合同验收表现倍率与作者根缩放均为1，通用占位设施仍可保留70%。</span></p>
+<p><span style="color:#2E7D32"><strong>[基地综合改造最终回归｜2026-08-20]</strong> 完整非浸泡逻辑集 <code>full 62/62</code> 与Metal/Forward+真实渲染集 <code>visual 17/17</code> 通过；覆盖基地模块、上层封顶、灯光关后重开、正式设施摆放与楼梯坠落机位，并通过Godot编辑器全项目解析、启动场景8秒无错误运行及<code>git diff --check</code>。训练场长期数据隔离仍覆盖装备、资源与进度字段，权威世界时钟及其能源派生字段按全局系统独立推进。</span></p>
+<p><span style="color:#2E7D32"><strong>[AI与性能收口｜2026-08-13]</strong> 当前 <code>core</code> 36/36、Metal/OpenGL <code>visual</code> 14/14与1800秒30怪正式浸泡通过。新增 <code>verify_monster_ai_system_complete</code> 覆盖统一记忆、房间/楼层合法性、15%目标迟滞、有限告警、2+2攻击令牌、30怪空间注册和Boss技能袋；<code>verify_performance_runtime_complete</code> 覆盖前台60/失焦或暂停15FPS、三档质量、空间弱引用、五态流送、导航面、怪物/地面物休眠恢复和JSON检查点；<code>verify_ai_performance_soak</code> 执行30分钟真实渲染门禁并输出帧、内存、节点和清理证据。</span></p>
+<p><span style="color:#6D4C41"><strong>[补充长测人工中止｜2026-08-13]</strong> 用户在约6分钟时要求停止补充长测；复核时测试主体、浸泡场景和看门狗进程均已退出且残留为0。由于没有落盘中间报告，本次运行只记录“人工中止”，不计通过或失败，不覆盖已通过的1800秒正式报告。</span></p>
+<p><span style="color:#2E7D32"><strong>[结构壳体永久驻留回归｜2026-08-13]</strong> 独立 <code>verify_floor_visibility_shadow_patch</code> 验证任何旧显隐调用都不能关闭完整楼板或建筑外圈墙、局部补丁永不重复显示、所有已生成物理层结构均驻留；并把真实关卡房间压到 <code>DATA_ONLY</code>，逐个确认生成墙 Mesh 仍在树中可见且投影、墙体碰撞未禁用。<code>verify_tower_lighting_wall_combat_regressions</code> 使用正式塔楼60°太阳验证上层楼板下怪物不得判为太阳直射。远层只释放运行时细节和处理。</span></p>
+<p><span style="color:#2E7D32"><strong>[98F假阳光修复｜2026-08-13]</strong> 修复前任意一条身体采样射线斜穿楼梯洞、门洞或碰撞接缝即可触发太阳持续伤害，即使渲染画面处于阴影。现在要求身体中心直达太阳且三点中至少两点暴露；单点漏光不触发，窗户、破墙或露天井形成的真实太阳通路仍然有效，不设置任何“低楼层禁用太阳”的特殊规则。专项分别覆盖单点接缝漏光、两点穿窗有效采光、完整阴影与无遮挡太阳。</span></p>
+<p><span style="color:#2E7D32"><strong>[跨层结构物理修复｜2026-08-13]</strong> 最终实机根因不是太阳阈值，而是性能流送将非当前楼层stage父节点设为<code>PROCESS_MODE_DISABLED</code>：楼板Mesh仍可见并投影，但其子级<code>FloorSupport</code>随父节点退出PhysicsServer，导致98层怪物向太阳的三条射线全部穿过99层楼板。现将楼板承重体、塔楼外圈墙和房间壳体墙/门框/门的PhysicsBody固定为<code>PROCESS_MODE_ALWAYS</code>，远层仍只停用脚本继承与高成本细节。验收已改为先真实进入98层、确认99层stage为Disabled，再验证99层<code>FloorSupport</code>仍为Always且怪物保持阴影；独立窗洞两点采光仍判太阳。</span></p>
+<p><span style="color:#2E7D32"><strong>[运行报错清理｜2026-08-13]</strong> 敌人受太阳持续伤害死亡并生成碎片时，会复用对象池弹丸；旧实现枚举Godot物理服务中的碰撞例外，而上一任发射者已释放后会留下null占位，触发<code>body is null / rp_node is null</code>。弹丸现只维护自身登记的碰撞例外，复用前仅移除仍有效对象并清空登记；“释放旧发射者后复用同一弹丸”专项通过，最终三项日志无<code>ERROR</code>或<code>SCRIPT ERROR</code>。</span></p>
+<p>结构、到达门、运行性能、网格、光照墙体和Metal塔楼画面专项均通过；新增唯一精英、独立Boss和真实三区段专项。<code>WeaponInstance</code>现递归释放未入SceneTree的整棵<code>AssemblyNode</code>数据树，复跑原告警用例退出日志不再出现ObjectDB/resource引用残留。</p>
+<h2 id="3-分层测试">3. 分层测试</h2>
+<p><span style="color:#1565C0"><strong>[执行规则｜2026-08-13]</strong> 分钟级/小时级浸泡和目标设备GPU Profiler不再作为交互开发任务的同步验收方式。日常改动只运行短专项、核心回归和明确性能预算；长测移至独立发布/CI步骤异步执行并落盘日志，后续任务只读取结果，不在对话中持续轮询。</span></p>
+<p><span style="color:#2E7D32"><strong>[当前交互验收边界｜2026-08-13]</strong> 功能修复不能只停在短专项：收尾时应完整运行非浸泡 <code>full</code>，涉及场景、灯光、UI或美术表现时再运行真实渲染 <code>visual</code>。只排除几十分钟挂机式性能浸泡与目标设备GPU Profiler；其他测试需足量完整执行。</span></p>
+<p><span style="color:#2E7D32"><strong>[死亡保险返回修复最终验收｜2026-08-13]</strong> <code>verify_tower_extraction_return_flow</code> 覆盖两个保险格的原位/原数量/稳定实例恢复、真实99F启动接管、新运行快照落盘、强制写盘失败回滚和1.7隐藏条目迁移。当次完整非浸泡逻辑集 <code>full 59/59</code> 与Metal/OpenGL真实渲染集 <code>visual 15/15</code> 全部通过；未启动 <code>soak</code>、未运行几十分钟性能挂机或GPU Profiler。</span></p>
+<table>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>目标</th>
+<th>典型证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数据校验</td>
+<td>ID、字段、引用、数值范围、存档 schema</td>
+<td>数据库扫描、公式错误扫描</td>
+</tr>
+<tr class="even">
+<td>领域单测</td>
+<td>状态、伤害、生成计划、精英唯一性、结算</td>
+<td>无场景脚本测试</td>
+</tr>
+<tr class="odd">
+<td>场景集成</td>
+<td>玩家、门、房间、敌人、设施、UI</td>
+<td><code>tests/verification/*.tscn</code></td>
+</tr>
+<tr class="even">
+<td>生成性质测试</td>
+<td>多种子、多楼层不变量</td>
+<td>重叠、可达、组件对齐报告</td>
+</tr>
+<tr class="odd">
+<td>可视回归</td>
+<td>Mesh、材质、灯光、相机、动画</td>
+<td>固定机位 PNG</td>
+</tr>
+<tr class="even">
+<td>性能回归</td>
+<td>节点、Draw Call、对象池、流送</td>
+<td>性能预算场景</td>
+</tr>
+<tr class="odd">
+<td>长时热浸泡</td>
+<td>CPU/GPU帧时间、RSS、物理查询、热状态、进程残留</td>
+<td>30/60分钟实机报告</td>
+</tr>
+<tr class="even">
+<td>存档破坏测试</td>
+<td>中断、备份、迁移、幂等</td>
+<td>临时用户目录与故障注入</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-七系统最低回归集">4. 七系统最低回归集</h2>
+<h3 id="玩家">玩家</h3>
+<p><code>verify_3d_only_project_structure</code>、<code>verify_state_machine_safety</code>、<code>verify_3d_reload_state_flow</code>、<code>verify_player3d_vertical_physics_flow</code>、<code>verify_tower_camera_occlusion_flow</code>。</p>
+<h3 id="战斗与命运">战斗与命运</h3>
+<p><span style="color:#2E7D32"><strong>[近战专项验收｜2026-08-10]</strong> <code>verify_3d_melee_combat_flow</code> 覆盖初级棒球棍与两把大型近战定义、无子弹装配、主/副槽实例保持、<code>ready/windup/active/recovery</code> 四态、三段缓存连击、每段目标去重、距离/夹角/墙体遮挡、受伤/冲刺/换武器取消以及模型尺寸；玩家动作快照同时输出阶段、进度、连段和攻击实例ID。<code>verify_3d_melee_feedback_flow</code> 另覆盖一段一弧光、逐目标命中爆点、多目标主音去重、挥空不误播命中音、版本化OGG与VFX无碰撞；<code>verify_3d_melee_combat_visual</code> 用真实渲染器同屏验收巨刃第1段与战斧第3段的轮廓、双手握持和挥砍/命中反馈；<code>verify_training_range_3d_flow</code> 覆盖18个货架与59种合法远程/近战组合。</span></p>
+<p><span style="color:#2E7D32"><strong>[枪械配件与棒球棍专项验收｜2026-08-10]</strong> 新增 <code>verify_weapon_attachment_inventory_flow</code>，覆盖7件基地固定货架与45金币棒球棍、六个公共配件位置、7枪兼容矩阵、不支持槽禁用、背包拖入、点击/拖回拆卸、替换回滚、非激活副武器拆装不切枪、整枪入包/重装保持配件、v1 <code>MOUNT</code> 旧快照迁移及命运递归附件隔离。专项通过后完整 <code>core</code> 32/32 通过；<code>verify_tarot_fate_runtime</code> 同时证明“配件寄生”仍可使用卡牌指定的内部挂载槽。</span></p>
+<p><code>verify_3d_combat_progression_flow</code>、<code>verify_3d_fate_weapon_flow</code>、<code>verify_3d_inventory_weapon_flow</code>、<code>verify_weapon_attachment_inventory_flow</code>、<code>verify_weapon_instance_fate_ownership_flow</code>、<code>verify_tactical_inventory_minimap_flow</code>、<code>verify_dual_weapon_quick_map_fate_flow</code>、<code>verify_tarot_fate_runtime</code>。</p>
+<p><span style="color:#2E7D32"><strong>[战局生命周期回归｜2026-08-30]</strong> <code>verify_tower_extraction_return_flow</code> 还覆盖两个边界：清房后开门只能刷新流送、不能把战斗中旧快照覆盖回当前房；信标成功返航后必须保留玩家物品所有权，但更换 <code>run_seed/layout_id</code> 并清空上一局小地图路径和战斗房缓存。</span></p>
+<p><span style="color:#2E7D32"><strong>[本轮新增并通过]</strong> <code>verify_weapon_instance_fate_ownership_flow</code> 合并覆盖：同型枪唯一 ID、普通枪 8 槽、线性永久追加、满槽原子拒绝、配件不占槽、三作用域隔离、JSON 往返、换枪再装备、背包/保险重复拒绝、地面/背包模型构筑外观及武器表现页锁槽。</span></p>
+<p><span style="color:#2E7D32"><strong>[回归通过]</strong> <code>verify_tarot_fate_runtime</code>逐张校验塔罗名、稳定ID、正逆位不同效果快照及双向执行，并完成100000次49.5%–50.5%方位分布测试；Metal/OpenGL卡面验收覆盖卡背、分段翻面、逆位整张卡面180°、逆位说明替换和翻面前禁点。</span></p>
+<p><span style="color:#2E7D32"><strong>[深度回归通过｜2026-08-06]</strong> 背包测试已改为发送真实 <code>I/Tab</code> 按键，覆盖长按 <code>echo</code> 不重复切换、玩家输入锁/解锁、塔楼与普通地牢两条场景链；战术装备页真实渲染确认界面可见。完整逻辑集 <code>full</code> 54/54、Metal/OpenGL 可视集 <code>visual</code> 13/13通过。</span></p>
+<p><span style="color:#2E7D32"><strong>[塔罗运行时回归通过｜2026-08-06]</strong> 新增 <code>verify_tarot_fate_runtime</code> 后，最新 <code>core</code> 21/21、<code>full</code> 55/55通过；48张可玩牌逐张覆盖正/逆位执行与效果快照，100000次方位采样通过，Metal/OpenGL三选一翻牌画面通过。</span></p>
+<p><span style="color:#2E7D32"><strong>[背部挂点验收｜2026-08-11]</strong> <code>verify_dual_weapon_quick_map_fate_flow</code> 断言主武器收纳挂点局部X为负、副武器为正，两侧枪口方向与 <code>Vector3.DOWN</code> 点积大于0.99；<code>verify_player3d_weapon_grip_visual</code> 同时装备最大背包并输出背面与俯视图，复核背包中央、枪械左右独立竖挂以及头部净空。</span></p>
+<p><span style="color:#2E7D32"><strong>[玩家80%体型与角色调试验收｜2026-09-13]</strong> <code>verify_player3d_debug_scale_flow</code> 先确认角色的新100%等于旧资产80%，再验证 <code>+ / -</code> 的绝对10%档位：100→110→120必须保持线性，减号、长按回声、10%/300%边界均需通过；角色视觉、胶囊半径/高度/中心必须同比变化，玩家根与镜头变换不得改变。<code>verify_debug_camera_hotkeys</code>验证新默认镜头严格等于旧默认连续按15次<code>'</code>，塔楼专项验证墙边探针和收镜阈值。怪物与基地设施仍按各自既有尺寸契约验收。本项只使用短专项，不使用长测。</span></p>
+<p><span style="color:#2E7D32"><strong>[掉落物与武器命运尺寸验收｜2026-08-13]</strong> <code>verify_3d_combat_progression_flow</code> 分别断言武器地面模型由旧0.82迁移为0.574、其他道具由旧0.72迁移为0.504，同时保持拾取半径不变；<code>verify_3d_fate_weapon_flow</code> 在正式70%角色挂点上记录命运前后世界尺寸，断言“巨大化”严格使用当前手持枪基础的2.0倍、武器挂点本身不被覆盖。验收只跑两个短专项及一次脚本解析，不使用长测。</span></p>
+<p><span style="color:#2E7D32"><strong>[基地单灯及关后重开画面验收｜2026-08-13]</strong> <code>verify_facility_light_retoggle_visual</code> 直接实例化正式 <code>TowerDescent3D</code> 与99F基地，不再使用“一块测试平面＋一盏灯”的隔离场景。Compatibility真实渲染器从基地室内正交机位采样30×30m地板九点，断言活动OmniLight严格为1、中央灯范围≥28m，且至少8/9点明显增亮；本次实际覆盖9/9点。连续“初始开灯→关闭→再次开启”的九点平均亮度为 <code>0.2891 → 0.2396 → 0.2891</code>，重开与初始一致；三张对照图继续纳入visual套件。</span></p>
+<p><span style="color:#2E7D32"><strong>[基地作者Transform保护｜2026-08-13]</strong> 正式资产摆放验收在场景进入树前记录基地美术布置层及各 <code>BaseFacility3D</code> 的局部Transform，运行时桥接和重新挂载后逐项比较位移、旋转与缩放完全一致。不再使用“自动面向房间中心”作为通过条件，也不要求设施根缩放为1；朝向和根缩放由塔楼主场景作者值决定。</span></p>
+<p><span style="color:#2E7D32"><strong>[随身保险格自由移动修复｜2026-08-13]</strong> <code>verify_tactical_inventory_minimap_flow</code> 通过真实 <code>InventoryUI → Dungeon3D → InsuranceModule</code> 信号链验证：背包物可拖入保险格，保险物可拖回背包、直接装备兼容枪械、进入真实快捷槽，也可由玩家主动丢到当前房间；每条转移均保持实例所有权唯一，失败则背包/快捷/保险快照回滚。<code>verify_arrival_gate_floor_bundle_flow</code> 明确验证98F反向撤退清空背包/枪但保留仍在保险格内的物品；死亡持久返还、成功撤离保留与堆叠数量继续由 <code>verify_tower_extraction_return_flow</code> 覆盖。</span></p>
+<p><span style="color:#2E7D32"><strong>[随身物品全交互审计｜2026-08-13]</strong> 快捷栏由ID引用改为两个真实物品槽。<code>verify_tactical_inventory_minimap_flow</code> 覆盖背包物准确落入指定3/4槽、原格清空、整组数量守恒、快捷槽间/背包/保险移动、红区落地、I界面点击使用及成功后扣1；<code>verify_dual_weapon_quick_map_fate_flow</code> 覆盖3/4入口和失败不扣；<code>verify_3d_inventory_weapon_flow</code> 覆盖背包直接使用的成功/失败消耗；武器、配件和背包装备专项覆盖装备、换位、卸回、红区丢弃与事务回滚。<code>verify_tower_runtime_restart_restore</code> 验证快捷物品、数量、槽位和与背包互斥所有权跨重启恢复。</span></p>
+<p><span style="color:#2E7D32"><strong>[真实格位拖拽回归｜2026-08-13]</strong> 本轮不再仅直接调用业务移动函数；专项从真实 <code>ItemSlot.slot_index / slot_kind / drag_payload</code> 出发，经目标 <code>_can_drop_data / _drop_data</code> 和已连接信号完成移动。已逐一校验12+背包格、2保险格、2快捷格、2武器格、装备背包格、12个公开配件格与世界丢弃区的索引契约。按玩家存档形态重现“第二保险格的小型电池”，真实拖出、拖回和右键取出均通过；背包↔︎保险↔︎快捷↔︎兼容装备↔︎地面的所有权守恒与失败回滚通过。完整非浸泡 <code>full 59/59</code> 和Metal/OpenGL <code>verify_tactical_inventory_minimap_visual 1/1</code> 通过，未运行性能挂机长测。</span></p>
+<p><span style="color:#2E7D32"><strong>[可装备背包验收｜2026-08-06]</strong> <code>verify_backpack_equipment_flow</code> 覆盖3个背包定义与搜索/精英/Boss产出、左键和拖拽换装、12+2/4/8容量、扩展格异色框、<code>BackpackSocket</code>占位Mesh、稳定缩容、溢出落地和物品总量守恒。战术背包真实渲染场景额外装备4格包，复核左装备槽、16格网格和角色背部Mesh。</span></p>
+<p><span style="color:#EF6C00"><strong>[后续增强]</strong> 商店/保险柜二次确认和提示已在代码接入；如需把每一种失败动画、逐内容 VFX/音效与并排属性来源做成独立自动化证据，再拆分 <code>verify_weapon_presentation_snapshot</code> 与 <code>verify_weapon_ui_feedback_flow</code>。</span></p>
+<h3 id="关卡与爬楼">关卡与爬楼</h3>
+<p><code>verify_tower_descent_flow</code>、<code>verify_tower_grid_component_alignment</code>、<code>verify_tower_level_blocks</code>、<code>verify_door_passability</code>、<code>verify_floor_plan_generator</code>、<code>verify_tower_stair_fall_visual</code>。</p>
+<p><span style="color:#2E7D32"><strong>[本轮已施工]</strong> <code>verify_floor_plan_generator</code> 已加入 <code>core</code>，并与塔楼场景专项共同覆盖以下契约：</span></p>
+<ul>
+<li><code>verify_tower_descent_flow</code>：旧全图预建用例已迁移退出；新循环由 <code>verify_arrival_gate_floor_bundle_flow</code> 接管，避免旧强制开边假设污染结论。</li>
+<li><code>verify_floor_plan_generator</code>：校验总面积、外墙/核心/设施扣除、0.42预算、房/内墙/走廊成本和普通层14内容房目标。</li>
+<li><code>verify_floor_plan_generator</code>：1000种子×98–95F共4000计划，检查确定性、10房主路、两条以上支线、尺寸、边界、房间重叠、65m核心与楼梯禁建区。</li>
+<li><code>verify_tower_grid_component_alignment</code>：场景房间与水平通道的5m组件边界、门轴、楼板洞和碰撞一致；同时检查水平走廊与楼梯接驳走廊共用原生11.9米视觉墙、100/99F下端墙顶停在<code>Y=-0.1m</code>，连续玩法碰撞保持12米；逐段验证楼梯间v001为15×30m、四面围护<code>-12.0..-0.1m</code>、上层楼板保持既有平面尺寸，以及下层楼板顶面为<code>-11.9m</code>。</li>
+<li><code>verify_tower_level_blocks</code>：验证 <code>Blocks/Rooftop|Base|Battle|Stairs</code> 四区块、楼层和房间归属、首两段楼梯短名、AssetID 以及两个区块 PackedScene 的加载路径。</li>
+<li><code>verify_door_passability</code>：130扇门配置、开关与碰撞通过；EVENT 专项额外检查中部常驻光柱、终端不阻挡角色、空房提示不伪报战斗、目标丢失自动重建和结算状态自愈。</li>
+<li><code>verify_floor_plan_resume</code>：目标用例名称保留；当前已由 <code>verify_arrival_gate_floor_bundle_flow</code> 与 <code>verify_performance_runtime_complete</code> 共同覆盖相同 <code>layout_id</code>、已提交楼层、房间进度、区段运行态、怪物/掉落和JSON跨重启恢复。更深后续Boss区段加入后再扩展连续区段样本。</li>
+</ul>
+<h3 id="怪物与-boss">怪物与 Boss</h3>
+<p><code>verify_3d_enemy_behavior_flow</code>、<code>verify_monster_ai_light_effects</code>、<code>verify_monster_ai_system_complete</code>、<code>verify_full_3d_game_flow</code>、<code>verify_ai_performance_soak</code>。</p>
+<ul>
+<li><code>verify_3d_enemy_behavior_flow</code>：六种普通怪的三连弹、召唤/治疗、正面护盾、主动爆炸/死亡碎片、真实伏击揭示与通用攻击时序。</li>
+<li><code>verify_monster_ai_light_effects</code>：视锥/墙体、近距存在感、8秒受击锁定、声音位置刺激、追光/避光、房间灯不泄露玩家坐标和Boss受光隔离。</li>
+<li><code>verify_monster_ai_system_complete</code>：刺激记忆、目标合法性、15%迟滞、同房有限告警、每目标2近战+2远程令牌、30怪110ms缓存/每tick最多8次重感知、注册表释放和确定性Boss技能袋。</li>
+<li><code>verify_unique_elite_roster_flow</code>：12只稳定定义与12套行为挂点、同名预约唯一性、服务层模拟逃脱/夺械、存档迁移、失败回滚和3D绑定；不替代逐只正式内容验收。</li>
+<li><code>verify_first_elite_deployment_flow</code>：验证定义/档案/表现解耦、仅1只处于<code>deployed</code>、每次行动种子在98/97/96三选一且95F拒绝、独立PackedScene可加载、命名专属血条、表现资产无碰撞且不改变基础小菌猪碰撞。</li>
+<li><code>verify_first_elite_growth_flow</code>：验证20%残血撤离窗、玩家伤害来源归因、逃脱跨局升级、枪械内容ID/弹数/特征安全转译、5级副枪频率成长和悬赏金额。</li>
+<li><code>verify_first_elite_visual</code>：以Forward+固定机位输出首只精英实机图，检查暗红裂口核心、橙色甲壳、高位双管副枪、青色能量与“背枪的裂口爬虫”血条名字可读。</li>
+<li><code>verify_unique_boss_content_flow</code>：95/90/85层独立Boss ID、正式模型、三阶段技能袋、独立竞技场GLB及8/6/5组掩体碰撞。</li>
+<li><code>verify_three_segment_tower_generation_flow</code>：真实提交98—95、94—90、89—85连续三区段，核对逐层Boss后顺序卸载三段。</li>
+<li><code>verify_ai_performance_soak</code>：Apple M1真实渲染、30只活动怪、玩家移动、动态灯光和声音刺激；记录墙钟P95/最大帧、RenderingServer CPU/GPU P95、Draw Call、静态内存、节点、AI预算和结束清理。</li>
+<li><code>scripts/run_target_device_gpu_profiler.sh</code>：在目标发布硬件执行同一3600秒三区段场景，强制要求真实GPU时间戳和GPU P95≤12ms；自动记录显示设备信息及完整日志，缺失GPU遥测即失败。</li>
+</ul>
+<h3 id="基地">基地</h3>
+<p><code>verify_base_world_3d_visual</code>、<code>verify_base_world_flow</code>、<code>verify_training_range_3d_flow</code>。</p>
+<ul>
+<li><code>verify_scene_facility_shared_palette.tscn</code>：扫描场景/固定设施组件目录的全部44个GLB，逐材质断言144处Albedo均引用同一公共色盘、最近邻过滤启用，且组件目录不存在模型私有色盘PNG。</li>
+<li><code>verify_tower_floor_room_authority.tscn</code>：角色从100F阁楼入口下降后，即使物理楼层索引已先变成99F，也必须重新归属99F基地空间；同步检查HUD、小地图、房间上下文和离开基地后的100F恢复。</li>
+<li><code>verify_base_rooftop_transit_door_motion.tscn</code>：枚举100/99F四扇普通交通门，检查统一组件、统一模型、0.72秒开关过程、门板/碰撞中间帧同步、E键只开不关、离开后的延时自动关闭及房间流送外常驻物理。</li>
+<li><code>verify_unified_player_interaction_flow.tscn</code>：静态锁定只有<code>PlayerInteractionController3D</code>读取<code>interact</code>，门、设施、NPC、家具、灯、终端、撤离点和训练场对象全部实现统一候选/聚焦/执行协议；动态验证重叠目标只选择最高优先级、输入锁阻止世界交互，以及新档从100F下降时在<code>current_room=start</code>上下文开启99F下端普通门仍使用显式<code>start|facility</code>边，不弹命运、不耗钥匙且不生成<code>start|start</code>假边。</li>
+<li><code>verify_rooftop_32x32_contract.tscn</code>：历史文件名保留兼容；现验证100F只向西扩展2格后的18×16/90×80米矩形合同、234块有效地砖、68个周长模块，以及西侧门洞墙和边界碰撞位于楼梯外廓以西；同时断言<code>start/rooftop</code>不再生成旧65米连续实墙视觉与长段碰撞，但西侧5米门洞墙和楼梯门仍存在。</li>
+<li><code>verify_tower_runtime_restart_restore.tscn</code>：除行动世界、物品与位置外，同时锁定“100F↔︎99F西侧楼梯永久连通、旧档false自动迁移、四扇普通交通门实体保持关闭”，防止历史路线状态继续控制固定楼梯或门板。</li>
+<li><code>verify_base99_mezzanine_underdeck_blocker.tscn</code>：检查正式布局使用阁楼平台与横向门板v003；平台元数据要求Blender边缘共面数为0，门板要求PackedScene显式保存三块永久阻挡，并以南/西/东各高低两条真实物理射线验证阻挡覆盖。</li>
+<li><code>verify_arrival_gate_floor_bundle_flow.tscn</code>：现在必须把角色放在98F安全屋墙体外的楼梯平台，通过玩家统一交互控制器开门，验证门板/碰撞放行但房间归属仍为上一房间；角色中心跨过墙体内沿后才能切换到98F安全屋。测试不再直接调用世界输入分流或到达门辅助函数代替该实机动线。</li>
+</ul>
+<h3 id="剧情">剧情</h3>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 新增剧情触发器纯数据测试、事件去重、互斥、对话中断与三条垂直切片测试。</span></p>
+<h3 id="存档与复活">存档与复活</h3>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 新增多域事务、重复提交、<code>.bak</code> 恢复、<code>BaseData 1.1 → 1.2</code> 迁移、精英档案迁移和复活空策略测试。</span></p>
+<p><code>verify_game_entry_flow</code>覆盖冷启动主页、未登记重载、显式返回主页、死亡返回99F、场景失败请求撤销及塔楼主页门控；<code>verify_tower_extraction_return_flow</code>继续验证死亡保险格中转与99F真实出生恢复。</p>
+<h3 id="本轮施工验收记录2026-08-05">本轮施工验收记录（2026-08-05）</h3>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/11_测试与发布_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h2 id="5-本次设计新增的-p0-验证">5. 本次设计新增的 P0 验证</h2>
+<ul>
+<li><p><span style="color:#2E7D32"><strong>[48张已完成]</strong> <code>verify_tarot_fate_runtime</code>：48个可玩ID全部显示塔罗名；正逆位同名同ID、效果快照不同且均能通过执行器；100000次采样位于49.5%–50.5%。78张完整名册中的新增30张继续由数据表校验，尚未加入可玩池。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[已完成]</strong> <code>verify_reference_hud_fate_visual</code>：三张代码卡背分段翻面，正位整卡0°、逆位整卡180°；边框、图案、卡名、说明与所有位置共同倒置，逆位显示对应效果描述，动画前禁点，结束后恢复交互，不使用位图。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[已完成]</strong> <code>verify_arrival_gate_floor_bundle_flow</code>：验证初始3房、98F真实到达门、撤退后二次重建门槽与物理通行、逐层FloorBundle、95→94楼梯/唯一电梯、默认取消警告、隔离前门、永久掉落清理、65房旧段卸载与玩家钥匙保留。</span></p></li>
+<li><p><span style="color:#1565C0"><strong>[用户设计]</strong> <code>verify_boss_descent_gate_flow</code>：Boss专钥匙、专用门、95→94真实楼梯、门轴/碰撞/导航和门后路线。</span></p></li>
+<li><p><span style="color:#1565C0"><strong>[用户设计]</strong> <code>verify_unique_95_94_elevator_placement</code>：全游戏关卡只在95→94楼梯间存在1个电梯；普通层、房间、安全屋、90F/85F Boss后楼梯均为0。</span></p></li>
+<li><p><span style="color:#1565C0"><strong>[用户设计]</strong> <code>verify_isolation_airlock_flow</code>：95→94及90→89边界均检查进入前二次永久遗失提示、默认取消、动态楼层范围、双门互锁、玩家完整入内检测、失败恢复和两门永不同时开启；90→89不得出现电梯。</span></p></li>
+<li><p><span style="color:#1565C0"><strong>[用户设计]</strong> <code>verify_segment_unload_loot_loss_flow</code>：提交前可返回；提交后98–95F未拾取物永久销毁，装备/背包/保险物保留，旧Node/导航/敌人/地图引用为0，读档不可回退。</span></p></li>
+<li><p><span style="color:#EF6C00"><strong>[Codex补充]</strong> <code>verify_floor_bundle_failure_recovery</code>：注入规划、楼梯、门、存档和实例化失败；玩家始终位于实体关闭门的安全一侧，可用同一事务重试且不重复生成。</span></p></li>
+<li><p><span style="color:#1565C0"><strong>[用户设计]</strong> <code>verify_unique_elite_roster_flow</code>：12 只名册、同名唯一、跨局成长、夺取枪械。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[已实装首批]</strong> <code>verify_floor_plan_generator</code>：已覆盖1000种子×当前98–95F；更深95F–85F场景、钥匙流和跨重启恢复继续作为扩展阻断项。</span></p></li>
+<li><p><span style="color:#EF6C00"><strong>[Codex补充]</strong> <code>verify_content_database_parity</code>：数据库稳定 ID 与正式注册表一致。</span></p></li>
+</ul>
+<h2 id="6-可视验收机位">6. 可视验收机位</h2>
+<ol type="1">
+<li>楼顶入口与 99 层基地走廊。</li>
+<li>98 层安全房、开门后长通道、南侧相机墙。</li>
+<li>普通墙、拐角墙、带门墙、楼梯南墙的贴墙相机，以及沿上下两跑行走时斜楼板下压/恢复且镜头不穿板。</li>
+<li>基地灯初始开启、关闭、再次开启三张固定曝光截图。</li>
+<li>玩家探照灯照射近墙与远墙的条纹对比。</li>
+<li>普通层楼梯间、95→94唯一电梯楼梯间、其他Boss后无电梯楼梯间对比。</li>
+<li>隔离间前警告、后门关闭锁定、旧区段卸载完成和前门开启四个状态。</li>
+<li>12 只精英的统一比例与轮廓板。</li>
+<li>武器表现页：同型空枪与满构筑枪、8 槽线性轨道、装配幽灵预览、应用成功与完整回滚。</li>
+<li>78张塔罗命运卡的正/逆位卡面、天体专名、目标/槽位提示、翻牌过程及枪身/弹道/命中/角色/世界触发表现矩阵。现有48张旧正位仍按已实装回归集执行。</li>
+<li>角色正前、侧前和背后三机位检查三把近战：棒球棍保持1.48m粗大可读轮廓，两把大型近战大于2.3m；手持不穿过躯干、三段动作方向可区分、第三段终结有最大动作幅度、背负保持主左/副右语义，模型不扩大角色碰撞。</li>
+<li>战术装备页：左装备/红色生命/背包装备槽，主副枪下方各有同坐标六配件格并可辨支持/禁用/已安装状态；右侧为基础格与背包扩展异色格/保险/整理，下方为丢弃区。关闭界面后固定背面机位可辨识已装备背包Mesh，以及真实房间比例、玩家箭头和怪物红点小地图。</li>
+<li>正式主 HUD 与统一命运卡购买层：左上角色状态、圆形战术地图、底部枪械实例、操作键块，以及太阳/月亮/星星三张竖向发光卡（卡下带购买价与底部退出按钮）；远征01/03当前只允许占卜屋或命运卡专用掉落物主动交互进入该层，门与宝箱不得直弹。</li>
+<li>ESC画面设置与0键性能监视：1280×720下完整可见，7项效果开关、太阳间接漫反射高/中/低和动态阴影高/中/低均不截断，抗锯齿六档可读；漫反射与阴影无关闭入口，性能面板位于可视区域并明确标记不可取得的GPU时间为N/A。</li>
+</ol>
+<h2 id="7-发布门槛">7. 发布门槛</h2>
+<p>版本可发布必须同时满足：</p>
+<ul>
+<li><code>smoke</code>、<code>core</code> 通过；涉及正式场景/资产时 <code>full</code> 通过。</li>
+<li>本次变更对应的专项场景和可视对比通过。</li>
+<li>游戏内容数据库无重复 ID 和公式错误。</li>
+<li>新增/变更存档字段具有迁移与回滚测试。</li>
+<li>没有 P0：卡死、不可达、空气墙、地洞、重复精英、钥匙丢失、物品复制、存档覆盖、到达门后空层或隔离双门同开。到达门开闭和区段卸载采用运行态先行，重启只恢复最后成功快照，不把未落盘的最近区段状态作为发布阻断。</li>
+<li>文档、数据库、代码与资产台账已经同步更新。</li>
+<li>测试套件退出后没有孤儿 Godot 进程；性能改动通过真实渲染与至少30分钟热浸泡。</li>
+<li>任何武器功能只有在规则测试、UI 提示和至少一项可视/听觉证据同时通过后才能标记完成。</li>
+</ul>
+<a id="71-当前-ai-性能验收口径"></a><h3 id="71-当前-ai--性能验收口径">7.1 当前 AI / 性能验收口径</h3>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/11_测试与发布_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h3 id="72-场景与怪物资产验收">7.2 场景与怪物资产验收</h3>
+<p>按<a href="13.3_%E5%8D%95%E6%88%BF%E9%97%B4%E6%80%A7%E8%83%BD%E9%A2%84%E7%AE%97%E6%A1%86%E6%9E%B6.html#5-%E8%B5%84%E4%BA%A7%E5%88%B6%E4%BD%9C%E5%8F%82%E8%80%83%E7%BA%A2%E7%BA%BF">单房间预算第 5 节</a>记录导入后三角形。以下为制作参考线，超线项登记到<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-12_performance_improvement_plan.md">后期资产专项</span>，当前不自动拦截发布。已有更严格的单件验收契约继续执行。</p>
+<table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th style="text-align: right;">推荐值</th>
+<th style="text-align: right;">预警</th>
+<th style="text-align: right;">超出参考红线</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主镜头单屏场景合计</td>
+<td style="text-align: right;">≤ 150,000</td>
+<td style="text-align: right;">150,001–200,000</td>
+<td style="text-align: right;">&gt; 200,000</td>
+</tr>
+<tr class="even">
+<td>小型怪单只本体</td>
+<td style="text-align: right;">≤ 800</td>
+<td style="text-align: right;">801–1,000</td>
+<td style="text-align: right;">&gt; 1,000</td>
+</tr>
+<tr class="odd">
+<td>中型怪单只本体</td>
+<td style="text-align: right;">≤ 1,500</td>
+<td style="text-align: right;">1,501–2,000</td>
+<td style="text-align: right;">&gt; 2,000</td>
+</tr>
+<tr class="even">
+<td>大型怪单只本体</td>
+<td style="text-align: right;">≤ 2,000</td>
+<td style="text-align: right;">2,001–3,000</td>
+<td style="text-align: right;">&gt; 3,000</td>
+</tr>
+</tbody>
+</table>
+<ul class="task-list">
+<li><label><input type="checkbox">固定设备、画质、分辨率、镜头与种子。分别测门口、房中心、最重战斗位和折返，按最重一屏核对。计入同屏邻房、结构、门墙、家具和交互件，重复件按份数累计。记录贡献最大的三类资产及各自份数。视锥估算须注明遮挡和 LOD 是否已扣除。</label></li>
+<li><label><input type="checkbox">怪物按默认镜头体型分档，精英沿用体型档，Boss 另验。固定造型附件计入本体。混编记录每种可见数量和本体总量。玩家、NPC、发光附属、特效和额外阴影绘制另记。</label></li>
+<li><label><input type="checkbox">留存超线镜头、资产 ID、版本和原始数据。后期调整后在原镜头复核轮廓、交互、受光、碰撞、破坏及整帧耗时。对照样例见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-13_screen_assets.md">三关 59 个镜头记录</span>。</label></li>
+<li><label><input type="checkbox">面数与运行性能分别判定。按<a href="13.2_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E7%BB%9F%E4%B8%80%E8%A7%84%E8%8C%83.html#6-%E4%BA%A4%E4%BB%98%E4%B8%8E%E5%A4%8D%E6%B5%8B">性能统一规范第 6 节</a>复验稳定战斗和过门长帧。保留后期多弹种、增弹、连锁及碎裂的实际发射、命中、伤害和掉落结果。联合压力测试未完成时，安全容量记为待测。</label></li>
+</ul>
+<h2 id="8-缺陷优先级">8. 缺陷优先级</h2>
+<table>
+<thead>
+<tr class="header">
+<th>级别</th>
+<th>定义</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>阻断主循环、破坏存档或产生不可恢复结果</td>
+<td>空刷怪卡死、Boss 无法下楼、重复/丢失物品</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>严重破坏判断或战斗，但有绕行</td>
+<td>空气墙、门/地图不一致、精英重复出现</td>
+</tr>
+<tr class="odd">
+<td>P2</td>
+<td>明显表现/平衡问题</td>
+<td>高光曝光、远墙条纹、动画错位</td>
+</tr>
+<tr class="even">
+<td>P3</td>
+<td>低影响一致性与整理</td>
+<td>命名、占位文案、次要台账缺项</td>
+</tr>
+</tbody>
+</table>
+<h2 id="9-2026-08-07体验升级验收集">9. 2026-08-07体验升级验收集</h2>
+<p>必跑专项：</p>
+<ul>
+<li><code>verify_requested_experience_upgrade_flow.tscn</code>：31项移动端OGG、单件搜索/掉落、物品辨色、1.4新手出生迁移、死亡物理动画与点击确认。</li>
+<li><code>verify_tactical_inventory_minimap_flow.tscn</code>与对应visual：正方形装备/背包格、拖放、红色生命、主HUD和战术地图。</li>
+<li><code>verify_base_shop_save_flow.tscn</code>与<code>verify_base_vending_visual.tscn</code>：贩卖机三列商品卡、当前I键背包同源、保险柜网格和交易回滚。</li>
+<li><code>verify_arrival_gate_floor_bundle_flow.tscn</code>、<code>verify_3d_only_project_structure.tscn</code>：出生/基地改动不得回退正式楼层循环，也不得重新引入旧 2D 根。</li>
+</ul>
+<p>Android发布额外门槛：清理旧包后重新导出，包内只允许<code>AudioManager.SFX</code>登记的<code>*_v001.ogg</code>作为正式运行引用。当前36项（含近战2项与手电筒3项）已达到<code>event_count=36, missing=[], non_ogg=[], mobile_safe=true</code>；不得回退旧合成声或WAV。</p>
+<h3 id="2026-09-12-99f设施功能资产转移验收">2026-09-12 99F设施功能资产转移验收</h3>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/11_测试与发布_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h2 id="10-2026-08-14高档画面验收集">10. 2026-08-14高档画面验收集</h2>
+<ul>
+<li><code>verify_graphics_settings_ui_flow.tscn</code>：7项效果独立开关、太阳间接漫反射2/3/4级联三级且始终开启、动态阴影4096/2048/1024三级且不可关闭、关闭/FXAA/MSAA 2×/4×/8×/TAA六档、Environment与Viewport真实写入、ESC页级返回、0键开关和面板可视区域。</li>
+<li><code>verify_graphics_settings_visual.tscn</code>：真实Metal/Forward+生成画面设置页与性能面板固定截图，检查1280×720布局、文字层级、开关状态、背景压暗和面板边界。</li>
+<li><code>verify_tower_descent_visual.tscn</code>：高档默认下重新采集楼顶、99F、98F暗室/开灯/手电、楼梯、电梯和95F Boss固定机位，检查辉光、雾、暗部、敌人和HUD可读性。</li>
+<li><code>SHELLSTORM_SOAK_SECONDS=15 ... verify_ai_performance_soak</code>只作为开发预检；切换Forward+后的30/60分钟正式结果必须重新采集，不得沿用Compatibility报告签署发布。</li>
+</ul>
+</main></body></html>

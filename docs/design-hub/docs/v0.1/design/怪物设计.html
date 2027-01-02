@@ -1,0 +1,4258 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>怪物设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>怪物设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（25项）</summary><ul class="toc"><li><a href="#怪物设计">怪物设计</a></li><li><a href="#crt-系列断电与唤醒">CRT 系列：断电与唤醒</a></li><li><a href="#黄眼射手单屏远程变种">黄眼射手：单屏远程变种</a></li><li><a href="#受击闪红与命中粒子">受击闪红与命中粒子</a></li><li><a href="#通用地面移动碰撞预算">通用地面移动碰撞预算</a></li><li><a href="#小僵尸近战行为">小僵尸近战行为</a></li><li><a href="#小僵尸当前表现契约v006">小僵尸当前表现契约（v006）</a></li><li><a href="#炸弹果四足机甲表现2026-11-16-用户设计">炸弹果四足机甲表现（2026-11-16 用户设计）</a></li><li><a href="#第二只唯一精英夺械者收租人2026-11-03">第二只唯一精英：夺械者“收租人”（2026-11-03）</a></li><li><a href="#远征03当前外观约束2026-11-02用户修订">远征03当前外观约束（2026-11-02用户修订）</a></li><li><a href="#普通怪变种-强化怪-2026-10-16-业主设计">普通怪变种（-强化怪）— 2026-10-16 业主设计</a></li><li><a href="#远征03-怪物挺进地牢第一层复刻">远征03 怪物（《挺进地牢》第一层复刻）</a></li><li><a href="#t0-三条不可违反的前提">T0. 三条不可违反的前提</a></li><li><a href="#t1-怪种表33-种第一层全覆盖">T1. 怪种表（33 种，第一层全覆盖）</a></li><li><a href="#t2-攻击方式规格数据驱动不是-33-个分支">T2. 攻击方式规格（数据驱动，不是 33 个分支）</a></li><li><a href="#t3-美术资产套用占位期">T3. 美术资产套用（占位期）</a></li><li><a href="#t4-施工状态">T4. 施工状态</a></li><li><a href="#t5-远征03-逐房编成2026-10-29">T5. 远征03 逐房编成（2026-10-29）</a></li><li><a href="#t6-复刻保真度明确没做到原作的六处">T6. 复刻保真度：明确没做到原作的六处</a></li><li><a href="#t7-这一批的事实落在哪改任何一项要动哪几处">T7. 这一批的事实落在哪（改任何一项要动哪几处）</a></li><li><a href="#t8-掉落2026-10-29">T8. 掉落（2026-10-29）</a></li><li><a href="#t9-宝箱历史施工口径2026-11-07-已由当前规则取代">T9. 宝箱（历史施工口径；2026-11-07 已由当前规则取代）</a></li><li><a href="#t10-瞬移--游荡的落点约束2026-10-30-修">T10. 瞬移 / 游荡的落点约束（2026-10-30 修）</a></li><li><a href="#t11-体型先定世界高再回算缩放2026-10-30">T11. 体型：先定世界高，再回算缩放（2026-10-30）</a></li><li><a href="#t12-宝箱拟态2026-10-30-接回">T12. 宝箱拟态（2026-10-30 接回）</a></li></ul></details><p class="source">来源：docs/v0.1/design/怪物设计.md</p><h1 id="怪物设计">怪物设计</h1>
+<p>本页登记独立怪物的形态、战斗定位与动作设计；AI状态所有者为Enemy3D，通用规则见<a href="../06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物系统</a>及<a href="../06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html">AI设计</a>。资产事实由敌人分账本管理，动作设计通过AssetID关联。</p>
+<blockquote>
+<p><strong>全怪物共用：启动过程（2026-10-14 用户设计）</strong>。所有怪物从待机/巡游进入攻击前， 必须先走 <strong>0.30–0.60 秒</strong>的启动过程：<strong>转身朝玩家 → 大吼 → 头顶弹出卡通吼叫图标 → 才启动攻击</strong>。 头顶图标为 <code>FX01-16 VFX-MONSTER-ROAR-ICON-3D</code>（v002 起为<strong>红色感叹号</strong>，弹出后有一段「停顿」再淡出）， <strong>世界边长按该怪头顶血条宽 × 0.42 计算</strong> （钳制 0.45–1.20 m），因此每只怪的图标大小不同：炸弹果 0.483m、小僵尸 0.580m、 护卫/召唤 0.651m、胖子僵尸03 0.756m、唯一精英 0.861m、Boss 1.113m。 吼叫<strong>当前不做动画</strong>（动作库里没有吼叫片段），只由图标与转身承担表现； 图标自身带<strong>弹出 → 停顿 → 淡出</strong>的节奏，停顿段严格静止。 公式与时序见<a href="../06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html#611-%E5%90%AF%E5%8A%A8%E8%BF%87%E7%A8%8B2026-10-14-%E7%94%A8%E6%88%B7%E8%AE%BE%E8%AE%A1">AI设计 §6.1.1</a>， 施工见<a href="../06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物系统 §3.2</a>。</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>编号</th>
+<th>怪物</th>
+<th>AssetID</th>
+<th>定位</th>
+<th>设计</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>02</td>
+<td>MONITOR.EXE 显示器Boss</td>
+<td>ENM-BOSS-MONITOR002-3D</td>
+<td>弹簧电线双臂；中近距离范围压迫；三阶段</td>
+<td><a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E6%8A%80%E8%83%BD%E8%AE%BE%E8%AE%A1.html">技能与状态契约</a>、<a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E5%8A%A8%E7%94%BB%E8%AE%BE%E8%AE%A1.html">动作设计</a></td>
+</tr>
+<tr class="even">
+<td>03</td>
+<td>胖子僵尸</td>
+<td>ENM-NORMAL-FAT-ZOMBIE03</td>
+<td>2.2米；厚血、慢速近战；短促重击</td>
+<td><a href="%E8%83%96%E5%AD%90%E5%83%B5%E5%B0%B803%E5%8A%A8%E4%BD%9C%E8%AE%BE%E8%AE%A1.html">动作与时间轴</a></td>
+</tr>
+<tr class="odd">
+<td>—</td>
+<td>干扰者 A／B／C</td>
+<td><code>ENM-INTERFERER-A</code>／<code>ENM-INTERFERER-B</code>／<code>ENM-INTERFERER-C</code></td>
+<td>双层 CRT 辅助怪，10 米强化／招募／复活；共用近身电流环（持续 3 秒，冷却 10 秒）</td>
+<td><a href="%E5%B9%B2%E6%89%B0%E8%80%85%E8%AE%BE%E8%AE%A1.html">干扰者：辅助技能与表现</a></td>
+</tr>
+<tr class="even">
+<td>—</td>
+<td>甩线怪</td>
+<td><code>ENM-CRT-LASHER</code></td>
+<td>单屏 CRT、琥珀眼，近战电缆快甩；独立碎裂死亡</td>
+<td><a href="%E7%94%A9%E7%BA%BF%E6%80%AA%E8%AE%BE%E8%AE%A1.html">甩线怪：范围、动作与交接</a></td>
+</tr>
+<tr class="odd">
+<td>—</td>
+<td>黄眼射手</td>
+<td><code>ENM-CRT-SHOOTER</code></td>
+<td>黄色单屏远程变种，沿用甩线怪六线足造型，从瞳孔射出原圆弹</td>
+<td><a href="#%E9%BB%84%E7%9C%BC%E5%B0%84%E6%89%8B%E5%8D%95%E5%B1%8F%E8%BF%9C%E7%A8%8B%E5%8F%98%E7%A7%8D">黄眼射手：外观与动作</a></td>
+</tr>
+<tr class="even">
+<td>—</td>
+<td>滚屏球怪</td>
+<td><code>ENM-CRT-ORB</code></td>
+<td>无粗触手的七屏重型怪；整球翻滚碾压，灰屏前顶 3.12 m，通电死亡切换 14 件壳／屏碎块</td>
+<td><a href="%E6%BB%9A%E5%B1%8F%E7%90%83%E6%80%AA%E8%AE%BE%E8%AE%A1.html">滚屏球怪：造型、体型与判定</a></td>
+</tr>
+</tbody>
+</table>
+<p>02使用调用ID <code>boss_monitor002</code>，远征01的f00_boss房间指派此ID。v031正式视觉资产含16段剪辑、64骨、六种表情；Enemy3D共用十二态驱动四技能和HP66%/33%三阶段。生命52000、伤害24、移动3.612m/s。内容数据库《怪物与Boss》独立行及《Boss002技能设计》独立页同步记录完整技能、阶段和状态；验收事实见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-06_boss002_runtime_import.md">正式接入记录</span>。受击体积除根节点圆柱外另有一组<strong>跟骨走</strong>的动画受击盒（8 盒，独立被动碰撞体），见<a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E6%8A%80%E8%83%BD%E8%AE%BE%E8%AE%A1.html">技能设计 §动画受击体积</a>与<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-14_boss002_monitor_hit_volume.md">交付记录</span>。</p>
+<p>03现为v011正式可调用怪物：2.2米、512贴图、13段动作绑定Enemy3D共用12态；生命696、伤害19、巡逻0.30/追击0.60m/s，拍合单次命中、上半身轻击与2.6秒死亡形变已验收。调用ID <code>fat_zombie03</code>，固定波次/触发盒及独立实体可用；见<a href="%E8%83%96%E5%AD%90%E5%83%B5%E5%B0%B803%E8%BF%90%E8%A1%8C%E9%85%8D%E7%BD%AE.html">运行配置</a>，已接替壳甲卫兵的远征盒、默认随机池及主题池。</p>
+<blockquote>
+<p><strong>远征01 的现行关卡级覆盖（2026-11-19，除共享首战生命外只影响本关）</strong>：显示器Boss首战生命 <strong>8000 HP</strong>（01/99共用）、保安僵尸（<code>ranged_caster</code>）生命 <strong>150</strong> / 伤害 <strong>30</strong>不变；胖子僵尸生命 <strong>198</strong> / 伤害 <strong>35</strong> / 速度 <strong>1.5 m/s</strong>；小僵尸生命 <strong>99</strong> / 伤害 <strong>18</strong> / 速度 <strong>2.45 m/s</strong>。新建裸装蓝色豌豆手枪＋标准弹普通命中 <code>25+8=33</code>，无暴击/命运/配件/环境伤害时分别3枪/6枪。 胖子及强化胖子致死后由 <code>Enemy3D</code> 进入 <code>death_warning</code>：原地站姿颤抖1秒，身体实例材质额外自发光 <code>E_added=0.35*p²</code>、<code>p=clamp(t/1s,0,1)</code>，emission为 <code>Color(0.32,0.55,0.10)</code>；<code>MonsterInjector</code>透传 <code>death_explosion.warning_sec=1.0</code>，缺省0不改变其它关。满时才沿原链结算一次180爆炸、残留场、击杀/掉落/清房，不提前放行；级联每只独立等待1秒，存档恢复剩余时间不重置。普通胖子半径5m，敌我通吃。 历史生命：2026-11-08小僵尸180、胖子500；本条已替代这些数值，历史测试不代签现行结果。 全部走 <code>monster_rules</code> 关卡级绝对覆盖，<strong><code>Enemy3D.PROFILES</code> 基线未改</strong>； 详见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a> §4.5.3 与<a href="%E8%83%96%E5%AD%90%E5%83%B5%E5%B0%B803%E8%BF%90%E8%A1%8C%E9%85%8D%E7%BD%AE.html">运行配置</a>。</p>
+</blockquote>
+<h2 id="crt-系列断电与唤醒">CRT 系列：断电与唤醒</h2>
+<p>适用甩线怪、黄眼射手、<a href="%E6%BB%9A%E5%B1%8F%E7%90%83%E6%80%AA%E8%AE%BE%E8%AE%A1.html">滚屏球怪</a>与<a href="%E5%B9%B2%E6%89%B0%E8%80%85%E8%AE%BE%E8%AE%A1.html">干扰者 A／B／C</a>；不含频道管理者 NPC 和显示器 Boss。各制作母版按 24 fps 编排，正式导入动画采样 96 Hz，屏幕图格仍按 24 fps 离散取样。六个内容 ID 的本体都由蒙皮骨骼消费 <code>crt_off</code>、<code>crt_boot</code>、<code>crt_idle</code>、<code>crt_move</code>、<code>crt_attack</code>、<code>crt_hurt</code>、<code>crt_death</code>、<code>crt_death_unpowered</code>。开机结束后同一模型进入战斗，不切回代理壳；移动按实际水平速度，滚屏球的表现角速度 <code>ω = v / r</code>（<code>r = 1.25 m × 运行体型倍率</code>）。前摇、出手和收招在同一攻击剪辑中取样，不由关键帧结算伤害。</p>
+<p>屏幕保留原眼图、自发光、扫描、噪点与轻微横向错行。干扰者的红／绿／蓝底和独立施法字卡各走原图集，六屏与指示灯逐台唤醒；滚屏球七面保留两灰、两橙、三黄。小黄沿用黄底与双触角既有指示灯材质，不另加灯球或加粗线足。熄屏关闭自发光，不染断电玻璃。三种干扰者沿用表现缩放 ×0.80；滚屏球模型和玩法碰撞相对上版同乘 ×1.20，具体尺寸与命中范围见<a href="%E6%BB%9A%E5%B1%8F%E7%90%83%E6%80%AA%E8%AE%BE%E8%AE%A1.html#%E4%BD%93%E5%9E%8B%E4%B8%8E%E4%BC%A4%E5%AE%B3%E8%8C%83%E5%9B%B4r4">滚屏球规则</a>。</p>
+<p>四类均保留原正式路径、独立优化母版、内容 ID 与玩法节拍，不用本体对象轨道或形态键。远征 00 完整活体按 Godot 导入的 LOD0 计，不含独立碎裂特效：同几何的甩线怪和黄眼射手各自低于 1,000 三角，屏幕图集各为 256×256；其余四个内容 ID 仍各自低于 2,000 三角，原贴图不变。逐款面数与指纹见各自资产清单。CRT 读条路由仍为六份本体场景及两份碎裂 Prefab，不提前刷怪。</p>
+<table>
+<thead>
+<tr class="header">
+<th>剪辑</th>
+<th>用法</th>
+<th>表现</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>crt_off</code></td>
+<td>0.5 秒静止循环／保持</td>
+<td>玻璃近黑且不自发光，眼睛、指示灯和战斗表现关闭。线足收起，单屏机壳贴地；六屏、七屏改成有支撑的错落堆叠，壳体前后错开、朝向略有偏差，不排成整齐阵列。</td>
+</tr>
+<tr class="even">
+<td><code>crt_boot</code></td>
+<td>1.5 秒，只播一次</td>
+<td>从断电原姿势开始，先出局部雪花和扫描条，再依次显眼。有线足的型号伸线撑地；滚屏球由机壳支撑、屏组归位，不伸触手。末端接待机首姿势；根节点不位移，不用整幅高对比闪白。</td>
+</tr>
+</tbody>
+</table>
+<p><code>Enemy3D</code> 独占启动阶段 <code>off → boot → active</code>；它不是房间流送的 <code>dormant</code>。已加载同房、玩家接近（初值水平 5 米、垂直差 ≤1.5 米且无遮挡）或单位受到非致死伤害时启用；未激活不得追击、出手或提供光环，隐藏头顶战斗提示。已开机不因脱战或房间暂时卸载再次开机；中途暂停保存阶段和进度，读档从原进度继续；最终致死走 CRT 专属死亡表现，不调用小僵尸的绿浆特效：开机的甩线怪、黄眼射手、滚屏球怪切换到各自的熄屏碎裂；干扰者 A／B／C 熄屏并原地塌落，断电和启动中被击杀则从当前姿态熄屏塌落，不为死亡重新起身。清房、掉落和击杀仍在死亡确认时结算，动画只控制模型回收。表现只采样状态时间，不通过动画回调改变玩法。无该批视图资源时不伪装为黑屏成功；保留原行为。既有正式刷怪池不变，滚屏球怪原有选屏／弹道正式实装不属于本轮剪辑工作。</p>
+<h2 id="黄眼射手单屏远程变种">黄眼射手：单屏远程变种</h2>
+<p><code>ENM-CRT-SHOOTER</code>／<code>crt_shooter</code>（小黄），2026-12-03 制作约定：沿用<a href="%E7%94%A9%E7%BA%BF%E6%80%AA%E8%AE%BE%E8%AE%A1.html">甩线怪</a>的单屏、双天线、六线足、网格与 32 骨架；不另外做怪物、碎块或弹体资产，也不再沿用旧变体的线足加粗。黄色机壳、金饰圈用现有公共色盘，柠檬黄眼使用原小黄 4×3 图集。待机、走路、受击、断电／唤醒与亮／暗态死亡直接引用同一批动作；亮态死亡第 138 帧只为同一套四大两小碎块换色，暗态不碎裂。两怪的低模同步更新，玩法与各自攻击剪辑不合并。</p>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/crt_shooter/source/animation/enm_crt_shooter_variant_v003.blend">小黄换皮与动作母版 v003</span>只新增 <code>attack_eye_shot</code>（24 fps、93–113 帧），表现上替代甩线动作。六足蹬地撑稳，第 99 帧瞳孔蓄光、第 105 帧为出手参考，随后机身后坐、收回待机。<code>MARK_瞳孔发射点</code> 贴弧屏瞳孔并随 <code>Body</code> 骨；图集 0–3 格继续负责待机、眨眼、失讯和断电，第 4／5 格只用于蓄光／开火。演示用圆弹不写入母版。正式 <code>crt_attack</code> 按原 12/20 采样出手姿态，不从动画派发战斗事件。</p>
+<p><strong>正式运行边界</strong>：原 <code>enm_crt_shooter_wake.glb</code> 路径载入优化 v005（998 三角）。运行本体与甩线怪 v009 使用一致的几何和权重，保留 32 骨、11 个蒙皮网格和八段骨骼剪辑。黄眼 256×256 图集维持原 4×3 图格与瞳孔蓄光、开火顺序。<code>Enemy3D</code> 仍决定射击，仅在同帧 <code>CRT_Shooter_Pupil</code> 世界坐标有效时替换旧弹体出生点；挂点不可用时沿用原计算。亮态共用甩线怪的六块碎裂，仅四块大机壳换黄壳材质；断电或启动中致死不碎裂。远征 00 和干扰者 B 的招募沿用同一内容 ID，不加入旧随机池；<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">本轮减面记录</span>。</p>
+<p><strong>运行攻击（2026-12-02）</strong>：小黄开火距离从 8.8 m 增至 <strong>11 m</strong>，弹体自出生点最多飞 <strong>14 m</strong>，遇墙照常消失。每只独立循环 <strong>单发 → 单发 → 单发 → 同时三发</strong>；散射以当前瞄准方向为中心，水平偏角 <code>−12° / 0° / +12°</code>，三弹同一出射点。弹体复用黄色正圆图标，不拉长、不带锥尾。圆弹可见直径为通用图标短轴的 <strong>2.5 倍</strong>，碰撞半径维持 0.12 m；弹速、单颗伤害、前摇与冷却沿用原规则。</p>
+<p><code>Enemy3D</code> 只在实际提交一轮出手后推进轮次；失去目标、超距、被墙阻挡或前摇被打断均不推进。循环不写存档；新生成、重新配置或从房间快照重建时从单发开始。<code>Projectile3D</code> 继续负责命中、距离和回收。验收入口为 <code>verify_crt_wake</code>。</p>
+<h2 id="受击闪红与命中粒子">受击闪红与命中粒子</h2>
+<p>2026-12-19 战斗表现补充。通用受击红色在最初约两帧叠加暖白轮廓，机械臂原有着色独立保留。小僵尸、警察与胖子由命中方向驱动蒙皮短暂压缩和回弹，保留攻击和预警动作。击退与失衡均只读取本次结算，不产生额外的玩法位移或硬直。致死飞溅的方向来自最后的命中方向。详细分档见<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">战斗反馈与危险可读性</a>。</p>
+<p>2026-11-29 用户设计。普通怪、强化怪、精英及使用通用怪物实体的首领，受到确实扣血的攻击时，共用<a href="%E8%BF%9C%E5%BE%8101%E6%AD%A6%E8%A3%85%E5%B9%B3%E5%8F%B0%E9%A6%96%E9%A2%86%E8%AE%BE%E8%AE%A1.html">远征 01 武装平台机械臂</a>的闪红。受击部位立即变红，0.12 秒内线性恢复，连续扣血重新计时。致死攻击同样触发，可见时间由现有死亡表现决定。持续伤害结算可触发闪红，日晒沿用原有血条与状态反馈。无敌、护盾完全吸收及技能预警沿用各自已有反馈。</p>
+<p>小僵尸（<code>melee_chaser</code>）、胖子僵尸（<code>fat_zombie03</code>、<code>fat_zombie21</code>）、警察僵尸（<code>ranged_caster</code>）和炸弹果（<code>exploder</code>）的枪击与近战命中粒子，在各自现行尺寸上乘 <strong>2.0</strong>。强化同种继承基础怪的倍率，借用模型的其他独立怪种沿用自己的档位。攻击的命中位置、粒子类型和时长继续由原有命中特效决定。具体路由见<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html#%E6%80%AA%E7%89%A9%E5%91%BD%E4%B8%AD%E7%B2%92%E5%AD%90%E5%B0%BA%E5%AF%B8">特效规范</a>。</p>
+<p><strong>2026-12-10 受击件退役</strong>：僵尸三兄弟原专属的 FX01-20 <code>VFX-GOO-HIT-3D</code>（绿色火星件）已按业主「这个特效先去掉　包含账本也删除。退役这个。」整件删除。此后僵尸的枪击与炸弹果同走 FX01-21、近战同走 FX01-05；上面这条 ×2.0 的粒子倍率<strong>不变</strong>（它属于 <code>Enemy3D.hit_effect_size_scale()</code>，与选哪件资产无关），所以僵尸的命中仍是同屏幕里最大的一档。闪红口径不受影响。</p>
+<h2 id="通用地面移动碰撞预算">通用地面移动碰撞预算</h2>
+<p><code>ENEMY-AI / PERFORMANCE-RUNTIME</code>。全局物理频率、玩家、战斗计时、分离、命中与判定形状不变。<code>Enemy3D</code> 独自管理常规地面推进；远征、塔楼及其他复用该实体的关卡都按同一条件判断，不读关卡、房间或楼层名单。</p>
+<ul>
+<li>常规自主追击、搜索、回巢和巡逻，可在已实碰确认的静止平面盒状承重面内合并相邻两个物理步的水平位移；AI 和分离仍逐物理步前进。保持原速度单位和真实位移反馈，最后一次提交仍用 <code>move_and_slide()</code> 扫掠，不直接改坐标，不新增常态射线。一次普通位移至多等待一个物理步；双步扫掠总平面跨度不超过 0.24 米。</li>
+<li>起点与拟提交终点的整个碰撞半径须留在同一有效承重面内。承重变化或失效、临近其边缘、碰壁、斜面、离地、方向大幅改变、外部改位置、近战接触距离及进入非自主移动动作时立即回退单步。待提交量只活到紧接的下一步，失去资格即清除；不可带进受击、瞬移、读档、死亡或攻击。主动滚撞的 CRT 球、精英、Boss、拟态、浮空及定制移动仍走原入口。</li>
+<li>不新增持久化字段。旧档恢复从真实碰撞重新确认；任何无法确认的场景沿用原逐步求解。验收在 <code>verify_3d_enemy_behavior_flow --spatial-ground-motion-only</code> 隔离检查无房号／不同房号的一般怪、距离速度、支撑变化、墙边、坠落和外推；另外复验原 CRT 滚撞与攻击姿态，使用真实渲染确认满编时求解减少。</li>
+</ul>
+<h2 id="小僵尸近战行为">小僵尸近战行为</h2>
+<p>2026-11-30 用户修订，<code>ENEMY-AI</code>。普通小僵尸 <code>melee_chaser</code> 和强化小僵尸 <code>melee_chaser_strong</code> 共用一段原地挥击。早期短突进和其它攻击姿态继续作为提案，待有对应动作后再启用。</p>
+<ul>
+<li>警觉后按正常寻路速度接近。目标进入当前攻击距离且视线畅通时站定，获近战令牌才开始前摇。攻击距离由现有档位提供，普通为 1.90 米，强化为 2.85 米。</li>
+<li>前摇 0.38 秒后挥击一次。出手时按当前攻击距离、面前 120° 和无遮挡判定，玩家及时离开范围、绕侧或躲到障碍后时挥空。命中和挥空都进入 0.34 秒收招，冷却从出手开始计时。</li>
+<li>挥击与收招保持出手朝向，自主追击在收招后恢复。玩家仍在攻击距离以内且无遮挡时，原地等下一次挥击。受击击退、牵引与同伴分离仍由物理流程处理。</li>
+<li><code>Enemy3D</code> 管理攻击窗口、命中和位移，<code>EnemyAvatar3D</code> 按状态时间采样原地动画。正式投放沿用现有怪种 ID 与存档字段。验收入口为 <code>verify_enemy_attack_stance</code> 和 <code>verify_melee_zombie_presentation</code>。</li>
+</ul>
+<h2 id="小僵尸当前表现契约v006">小僵尸当前表现契约（v006）</h2>
+<p>FeatureID：<code>ENEMY-AI / ASSET-PIPELINE</code>；工程 <code>0.1.0</code>。调用ID <code>melee_chaser</code>、AssetID <code>ENM-MELEE-FUNGBOAR01</code> 保持；仅替换表现资产，已引用此共享表现的强化怪同样沿用新版，不改变其数值倍率。</p>
+<ul>
+<li>双母版为 <code>art_source/enemies/normal_enemy_3d/melee_chaser/source/model/enm_melee_fungboar01_model_v006.blend</code> 与同源树 <code>animation/enm_melee_fungboar01_animation_v006.blend</code>；均 packed <code>256×256</code> basecolor。16骨、800三角面、402制作顶点（GLB因UV拆点为743），每点最多4骨影响；无独立手、脚或指骨。</li>
+<li>共用骨架 <code>SKEL-MELEE-ZOMBIE01-005</code>，静止骨架签名 <code>77a08b65bebd0e35bbda1c8c5095e3875b174297589900b78037efe08bd46622</code>。稳定GLB仍为 <code>assets/art/enemies/normal_enemy_3d/melee_chaser/components/enm_melee_fungboar01_visual_top3d.glb</code>，包装仍为同包 <code>runtime/enm_melee_fungboar01_root_top3d.tscn</code>；共享图为 <code>assets/art/shared/textures/enemies/tex_color_85eaa809e59fa600fe6c.png</code>，不回退旧512图。</li>
+<li>六剪辑：<code>idle 3.2s / walking 1.6s / running 0.8s</code> 循环；<code>attack 1.7s / hurt 0.8s / dead 2.4s</code> 单次。表现消费现有14态，不新增玩法状态；巡逻按实际速度/满速比在0.62进入跑、低于0.50退回走，中间迟滞；追击/搜寻/归位仍用跑步，光照减速沿现有播放倍率处理。</li>
+<li>攻击前摇末与命中均采样整段48%，收招由48%至末帧；动作只采样表现，Root与绑定静止矩阵一致。<code>Enemy3D</code>仍拥有碰撞、AI、HP、伤害、掉落、位移和存档，名义尺寸及普通怪0.70展示倍率不变；不以换模型反推碰撞或关卡数值。</li>
+<li>2026-11-20 返修：仅普通与强化小僵尸对已导入 v006 剪辑的 <code>Head</code> 旋转做显示用修正：待机 +10°、步行 +12°、跑步 +14°；攻击起手及收招最多 +8°，剪辑相位 48%–62% 原样保留低头。只派生表现层剪辑，不修改源动画、摄像机、眼眶局部挂点、发光或玩法时序；其他借用此模型的怪种不启用。</li>
+<li><code>dead</code>剪辑仍在库中，但实际死亡沿现行goo链即时隐藏模型并在帧末回收，不为播完2.4秒尸体而延迟结算；<code>defeated/death_warning</code>在本包回退idle，由各自玩法Owner决定生命周期。</li>
+<li>当前保留的幅度限制：walking腿85%、running腿40%、attack臂50%、dead臂50%/腿75%。待机右鞋底在创作尺度约离地1.05–2.58cm、左脚支撑；256近景软化与非零关节压缩保留。不宣称原动作逐帧保真、零自交、双脚完全贴地或已完成实玩步速/攻击距离匹配。</li>
+</ul>
+<p>验收入口为 <code>verify_melee_zombie_presentation</code>；需同时核对源/GLB局部蒙皮、正式Godot导入后的CPU skin、真实渲染与死亡路径，不以静态包围盒或源级通过替代运行验收。<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_small_zombie_v006_integration.md">本次交付与限制</span>单独记录证据，不提升全局partial；当天其它怪物与数值契约不因本节改变。</p>
+<h2 id="炸弹果四足机甲表现2026-11-16-用户设计">炸弹果四足机甲表现（2026-11-16 用户设计）</h2>
+<ul>
+<li>身份保持 <code>exploder</code> / <code>ENM-BOMBER-FRUIT01</code>；用户提供的新模型替换本体程序占位外壳，不替换七只借用 <code>exploder</code> 的远征03代理怪。模型及动作源归 <code>art_source/enemies/normal_enemy_3d/exploder/</code>，稳定包装归 <code>assets/art/enemies/normal_enemy_3d/exploder/runtime/</code>。</li>
+<li>只制作两段：<code>move</code> 为高频四足机械移动，60fps、0.50秒循环，对角脚交替支撑、快速抬脚回收；<code>explode</code> 为原地锁腿后加速抖动准备爆炸，60fps、0.90秒单次。保留用户模型形体和贴图，不用整身缩放或新增动作冒充机械关节运动。</li>
+<li>体型按旧模型实测可见高度等比标定：源高1.15m，游戏外层倍率 <code>0.70 × 0.78 = 0.546</code>，可见高 <code>1.15 × 0.546 = 0.6279m</code>。脚底为0、Blender +Y前 / Godot -Z前。宽深不超过旧静态可见包络1.62m/1.418732m，不以非等比拉宽强行匹配旧球体；原玩法碰撞局部半径0.88m、高1.28m不变。</li>
+<li><code>Enemy3D</code> 唯一拥有AI、移动、前摇、爆炸与死亡提交。表现包装仅消费状态、状态时间、实际平面速度；移动相位按真实速度积分，零速停止；<code>telegraph</code> 按实际前摇比例采样整段 <code>explode</code>，<code>attack/recovery</code> 保持末帧。Root固定，无动画方法轨道、root motion或伤害事件。</li>
+<li><strong>21:53用户修订：游戏移速与移动步频都比v002初次接入提高30%。</strong> 仅调整本体 <code>exploder</code>：Profile速度 <code>3.1×1.30=4.03</code>，注入速度 <code>70×1.30=91 px/s</code>；现行全局倍率0.595下，直接Profile为2.39785m/s，普通注入路径为 <code>91÷24×0.595=2.256041667m/s</code>。两条是不同初始化入口，不相乘。动画源仍0.50秒，冻结原步态标定分母1.8445m/s，随真实速度自动提速1.30倍；不再额外乘动画1.30，避免最终1.69倍。原Profile标定速度下实际周期变为 <code>0.50÷1.30≈0.384615秒</code>，低速/受光/停步仍随实际移动。蓄爆0.90秒、碰撞/体型/伤害/其它怪和七代理怪不变；关卡显式绝对 <code>override_speed</code> 仍按原绝对契约优先。</li>
+<li><strong>2026-11-20 批次：普通炸弹果相对现行基线移速与移动步频各 ×2</strong>。Profile <code>4.03 → 8.06</code>，注入 <code>91 → 182 px/s</code>；标定分母仍为 1.8445 m/s，按真实移动加速一次，不额外乘动画倍率。不改 <code>explode</code> 剪辑、0.90 秒前摇、判定与伤害。</li>
+<li>主动爆炸提交后当帧隐藏模型；被提前击杀不伪造自爆，也不追加主动爆炸伤害，保留原0.34秒死亡回收窗口和死亡碎片链。受击沿用本页共用闪红和命中粒子规则。未制作待机、受击、吼叫或死亡独立剪辑。</li>
+<li>验收须分别核对双源骨架签名/蒙皮、两剪辑、循环接缝、脚底接触、根静止、游戏导入、速度/前摇映射、七代理隔离与实际 <code>Enemy3D</code> 爆炸/碎片回归；真实渲染与全关人工体验分别记录，不以源级通过代替运行接入。<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_exploder_mech_animation_import.md">本次开发与验收记录</span>。</li>
+</ul>
+<h2 id="第二只唯一精英夺械者收租人2026-11-03">第二只唯一精英：夺械者“收租人”（2026-11-03）</h2>
+<h3 id="外观">外观</h3>
+<p>电视机头人形变异体：头顶一台 CRT 显示器（带天线与侧面旋钮），下接西装身躯、 歪系领带、过膝长外套与工装靴。整体 3.5 m（<code>Elite.Huge</code> 词缀之前的美术源基线）。</p>
+<p>显示器头是放电信号源。中距离用屏幕蓄能对地放电，近距离在轻扫和重击间变化。长时间追击未能出手时，身体经过扫描干扰后隐去，并从视野外重现。技能规则见<a href="%E7%B2%BE%E8%8B%B102%E6%94%B6%E7%A7%9F%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%A5%91%E7%BA%A6.html">收租人状态与动作契约</a>。</p>
+<h3 id="收租人目标规则与成长契约">收租人目标规则与成长契约</h3>
+<p>收租人与普通怪可以共享同一阵营标识，但这不代表双方自动互相仇恨。收租人由自身内容策略主动选择普通怪为攻击目标；普通怪的目标授权不得仅根据阵营相等而把收租人加入仇恨列表。玩家、普通怪和其他精英的目标关系以来源和内容策略判定。</p>
+<p>收租人等级由四类 XP 事件累积：攻击玩家、杀死玩家、杀死普通怪、成功撤退。等级统一影响最大生命、伤害、攻击频率和体型，1 级体型系数固定为 <code>1.5</code>（世界身高 3.675 米），12 级封顶 <code>3.0</code>（世界身高 7.35 米）；<code>M(L) = 1.5 + (L - 1) x (3.0 - 1.5) / 11</code>。等级成长不能通过旧的固定 2.5 倍表现倍率旁路实现。换算、门洞余量与旧档兼容见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-09_arms_taker_body_scale_1p5.md">体型 1.5 记录</span>；两腿间补底柱见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-09_arms_taker_ground_column.md">贴地补底柱记录</span>。</p>
+<p>收租物进入独立库存。提交成功前不生成视觉实体；成功后才从玩家位置抛落并飞向收租人，带拖尾。视觉转移只展示已提交的完整 <code>WeaponInstance</code> 快照，不进入地面掉落或拾取事务。治疗表现使用绿色血瓶样式和 <code>+N</code>，玩家与收租人共用既有 <code>VFX-HEAL-NUMBER-3D</code>；2026-11-08 Forward+ 实机确认请求 23、实际恢复 7 时两者均显示绿色 <code>+7</code>。</p>
+<p>收租人生命降至最大生命 20%及以下且未受到致死伤害时，按独立库存的 50% 选择掉落物，每件至少 1 个，随后进入 <code>kneel</code>。该战败状态不是死亡：不发普通死亡击杀事实、不走普通死亡掉落，跪地动作完成后实体消失。夺取的武器保留完整 <code>WeaponInstance</code> 属性，并且只有在下一关且不是本关时才转为真实装备并产生攻击。当前实现已有战败掉落/剩余库存的原子结算路径和专项历史证据，但真实渲染专项明确不执行 <code>Dungeon3D.commit_arms_taker_defeat</code> 最终提交，因此发布状态仍按 partial 记录。</p>
+<table>
+<thead>
+<tr class="header">
+<th>组</th>
+<th>动作</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>移动</td>
+<td>idle / walk / run / turn_left / turn_right</td>
+<td>前三条循环，按相位播</td>
+</tr>
+<tr class="even">
+<td>攻击</td>
+<td>attack_light / attack_heavy / attack_jump / slam</td>
+<td>attack_light 在 40/30 秒判定；attack_heavy 的 8/30 秒采样帧映射到实际 0.72 秒。</td>
+</tr>
+<tr class="odd">
+<td>防御</td>
+<td>block / dodge</td>
+<td>待专属玩法接线</td>
+</tr>
+<tr class="even">
+<td>反应</td>
+<td>hit / stagger / stunned / kneel</td>
+<td>hit 接 <code>stagger</code> 态并完整播放2秒</td>
+</tr>
+<tr class="odd">
+<td>演绎</td>
+<td>roar / spawn_standup / death</td>
+<td>death 接死亡态，保留4.6秒；roar/spawn_standup 暂未接玩法</td>
+</tr>
+</tbody>
+</table>
+<p>屏幕蓄能和失联重现使用待机底姿加材质效果，保持身体重心与现有接地约束。其余源动作保留在库中。</p>
+<h3 id="与首只精英的差别">与首只精英的差别</h3>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>背枪的裂口爬虫（首只）</th>
+<th>夺械者“收租人”（第二只）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>表现资产</td>
+<td>纯静态 GLB（0 骨 / 0 动画）</td>
+<td><strong>41 骨 / 18 剪辑</strong></td>
+</tr>
+<tr class="even">
+<td>驱动方式</td>
+<td><code>EnemyAvatar3D</code> 程序化外壳</td>
+<td><code>Enemy3D</code>拥有行动时间轴→<code>sync_context</code>采样；原地步态、统一朝向</td>
+</tr>
+<tr class="odd">
+<td>美术源</td>
+<td><code>.blend</code> 母版在仓库内</td>
+<td>仅 GLB（3 号机产物，无 blend）</td>
+</tr>
+<tr class="even">
+<td>投放窗口</td>
+<td>98F / 97F / 96F 三选一</td>
+<td>94F / 93F / 92F 三选一，与首只不重叠</td>
+</tr>
+</tbody>
+</table>
+<p>状态与动作的现行契约见<a href="%E7%B2%BE%E8%8B%B102%E6%94%B6%E7%A7%9F%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%A5%91%E7%BA%A6.html">精英02收租人状态与动作契约</a>；施工口径见<a href="../06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物系统 §5.7</a>。</p>
+<h3 id="投放">投放</h3>
+<table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>94F / 93F / 92F</td>
+<td>名册窗口，每局按 <code>run_seed</code> 三选一，落在该层 <code>ELITE</code> 房</td>
+<td>与首只的 98—96F 窗口互不重叠</td>
+</tr>
+<tr class="even">
+<td>远征03 · 无限公馆</td>
+<td>同局连续遭遇 3–5 次</td>
+<td>独立精英投放，沿用房间原有敌群结算</td>
+</tr>
+<tr class="odd">
+<td><strong>远征关卡 99 · <code>room_01</code></strong></td>
+<td>房间级 <code>elite_id</code> <strong>定点追加</strong></td>
+<td>Boss 前置房；<strong>保留该房普通战斗</strong>，额外落一只</td>
+</tr>
+</tbody>
+</table>
+<p>远征 99 是测试关卡，房间 <code>floor_number</code> 恒为 100（单层 <code>100 - floor_index</code>）， 不在 94—92 窗口内，所以走的是<strong>点名</strong>路径（<code>EliteRosterService.reserve</code>）而非窗口三选一。 反过来 100 没有被加进名册窗口 —— 不点名的场合本层仍不会出这只精英。</p>
+<p>实测该房生成结果为「普通怪 3 只 + 收租人 1 只」，见 <code>probe_expedition99_pre_boss_elite</code>（<code>EXP99_ELITE_PROBE_OK</code>）。 接入契约见<a href="../%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范 §3.1.1</a>。</p>
+<h2 id="远征03当前外观约束2026-11-02用户修订">远征03当前外观约束（2026-11-02用户修订）</h2>
+<p>移除为了区分变种额外挂在模型上的程序化球体、方块、冠、背罐等标识件；<code>EnemyAvatar3D</code>不再调用<code>EnemyDistinction3D.apply/build</code>。保留现有模型、体型和染色，未提供正式模型的程序化本体仍属于现有模型，不因本次要求删除怪物。附加件没有碰撞与伤害职责，移除不改AI或玩法数据。旧表仅供历史追溯，不作为当前挂载要求；33只逐一以<code>_egt_presentation_probe</code>确认无标识容器与零附加件。</p>
+<p>照射削弱遵循<a href="../06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html#80-%E5%BD%93%E5%89%8D%E8%AF%95%E8%A1%8C%E7%85%A7%E5%B0%84%E4%BB%85%E9%99%8D%E4%BD%8E%E8%A1%8C%E5%8A%A8%E9%80%9F%E5%BA%A6enemy-ai-r32026-11-02">AI主契约§8.0</a>：自主移动40%、攻击频率100%，其余战斗参数不变。</p>
+<h2 id="普通怪变种-强化怪-2026-10-16-业主设计">普通怪变种（-强化怪）— 2026-10-16 业主设计</h2>
+<p>普通怪的一类<strong>数值变种</strong>：同一套模型与动作，体型放大、数值加厚，作为独立怪种登场。</p>
+<p><strong>正式名称 = 原怪名 + 「-强化怪」后缀</strong>。四个变种：</p>
+<table>
+<thead>
+<tr class="header">
+<th>变种（怪种 ID）</th>
+<th>正式名称</th>
+<th>基于</th>
+<th>体型</th>
+<th>生命</th>
+<th>攻击</th>
+<th>专属追加</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>melee_chaser_strong</code></td>
+<td>小僵尸-强化怪</td>
+<td>小僵尸</td>
+<td>×1.5</td>
+<td><strong>×4</strong></td>
+<td><strong>×2</strong></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><code>fat_zombie03_strong</code></td>
+<td>胖子僵尸-强化怪</td>
+<td>胖子僵尸</td>
+<td>×1.5</td>
+<td><strong>×4</strong></td>
+<td><strong>×2</strong></td>
+<td>自爆范围 <strong>×1.5</strong></td>
+</tr>
+<tr class="odd">
+<td><code>ranged_caster_strong</code></td>
+<td>保安僵尸-强化怪</td>
+<td>保安僵尸</td>
+<td>×1.5</td>
+<td><strong>×4</strong></td>
+<td><strong>不变</strong></td>
+<td>子弹速度 <strong>×1.3</strong>、射程 <strong>×2</strong></td>
+</tr>
+<tr class="even">
+<td><code>exploder_strong</code></td>
+<td>炸弹果-强化怪</td>
+<td>炸弹果</td>
+<td>×1.5</td>
+<td><strong>×4</strong></td>
+<td><strong>不变</strong></td>
+<td>受致死伤害时保留死亡爆裂碎片，并一次生成 3 只普通 <code>exploder</code>；主动自爆仍只爆炸、不分裂</td>
+</tr>
+</tbody>
+</table>
+<p>2026-11-20：只改强化层生命为统一 ×4。基线旧强化专属倍率是 ×2 / ×1.5，未另有强化层 ×3；普通怪 Profile 全局生命 ×3 不是强化层，不改。伤害、体型等既有倍率与叠加顺序不变，强化炸弹果不另乘爆炸范围或伤害，移动与本体同速。</p>
+<h3 id="数值从原怪实时派生单一真源">数值从原怪实时派生（单一真源）</h3>
+<ul>
+<li><strong>有楼层覆盖的关卡</strong>：普通怪绝对 HP ×4，仍先于房间等后续修饰。</li>
+<li><strong>无覆盖的关卡</strong>：在原有 Profile 派生时应用强化 ×4，继续走普通怪全局 HP ×3 和原有楼层/主题适配。</li>
+<li>远征01 一级配置（后续房间修饰前）：普通/强化小僵尸 99/396、胖子 198/792、保安 150/600、炸弹果 126/504。原有非生命倍率保持。</li>
+</ul>
+<blockquote>
+<p>胖子的自爆<strong>伤害</strong>保持 180 不变（业主只要求范围）。 爆炸范围放大后，地面持续伤害场（<code>zone</code>）的半径沿用同一片杀伤范围，一并变大。</p>
+</blockquote>
+<h3 id="攻击距离随体型同步放大">攻击距离随体型同步放大</h3>
+<p>体型 ×1.5 时，<code>attack_range</code> <strong>一起 ×1.5</strong>（小僵尸 1.90 → 2.85 m，胖子 1.55 → 2.33 m）。 不这么做会出现"模型把手伸到 1.5 倍，判定还停在原值"的错位 —— 玩家看到明明贴上了却打不到。</p>
+<h3 id="怎么出现在关卡里">怎么出现在关卡里</h3>
+<p><strong>独立怪种，走随机池升级</strong>：远征01现行 <code>monster_rules.strong_variant.chance=0.03</code>（2026-11-16；旧0.15/0.075仅为历史），每只支持变种的普通怪独立3%换成对应强化怪，总只数不变。01/02/05/07/08取消固定强化。</p>
+<p><strong>按房间禁用（<code>suppressed_rooms</code>）</strong>：远征01现为 <code>["room_03","room_04","room_06","room_09","room_10"]</code>，只抑制随机升级，不掷强化骰、不消耗强化随机流。命中依据是 <code>MonsterInjector._active_room_id</code>，由 <code>Dungeon3D._spawn_room_enemies</code> 包装设置/还原，该房补刷和普通增援同样覆盖。显式点名不受影响：五trigger第三波各 <code>fat_zombie03_strong×1 + fat_zombie03×2 + 原其它小怪</code>，两只普通胖子不会随机变种，第三波只一次，第四不含强化胖子的普通末模板循环；Boss/秘密区域保留原编成，不扩唯一精英名册。</p>
+<p>升级点落在<strong>统一生成出口</strong>（<code>MonsterInjector._generate_basic_enemy</code>），所以刷怪盒 / 设计源 / 房型公式三条编成来源自动全部覆盖 —— 远征01 是刷怪盒驱动，做在池子里根本不会生效。</p>
+<ul>
+<li>四个变种也<strong>可被点名</strong>（刷怪盒 <code>ALLOWED_BOX_TYPES</code>、设计源 <code>pool</code> 都收）， 好让"这一房固定放一只强化胖子"这种编排写得出来。</li>
+<li><strong>精英不被升级</strong>：精英是身份指派，且还要叠「巨大化」词缀，再升一次会变成双重强化。</li>
+<li><strong>未配 <code>strong_variant</code> 的关卡</strong>：一次随机数都不掷 ⇒ 随机流与改动前逐字一致。</li>
+<li><strong>掉落（远征01，2026-11-10）</strong>：普通怪只掉金币；强化怪<strong>不变</strong>——仍走通用公式（物品 + 25% 出枪）， 靠 <code>monster_drop_table.variant_legacy_fallback = true</code> 保留，详见《远征关卡01设计》§4.5.2。</li>
+</ul>
+<h3 id="视觉区分与僵尸双眼红光">视觉区分与僵尸双眼红光</h3>
+<p>2026-11-20：普通及强化胖子不再挂红眼，也不改原眼部网格/贴图或受击、死亡等其它发光。普通及强化小僵尸仍挂两个红眼，使用 v006 贴图双瞳反算的 Head 局部位点，沿原骨骼接线跟随头部动作。保安眼效不变。炸弹果强化种复用原四足机甲模型和两段动作，不新增美术 ID。</p>
+<p>强化炸弹果用 <code>Enemy3D</code> 伤害致死入口明确区分击杀、主动自爆和非伤害退场。死亡完成时按现有分裂预约先登记 3 名普通子代，再记录家长离场；子代不滚强化，使用普通怪配置、房内合法落点和正常 AI。不能因既有召唤容量限额截断本次 3 名；几何或流送阻塞保留原预约安全机制，不在墙外硬刷。</p>
+<h3 id="数值唯一真源与验收">数值唯一真源与验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>环节</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>倍率与名称</td>
+<td><code>src/enemy3d/MonsterVariants.gd</code></td>
+</tr>
+<tr class="even">
+<td>数值派生</td>
+<td><code>Enemy3D.profile_for()</code>（强化怪）／<code>MonsterInjector._stat_override()</code>（关卡覆盖）</td>
+</tr>
+<tr class="odd">
+<td>自爆半径派生</td>
+<td><code>MonsterInjector._death_explosion_for()</code></td>
+</tr>
+<tr class="even">
+<td>生成升级</td>
+<td><code>MonsterInjector._roll_strong_kind()</code></td>
+</tr>
+<tr class="odd">
+<td>关卡概率</td>
+<td><code>monster_rules.strong_variant.chance</code></td>
+</tr>
+<tr class="even">
+<td>眼位配方</td>
+<td><code>MonsterVariants.EYE_SOCKETS</code></td>
+</tr>
+<tr class="odd">
+<td>发光眼表现</td>
+<td><code>src/enemy3d/StrongVariantEyeGlow3D.gd</code></td>
+</tr>
+<tr class="even">
+<td>骨骼绑点挂载</td>
+<td><code>EnemyAvatar3D._setup_eye_socket()</code> / <code>_finalize_eye_glow()</code></td>
+</tr>
+<tr class="odd">
+<td>验收（数值）</td>
+<td><code>tests/verification/verify_strong_variant_monsters.gd</code>；本轮正式命中33/99/198/396与生成消费另由 <code>run_spawn_vfx_combat_integration.py</code>隔离验收</td>
+</tr>
+<tr class="even">
+<td>出生表现净空</td>
+<td>Host默认radial，原候选整圆后0.5m细化原半区；safe_fan逐家具1.86m轨迹/0.16m推挤/1.7m爆后行程，包络1.35m。固定SF不被表现净空卡死，全部规划失败保留怪物、warning跳过VFX；无特效fallback不计通过，详触发器§10.5.3</td>
+</tr>
+<tr class="odd">
+<td>验收（死亡预警）</td>
+<td><code>verify_fat_death_warning.gd/tscn</code>归manual，<code>run_fat_death_warning.py</code>持久Runner提供headless/integration/render；Autoload前隔离，full/aggregate full裸扫排除，不依赖临时脚本</td>
+</tr>
+<tr class="even">
+<td>关联记录</td>
+<td><code>docs/v0.1/development/2026-11-16_expedition01_combat_feel.md</code>，主线程维护；登记不等于通过，不提升partial</td>
+</tr>
+<tr class="odd">
+<td>验收（发光眼）</td>
+<td><code>tests/verification/verify_strong_variant_eye_glow.gd</code></td>
+</tr>
+<tr class="even">
+<td>眼位标定工具</td>
+<td><code>tools/probe_eye_confirm.tscn</code>（三只怪）／<code>tools/probe_ranged_eye_scan.tscn</code>（保安僵尸）</td>
+</tr>
+<tr class="odd">
+<td>挂点语义实测</td>
+<td><code>tools/probe_attachment_semantics.tscn</code></td>
+</tr>
+<tr class="even">
+<td>视觉证据</td>
+<td><code>outputs/strong_variant_eye_glow_evidence.png</code>（原怪｜强化怪 六格对照）</td>
+</tr>
+</tbody>
+</table>
+<p>施工口径见<a href="../06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物系统 §3.3</a>。</p>
+<hr>
+<h1 id="远征03-怪物挺进地牢第一层复刻">远征03 怪物（《挺进地牢》第一层复刻）</h1>
+<blockquote>
+<p><strong>定位</strong>：远征03 采用 <a href="EGT%E5%BC%8F%E5%85%B3%E5%8D%A1%E7%BB%84%E8%A3%85%E5%99%A8.html">EGT 式关卡组装器</a> 的房型与骨架，本页定义与之配套的怪物层。 <strong>数据来源</strong>：<code>reference/挺进地牢/第一层怪物数据表.md</code>（官方 Wiki 逐项实测，含楼层缩放与伤害上限）。 <strong>当前阶段</strong>：<strong>原型期</strong>。美术<strong>全部复用现有怪物资产</strong>（见 §T3 套用表）， 逻辑、数值、攻击方式按 EGT 口径做；美术资产后续单独替换，<strong>替换时不得改动本页数值</strong>。</p>
+</blockquote>
+<h2 id="t0-三条不可违反的前提">T0. 三条不可违反的前提</h2>
+<h3 id="t01-原作的房间刷怪是手作编排不是公式">T0.1 原作的房间刷怪是手作编排，不是公式</h3>
+<p><code>随机关卡生成逻辑.md §7</code> 与 <code>第一层怪物清单.md</code> 均已确认：EGT 每张房间模板自带固定敌群。 ⇒ 远征03 <strong>允许</strong>用房型公式兜底（引擎必须能跑），但<strong>正式编排必须落在 <code>spawn_placements</code> 或 <code>encounter.stages[]</code></strong>， 不得依赖 <code>desired = 4 + floor*2</code> 那条兜底式产出正式内容。</p>
+<h3 id="t02-血量与伤害以玩家子弹为标尺">T0.2 血量与伤害：以玩家子弹为标尺</h3>
+<p><strong>2026-10-29 第二轮改口径</strong>（业主：「血量按照我的子弹伤害进行比例调整，伤害按普通小怪打玩家 1/6 血算」）。旧的幂律压缩已废弃，理由见本节末。</p>
+<h4 id="血量--egt-血量--10">血量 = EGT 血量 × 10</h4>
+<p>系数 10 不是拍的，是**反推「击杀发数」**来的：</p>
+<pre><code>EGT：Bullet Kin 15 血 ÷ 初始手枪约 6 伤  = 2.5~3 发
+本工程：初始步枪 50 伤/发 × 3 发        = 150 血
+⇒ 系数 = 150 ÷ 15 = 10</code></pre>
+<p>因为是一条<strong>线性</strong>关系，血量与原作<strong>严格等比</strong>：EGT 里枪坚果是子弹小子的 6.67 倍， 我们这里也正好 6.67 倍（150 → 1000）。下限 10（EGT 的 1 血怪仍需一发以上）。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>子弹小子</th>
+<th>红霰弹</th>
+<th>蓝霰弹</th>
+<th>枪坚果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>EGT 原值</td>
+<td>15</td>
+<td>30</td>
+<td>40</td>
+<td>100</td>
+</tr>
+<tr class="even">
+<td>本地进场</td>
+<td><strong>150</strong></td>
+<td><strong>300</strong></td>
+<td><strong>400</strong></td>
+<td><strong>1000</strong></td>
+</tr>
+<tr class="odd">
+<td>相对倍数</td>
+<td>1.00</td>
+<td>2.00</td>
+<td>2.67</td>
+<td>6.67</td>
+</tr>
+<tr class="even">
+<td>初始步枪击杀发数</td>
+<td>3</td>
+<td>6</td>
+<td>8</td>
+<td>20</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>用<strong>同一把枪</strong>横看这一行：3 发 / 6 发 / 8 发 / 20 发，与原作节奏一致。 这就是"按子弹伤害定标"的实际含义 —— 不是让数字变大，是让<strong>发数</strong>对上。</p>
+</blockquote>
+<h4 id="伤害--16-玩家血量--17爆炸也是-17">伤害 = 1/6 玩家血量 = 17（<strong>爆炸也是 17</strong>）</h4>
+<p>玩家 <code>max_hp = 100</code>，<code>100 ÷ 6 ≈ 17</code>。这<strong>正好</strong>对应原作的「半颗心」： Gungeoneer 有 3 颗红心，半颗心 = 6 格里的 1 格 = 1/6 总血。</p>
+<table>
+<thead>
+<tr class="header">
+<th>档位</th>
+<th>数值</th>
+<th>用在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>所有伤害</strong></td>
+<td><strong>17</strong></td>
+<td>31 只（子弹 / 接触 / 自爆 / 爆炸弹 / 死亡弹幕，<strong>全部同档</strong>）</td>
+</tr>
+<tr class="even">
+<td>不造成伤害</td>
+<td><strong>0</strong></td>
+<td>gunsinger（只加 buff）、gripmaster（原作 "deal no damage"）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠ <strong>不要给爆炸开特例</strong>。第二轮曾把爆炸写成 26（1.5×），理由是"爆炸比普通弹重"—— 那是<strong>自拟的</strong>。原作 §1.2 的约定是「绝大多数伤害 = 半颗心」，wiki 上没有任何为爆炸 加档的记录。玩家在 EGT 里被爆炸弹打和被子弹打，掉的都是半颗心。</p>
+<p>⚠ <strong>死亡弹幕也不再折减</strong>。第二轮把死后全向喷的单发折到 0.30（≈5），理由是 "我们没翻滚无敌帧，12 发 × 17 = 204 必死"。但弹速降到 8 之后（见 §T2.5）<strong>可以靠走位躲</strong>， 所以恢复 17 —— 12 发全中 204 确实必死，但那是"站着不动"的惩罚，不是"没有选择"。 <strong>这本身就是对齐「方式」</strong>：原作让玩家靠躲，我们也让玩家靠躲，而不是靠调低伤害。</p>
+</blockquote>
+<h4 id="进场值链路这一条没变">进场值链路（这一条没变）</h4>
+<p><strong>表里的 <code>hp</code> 就是进场血量，不再额外乘任何倍率。</strong> <code>apply_profile()</code> 先乘一次 <code>NORMAL_HP_MULTIPLIER</code>(3)、<code>configure_from_enemy_data()</code> 再按楼层/主题 比例还原，<strong>最后</strong> <code>MonsterInjector._stat_override()</code> 把 <code>monster_rules.stats.per_kind.&lt;kind&gt;.hp</code> 连同 <code>_damage</code>/<code>_speed</code> 下发成 <code>override_max_hp</code> / <code>override_damage</code> / <code>override_speed</code>， 由 <code>Enemy3D</code> 在函数末尾<strong>直接赋值</strong>（"覆盖的是最终值，不再参与比例还原"）。</p>
+<p>2026-10-29 实测（<code>tools/_egt_tuning_runtime_probe.gd</code>，33 只逐只跑 <code>generate_box_enemy</code>）： <code>egt_bullet_kin=150/17</code>、<code>egt_gun_nut=1000/17</code>、<code>egt_mimic=1000/17</code>，全部与表内值相等。</p>
+<blockquote>
+<p>⚠ <strong>改血量要改三处</strong>，漏一处就会出现"设计文档写 150、游戏里打出来是 42"： ① <code>Enemy3D.PROFILES</code> ② <code>MonsterInjector.BASE_ENEMY_TYPES</code> ③ <code>level_plan.json</code> 的 <code>stats.per_kind</code>。 三处的真源顺序是 ③ &gt; ② &gt; ①（后者被前者覆盖）。数值一律由 <code>tools/retune_egt_monsters.py</code> 生成，不要手改单条。</p>
+</blockquote>
+<h4 id="为什么废弃幂律压缩">为什么废弃幂律压缩</h4>
+<p>旧口径是 <code>hp = clamp(round(42 × (egt/15)^0.72), 6, 200)</code>，指数 0.72 把高端压平： EGT 的 6.67 倍差距在本工程只剩 3.93 倍。当时理由是"本工程玩家没有 EGT 那样陡的武器成长曲线"。</p>
+<p>弃用原因有两条：</p>
+<ol type="1">
+<li><strong>业主的口径是按子弹伤害定标</strong>，发数才是玩家能感知的尺度；指数压缩会让 "枪坚果要打 4 秒"变成"打 1.6 秒"，同一只怪的手感直接变了。</li>
+<li>0.72 让<strong>血量与威胁脱钩</strong>：原作里"血最多、最危险"的怪，在这里可能比次一级的还脆。</li>
+</ol>
+<p>代价也要写清楚：原作的绝对强度是<strong>建立在玩家的翻滚与武器成长</strong>上的，我们两者都不同， 所以就算倍数对齐，<strong>打起来的绝对时长仍与原作不同</strong>（见 §T6）。对齐的是<strong>相对关系</strong>。</p>
+<h3 id="t03-能靠参数表达的差异不新建-ai">T0.3 能靠参数表达的差异，不新建 AI</h3>
+<p><a href="../06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html">AI 设计 §3.1</a> 明确：<strong>参数只改变数值时复用同一策略</strong>； 只有「改变输入事实 / 行动拓扑 / 目标类型 / 阶段结构」才允许新增策略 ID。</p>
+<p>⇒ 本批 12 只怪里，<strong>7 只纯参数化复用</strong>（只改弹数、夹角、间隔、预判、距离、速度）， <strong>5 只新增专属行为</strong>（分裂、全向喷、辅助、自杀冲撞），逐一在 §T2 标注理由。</p>
+<a id="t04-战斗高度面-打得到与打得中的第一硬约束2026-10-30"></a><h3 id="t04-战斗高度面--打得到与打得中的第一硬约束2026-10-30">T0.4 战斗高度面 —— 「打得到」与「打得中」的<strong>第一硬约束</strong>（2026-10-30）</h3>
+<p>这条排在血量、伤害、弹速之前，因为它决定的不是"打几下"而是<strong>能不能打</strong>。</p>
+<h4 id="为什么是高度而不是距离">为什么是"高度"而不是"距离"</h4>
+<p>本作的射击<strong>没有俯仰</strong>，双方子弹都是一条<strong>固定高度的水平线</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>环节</th>
+<th>代码</th>
+<th>事实</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>玩家瞄准</td>
+<td><code>Player3D._update_aim_from_mouse()</code> → <code>flat_direction.y = 0.0</code></td>
+<td>鼠标射线只用来在<strong>水平面</strong>上选方向，枪口不抬不压</td>
+</tr>
+<tr class="even">
+<td>敌方齐射</td>
+<td><code>Enemy3D._tick_pending_volleys()</code> → <code>direction.y = 0.0</code></td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>子弹推进</td>
+<td><code>Projectile3D.move_and_collide()</code></td>
+<td><strong>没有重力、没有下坠</strong></td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 一只怪能不能被玩家打到，<strong>只取决于它的碰撞柱在不在玩家枪口那条高度线上</strong>； 它能不能打到玩家，<strong>只取决于它的弹道起点在不在玩家胶囊里</strong>。 距离、遮挡、瞬移都是第二位的 —— 高度不对时，这些全都不重要。</p>
+<h4 id="实测基线tools_egt_combat_plane_probegd">实测基线（<code>tools/_egt_combat_plane_probe.gd</code>）</h4>
+<pre><code>玩家胶囊带        y ∈ [0.00, 1.20]   （0.8 缩放后的真实值，不是场景里写的 1.5）
+玩家枪口高度      y = 0.44 m          （读 WeaponModel3D._muzzle 的全局 y）
+⇒ 玩家子弹高度带  y ∈ [0.26, 0.62]</code></pre>
+<h4 id="曾经错在哪2026-10-30-修前实测">曾经错在哪（2026-10-30 修前实测）</h4>
+<p><code>hover</code> 怪被 <code>_pin_hover_height()</code> 抬到 <code>出生点 + 1.60m</code>，碰撞柱于是落在 <strong>[1.60, 3.04]</strong> —— 比玩家头顶（1.20）还高 <strong>0.40m</strong>；它开火的弹道起点也是 <strong>1.60m</strong>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>判定</th>
+<th>修前</th>
+<th>修后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>碰撞柱与玩家胶囊带重叠</td>
+<td><strong>0.00m</strong>（7 只）</td>
+<td>0.98m（浮空怪）</td>
+</tr>
+<tr class="even">
+<td>玩家在真实枪口高度上能否命中</td>
+<td><strong>打空</strong>（7 只）</td>
+<td>命中</td>
+</tr>
+<tr class="odd">
+<td>弹道起点是否在玩家胶囊内</td>
+<td><strong>19 只在外</strong></td>
+<td>33 / 33 在内</td>
+</tr>
+</tbody>
+</table>
+<p><strong>7 只全员如此</strong>：<code>egt_hollowpoint</code> / 三色书怪 / <code>egt_gunjurer</code> / <code>egt_gun_fairy</code>， 外加 4.2m 的 <code>egt_gripmaster</code>。表现就是业主报的 「这只怪物无法打中人，玩家子弹也打不中」—— 注意是<strong>双向</strong>，因为双方被同一堵"空气墙"隔开了。</p>
+<blockquote>
+<p>上一轮把这个症状判给了「瞬移出房」（<code>2026-10-30_expedition03_blink_out_of_room.md</code>）。 那确实是一个真 bug，但它只解释了"瞬移后才打不中"；<strong>高度错位是"永远打不中"</strong>， 两者叠在一起，修掉一个症状仍然在。这也是本轮重新立判据的原因： 原来那条"在怪自己的高度上打一条射线"的判据，<strong>天然会把浮空怪测成绿的</strong>。</p>
+</blockquote>
+<h4 id="两条规则写进常量--夹紧不是调参">两条规则（写进常量 + 夹紧，不是调参）</h4>
+<table>
+<thead>
+<tr class="header">
+<th>规则</th>
+<th>常量</th>
+<th>值</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>浮空怪<strong>脚底不得高于</strong>枪口带下沿</td>
+<td><code>HOVER_BOTTOM_MAX_M</code></td>
+<td>0.22m</td>
+<td>再高 0.04m 就整只脱离子弹带</td>
+</tr>
+<tr class="even">
+<td>浮空怪<strong>必须关掉贴地吸附</strong></td>
+<td><code>floor_snap_length</code></td>
+<td>0.0</td>
+<td>吸附距离 0.32m &gt; 悬停 0.22m，不关会被每帧按回地面</td>
+</tr>
+<tr class="odd">
+<td>敌方<strong>弹道起点必须落在玩家胶囊带内</strong></td>
+<td><code>ENEMY_SHOT_MIN/MAX_Y_M</code></td>
+<td>0.45 ~ 1.05m</td>
+<td>从脚底开枪会贴着胶囊底切点擦过</td>
+</tr>
+<tr class="even">
+<td>抓握大师悬停上限</td>
+<td><code>GRIP_HOVER_MAX_M</code></td>
+<td>2.20m</td>
+<td>它按设计无敌、不需要被打到，但 4.2m <strong>高过房间墙顶 2.8m</strong>，相机会看到它飘在屋外</td>
+</tr>
+</tbody>
+</table>
+<p><strong>"让它飘高一点"的任何需求都会把怪变成无敌。</strong> 所以这些值写成常量并由函数夹紧， 不留在 profile 里任人改。</p>
+<h2 id="t1-怪种表33-种第一层全覆盖">T1. 怪种表（33 种，第一层全覆盖）</h2>
+<p>美术列写的<strong>是占位资产</strong>，不是最终美术。「套用」指用哪只现有怪的模型/动作顶替。</p>
+<p><strong>覆盖状态</strong>：<code>第一层怪物数据表.md</code> 逐行列出 33 种非 Boss 敌人（原文档标题写"34 种"， 逐条点算实为 33 行；差异来自 Mimic 的 5 个品质档被算作 1 种还是 5 种）—— <strong>现在是 33 / 33 全部实装</strong>，没有"表里有、游戏里没有"的怪。</p>
+<h3 id="t11-子弹族5-种">T1.1 子弹族（5 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_bullet_kin</code></td>
+<td>子弹小子</td>
+<td>15</td>
+<td>150</td>
+<td><code>volley</code></td>
+<td>单发直射</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_bandana_kin</code></td>
+<td>头巾小子</td>
+<td>15</td>
+<td>150</td>
+<td><code>volley</code></td>
+<td>三连发（同向）</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="odd">
+<td><code>egt_veteran_kin</code></td>
+<td>老兵小子</td>
+<td>15</td>
+<td>150</td>
+<td><code>volley</code></td>
+<td><strong>4 连发</strong> + <strong>62% 预判</strong>（原文「fire 4 bullets in a row」；系数取反编译 <code>LeadAmount = 0.62f</code>）</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_cardinal</code></td>
+<td>红衣主教</td>
+<td>22.5</td>
+<td>225</td>
+<td><code>volley</code></td>
+<td>单发；<strong>每 3 次</strong>改 5 发<strong>追踪</strong>弹簇</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="odd">
+<td><code>egt_hollowpoint</code></td>
+<td>空尖弹</td>
+<td>25</td>
+<td>250</td>
+<td><code>volley</code></td>
+<td>4 连发高射速；<strong>每 5.0s 瞬移换位</strong>（2.5s 冷却 + 0.35s 前摇）；体型 ×0.7</td>
+<td>保安僵尸</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>前三只<strong>血量完全相同（15）</strong>，差异只在射速与预判 —— 原作「同血不同招」的第一课。 老兵的「4 连发」是 wiki 原文写明的，早期版本误写成单发，等于把它降级成了狙击手。 红衣主教与空尖弹是这一层的"行为升级版"：一个逼你横移甩追踪弹，一个逼你重新找目标。</p>
+</blockquote>
+<h3 id="t12-霰弹枪族3-种">T1.2 霰弹枪族（3 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_red_shotgun</code></td>
+<td>红霰弹枪小子</td>
+<td>30</td>
+<td>300</td>
+<td><code>volley</code></td>
+<td>紧密 ±14° 5 发；死亡<strong>有几率</strong>全向喷 6 发</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_blue_shotgun</code></td>
+<td>蓝霰弹枪小子</td>
+<td>40</td>
+<td>400</td>
+<td><code>volley</code></td>
+<td>宽 ±26° <strong>5 发 → 接 4 发</strong>（<code>followup</code> 两段）；死亡有几率全向喷</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="odd">
+<td><code>egt_veteran_shotgun</code></td>
+<td>老兵霰弹枪小子</td>
+<td>33.8</td>
+<td>338</td>
+<td><code>volley</code></td>
+<td><strong>V 型</strong> 5 发 + <strong>100% 预判</strong>（原文 "100% predictive aim"）；死亡<strong>必定</strong>全向喷 12 发</td>
+<td>保安僵尸</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>血量 30 / 33.8 / 40 是<strong>非单调</strong>的：老兵比蓝霰弹血少却更危险，因为它必定喷。 这是原作「用死亡惩罚平衡血量」的手法，<strong>不得</strong>"顺手"改成单调递增。</p>
+</blockquote>
+<h3 id="t13-爆炸族4-种">T1.3 爆炸族（4 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_pinhead</code></td>
+<td>保险销头</td>
+<td>13</td>
+<td>130</td>
+<td><code>explode</code></td>
+<td>走近自爆；被打死也炸</td>
+<td>炸弹果</td>
+</tr>
+<tr class="even">
+<td><code>egt_nitra</code></td>
+<td>硝酸怪</td>
+<td>10</td>
+<td>100</td>
+<td><code>explode</code></td>
+<td>死亡溅射 + 伤害场（线爆待补，见 §T4）</td>
+<td>炸弹果</td>
+</tr>
+<tr class="odd">
+<td><code>egt_king_bullat</code></td>
+<td>子弹榴弹王</td>
+<td>26</td>
+<td>260</td>
+<td><code>volley</code></td>
+<td>全向 8 发<strong>弹跳</strong>弹（反弹 3 次）；<strong>原地漂浮不追人</strong>；死亡产 <strong>2 Bullat + 2 Shotgat</strong></td>
+<td>炸弹果</td>
+</tr>
+<tr class="even">
+<td><code>egt_grenat</code></td>
+<td>榴弹子</td>
+<td>3</td>
+<td>30</td>
+<td><code>rush</code></td>
+<td>直冲即死；撞到时吐 <strong>1 发爆炸弹</strong></td>
+<td>炸弹果</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t14-分裂族4-种">T1.4 分裂族（4 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_blobulon</code></td>
+<td>布洛布</td>
+<td>20</td>
+<td>200</td>
+<td><code>contact</code></td>
+<td>接触伤害；死裂 2× 幼体</td>
+<td>小僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_blobuloid</code></td>
+<td>布洛布幼体</td>
+<td>10</td>
+<td>100</td>
+<td><code>contact</code></td>
+<td>接触伤害；死裂 2× 微体</td>
+<td>小僵尸</td>
+</tr>
+<tr class="odd">
+<td><code>egt_blobulin</code></td>
+<td>布洛布微体</td>
+<td>1</td>
+<td>10</td>
+<td><code>contact</code></td>
+<td>接触伤害（终段，不再裂）</td>
+<td>小僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_chancebulon</code></td>
+<td>骰子布洛布</td>
+<td>50</td>
+<td>500</td>
+<td><code>chance</code></td>
+<td>随机借用同族招式（近身/环形/骰子点数）；<strong>20% 概率不攻击直接死</strong></td>
+<td>小僵尸</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>三阶链的总血量 20 → 20 → 4，<strong>目标数却是 1 → 2 → 4</strong>：压力来自清场速度，不是单体强度。</p>
+</blockquote>
+<h3 id="t15-书怪族3-种">T1.5 书怪族（3 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_bookllet</code></td>
+<td>书怪</td>
+<td>25</td>
+<td>250</td>
+<td><code>volley</code></td>
+<td>子弹拼成字母 <code>R</code>（10 笔，逐笔画出）</td>
+<td>蜂巢怪</td>
+</tr>
+<tr class="even">
+<td><code>egt_blue_bookllet</code></td>
+<td>蓝书怪</td>
+<td>25</td>
+<td>250</td>
+<td><code>volley</code></td>
+<td>字母 <code>N</code> + <strong>来回脉动的环形弹</strong>（8 发 ×2 圈）</td>
+<td>蜂巢怪</td>
+</tr>
+<tr class="odd">
+<td><code>egt_green_bookllet</code></td>
+<td>绿书怪</td>
+<td>25</td>
+<td>250</td>
+<td><code>volley</code></td>
+<td><strong>大型四叶草形弹</strong>（4 瓣 ×4 发）</td>
+<td>蜂巢怪</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>三只血量完全相同（25）</strong>，差别只在弹形。这是全表最纯粹的"同血不同招"样本 —— 换色 = 换攻击库，不加血量。</p>
+</blockquote>
+<a id="t16-法术-辅助族3-种"></a><h3 id="t16-法术--辅助族3-种">T1.6 法术 / 辅助族（3 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_gunjurer</code></td>
+<td>学徒枪法师</td>
+<td>18.8</td>
+<td>188</td>
+<td><code>volley</code></td>
+<td><strong>螺旋图形弹</strong>（9 发旋进）；<strong>出手后瞬移换位</strong>（2.5s 冷却，2026-10-30 才真正实现）</td>
+<td>蜂巢怪</td>
+</tr>
+<tr class="even">
+<td><code>egt_gigi</code></td>
+<td>吉吉</td>
+<td>12</td>
+<td>120</td>
+<td><code>volley</code></td>
+<td>吐「蛋」，蛋飞到落点炸开 8 发涌动弹（带追踪）</td>
+<td>蜂巢怪</td>
+</tr>
+<tr class="odd">
+<td><code>egt_gunsinger</code></td>
+<td>枪歌者</td>
+<td>15</td>
+<td>150</td>
+<td><code>support</code></td>
+<td><strong>不攻击且原地不动</strong>；给血量比例最低的同伴加 35% 血 + 提速 35%；<strong>玩家靠近 6m 或自己受伤 → 中断施法逃跑 2.5s</strong></td>
+<td>蜂巢怪</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t17-一次性冲撞族4-种">T1.7 一次性冲撞族（4 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>冲撞时附加</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_bullat</code></td>
+<td>子弹榴弹</td>
+<td>1</td>
+<td>10</td>
+<td><code>rush</code></td>
+<td>无</td>
+<td>炸弹果</td>
+</tr>
+<tr class="even">
+<td><code>egt_shotgat</code></td>
+<td>霰弹榴弹</td>
+<td>2</td>
+<td>20</td>
+<td><code>rush</code></td>
+<td><strong>V 型 2 发</strong></td>
+<td>炸弹果</td>
+</tr>
+<tr class="odd">
+<td><code>egt_spirat</code></td>
+<td>螺旋转弹</td>
+<td>5</td>
+<td>50</td>
+<td><code>rush</code></td>
+<td><strong>中途重定位 3 次 + 75% 预判</strong>，撞墙才停</td>
+<td>炸弹果</td>
+</tr>
+<tr class="even">
+<td><code>egt_grenat</code></td>
+<td>榴弹子</td>
+<td>3</td>
+<td>13</td>
+<td><code>rush</code></td>
+<td><strong>1 发爆炸弹</strong></td>
+<td>炸弹果</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这是全表<strong>唯一一条血量与威胁严格正相关</strong>的族（1→2→3→5）。四只全部"冲撞即消失"， 所以血量低不代表弱：它们不靠存活，靠瞬间弹幕密度。</p>
+</blockquote>
+<a id="t18-触发-逃逸族6-种"></a><h3 id="t18-触发--逃逸族6-种">T1.8 触发 / 逃逸族（6 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>行为</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_keybullet_kin</code></td>
+<td>钥匙小子</td>
+<td>15</td>
+<td>150</td>
+<td><code>flee</code></td>
+<td><strong>逃跑</strong>；11s 内没打死就<strong>传送消失</strong></td>
+<td>小僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_chance_kin</code></td>
+<td>运气小子</td>
+<td>15</td>
+<td>150</td>
+<td><code>flee</code></td>
+<td>同上</td>
+<td>小僵尸</td>
+</tr>
+<tr class="odd">
+<td><code>egt_confirmed</code></td>
+<td>已确认者</td>
+<td>45</td>
+<td>450</td>
+<td><code>volley</code></td>
+<td>停下时射 <strong>4 条蛇形追踪弹</strong></td>
+<td>保安僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_mimic</code></td>
+<td>拟态怪</td>
+<td>100</td>
+<td>1000</td>
+<td><code>volley</code></td>
+<td><strong>静止伪装成宝箱</strong>，靠近 / 被击中 / <strong>12s 超时</strong>才现形；现形后打环弹</td>
+<td>胖子僵尸</td>
+</tr>
+<tr class="odd">
+<td><code>egt_gun_fairy</code></td>
+<td>枪精灵</td>
+<td>15</td>
+<td>150</td>
+<td><code>volley</code></td>
+<td>房间内<strong>游荡</strong>（不贴脸）+ 3 连发高射速</td>
+<td>保安僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_gripmaster</code></td>
+<td>抓握大师</td>
+<td>30（固定）</td>
+<td>300</td>
+<td><code>grab</code></td>
+<td>悬停 <strong>2.2m</strong> → 闪蓝 → 下压抓人；<strong>场上还有其它怪时无敌</strong></td>
+<td>蜂巢怪</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t19-重型2-种">T1.9 重型（2 种）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>怪种 ID</th>
+<th>名称</th>
+<th>EGT 血量</th>
+<th>进场 HP</th>
+<th>AI 骨架</th>
+<th>攻击方式</th>
+<th>占位资产</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>egt_gun_nut</code></td>
+<td>枪坚果</td>
+<td>100</td>
+<td>1000</td>
+<td><code>volley</code></td>
+<td>90° 扇形 7 发 + <strong>4 组箭头形弹群</strong>（两组轮换）+ <strong>一颗撞墙炸散的大弹</strong>；<strong>只瞄 8 个罗盘方向</strong></td>
+<td>胖子僵尸</td>
+</tr>
+<tr class="even">
+<td><code>egt_chain_gunner</code></td>
+<td>链枪手</td>
+<td>90</td>
+<td>900</td>
+<td><code>orbit</code></td>
+<td>甩出<strong>绕圈子弹链</strong>：3 圈/秒转 2 秒，期间缓慢逼近</td>
+<td>胖子僵尸</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>这两只是全层血量最高的常规敌人（100 / 90，是普通怪的 6 倍），行为也更像"小 Boss"： 多段弹幕 + 专属机制。它们是第一层的压力天花板。</p>
+</blockquote>
+<h2 id="t2-攻击方式规格数据驱动不是-33-个分支">T2. 攻击方式规格（数据驱动，不是 33 个分支）</h2>
+<p>全部规格写在 <code>Enemy3D.PROFILES[怪种]</code> 的可选键里，由 <code>_perform_egt_attack()</code> 按 <code>attack_style</code> 分派、再由 <code>_perform_volley_attack()</code> 统一消费。 <strong>新增怪种只加一行数据，不改攻击代码</strong> —— 这是 T0.3 的落地方式。</p>
+<h3 id="t21-九种攻击骨架">T2.1 九种攻击骨架</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>attack_style</code></th>
+<th>用它的怪</th>
+<th>它做的事</th>
+<th>依赖键</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>volley</code></td>
+<td>18 只</td>
+<td>按图案投弹</td>
+<td><code>volley</code>（必）/ <code>volley_alt</code> <code>/</code> <code>followup</code> <code>/</code> <code>egg</code></td>
+</tr>
+<tr class="even">
+<td><code>contact</code></td>
+<td>3 只（布洛布三阶）</td>
+<td>贴身短突进 + 接触结算</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><code>explode</code></td>
+<td>2 只（pinhead / nitra）</td>
+<td>走近自爆</td>
+<td><code>death_explosion</code>（关卡级）</td>
+</tr>
+<tr class="even">
+<td><code>rush</code></td>
+<td>4 只（冲撞族）</td>
+<td>整只当子弹打出去，命中/超时自毁</td>
+<td><code>suicide_rush</code></td>
+</tr>
+<tr class="odd">
+<td><code>support</code></td>
+<td>1 只（枪歌者）</td>
+<td>给盟友加血 + 提速</td>
+<td><code>support_buff</code></td>
+</tr>
+<tr class="even">
+<td><code>grab</code></td>
+<td>1 只（抓握大师）</td>
+<td>悬停 → 预警 → 下压抓取</td>
+<td><code>grab</code></td>
+</tr>
+<tr class="odd">
+<td><code>orbit</code></td>
+<td>1 只（链枪手）</td>
+<td>绕圈子弹链</td>
+<td><code>orbit</code></td>
+</tr>
+<tr class="even">
+<td><code>chance</code></td>
+<td>1 只（骰子布洛布）</td>
+<td>随机借用同族招式 + 有几率自杀</td>
+<td><code>chance_moves</code></td>
+</tr>
+<tr class="odd">
+<td><code>flee</code></td>
+<td>2 只（钥匙/运气小子）</td>
+<td>远离玩家逃跑，超时消失</td>
+<td><code>flee</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="t22-弹道图案12-种由-_pattern_directions-产出方向">T2.2 弹道图案（12 种，由 <code>_pattern_directions()</code> 产出方向）</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>pattern</code></th>
+<th>形状</th>
+<th>谁在用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line</code>（默认）/ <code>fan</code></td>
+<td>单发，或多发在 ±<code>spread_deg</code> 内均匀展开</td>
+<td>子弹族、霰弹族</td>
+</tr>
+<tr class="even">
+<td><code>v</code></td>
+<td>V 型：左右半从内向外张角递增，中间留凹口</td>
+<td><code>egt_veteran_shotgun</code></td>
+</tr>
+<tr class="odd">
+<td><code>ring</code></td>
+<td>均布 360°，第一发朝正前</td>
+<td>子弹榴弹王 / 拟态怪 / 骰子布洛布</td>
+</tr>
+<tr class="even">
+<td><code>cross</code></td>
+<td>4 臂（或 N 臂）十字</td>
+<td>预留（当前未用）</td>
+</tr>
+<tr class="odd">
+<td><code>clover</code></td>
+<td>四叶草：4 瓣 × <code>count</code> 发小扇形</td>
+<td><code>egt_green_bookllet</code></td>
+</tr>
+<tr class="even">
+<td><code>compass</code></td>
+<td>朝向<strong>吸附到 45° 网格</strong>后再在 ±<code>spread_deg</code> 展开</td>
+<td><code>egt_gun_nut</code></td>
+</tr>
+<tr class="odd">
+<td><code>arrows</code></td>
+<td><code>count</code> 组箭头弹群，每组 3 发组成尖头</td>
+<td><code>egt_gun_nut</code>（备用段）</td>
+</tr>
+<tr class="even">
+<td><code>letter</code></td>
+<td>按模板逐笔画出字母（<code>R</code> / <code>N</code> / <code>phi</code>）</td>
+<td>书怪族</td>
+</tr>
+<tr class="odd">
+<td><code>spiral</code></td>
+<td>逐发旋进，每发转 <code>step_deg</code></td>
+<td><code>egt_gunjurer</code></td>
+</tr>
+<tr class="even">
+<td><code>serpentine</code></td>
+<td><code>count</code> 条平行流，每条各自带追踪</td>
+<td><code>egt_confirmed</code></td>
+</tr>
+<tr class="odd">
+<td><code>dice</code></td>
+<td>点数 1~6，按点数排成一圈</td>
+<td><code>egt_chancebulon</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>节奏由 <code>interval</code> 决定，不由图案决定</strong>：<code>interval &gt; 0</code> ⇒ 逐发排期（连发 / 环形顺次展开 / 字母逐笔画出）；<code>interval == 0</code> ⇒ 整组图案当帧齐射（霰弹扇形、四叶草都是这一类）。</p>
+<h3 id="t23-非弹道行为键9-个">T2.3 非弹道行为键（9 个）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>行为键</th>
+<th>挂在哪</th>
+<th>改变什么</th>
+<th>为什么必须独立</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>death_split</code></td>
+<td>布洛布三阶 / 子弹榴弹王</td>
+<td>行动拓扑</td>
+<td>死亡时生成子代；<code>children[]</code> 支持一次产<strong>多种</strong>子代</td>
+</tr>
+<tr class="even">
+<td><code>death_burst</code></td>
+<td>红/蓝/老兵霰弹</td>
+<td>行动拓扑</td>
+<td>死亡时全向弹幕，与攻击弹幕是两套时点</td>
+</tr>
+<tr class="odd">
+<td><code>suicide_rush</code></td>
+<td>冲撞四族</td>
+<td>行动拓扑</td>
+<td>命中即自身死亡；<code>on_hit</code> 再挂附加弹</td>
+</tr>
+<tr class="even">
+<td><code>support_buff</code></td>
+<td>枪歌者</td>
+<td><strong>目标类型</strong></td>
+<td>目标是盟友而非玩家</td>
+</tr>
+<tr class="odd">
+<td><code>blink</code></td>
+<td>空尖弹 / 枪法师</td>
+<td>位置</td>
+<td>瞬移改变的是"能不能被瞄准"，不是弹道</td>
+</tr>
+<tr class="even">
+<td><code>flee</code></td>
+<td>钥匙 / 运气小子</td>
+<td>行动拓扑</td>
+<td>不主动攻击 + 超时消失（走 <code>_vanish()</code>，不是死亡）</td>
+</tr>
+<tr class="odd">
+<td><code>disguise</code></td>
+<td>拟态怪</td>
+<td><strong>可攻击性</strong></td>
+<td>伪装状态下不吃伤害也不出手；<strong>必须有 <code>max_sec</code> 超时</strong>，否则房间永远清不完</td>
+</tr>
+<tr class="even">
+<td><code>grab</code></td>
+<td>抓握大师</td>
+<td>位置 + 无敌</td>
+<td>不造成伤害，只改位置；悬停上限受房间墙高约束（§T0.4）</td>
+</tr>
+<tr class="odd">
+<td><code>orbit</code></td>
+<td>链枪手</td>
+<td>弹道拓扑</td>
+<td>子弹从<strong>绕圈轨迹</strong>上连续产生，不是从怪身上</td>
+</tr>
+</tbody>
+</table>
+<h4 id="t231-blink-的三个子键2026-10-30-补齐">T2.3.1 <code>blink</code> 的三个子键（2026-10-30 补齐）</h4>
+<p><code>blink</code> 不是"定时传送"一个键，而是三条语义分开的旋钮。<strong>只写 <code>interval</code> 会重演"一直闪"</strong>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>子键</th>
+<th>语义</th>
+<th>缺省</th>
+<th>后果（不设时）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>interval</code></td>
+<td>多久<strong>考虑</strong>一次（周期节拍）</td>
+<td>0</td>
+<td>只靠出手触发</td>
+</tr>
+<tr class="even">
+<td><code>cooldown</code></td>
+<td>刚闪完多久内<strong>禁止</strong>再闪（硬闸门）</td>
+<td>0</td>
+<td>周期与出手两条通道叠加 ⇒ 连闪</td>
+</tr>
+<tr class="odd">
+<td><code>telegraph_sec</code></td>
+<td>闪之前先闪一下 + 定格的时间</td>
+<td>0</td>
+<td>凭空消失又出现，读作"卡了一下"</td>
+</tr>
+<tr class="even">
+<td><code>on_attack</code></td>
+<td>出手后触发一次（<code>request_blink_after_attack</code>）</td>
+<td>false</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><code>after_attack_delay</code></td>
+<td>等弹幕打完多久再闪</td>
+<td>0.12s</td>
+<td>出手瞬间消失，子弹读作"凭空出现"</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code>on_attack</code> 曾经是个死键</strong>：2026-10-29 就写进了 <code>egt_gunjurer</code> 的 profile， 而 <code>_tick_egt_blink()</code> 开头是 <code>if on_attack: return</code> —— 从上线起枪法师只会站着连射。 这类"键写了、消费点没有"的静默失效，正是 §T2.4 那条硬规矩要挡的东西； 现在 <code>_egt_blink_probe</code> 会直接跑 30 秒虚拟时间数它闪了几次，写死键当场变红。</p>
+</blockquote>
+<h3 id="t24-一条硬规矩新增行为必须同时过三处">T2.4 一条硬规矩：新增行为必须同时过三处</h3>
+<ol type="1">
+<li><code>Enemy3D.PROFILES</code> 加键；</li>
+<li><code>_tick_egt_state()</code> / <code>_perform_egt_attack()</code> 里消费它（或复用已有消费点）；</li>
+<li><code>tools/_egt_monster_registry_probe.gd</code> 的 <code>ALLOWED_STYLES</code> / <code>ALLOWED_PATTERNS</code> / <code>STYLE_REQUIRED_KEY</code> 里登记。</li>
+</ol>
+<p><strong>漏了第 3 步不会报错</strong>：表里写了、运行时读不到，表现是"这只怪站着不动"或"图案退化成直线"。 那个探针就是为了把这种静默失效变成红项。</p>
+<a id="t25-速度-冷却-射程-弹速数据从哪来以及哪一段是自拟的"></a><h3 id="t25-速度--冷却--射程--弹速数据从哪来以及哪一段是自拟的">T2.5 速度 / 冷却 / 射程 / 弹速：数据从哪来（以及哪一段是自拟的）</h3>
+<p>业主说这四项"很关键，要去找数据"。<strong>找过了，结论必须写清楚：原作没有公开的帧数据。</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>原作有什么</th>
+<th>我们能拿到的最细粒度</th>
+<th>本工程的定法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>移动速度</strong></td>
+<td>只有定性：<code>slowly walks</code> / <code>moves towards</code> / <code>quickly moves</code> / <code>floats</code> / <code>stay</code></td>
+<td>定性排序（无任何数值）</td>
+<td><strong>按族阶梯</strong>（早期写的"五档 2.0/2.4/3.4/1.8/0.6"已作废，见 §T2.8.5）：档位锚在 慢 2.0 / 中 2.4 / 快 3.4 / 浮空 1.8 / 停留 0.6，但<strong>同族内按血量与裂解阶连续取值</strong>，32 只实际用到 9 个值</td>
+</tr>
+<tr class="even">
+<td><strong>攻击冷却</strong></td>
+<td>只有定性：<code>occasionally</code> / <code>rapidly</code> / <code>periodically</code></td>
+<td>定性排序</td>
+<td>逐只取值（1.05~3.6 s）+ <strong>±20% 抖动</strong>；另有<strong>房间级节拍器 470 ms</strong> 负责"错开"，见 §T2.8</td>
+</tr>
+<tr class="odd">
+<td><strong>射程</strong></td>
+<td><strong>完全没有</strong></td>
+<td>无</td>
+<td>交战射程按"站位距离"，弹程统一 22m（覆盖整间房，撞墙自然消失）</td>
+</tr>
+<tr class="even">
+<td><strong>弹速</strong></td>
+<td>只有 <code>fast-moving</code> 这种相对词；但<strong>有一个关键约束：子弹和玩家同档速</strong></td>
+<td>反编译实锤 <code>new Speed(6f, SpeedType.Absolute)</code>（量纲仍不明，只能当<strong>档位</strong>用）</td>
+<td><strong>以 <code>Speed(6f)</code> 定锚 1:1</strong>：6 m/s 基准 / 7.5 fast / 4.5 慢弹（2026-10-30 第四轮，见下）</td>
+</tr>
+<tr class="odd">
+<td>连发数</td>
+<td><strong>有</strong>（wiki 逐条写明："fire <strong>4 bullets in a row</strong>"、"wide 5 quickly followed by wide 4"、"V-shaped spread of 5"）</td>
+<td>精确整数</td>
+<td><strong>直接照抄</strong>，这是本表最硬的一类数据</td>
+</tr>
+<tr class="even">
+<td>预判</td>
+<td><strong>有</strong>（有无 + 反编译 <code>LeadAmount = 0.62f</code>；老兵霰弹 "100% predictive aim"）</td>
+<td>布尔 + 系数</td>
+<td><strong>0.62 / 1.00 直接用反编译与原文值</strong></td>
+</tr>
+<tr class="odd">
+<td>血量</td>
+<td><strong>有</strong>（wiki 逐层表，已交叉验证）</td>
+<td>精确到小数</td>
+<td>×10 等比换算</td>
+</tr>
+<tr class="even">
+<td>伤害</td>
+<td><strong>有约定</strong>（全体半颗心）</td>
+<td>统一值</td>
+<td>1/6 玩家血 = 17，<strong>爆炸不例外</strong></td>
+</tr>
+</tbody>
+</table>
+<h5 id="弹速五轮才收敛的一项">弹速：五轮才收敛的一项</h5>
+<p><strong>第五轮（2026-11-02，当前口径）</strong>：业主「所有当弹速减 1」⇒ 全域 <strong>−1.0 m/s</strong>，档位间隔与序关系不变。</p>
+<table>
+<thead>
+<tr class="header">
+<th>档</th>
+<th style="text-align: right;">值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基准（28 只）</td>
+<td style="text-align: right;"><strong>5.0 m/s</strong></td>
+<td>第四轮 6.0 − 1</td>
+</tr>
+<tr class="even">
+<td>fast-moving（3 只）</td>
+<td style="text-align: right;"><strong>6.5</strong></td>
+<td>第四轮 7.5 − 1（veteran_kin / hollowpoint / veteran_shotgun）</td>
+</tr>
+<tr class="odd">
+<td>慢弹（弹跳 / 追踪）</td>
+<td style="text-align: right;"><strong>3.5</strong></td>
+<td>第四轮 4.5 − 1（king_bullat）</td>
+</tr>
+<tr class="even">
+<td>吉吉的蛋</td>
+<td style="text-align: right;"><strong>2.15</strong></td>
+<td>第四轮 3.15 − 1</td>
+</tr>
+</tbody>
+</table>
+<p>子机制里的<strong>独立</strong>弹速同步减 1：枪坚果 jammed 弹 4.875→3.875（碎裂弹 4.5→3.5）、 链枪手环绕链 4.8→3.8、红衣主教追踪簇 3.9→2.9。<strong>冲撞</strong>（shotgat/grenat/spirat 9.5~10.5） 与<strong>扑击</strong>（pinhead/nitra）不是子弹，不动。 可躲性只会更好：5 m/s 时 8 m 处可横移 6.8 m（第四轮 6 m/s 时 5.48 m，扇形半宽 1.99 m）， <code>_egt_dodgeability_probe</code> 全绿。</p>
+<p><strong>第四轮（2026-10-30）</strong>：业主说「怪物的子弹速度去对标挺进地牢的怪物的子弹速度，要 1:1 匹配」。 于是不再用"可躲性反推"当<strong>定义</strong>（它仍然是<strong>判据</strong>），改用唯一一个反编译实锤当锚：</p>
+<table>
+<thead>
+<tr class="header">
+<th>档</th>
+<th style="text-align: right;">第四轮值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基准（28 只）</td>
+<td style="text-align: right;">6.0 m/s</td>
+<td><code>new Speed(6f, SpeedType.Absolute)</code>（EnemyAPI）</td>
+</tr>
+<tr class="even">
+<td>fast-moving（3 只）</td>
+<td style="text-align: right;">7.5</td>
+<td>基准 ×1.25，保留原作「fast」的相对关系</td>
+</tr>
+<tr class="odd">
+<td>慢弹（弹跳 / 追踪）</td>
+<td style="text-align: right;">4.5</td>
+<td>基准 ×0.75，追踪 + 高速 = 无解，这个关系必须留</td>
+</tr>
+<tr class="even">
+<td>吉吉的蛋</td>
+<td style="text-align: right;">3.15</td>
+<td>蛋要慢慢飞才读得出「蛋」（基准 ×0.525）</td>
+</tr>
+</tbody>
+</table>
+<p>相对第三轮（8 / 10 / 6）是<strong>全域 ×0.75</strong>，横竖两条都不变：谁比谁快、谁站着不动，一条没动。</p>
+<h5 id="弹体视觉尺寸逐只不是统一倍率2026-11-02">弹体视觉尺寸：逐只，不是统一倍率（2026-11-02）</h5>
+<p><strong>第五轮之前</strong>是关卡级统一 ×2.0（2026-10-30 业主「怪物的子弹大小也放大一倍」）。 <strong>第五轮</strong>业主改口：「子弹模型改成大小非统一的，按体型和发射速率和伤害自行判断， 改成 1.3-1.8 倍，不是原来的 2 倍」。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>定法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>存放位置</td>
+<td><code>Enemy3D.PROFILES[kind]["projectile_visual_scale"]</code>，逐只显式值（33 只全配）</td>
+</tr>
+<tr class="even">
+<td>推导公式</td>
+<td><code>1.52 + 0.40×(世界高/玩家 1.8 − 0.85) − 0.14×clamp((密度−0.6)/4, 0, 1)</code></td>
+</tr>
+<tr class="odd">
+<td>密度</td>
+<td>主攻击弹数 ÷ (cooldown + (弹数−1)×interval)，主/备攻击取更大者</td>
+</tr>
+<tr class="even">
+<td>三条含义</td>
+<td>体型大 ⇒ 弹大（同族一眼可辨）；弹幕密 ⇒ 弹小（高射速不糊屏）；伤害高 ⇒ 弹大（威胁预警）</td>
+</tr>
+<tr class="odd">
+<td>实测落点</td>
+<td><strong>1.35</strong>（空尖弹：最小 + 最快）~ <strong>1.77</strong>（枪坚果：最重）；19 档不同值</td>
+</tr>
+<tr class="even">
+<td>伤害项</td>
+<td>本层伤害统一 17（爆炸类不开火），该项恒为 0，是<strong>保留位</strong></td>
+</tr>
+<tr class="odd">
+<td>边界</td>
+<td>当时为纯视觉；2026-11-09 起倍率同步进入判定半径，2026-12-09 起普通敌弹使用<a href="%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E6%99%AE%E9%80%9A%E5%AD%90%E5%BC%B9%E5%9B%BA%E5%AE%9A%E5%9E%82%E7%9B%B4%E5%8E%9A%E5%BA%A6%E7%A2%B0%E6%92%9E">固定 Y 厚度的圆柱</a>，仍用原关卡/逐只倍率，不改攻击数值</td>
+</tr>
+</tbody>
+</table>
+<p>关卡 <code>monster_rules.projectile.visual_scale</code> 从"统一档"降级为<strong>缺省档</strong>（1.52）， 只服务本关没有逐只值的怪。优先级：逐只档 → 关卡缺省档 → 1.0， 统一由 <code>Enemy3D._effective_projectile_visual_scale()</code> 解析。</p>
+<p><strong>当时的玩家枪调校</strong>：2026-11-02 豌豆手枪弹体由 ×2.0 降到 ×1.8，霰弹仍为 ×2.0。现行手枪尺寸及碰撞规则统一见<a href="%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E8%B1%8C%E8%B1%86%E6%89%8B%E6%9E%AA%E5%AD%90%E5%BC%B9%E5%B0%BA%E5%AF%B8">战斗设计</a>。</p>
+<h5 id="远征01关卡档-18--敌弹敌我通吃2026-11-08">远征01：关卡档 1.8 + 敌弹敌我通吃（2026-11-08）</h5>
+<p>远征01 的怪<strong>没有逐只档</strong>（<code>PROFILES</code> 里 <code>melee_chaser</code> / <code>ranged_caster</code> 无该键）， 所以整关走关卡缺省档：<code>monster_rules.projectile.visual_scale = 1.8</code>。 警察僵尸子弹的实体外壳半径由 0.075 m 变为 0.135 m（直径 27 cm）， 当时判定球仍为 0.12 m；现行普通弹按 12-09 <a href="%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html#%E6%99%AE%E9%80%9A%E5%AD%90%E5%BC%B9%E5%9B%BA%E5%AE%9A%E5%9E%82%E7%9B%B4%E5%8E%9A%E5%BA%A6%E7%A2%B0%E6%92%9E">统一碰撞契约</a> 计算，若该发倍率为 1.8，则水平半径 <code>0.12 × 1.8 = 0.216 m</code>，厚度 <code>0.24 m</code>。</p>
+<p>同段另开 <code>hit_allies_kinds = ["exploder"]</code>（业主「它的子弹会对敌方也造成伤害」+「只有那一只」）： <strong>只有炸弹果 <code>exploder</code> 的子弹</strong>在 <code>collision_mask</code> 上追加敌人层（值 4），除玩家外也能命中其它敌对怪。 炸弹果由 <code>box_room_spread</code> 刷出（远征01 用了 8 次），死亡时 <code>_spawn_death_fragments()</code> 向 8 个方向各射一发， 这 8 发就是业主说的「散射出的子弹」。警察僵尸、小僵尸、胖子的子弹与死亡表现都不受影响。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>定法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>配置位置</td>
+<td><code>monster_rules.projectile.hit_allies_kinds</code>（怪种 id 白名单，缺键 / 空数组 = 不生效）</td>
+</tr>
+<tr class="even">
+<td>生效怪种</td>
+<td>只 <code>exploder</code>（炸弹果）；按 <code>enemy_kind</code> 与 <code>_asset_kind()</code> 双比，强变异体 <code>exploder_strong</code> 自动跟随</td>
+</tr>
+<tr class="odd">
+<td>链路</td>
+<td>关卡 → <code>MonsterInjector._projectile_look_overrides()</code> → 怪物 config → <code>Enemy3D._projectile_hits_allies_now()</code> → <code>Projectile3D.hits_allies</code></td>
+</tr>
+<tr class="even">
+<td>发射者自己</td>
+<td>由 <code>_tracked_collision_exceptions</code> 排除，<strong>不会自伤</strong></td>
+</tr>
+<tr class="odd">
+<td>仇恨归属</td>
+<td>命中敌对怪时<strong>不传 attacker</strong>、不调 <code>notify_attacked_by()</code> —— 只结算伤害，避免把一只怪当玩家塞进 AI 目标链</td>
+</tr>
+<tr class="even">
+<td>不变项</td>
+<td>弹速、伤害、判定半径、可躲性判据全部不变；未配置本键的关卡逐字不变</td>
+</tr>
+</tbody>
+</table>
+<p>⚠ <strong>同批还有一把尺子要分清</strong>：上面这 6 / 7.5 / 4.5 是<strong>敌人</strong>的档位，直接取 <code>Speed(6)</code> 的数值， 不再乘世界比例 —— 业主点的是「1:1 匹配」。而<strong>玩家枪</strong>那边原本要乘：原作玩家 6.5 单位/秒、 本作玩家 4.5 m/s ⇒ 1 原作单位 = 0.6923 m，Marine Sidearm 的 25 换算得 17.31 m/s （<strong>该 4.5 已于 2026-11-09 改为 5.7 m/s，本文这两段的换算只作历史口径</strong>，见下方 §可躲性判据的提示） （2026-10-30 用过）。<strong>2026-10-31 业主按手感直接点名豌豆手枪 15 m/s</strong>，玩家枪从此不再走 跨作换算（见 <a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 §6.1</a>）。两处口径始终不同不是笔误： 敌人只要求"数值对齐"，玩家枪要求"手感对齐" —— 而手感最终由业主上手判定，优先于任何公式。</p>
+<h5 id="以下为第三轮推导保留作为可躲性判据">（以下为第三轮推导，保留作为可躲性判据）</h5>
+<p>第二轮把弹速定在 16~20 m/s，锚点是"玩家移速的 3.5 倍"。<strong>那个锚点是我编的。</strong></p>
+<p>原作的硬事实是反过来的：<strong>子弹速度和玩家移速几乎同档</strong>（玩家 6.5 单位/秒，子弹约 8）。 wiki 里甚至专门描述过"extremely slow pointy bullet"——子弹能慢到看清轨迹。 这正是它作为弹幕游戏的基础：<strong>靠走位躲，不是靠无敌帧穿</strong>。</p>
+<p>于是改成按<strong>可躲性</strong>反推上限：</p>
+<pre><code>到达时间   t    = 交战距离 / 弹速
+可横移距离 move = 玩家移速 × max(0, t − 反应时间)
+弹幕半宽   half = 交战距离 × tan(扩散半角)
+要能躲开：move &gt; half</code></pre>
+<p>取玩家 4.5 m/s、反应 0.25 s、扇形 ±14°、距离 8 m：</p>
+<blockquote>
+<p>⚠ <strong>2026-11-09 前提已变</strong>：玩家基础移速 4.5 → <strong>5.7 m/s</strong>（<code>Player3D.SPEED</code>）。 下表按 4.5 推的 <code>可横移</code> 一列，按 5.7 重算要乘 <code>5.7/4.5 = 1.267</code>（例 8 m/s 那行 3.38 → 4.28 m）。 也就是说<strong>所有档位的可躲性都比原表更宽松</strong>：12 m/s 档由「躲不掉」变「勉强」（<code>5.7 × 0.417 = 2.38 m &gt; 1.99</code>）， 10 m/s 档由「勉强」变「舒适」，只有 16 m/s 仍躲不掉（<code>5.7 × 0.25 = 1.43 m &lt; 1.99</code>）。 敌弹当前值未随之调整，是否上调属业主决策，见 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-09_player_move_speed_1p2.md">2026-11-09 移速记录</span> §2。</p>
+<p>⚠ <strong>2026-11-10 前提再变一次、但相对关系回到原点</strong>：玩家移速改为 <code>5.7 × 0.85 = 4.845</code>， 同时敌弹出生速度也乘 0.85（<code>Enemy3D._fire_projectile</code>）。两者同比 ⇒ 「弹速 ÷ 玩家步速」仍是 <code>4.25/4.845 = 0.877</code>，与 2026-11-09 完全一致，<strong>可躲性结论不变</strong>。 相对最初按 4.5 推的那版表，可横移量仍是 <code>4.845/4.5 = 1.077</code> 倍（因为到达时间同时被拉长 1.176 倍， 实际余量更多）。结论：本轮不做平衡重算，只把口径记在这里。</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>弹速</th>
+<th>到达</th>
+<th>可横移</th>
+<th>扇形半宽</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>16（第二轮的值）</td>
+<td>0.50 s</td>
+<td>1.12 m</td>
+<td>1.99 m</td>
+<td><strong>躲不掉</strong></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>0.67 s</td>
+<td>1.87 m</td>
+<td>1.99 m</td>
+<td>躲不掉</td>
+</tr>
+<tr class="odd">
+<td>10</td>
+<td>0.80 s</td>
+<td>2.48 m</td>
+<td>1.99 m</td>
+<td>勉强</td>
+</tr>
+<tr class="even">
+<td><strong>8</strong></td>
+<td><strong>1.00 s</strong></td>
+<td><strong>3.38 m</strong></td>
+<td><strong>1.99 m</strong></td>
+<td><strong>舒适</strong></td>
+</tr>
+<tr class="odd">
+<td>6</td>
+<td>1.33 s</td>
+<td>4.88 m</td>
+<td>1.99 m</td>
+<td>很舒服</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 基准 <strong>8 m/s</strong>（相对玩家 1.78×；原作约 1.2×，3D 第三人称视角受限，留了一点余量）。</p>
+<p>分档：</p>
+<ul>
+<li><strong>10 m/s</strong> —— wiki 明确写 <code>fast-moving</code> 的三只（老兵小子 / 老兵霰弹枪 / 空尖弹）</li>
+<li><strong>8 m/s</strong> —— 其余 28 只</li>
+<li><strong>6 m/s</strong> —— 追踪弹、弹跳弹（追踪 + 高速 = 无解）</li>
+<li><strong>4.2 m/s</strong> —— 吉吉的蛋（蛋要慢慢飞才读得出"蛋"）</li>
+</ul>
+<blockquote>
+<p><strong>这一项有门禁</strong>：<code>tools/_egt_dodgeability_probe.gd</code> 逐只算上表两列。 判据分两类 —— 窄弹（半宽 &lt; 1m）要求<strong>走位可躲</strong>；宽扇形（90° 罗盘、±26° 霰弹） <strong>不要求走位可躲，只要求翻滚可躲</strong>。因为原作里 Gun Nut 的 90° 弧也是靠翻滚穿的， 混在一起判会得出"90° 扇形设计有问题"的错误结论（第一版判据就犯了这个错）。</p>
+</blockquote>
+<p><strong>查证来源与结论</strong>：</p>
+<ol type="1">
+<li><code>enterthegungeon.wiki.gg/wiki/Cult_of_the_Gundead</code> 与各怪独立页：<strong>只给行为描述</strong>， 血量表完整，速度/射速只有副词。</li>
+<li><code>EnemyAPI</code>（ModTheGungeon 生态）的示例代码暴露了字段名与量纲： <code>actor.MovementSpeed</code>、<code>ShootGunBehavior.LeadAmount = 0.62f</code>、 <code>new Speed(6f, SpeedType.Absolute)</code>、<code>yield return Wait(20)</code>（60fps 逻辑帧）。 <strong>字段名可用，但"6"对应多少米/秒没有权威换算</strong>。</li>
+<li><code>etg-xd.wikidot.com</code> 等中文数据库站：模板未渲染，<code>{$shotspeed}</code> / <code>{$firerate}</code> 全为占位符， 取不到值。</li>
+</ol>
+<p>⇒ 这四项<strong>只能是按定性排序的近似</strong>。已写进 <code>第一层怪物数据表.md §8</code> 的可信度表， 并在 <code>tools/retune_egt_monsters.py</code> 里逐只列明目标 m/s，改起来是一处。</p>
+<p><strong>唯一能保证的是序关系</strong>：<code>枪坚果</code> 比 <code>链枪手</code> 慢、<code>布洛布微体</code> 比 <code>布洛布</code> 快、 <code>老兵</code> 比 <code>普通小子</code> 快、<code>停留</code> 的真的不动。<strong>绝对 m/s 没有原作依据</strong>。</p>
+<h3 id="t26-弹速与射程为什么是必修不是调优">T2.6 弹速与射程为什么是"必修"，不是调优</h3>
+<p>早期版本所有复刻怪都<strong>没有</strong> <code>projectile_range</code>，落到 <code>Projectile3D</code> 的默认行为：</p>
+<pre><code>range_m = 0  ⇒  max_lifetime = 1.0 s
+弹速 7 m/s   ⇒  飞 7 米就自毁</code></pre>
+<p>而远程怪的 <code>attack_range</code> 是 8.8~9.8 m。也就是说：<strong>怪站在射程边缘开火，子弹在离玩家 还有 2 米的地方凭空消失</strong>。玩家看到的是"对面抬手了，但没有东西飞过来" —— 这就是业主报的「子弹特效都飞不出来」。子弹视觉本身一直是好的（<code>_visual</code> 挂载正常）， <strong>死因是射程与弹速</strong>。</p>
+<p>修法：每只怪下发 <code>projectile_speed</code>（第三轮定为 8~10）与 <code>projectile_range</code>（22m）， <code>Projectile3D</code> 据 <code>range / speed × 1.5</code> 反推寿命，子弹能飞完全程。 门禁 <code>tools/_egt_bullet_visual_probe.gd</code> 现在逐只断言<strong>子弹存在 + 视觉可见 + 射程非零</strong>。</p>
+<h3 id="t27-攻击方式第三轮按-wiki-逐条核对改掉-5-处">T2.7 攻击方式：第三轮按 wiki 逐条核对，改掉 5 处</h3>
+<p>业主第三轮口径是「<strong>方式</strong>也要重点对齐」。逐只对完 wiki 原文，抓到 5 处"原作写明了、我们做错了"：</p>
+<table>
+<thead>
+<tr class="header">
+<th>怪</th>
+<th>原作原文</th>
+<th>修正前</th>
+<th>修正后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>老兵小子</td>
+<td>"They fire <strong>4 bullets in a row</strong>"</td>
+<td>单发 + 预判</td>
+<td><strong>4 连发</strong>（interval 0.12）+ 预判 0.62</td>
+</tr>
+<tr class="even">
+<td>老兵霰弹枪</td>
+<td>"V-shaped spread of 5 fast-moving bullets with <strong>100% predictive aim</strong>"</td>
+<td>预判 0.55</td>
+<td>预判 <strong>1.00</strong></td>
+</tr>
+<tr class="odd">
+<td>保险销头</td>
+<td>"If the player gets too close, it will <strong>leap</strong> towards the player and explode"</td>
+<td>走到射程原地炸</td>
+<td><strong>先扑（9.5 m/s，0.22s）再炸</strong></td>
+</tr>
+<tr class="even">
+<td>抓握大师</td>
+<td>"<strong>Automatically dies if all other enemies in the room are killed</strong>" + "grab 3 times → vanish"</td>
+<td>清场后还剩一只打不动的在飘，且抓取<strong>必中</strong></td>
+<td>清场→自动死；抓空 3 次→消失；抓取改为<strong>可躲</strong>（半径 1.6m 判定）</td>
+</tr>
+<tr class="odd">
+<td>链枪手</td>
+<td>"If it's the <strong>only enemy alive</strong>, the ball of the chain will <strong>detach and launch</strong>"</td>
+<td>收链就结束</td>
+<td>收链瞬间若房内无他人 → <strong>链球脱手</strong>（11 m/s，11 伤害）</td>
+</tr>
+<tr class="even">
+<td>枪坚果</td>
+<td>"they also fire a <strong>larger jammed bullet</strong> that explodes into bullets in all directions <strong>upon hitting an obstacle</strong>"</td>
+<td>只有扇形 + 箭头群</td>
+<td>额外一颗<strong>大弹</strong>：撞墙炸成 8 发环形（<code>shatter_on_wall</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>两条要单独说</strong>：</p>
+<ul>
+<li><strong>老兵霰弹枪的 100% 预判</strong>不是"高概率"，是写死的 100%。写成 0.55 等于把它降级成了普通老兵。 它血量 33.8（比蓝霰弹 40 低）却更危险，靠的就是"必定预判 + 必定全向喷"这两条。</li>
+<li><strong>抓握大师的抓取原本是"必中"</strong>：旧实现只要下压到落点就无条件抛玩家。 原作是 "<strong>attempts</strong> to grab"——闪蓝之后玩家可以走开或翻滚躲掉。改成"落点与玩家水平距离 ≤ 1.6m 才算抓住"，并补了抓空 3 次消失。没有这个，它就是一个无限抓的永动机。</li>
+</ul>
+<p><code>shatter_on_wall</code> 是新加在 <code>Projectile3D._hit_surface()</code> 的<strong>默认关闭</strong>分支 —— 只有显式声明 <code>fate_behavior.shatter_on_wall = true</code> 的子弹走它， 玩家武器、Boss、既有敌人的全部子弹行为逐字不变（回归 <code>verify_3d_combat_progression_flow</code> 与 <code>verify_3d_fate_weapon_flow</code> 均通过）。</p>
+<h3 id="t28-攻击节奏错开抖动视线2026-10-30-业主指定">T2.8 攻击节奏：错开、抖动、视线（2026-10-30 业主指定）</h3>
+<p>业主原话：</p>
+<blockquote>
+<p>「移动速度和怪物释放时间，还有触发怪物会攻击玩家的这个 AI 系统，看是不是也是对标的。」 「目前我在游戏里体感的话，<strong>怪物会连续攻击玩家没有间隔</strong>，是很奇怪的事情。」</p>
+</blockquote>
+<p>这一条要求「<strong>不要自己判断，去找原作内容对标</strong>」。照办，先给证据链，再给改动。</p>
+<h4 id="t281-原作的依据这是本节唯一的依据来源">T2.8.1 原作的依据（这是本节唯一的依据来源）</h4>
+<p>Dodge Roll 的 Dave Crooks 谈《挺进地牢》的遭遇战设计（GameRes / 篝火营地译稿）：</p>
+<blockquote>
+<p>「游戏中的敌人也会<strong>错开他们的攻击时机（stagger their attack timing）</strong>， 来防止……『那种他妈的可以完美干翻你的时刻』，即玩家刚刚翻滚了第一下、 刚从无敌时间出来，马上又被背刺的时刻。<strong>这也算有个喘息时间</strong>。」</p>
+<p>「如果某个攻击 A 让你感到不公平或者绝对错误，不应该去削弱它， 而是<strong>调整攻击 A 之后的攻击 B，不让它直接就上来，给玩家一个喘息时间</strong>。」</p>
+</blockquote>
+<p><strong>结论：原作明确有「错开攻击时机 + 留喘息窗口」这一层机制，我们没有。</strong> 这就是缺口。</p>
+<p>补充两条同源证据：</p>
+<table>
+<thead>
+<tr class="header">
+<th>来源</th>
+<th>原文</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>fandom <code>Keep of the Lead Lord</code> 敌人表</td>
+<td>子弹小子 <code>firing bullets</code>；头巾小子 <code>**rapidly** firing</code>；红衣主教/霰弹枪三只/已确认者 <code>**occasionally** firing</code>；枪坚果/子弹榴弹王 <code>**periodically**</code></td>
+<td>攻击频率是<strong>不定频</strong>的，不是恒定冷却</td>
+</tr>
+<tr class="even">
+<td>233 乐园攻略（中文社区）</td>
+<td>「子弹怪与霰弹怪的弹幕飞行速度适中，<strong>间隔较长</strong>」</td>
+<td>单只的间隔应当"可读"，不能贴脸连打</td>
+</tr>
+</tbody>
+</table>
+<h4 id="t282-实测体感问题被量化了">T2.8.2 实测：体感问题被量化了</h4>
+<p>探针 <code>tools/_egt_cadence_probe.gd</code> —— 进远征03 编成最重的房（<code>hub_02</code>，10 只怪）， 玩家站桩挨打 20 秒，逐帧记录 <code>telegraph → attack</code> 的跃迁时刻。</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">改前</th>
+<th style="text-align: right;">改后</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>单只攻击间隔</td>
+<td style="text-align: right;">1.42 / 2.39 / 3.83</td>
+<td style="text-align: right;">1.30 / 2.46 / 4.05</td>
+<td>min / avg / max，<strong>单只这条本来就正常</strong></td>
+</tr>
+<tr class="even">
+<td>同屏同时攻击峰值</td>
+<td style="text-align: right;"><strong>2 只</strong></td>
+<td style="text-align: right;"><strong>1 只</strong></td>
+<td>令牌 + 节拍器</td>
+</tr>
+<tr class="odd">
+<td>全房出手频率</td>
+<td style="text-align: right;">1.25 次/秒</td>
+<td style="text-align: right;">1.10 次/秒</td>
+<td>10 只怪合计</td>
+</tr>
+<tr class="even">
+<td>间隔抖动（max/min）</td>
+<td style="text-align: right;">1.35×</td>
+<td style="text-align: right;"><strong>3.1×</strong></td>
+<td>恒定 → 不定频</td>
+</tr>
+<tr class="odd">
+<td>节拍器挡下</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;"><strong>182 次 / 20 s</strong></td>
+<td>这是「错开」真的在起作用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>根因不是单只怪冷却太短，而是 10 只怪各自独立计冷却、从不错开。</strong> 改前每只怪的间隔方差极小（同族两次测量可差 0.02 s），读起来是节拍器而不是"偶尔"。</p>
+<blockquote>
+<p>⚠ 一个容易自欺的指标：改后「屏幕敌弹最小值」仍是 2 发。这<strong>不是</strong>没修好 —— 弹速 6 m/s、弹程 22 m，单颗子弹在屏幕上存在 3.6 秒，比出手间隔还长。 原作同样如此（子弹速约等于玩家移速，穿过房间要 3 秒以上）。 <strong>所以「屏幕有弹」不等于「没有喘息」</strong>，喘息看的是「同一瞬间有几个人在冲你开枪」， 也就是上表的同屏并发。</p>
+</blockquote>
+<h4 id="t283-补进去的三样东西">T2.8.3 补进去的三样东西</h4>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>字段 / 机制</th>
+<th>位置</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>①</td>
+<td><code>room_attack_gap_sec</code>（房间攻击节拍器，默认 470 ms）</td>
+<td><code>MonsterAIManager</code> + <code>monster_rules.ai</code></td>
+<td><strong>语义对齐</strong>（存在喘息窗口），数值自拟</td>
+</tr>
+<tr class="even">
+<td>②</td>
+<td><code>cooldown_jitter</code>（冷却随机浮动，默认 ±20%）</td>
+<td><code>Enemy3D.PROFILES</code> / <code>_resolve_attack_cooldown()</code></td>
+<td>语义对齐「不定频」，数值自拟</td>
+</tr>
+<tr class="odd">
+<td>③</td>
+<td>开火前<strong>视线检查</strong></td>
+<td><code>Enemy3D._tick_chase()</code></td>
+<td>原作敌人会找掩体、<code>Confirmed</code> 强调 <code>stopping to fire</code>；隔墙开火不该存在</td>
+</tr>
+</tbody>
+</table>
+<p>三条都遵守同一条纪律：<strong><code>room_id</code> 为空的怪不节流</strong>（塔楼早期内容与单元测试里的裸实例没有房间概念）， <strong>非复刻怪不抖动</strong>（<code>_is_egt_kind()</code> 才生效），<strong>旧关卡不配 <code>room_attack_gap_sec</code> 即回退默认</strong>。 ⇒ 塔楼与远征01/02 的节奏逐字不变。</p>
+<h4 id="t284-明确没做--做不到的">T2.8.4 明确没做 / 做不到的</h4>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原作敌人攻击间隔的<strong>绝对值</strong></td>
+<td>❌ 依然没有。<code>§T2.5</code> 已查证：公开渠道全无帧数据。本节的 470 ms / ±20% 都是<strong>自拟</strong>，只保证语义</td>
+</tr>
+<tr class="even">
+<td>原作<strong>每房敌人数量</strong></td>
+<td>🟨 第三方攻略写「标准战斗房 1–5 只」，非官方。我们 <code>hub_02</code> 是 <strong>10 只</strong>，是按 EGT 手作编成排的，<strong>没有公开数据可对</strong></td>
+</tr>
+<tr class="odd">
+<td>敌人<strong>翻桌找掩体 / 射爆油桶</strong></td>
+<td>❌ 没做。属 AI 行为缺口，登记在此，不在本轮范围</td>
+</tr>
+<tr class="even">
+<td><code>move speed</code> 绝对值</td>
+<td>❌ 依然没有。本次核对只确认了<strong>序关系</strong>全对</td>
+</tr>
+</tbody>
+</table>
+<h4 id="t285-移动速度核对结果业主问的第三项">T2.8.5 移动速度核对结果（业主问的第三项）</h4>
+<p>逐只把 <code>PROFILES.speed × 0.7</code>（<code>GLOBAL_MOVE_SPEED_MULTIPLIER</code>）算成实际 m/s，与原作定性档位比：</p>
+<table>
+<thead>
+<tr class="header">
+<th>判定</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>序关系</strong></td>
+<td>✅ <strong>全对</strong>。老兵小子 2.6 &gt; 普通小子 2.0（原作 <code>run faster than normal</code>）；链枪手 2.1 &gt; 枪坚果 1.8（原作 <code>slightly faster</code>）；布洛布三阶 2.2 &lt; 2.4 &lt; 3.4（分裂体越裂越快）；吉吉 3.6（<code>低血高速</code>）；枪歌者 1.0（<code>stay</code>）</td>
+</tr>
+<tr class="even">
+<td><strong>绝对档位</strong></td>
+<td>⚠️ 与 §T2.5 写的"五档（2.0 / 2.4 / 3.4 / 1.8 / 0.6）"<strong>不一致</strong>：实际有 9 个不同值，32 只里有 13 只不落在五档上（2.1 / 2.2 / 2.6 / 3.0 / 3.6 / 1.5 / 1.6 / 1.0）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>处理：改文档，不改数值。</strong> 五档是早期简化描述，实际代码里同族需要<strong>连续阶梯</strong> （否则布洛布三阶会变成三只同速，看不出"越裂越快"）。§T2.5 的"按定性分 5 档"已在本轮 改为"按族阶梯"，见该表更新后的表述。</p>
+<h3 id="t29-状态机流畅度死时间急刹轮转2026-10-31">T2.9 状态机流畅度：死时间、急刹、轮转（2026-10-31）</h3>
+<p>业主：「AI 行动逻辑还有状态机都不是很流畅，攻击的这个节奏频率都不是很好。」</p>
+<p><strong>先体检再动数值</strong>。逐只实测 33 只（<code>tools/_egt_ai_flow_probe.gd</code>，6 秒/只，自建场地）， 得到的结论与"打得太快/太慢"无关：</p>
+<table>
+<thead>
+<tr class="header">
+<th>实测</th>
+<th style="text-align: right;">数值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>33 只声明 <code>telegraph</code> / <code>recovery</code> 的数量</td>
+<td style="text-align: right;"><strong>0</strong></td>
+<td>全部落到通用缺省 <strong>0.38 / 0.34</strong></td>
+</tr>
+<tr class="even">
+<td>每轮完全静止</td>
+<td style="text-align: right;"><strong>0.72 s</strong></td>
+<td>按 <code>周期 = telegraph + max(cooldown, recovery)</code></td>
+</tr>
+<tr class="odd">
+<td>静帧占比（速度 &lt; 12% 移速）</td>
+<td style="text-align: right;"><strong>27.6%</strong>（远程组 32.6%）</td>
+<td>三分之一时间是木桩</td>
+</tr>
+<tr class="even">
+<td>周期与配置冷却的偏差</td>
+<td style="text-align: right;">在 ±jitter 内</td>
+<td><strong>没有膨胀</strong>，频率本身是对的</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 病灶是「每一拍里有一大段死的」+「滑行急刹 → 定住 → 开枪 → 再起跑」的断点， 不是冷却值。</p>
+<h4 id="t291-前摇--后摇按族定档">T2.9.1 前摇 / 后摇按族定档</h4>
+<p><code>_egt_telegraph_seconds()</code> / <code>_egt_recovery_seconds()</code>。表里声明仍优先，函数只是族级缺省。</p>
+<table>
+<thead>
+<tr class="header">
+<th>骨架</th>
+<th style="text-align: right;">前摇</th>
+<th style="text-align: right;">后摇</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>volley 单发</td>
+<td style="text-align: right;">0.20</td>
+<td style="text-align: right;">0.12（射程 ≤7 m 的霰弹族 0.18）</td>
+<td>0.15 s 是人眼读得起手的下限</td>
+</tr>
+<tr class="even">
+<td>volley 连发 / 宽扇形</td>
+<td style="text-align: right;">0.20 + 0.02×(发数−1)，宽扇形再 +0.02</td>
+<td style="text-align: right;">同上</td>
+<td>覆盖范围要前摇结束才看得出</td>
+</tr>
+<tr class="odd">
+<td>contact</td>
+<td style="text-align: right;">0.14</td>
+<td style="text-align: right;">0.10</td>
+<td>贴上来，不需要长预警</td>
+</tr>
+<tr class="even">
+<td>explode / rush</td>
+<td style="text-align: right;">0.26</td>
+<td style="text-align: right;">0.08</td>
+<td>"要炸了/要冲了"必须留够后退窗口</td>
+</tr>
+<tr class="odd">
+<td>support / orbit / chance</td>
+<td style="text-align: right;">0.24 / 0.22 / 0.18</td>
+<td style="text-align: right;">0.16 / 0.10 / 0.12</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>数值是<strong>自拟</strong>（<code>§T2.5</code>：速度/射速类字段公开渠道全无）。能保证的是 「下限可读 + 按信息量递增 + 序关系」，不是与原作数值对齐。</p>
+</blockquote>
+<h4 id="t292-前摇站住且慢转">T2.9.2 前摇站住、且慢转</h4>
+<blockquote>
+<p><strong>2026-11-09 口径改写（业主）</strong>：「怪物在攻击玩家的时候，会一边攻击一边移动，这样看起来 非常不舒服。我需要怪物攻击的时候停下来，攻击后再进行移动。」原 §T2.9.2 的 「压到 35% 速度继续踱步」已作废，改为下方口径。</p>
+</blockquote>
+<ul>
+<li>进前摇即<strong>刹停</strong>：<code>_tick_attack_stance()</code>（<code>ATTACK_STANCE_BRAKE_MPS2 = 55</code>）。 公式：<code>a = v²/(2s)</code>，取 <code>s = 0.125 m</code>、<code>v = 3.7 m/s</code> ⇒ <code>a ≥ 54.8</code> ⇒ 取 55。 于是 3.7 m/s 用 0.067 s（4 帧 @60 Hz）停住、滑出 0.125 m；最快的 4.86 m/s 滑出 0.216 m。</li>
+<li>出手帧不提交位移，收招段只收残速与外力；回到 <code>chase</code> 才重新起步 —— 「进入射程 → 站住出手 → 打完再走」。</li>
+<li><strong>外力不吞</strong>：前摇里挨近战击退/牵引仍按原值生效（只能赋值，禁止刹车+逐帧叠加）。</li>
+<li>自主动位移（逃跑/游荡/施法中断）在攻击姿态里一律不写、进前摇时清零， 否则枪精灵会"举着枪继续飘"。</li>
+<li>排期连发（<code>_pending_volleys</code>）没打完之前<strong>不退出收招</strong>：冷却在出手帧就起算， 所以不减攻击频率，只把"边走边打完"换成"打完再走"。</li>
+<li>前摇期间转向 <code>delta × 8.0</code> → <strong><code>delta × 2.6</code></strong>（≈150°/s，0.22 s 只转 33°）。 跟瞄太快会让"前摇"读不出"它瞄的是刚才那个点"，而那正是玩家唯一的绕侧窗口。</li>
+<li>链枪手的绕圈链（<code>orbit</code>）<strong>例外</strong>：链在转的那 2 秒它压上来是招式本身，不是行走。</li>
+</ul>
+<h4 id="t293-丢目标后不等-22-秒">T2.9.3 丢目标后不等 2.2 秒</h4>
+<p><code>_idle_patrol_delay()</code>：塔楼 2.2 s（守卫的驻守感），复刻怪 <strong>0.9 s</strong>。</p>
+<h4 id="t294-逃跑型方向粘性--顶墙侧溜">T2.9.4 逃跑型：方向粘性 + 顶墙侧溜</h4>
+<p>每帧重算逃跑方向会在贴墙时来回翻（实测 6 秒 <strong>反转 6 次</strong>）。改为朝向最多每 0.30 s 更新一次；连续 0.25 s「有指令但没位移」⇒ 沿墙 90° 侧向溜（拐向按实例 id 固定一侧）。 改后反转 <strong>1 次</strong>（链枪手绕圈，属正常）。</p>
+<h4 id="t295-游荡型绕玩家不绕出生点">T2.9.5 游荡型绕玩家，不绕出生点</h4>
+<p><code>wander</code> 圆心 <code>_home_position</code> → <strong>当前目标</strong>，半径 8.0 → <strong>4.5 m</strong>。 枪精灵看得到玩家的帧数 14% → 29%（站桩探针下），静帧 43% → 7%。</p>
+<h4 id="t296-房间节拍器改轮转t28-的补充全局生效">T2.9.6 房间节拍器改轮转（<code>§T2.8</code> 的补充，全局生效）</h4>
+<p>原「先到先得 + 每帧重试」退化成<strong>节点树顺序先到先得</strong>：树里靠前的怪反复吃窗口、 靠后的整场开不了一枪 —— 这才是"有的怪一直打、有的怪不打"的直接原因。 现在同一只怪<strong>不得连续吃两个窗口</strong>（房里还有别的活怪时最多连挡 1 次； 挡下不推进下一个窗口时间，总密度不变）。</p>
+<p><strong>验收</strong>：<code>tools/_egt_ai_flow_probe.gd</code> 的轮转段（3 只 27 次请求，相邻重复必须为 0）。</p>
+<h4 id="t297-瞬移的消失--出现位置反馈2026-10-31">T2.9.7 瞬移的「消失 / 出现」位置反馈（2026-10-31）</h4>
+<p>上面六条治的是"每一拍里的死时间"，但还有一类<strong>不属于节奏</strong>的卡顿感：<strong>它凭空换位置</strong>。</p>
+<p>远征03 只有两组怪会这样，且都直接改 transform、没有任何中间帧：</p>
+<table>
+<thead>
+<tr class="header">
+<th>行为</th>
+<th>谁</th>
+<th>参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>blink</code></td>
+<td>空尖弹 <code>egt_hollowpoint</code>（定时）、枪法师 <code>egt_gunjurer</code>（出手后）</td>
+<td>半径 7 m / 冷却 2.5 s / 前摇 0.35 s</td>
+</tr>
+<tr class="even">
+<td><code>vanish</code></td>
+<td><code>egt_keybullet_kin</code>、<code>egt_chance_kin</code>（逃跑超时 11 s）、<code>egt_gripmaster</code>（连抓空 3 次）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>修前唯一的反馈是 <code>avatar.flash_hit()</code> 闪白。现在位移两端各播一件： <strong>原点 <code>VFX-TELEPORT-OUT-3D</code>（环收拢 + 竖丝上抽，0.22 s）</strong>、 <strong>落点 <code>VFX-TELEPORT-IN-3D</code>（环炸开 + 亮芯弹一下，0.26 s）</strong>； <code>_vanish()</code> 只播 OUT（那是真离场）。特效件本身的口径见 <a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">14.6 §3.10</a>。</p>
+<p><strong>刻意不接</strong>：<code>egt_spirat</code> 的 <code>_tick_rush_reposition()</code>（冲撞途中 3 次重定向）。 它是连续、有轨迹的位移 —— 从没"消失"过。给它播瞬移会让玩家误判这只怪有传送能力， 而这恰好是它最强的地方（撞到即重创），误判会直接改变玩家的应对策略。</p>
+<h2 id="t3-美术资产套用占位期">T3. 美术资产套用（占位期）</h2>
+<h3 id="t31-核心问题33-只怪只有-5-套模型">T3.1 核心问题：33 只怪只有 5 套模型</h3>
+<p>这批怪复用别的怪资产，<strong>如果不做区分，玩家在战斗中无法分辨对面是哪一只</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>复用资产</th>
+<th>顶替了几只</th>
+<th>不处理时的后果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ranged_caster</code> 保安僵尸（正式 GLB）</td>
+<td><strong>10 只</strong></td>
+<td>同一个模型、同一个体型 —— 看不出「三连发」该横移、「预判弹」该变向、"追踪弹"该甩开</td>
+</tr>
+<tr class="even">
+<td><code>melee_chaser</code> 小僵尸（正式 GLB）</td>
+<td><strong>6 只</strong></td>
+<td>分裂三阶 + 骰子布洛布 + 两只逃跑型，看不出打到第几段、该不该追</td>
+</tr>
+<tr class="odd">
+<td><code>fat_zombie03</code> 胖子僵尸（正式 GLB）</td>
+<td><strong>3 只</strong></td>
+<td>拟态怪 / 枪坚果 / 链枪手，两只重型 + 一只伪装者，压力完全不同</td>
+</tr>
+<tr class="even">
+<td><code>exploder</code> 炸弹果（程序化外壳）</td>
+<td><strong>7 只</strong></td>
+<td>七种不同的引爆方式，看不出该拉开距离、该躲线、还是该闪 V 型</td>
+</tr>
+<tr class="odd">
+<td><code>summoner</code> 蜂巢怪（程序化外壳）</td>
+<td><strong>7 只</strong></td>
+<td>三色书怪 + 两个施法者 + 抓握大师，全靠"打什么弹"区分</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t32-解法每族选一个主区分维度不是所有族都堆体型">T3.2 解法：每族选一个主区分维度，不是所有族都堆体型</h3>
+<p><strong>玩家战斗中只有三条读怪通道</strong>：轮廓/体型（远距离可读）、颜色（中距离可读）、行为/弹色（开打才知道）。 所以每族的<strong>主维度</strong>按「这一族的差异本质」选，而不是统一用体型：</p>
+<table>
+<thead>
+<tr class="header">
+<th>族</th>
+<th>差异本质</th>
+<th><strong>主维度</strong></th>
+<th>副维度</th>
+<th>具体做法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>子弹族（5）</td>
+<td>同族 4 只同血，差异是「打什么弹」</td>
+<td><strong>染色 = 弹幕色</strong></td>
+<td>体型阶梯</td>
+<td>全部共用正式 GLB，<strong>必须给模型染色</strong>（<code>FORMAL_MODEL_TINT</code>）；颜色与自己的弹色一致</td>
+</tr>
+<tr class="even">
+<td>霰弹枪族（3）</td>
+<td>扇形形状 + 死亡惩罚</td>
+<td><strong>染色 = 弹幕色</strong></td>
+<td>体型阶梯</td>
+<td>同上；<strong>老兵的金黄是"必喷"警告色</strong></td>
+</tr>
+<tr class="odd">
+<td>分裂族三阶（3）</td>
+<td>同一个东西越裂越小</td>
+<td><strong>纯体型阶梯</strong></td>
+<td>血条宽度</td>
+<td><strong>刻意同色</strong> —— 分裂体就该看起来像母体，变色反而破坏「这是同一只怪炸开的」这层信息</td>
+</tr>
+<tr class="even">
+<td>骰子布洛布（1）</td>
+<td>与三阶链不是一回事（随机 + 会自杀）</td>
+<td><strong>刻意异色</strong></td>
+<td>体型</td>
+<td>琥珀金，与三阶链的暗红拉开，让玩家一眼认出"这只不可预测"</td>
+</tr>
+<tr class="odd">
+<td>爆炸族（4）</td>
+<td>四种不同引爆方式</td>
+<td><strong>色温 + 体型</strong></td>
+<td>血条宽度</td>
+<td>橙（标准）→ 黄绿（酸性）→ 亮黄（极小极快）→ 红橙（爆炸弹）→ 紫金（王）</td>
+</tr>
+<tr class="even">
+<td>冲撞族（2）</td>
+<td>撞到时吐什么</td>
+<td><strong>颜色（冷色系）</strong></td>
+<td>体型</td>
+<td>青绿 / 青 —— <strong>它们不炸，所以刻意不占用暖色</strong></td>
+</tr>
+<tr class="odd">
+<td>书怪族（3）</td>
+<td>同血 25，只换弹形</td>
+<td><strong>颜色</strong></td>
+<td>体型微调</td>
+<td>米白（字母）/ 蓝（脉动环）/ 绿（四叶草），与弹形一一对应</td>
+</tr>
+<tr class="even">
+<td>法术族（2）</td>
+<td>施法者 vs 蛋射手</td>
+<td><strong>颜色 + 体型</strong></td>
+<td>血条宽度</td>
+<td>淡紫 / 米黄</td>
+</tr>
+<tr class="odd">
+<td>辅助族（1）</td>
+<td>独苗，非威胁但必须优先</td>
+<td><strong>放大 + 高亮</strong></td>
+<td>全场唯一紫</td>
+<td>做成房间里最大的普通怪，玩家一眼锁定「先杀它」</td>
+</tr>
+<tr class="even">
+<td>触发 / 逃逸族（6）</td>
+<td>六种完全不同的存在方式</td>
+<td><strong>颜色 + 体型</strong></td>
+<td>—</td>
+<td>金（钥匙）→ 青（运气）→ 暗紫 → 棕金（拟态）→ 淡黄 → 蓝紫</td>
+</tr>
+<tr class="odd">
+<td>重型族（2）</td>
+<td>血量顶点的两只小 Boss</td>
+<td><strong>体型（全场最大）</strong></td>
+<td>颜色</td>
+<td>棕 / 灰蓝，体型 1.20 / 1.14 是本层普通怪顶点</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t33-落地数值唯一真源逐只在代码表里">T3.3 落地数值（唯一真源，逐只在代码表里）</h3>
+<p><strong>33 行不抄在这里</strong> —— 抄一遍就是两份真源，改一处必然漂移。逐只数值的唯一真源是：</p>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>表</th>
+<th>值域</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>体型</td>
+<td><code>Enemy3D.BODY_SCALE_BY_KIND</code></td>
+<td>0.40 ~ 1.30，族内严格单调</td>
+</tr>
+<tr class="even">
+<td>血条宽</td>
+<td><code>Enemy3D.HEALTH_BAR_SIZE_BY_KIND</code></td>
+<td>0.72 ~ 2.16（0.72 是可读性下限）</td>
+</tr>
+<tr class="odd">
+<td>可见色（程序化外壳）</td>
+<td><code>EnemyAvatar3D.COLORS</code></td>
+<td>借 <code>exploder</code> / <code>summoner</code> 的 14 只</td>
+</tr>
+<tr class="even">
+<td>可见色（正式 GLB）</td>
+<td><code>EnemyAvatar3D.FORMAL_MODEL_TINT</code></td>
+<td>借三个 GLB 基类的 19 只（分裂三阶刻意不登记）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>世界倍率 = <code>DEFAULT_BASE_SIZE_MULTIPLIER</code>(0.70) × 体型。血条<strong>不随父级缩放</strong> （<code>_position_overhead_health_bar()</code> 里显式 <code>scale = Vector3.ONE</code>），所以条宽直接写最终值。</p>
+<p><strong>2026-12-02 业主口径：「去掉怪物血条」。</strong> 头顶那根条不再绘制，改由 <code>Enemy3D.OVERHEAD_HEALTH_BAR_VISIBLE = false</code> 唯一控制（只关画面，不删表）。 这张宽度表<strong>必须继续维护</strong>：① 精英与变种的体型区分靠它；② 吼叫图标的世界边长 仍按「该怪头顶血条宽 × 0.42」算（见 §T0 启动吼叫）；③ 将来改回 <code>true</code> 时要立刻是对的。 屏幕顶端那条 Boss 大血条是独立 HUD（<code>Dungeon3D._boss_panel</code>），<strong>不在本次口径内</strong>。 精英名（<code>EliteNameText</code>）仍挂在 <code>OverheadHealthBar</code> 根节点下，正常显示。</p>
+<p><strong>2026-12-02 第二轮：「灯光照过去的那个『亮』还在」⇒ 照明状态文字也停建。</strong> <code>Enemy3D.OVERHEAD_ILLUMINATION_TEXT_VISIBLE = false</code> 控制那颗 <code>IlluminationStatusText</code>（手电照着显示「亮」、没照到显示「暗」、日照下显示「太阳」）。 只关<strong>画面</strong>，不关感知：<code>EnemyIllumination3D</code> 的照明态判定、移动/攻击倍率、日照持续伤害、 仇恨与潜行规则全部不动；<code>get_state_snapshot().illumination_ui_text</code> 仍由 <code>_illumination_ui_text()</code> 现算（领域态），验收照旧读它。新增 <code>illumination_status_text_visible</code> 字段表示那颗 Label3D 是否真的挂在场上（当前恒 false）。</p>
+</blockquote>
+<p><strong>查表最快的方式</strong>：跑 <code>tools/_egt_variant_visual_probe.gd</code>，它会把 33 只的 体型 / 世界倍率 / 可见色 / 颜色来源 / 血条宽逐行打出来，并做族内与跨族检查。</p>
+<h3 id="t34-最容易静默翻车的一条正式模型不吃-colors">T3.4 最容易静默翻车的一条：正式模型不吃 <code>COLORS</code></h3>
+<p><code>EnemyAvatar3D.COLORS</code> 只作用于<strong>程序化外壳</strong>（胶囊 + 核心 + 附肢）。 但 <code>melee_chaser</code> / <code>ranged_caster</code> / <code>fat_zombie03</code> 三个基类挂的是<strong>正式 GLB 模型</strong> （<code>FORMAL_NORMAL_SCENES</code>），加载时会 <code>_shell.hide() / _core.hide() / _appendages.hide()</code>。</p>
+<p>⇒ 借这三个基类的 <strong>19 只</strong>，改 <code>COLORS</code> <strong>一行都不生效</strong>。 真正生效的是另一张表 <code>FORMAL_MODEL_TINT</code>（染色系数，<code>albedo_color *= tint</code>）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>通道</th>
+<th>用在哪</th>
+<th>生效对象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>COLORS</code></td>
+<td>程序化外壳底色</td>
+<td>借 <code>exploder</code> / <code>summoner</code> 的 14 只（爆炸族、冲撞族、书怪族、法术族、抓握大师）</td>
+</tr>
+<tr class="even">
+<td><code>FORMAL_MODEL_TINT</code></td>
+<td>正式 GLB 染色系数</td>
+<td>借三个 GLB 基类的 19 只</td>
+</tr>
+<tr class="odd">
+<td>都不登记</td>
+<td>刻意同貌</td>
+<td><strong>只有</strong>分裂三阶（共用小僵尸 GLB，靠体型区分）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实现上两个必须点</strong>：</p>
+<ol type="1">
+<li>材质必须 <code>duplicate()</code> 再改 —— GLB 材质在实例间共享，直接改会把场上所有同模型的怪一起染色。</li>
+<li>染不到要 <code>push_warning</code>，不能静默跳过 —— 否则就是"以为染了其实没染"。</li>
+</ol>
+<h3 id="t35-三条容易踩错的规则">T3.5 三条容易踩错的规则</h3>
+<p><strong>① 这批必须逐只显式登记体型，不能靠别名回退。</strong> <code>BODY_SCALE_BY_KIND</code> 查表会回退到借用资产的体型（见 <code>kind_table_lookup()</code>）。 若同族几只都靠回退，它们会全部拿到被借资产的值（<code>ranged_caster</code> 1.0 / <code>exploder</code> 0.78）， 族内区分度归零。同理 <code>exploder</code> 基类是 0.78，若 pinhead 也靠回退，它会比 nitra(0.90) <strong>还小</strong>， 出现「血更多、威胁更大反而更小」的倒挂。</p>
+<p><strong>② 体型只在族内表达强度，跨族不表达。</strong></p>
+<ul>
+<li><code>egt_bullat</code> 14 接触伤害却只有 0.55 体型 —— 它是一只<strong>活体子弹</strong>，体型表达的是形态；</li>
+<li><code>egt_blobulin</code> 体型由分裂层级决定，与血量无关；</li>
+<li><code>egt_bullet_kin</code> 是子弹族入门怪，<strong>刻意最小</strong>；</li>
+<li><code>egt_gunsinger</code> 是辅助，<strong>刻意最大</strong>。</li>
+</ul>
+<p>把跨族体型也压成「越大越强」的单调曲线，会毁掉全部形态语言。 跨族只保证一件事：<strong>同形状 + 同颜色不得跨族</strong>（长得一样却属不同族才是真事故）。</p>
+<p><strong>③ 分裂三阶刻意同色，这是设计不是遗漏。</strong> 三只布洛布共用暗红（不染色）。理由：分裂体应该看起来和母体一致，玩家看到四个小点就知道 「这是刚才那只炸开的」。它们靠<strong>纯体型阶梯</strong>（1.00 → 0.62 → 0.40）区分阶段。 <strong>骰子布洛布不在豁免范围内</strong> —— 它不是链的一环，所以给了琥珀金。</p>
+<h3 id="t36-验收">T3.6 验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>工具</th>
+<th>断言</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>注册一致性</td>
+<td><code>tools/_egt_monster_registry_probe.gd</code></td>
+<td>33 只 × 9 个注册点全覆盖；颜色通道选对；血量与换算公式一致；攻击骨架自洽；逐只真打一次</td>
+</tr>
+<tr class="even">
+<td>族内可区分</td>
+<td><code>tools/_egt_variant_visual_probe.gd</code></td>
+<td>11 个族：族内体型不重复、族内颜色不重复（分裂三阶豁免）、族内体型与血量同序、跨族无「同形同色」撞车</td>
+</tr>
+<tr class="odd">
+<td>目视</td>
+<td><code>tools/_egt_variant_render.gd</code></td>
+<td>并排实拍 <code>outputs/verification/egt_variant_lineup.png</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>为什么三样都要</strong>：注册探针保证"写了就真生效"；数据探针保证"生效了还能分辨"； 出图保证"分辨度在屏幕上真的看得见"。三者互不替代。</p>
+</blockquote>
+<h3 id="t37-替换正式美术时的硬约束">T3.7 替换正式美术时的硬约束</h3>
+<p>新模型必须保持 <code>EnemyAvatar3D</code> 的三点契约 —— 根节点在脚底、朝向 −Z、头顶锚点高度写进 <code>BODY_SCALE_BY_KIND</code>。</p>
+<p><strong>换模型不改数值、不改 AI、不改行为键，也不改本节这张配方表</strong> —— 四者分离是本页的结构前提。正式美术到位后，本节的「体型 + 颜色」组合应从 「临时可读性补丁」升级为「角色识别规范」，届时若美术自带足够区分度， 体型梯度可保留（它同时是强度提示），颜色可回调。</p>
+<h2 id="t4-施工状态">T4. 施工状态</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>数据来源与换算公式</td>
+<td><span style="“color:#2E7D32”"><strong>[已完成]</strong></span> 见 §T0.2 与 <code>reference/挺进地牢/第一层怪物数据表.md</code> §8.1</td>
+</tr>
+<tr class="even">
+<td><strong>血量与伤害按玩家子弹定标</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已重定标｜2026-10-29 二轮]</strong></span> 血量 = EGT × 10（保持击杀发数）；伤害 = 玩家 1/6 血 = 17，爆炸 26。见 §T0.2</td>
+</tr>
+<tr class="odd">
+<td><strong>数值唯一生成器</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> <code>tools/retune_egt_monsters.py</code> —— 33 只的 hp/伤害/速度/冷却/弹速/射程一处定义，三处写入（PROFILES / BASE_ENEMY_TYPES / per_kind），<strong>不要手改单条</strong></td>
+</tr>
+<tr class="even">
+<td><strong>弹速与射程</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已修]</strong></span> 原来 <code>projectile_range=0</code> ⇒ 子弹只活 1 秒、飞 7 米自毁，正是「子弹飞不出来」的真因。现逐怪下发 16~20 m/s 与 12~13.7 m。见 §T2.6</td>
+</tr>
+<tr class="odd">
+<td><strong>子弹可见性门禁</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> <code>tools/_egt_bullet_visual_probe.gd</code> —— 33 只逐只断言「出弹 / 视觉非空可见 / 射程非零」，<code>EGT_BULLET_VISUAL_PROBE_OK</code></td>
+</tr>
+<tr class="even">
+<td><strong>进场值实测门禁</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> <code>tools/_egt_tuning_runtime_probe.gd</code> —— 33 只逐只比 <code>generate_box_enemy</code> 的 hp/damage 与设计表</td>
+</tr>
+<tr class="odd">
+<td><strong>弹速可躲性门禁</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已实装｜三轮]</strong></span> <code>tools/_egt_dodgeability_probe.gd</code> —— 逐只算"到达时间 × 玩家移速 vs 弹幕半宽"；窄弹判走位可躲、宽扇形判翻滚可躲。18 只全部有解</td>
+</tr>
+<tr class="even">
+<td><strong>伤害统一半颗心</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已对齐｜三轮]</strong></span> 31 只 17 / 2 只 0，<strong>爆炸不开特例</strong>（撤回二轮的 26）</td>
+</tr>
+<tr class="odd">
+<td><strong>攻击方式逐条核对</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已修 6 处｜三轮]</strong></span> 老兵 4 连发、老兵霰弹 100% 预判、保险销头扑击、抓握大师自动死+抓空消失+可躲、链枪手弹球脱手、枪坚果撞墙炸散大弹。见 §T2.7</td>
+</tr>
+<tr class="even">
+<td><strong>33 种怪种全量登记</strong></td>
+<td><span style="“color:#2E7D32”"><strong>[已实装｜2026-10-29]</strong></span> <code>MonsterInjector.BASE_ENEMY_TYPES</code> + <code>Enemy3D.PROFILES</code> + 7 张配套表</td>
+</tr>
+<tr class="odd">
+<td>弹道规格数据化</td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> 12 种图案由 <code>_pattern_directions()</code> 统一产出</td>
+</tr>
+<tr class="even">
+<td>9 类攻击骨架</td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> <code>_perform_egt_attack()</code> 按 <code>attack_style</code> 分派，不逐只加分支</td>
+</tr>
+<tr class="odd">
+<td>9 个非弹道行为键</td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> 分裂 / 全向喷 / 自杀冲撞 / 辅助 / 瞬移 / 逃跑 / 伪装 / 抓取 / 绕圈</td>
+</tr>
+<tr class="even">
+<td>硝酸怪<strong>线状爆炸</strong></td>
+<td><span style="“color:#EF6C00”"><strong>[待补]</strong></span> 原作是「朝远离玩家方向炸成一条线」，现为圆形爆炸。需给 <code>DeathBlastZone3D</code> 加方向性选区</td>
+</tr>
+<tr class="odd">
+<td>远征03 <code>monster_rules</code></td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> <code>per_kind</code> 33 条绝对值；<strong><code>enemy_pool</code> 已删除</strong></td>
+</tr>
+<tr class="even">
+<td>房间级编成（<code>spawn_roster</code>）</td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> 10 个 node + 2 个 kind 兜底，22 个敌群盒覆盖 33 种</td>
+</tr>
+<tr class="odd">
+<td>编成后「旧刷怪逻辑」</td>
+<td><span style="“color:#2E7D32”"><strong>[已关闭]</strong></span> <code>spawn_boxes_only = true</code> + 编成外补齐对该层停用</td>
+</tr>
+<tr class="even">
+<td>注册一致性验收</td>
+<td><span style="“color:#2E7D32”"><strong>[已实装]</strong></span> <code>tools/_egt_monster_registry_probe.gd</code>（9 个注册点 × 33 只）</td>
+</tr>
+<tr class="odd">
+<td>资产登记</td>
+<td><span style="“color:#2E7D32”"><strong>[已登记]</strong></span> 敌人账本《资产主表》r21~r53（33 行），日志 v0.1.20 / v0.1.21，均 <code>制作状态=程序占位</code></td>
+</tr>
+<tr class="even">
+<td>无损基线</td>
+<td><span style="“color:#2E7D32”"><strong>[已补录]</strong></span> <code>scripts/refresh_ledger_baseline_egt_enemies.py</code> 只加 33 个新 AssetID 指纹，既有行逐位不变；<code>verify_ledger_split.py</code> 的敌人域已清零</td>
+</tr>
+<tr class="odd">
+<td>正式美术</td>
+<td><span style="“color:#EF6C00”"><strong>[待补]</strong></span> 当前全部为占位资产（5 套模型顶 33 只）</td>
+</tr>
+<tr class="even">
+<td>Boss（子弹王 / 加特林海鸥 / 扳机兄弟）</td>
+<td><span style="“color:#EF6C00”"><strong>[待补]</strong></span> 走 Boss 专属链，不在本批</td>
+</tr>
+<tr class="odd">
+<td>真实战斗手感</td>
+<td><span style="“color:#EF6C00”"><strong>[待验]</strong></span> 本批验的是数据正确 + 行为可运行，<strong>没有</strong>真人手感验收</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="t5-远征03-逐房编成2026-10-29">T5. 远征03 逐房编成（2026-10-29）</h2>
+<blockquote>
+<p>本节回答一个问题：<strong>远征03 每间战斗房里，到底是哪几只怪、由谁决定。</strong> 上一批只做到「12 只怪能刷出来」，但刷出来的是<strong>房型公式随机抽</strong>的， 与原作「每间房手作敌群」不是一回事。本节把这层补上。</p>
+</blockquote>
+<h3 id="t51-为什么必须逐房写而不是留公式">T5.1 为什么必须逐房写，而不是留公式</h3>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>房型公式（旧）</th>
+<th>逐房编成（现）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>出什么怪</td>
+<td>从 <code>enemy_pool</code> 按权重随机抽</td>
+<td><code>spawn_roster</code> 点名</td>
+</tr>
+<tr class="even">
+<td>一房几只</td>
+<td><code>desired = 4 + floor*2 + 体型加成</code></td>
+<td>各盒 <code>count</code> 之和</td>
+</tr>
+<tr class="odd">
+<td>族群搭配</td>
+<td>无（独立随机）</td>
+<td>每盒是一个<strong>手作敌群</strong>（远程+近战/辅助+护卫…）</td>
+</tr>
+<tr class="even">
+<td>难度曲线</td>
+<td>平的（每房同公式）</td>
+<td>按 node 推进安排，有峰有谷</td>
+</tr>
+</tbody>
+</table>
+<p>原作依据：<span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/随机关卡生成逻辑.md">随机关卡生成逻辑 §7</span> 明确 「房间内部内容填充是黑盒，但可确定是<strong>手作</strong>」；<span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/第一层怪物数据表.md">第一层怪物数据表</span> 的「生成通道」一节也印证：绝大多数怪是<strong>房间预置</strong>，不是随机抽。</p>
+<h3 id="t52-22-个egt-敌群盒">T5.2 22 个「EGT 敌群盒」</h3>
+<p>每个盒子 = 一个族群搭配好的小队，只给远征03 用（<code>box_egt_*</code>）。 <strong>22 个盒子覆盖全部 33 种怪</strong> —— 每一种怪都至少在两个编成里出场过。</p>
+<table>
+<thead>
+<tr class="header">
+<th>批</th>
+<th>盒</th>
+<th>只数</th>
+<th>编成</th>
+<th>为什么这么配</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>一</td>
+<td><code>box_egt_kin_patrol</code></td>
+<td>2</td>
+<td>bullet_kin ×2</td>
+<td>最基础一组，教「枪口亮就横移」</td>
+</tr>
+<tr class="even">
+<td>一</td>
+<td><code>box_egt_kin_trio</code></td>
+<td>3</td>
+<td>bullet_kin + bandana + veteran</td>
+<td>同族三变种同场，<strong>逼玩家靠染色分辨</strong></td>
+</tr>
+<tr class="odd">
+<td>一</td>
+<td><code>box_egt_shotgun_lead</code></td>
+<td>2</td>
+<td>red_shotgun + bullet_kin</td>
+<td>一近一远错位压迫</td>
+</tr>
+<tr class="even">
+<td>一</td>
+<td><code>box_egt_shotgun_heavy</code></td>
+<td>2</td>
+<td>blue_shotgun + red_shotgun</td>
+<td>本关最重远程组合</td>
+</tr>
+<tr class="odd">
+<td>一</td>
+<td><code>box_egt_blob_cluster</code></td>
+<td>2</td>
+<td>blobulon + blobuloid</td>
+<td>死亡分裂，实际目标数远超初始数</td>
+</tr>
+<tr class="even">
+<td>一</td>
+<td><code>box_egt_bomb_pair</code></td>
+<td>2</td>
+<td>pinhead + nitra</td>
+<td>两种引爆，教「击杀后也要走位」</td>
+</tr>
+<tr class="odd">
+<td>一</td>
+<td><code>box_egt_rush_line</code></td>
+<td>3</td>
+<td>bullat ×2 + veteran_kin</td>
+<td>冲撞惩罚站桩，远程堵退路</td>
+</tr>
+<tr class="even">
+<td>一</td>
+<td><code>box_egt_support_cell</code></td>
+<td>3</td>
+<td>gunsinger + bandana ×2</td>
+<td>辅助 + 护卫，<strong>先杀辅助</strong></td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_cardinal_guard</code></td>
+<td>2</td>
+<td>cardinal + veteran_kin</td>
+<td>追踪弹会拐弯，绕侧面没用</td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_hollow_line</code></td>
+<td>2</td>
+<td>hollowpoint ×2</td>
+<td>目标消失后重新找</td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_shotgun_vet</code></td>
+<td>2</td>
+<td>veteran_shotgun + red_shotgun</td>
+<td>血少但更危险：必定全向喷</td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_king_bullat</code></td>
+<td>3</td>
+<td>king_bullat + shotgat ×2</td>
+<td>弹跳弹覆盖全房，站远处无效</td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_chance_blob</code></td>
+<td>2</td>
+<td>chancebulon + blobulon</td>
+<td>招式不可预测，还会自己死</td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_book_row</code></td>
+<td>3</td>
+<td>三色书怪</td>
+<td>同血 25，差别全在读弹形</td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_jurer_pair</code></td>
+<td>2</td>
+<td>gunjurer + gigi</td>
+<td>一慢一快，节奏互相掩护</td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_rush_squad</code></td>
+<td>3</td>
+<td>shotgat + grenat + spirat</td>
+<td>同族三种附加弹</td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_escape_pair</code></td>
+<td>2</td>
+<td>keybullet + chance_kin</td>
+<td>追不上就白跑</td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_confirmed_cell</code></td>
+<td>3</td>
+<td>confirmed + fairy ×2</td>
+<td>蛇形追踪 + 高速骚扰</td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_mimic_trap</code></td>
+<td>1</td>
+<td>mimic</td>
+<td><strong>唯一"主动靠近才触发"的敌人</strong></td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_grip_pair</code></td>
+<td>3</td>
+<td>gripmaster + bullet_kin ×2</td>
+<td>护卫在场时抓握大师无敌 → 先清护卫</td>
+</tr>
+<tr class="odd">
+<td>二</td>
+<td><code>box_egt_heavy_pair</code></td>
+<td>2</td>
+<td>gun_nut + chain_gunner</td>
+<td>血量 100/90 的小 Boss 组合</td>
+</tr>
+<tr class="even">
+<td>二</td>
+<td><code>box_egt_nut_guard</code></td>
+<td>3</td>
+<td>gun_nut + bandana ×2</td>
+<td>在扇形弹里还要横移</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不是「一种怪一个盒」</strong>：盒子表达的是<strong>敌群搭配</strong>（谁和谁一起出现）， 不是"怪的种类清单"。按种类拆盒会得到 33 个孤零零的盒子，编成表就退化成了随机点名单。</p>
+<h3 id="t53-编成表结构与旧逻辑怎么被关掉">T5.3 编成表结构与「旧逻辑怎么被关掉」</h3>
+<p><code>level_plan.json</code> 顶层新增 <code>spawn_roster</code>：</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="er">"spawn_roster":</span> <span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"spawn_boxes_only"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"by_node"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"n01"</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">"label"</span><span class="fu">:</span> <span class="st">"..."</span><span class="fu">,</span> <span class="dt">"boxes"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"box_egt_kin_patrol"</span><span class="ot">,</span> <span class="st">"..."</span><span class="ot">]</span><span class="fu">}</span> <span class="fu">},</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"by_kind"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"NORMAL"</span><span class="fu">:</span> <span class="fu">{</span><span class="er">...</span><span class="fu">},</span> <span class="dt">"HUB"</span><span class="fu">:</span> <span class="fu">{</span><span class="er">...</span><span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>四道闸门叠起来，旧路径在本关<strong>不可达</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>闸门</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>①</td>
+<td><code>spawn_boxes_only = true</code></td>
+<td>真敌对房<strong>必须</strong>有盒；没盒就不刷（而非回退公式）</td>
+</tr>
+<tr class="even">
+<td>②</td>
+<td><code>monster_rules.enemy_pool</code> 已删除</td>
+<td>房型公式拿不到池子，即便被调到也无怪可出</td>
+</tr>
+<tr class="odd">
+<td>③</td>
+<td><code>_apply_expedition_surplus()</code> 对该层返回 0</td>
+<td>不再按比例补原生怪进手作房间</td>
+</tr>
+<tr class="even">
+<td>④</td>
+<td><code>EgtPlanBridge</code> 不参与内容字段</td>
+<td>编成由 <code>FloorPlanGenerator</code> 在生成期注入，几何桥接只管形状</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>③ 是实测逼出来的</strong>：前三道都开了之后，<code>hub_01</code> 编成 7 只却刷出 9 只 —— 多出的 2 只是 <code>melee_chaser</code>（原生小僵尸），来自远征通用的「编成外补齐」。 那一层的本意是「设计源只写了大致规模时多塞几只」，与逐房精确编成天然冲突。</p>
+</blockquote>
+<h3 id="t54-落位为什么由生成器算而不是写坐标">T5.4 落位为什么由生成器算，而不是写坐标</h3>
+<p>flow 关卡每局抽一张骨架、房间位置与尺寸<strong>运行时才确定</strong>。写死坐标只有两种下场： 房间小一点就越界（校验器判据 B 直接拒整层），或侥幸放得下但换个种子就压进墙里。</p>
+<p>所以编成表<strong>只写盒 id</strong>，坐标由 <code>FloorPlanGenerator._auto_lay_boxes()</code> 算：</p>
+<ol type="1">
+<li>可用区 = 房间尺寸扣掉四周 5m（业主口径「最外一圈不刷怪」）；</li>
+<li>按盒子数切成 <code>cols × rows</code> 格；</li>
+<li>每格中心摆一个盒 —— 格宽 ≥ 盒宽 ⇒ 盒必在腔内且互不重叠。</li>
+</ol>
+<p>三条几何判据（盒在房内 / 盒边离墙 ≥5m / 同盒不重叠）由校验器与探针各自复核。</p>
+<h3 id="t55-编成层的已知差异">T5.5 编成层的已知差异</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>现状</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>壁炉房无怪</strong></td>
+<td>归入 <code>FLOW_PEACEFUL_KINDS</code></td>
+<td>EGT 的壁炉房要打赢才能进隐藏层。我们的注入房 <code>content_type</code> 为空、本来就不刷怪；<strong>要不要给它加战斗是待裁定项</strong></td>
+</tr>
+<tr class="even">
+<td><strong>隐藏房无怪</strong></td>
+<td>同上</td>
+<td>与原作一致（隐藏房是拿东西的地方），不是差异</td>
+</tr>
+<tr class="odd">
+<td><strong>Boss 房无盒</strong></td>
+<td>走 <code>BossContentCatalog</code></td>
+<td>正确行为，不是缺口</td>
+</tr>
+<tr class="even">
+<td>房间可能少刷 1~2 只</td>
+<td>既有「宁可少出，不可锁死」降级</td>
+<td>盒内落点排不下时只出排得下的（少出比锁死房间好）。<strong>实测会随籽与并发环境影响</strong>：跑探针时若同时有另一个 Godot 占用 user dir，可能出现偶发少 1 只</td>
+</tr>
+<tr class="odd">
+<td>编成总量上升</td>
+<td><code>hub_02</code> 4 组、<code>n06</code>/<code>n08</code> 3 组</td>
+<td>第二批把 21 只怪也编进房间，单房只数从 2~4 组升到 2~4 组（数量不变、每组的种类更丰富）。难度曲线仍是「入门 → 顶点 → 缓冲」，但顶点的压力确实变大了</td>
+</tr>
+</tbody>
+</table>
+<h2 id="t6-复刻保真度明确没做到原作的六处">T6. 复刻保真度：明确没做到原作的六处</h2>
+<p>这一批的目标是「<strong>怪物体系一致</strong>」——33 种全部存在、行为骨架与原作同构、数值按同一公式换算。 但有几处原作的机制<strong>依赖我们还没有的系统</strong>，只能做到等价表达。逐条列出来， 免得后来的人以为"原作就是这样"。</p>
+<blockquote>
+<p>还有一类不在这张表里、但同样要记住的差异：<strong>速度/冷却/弹速没有原作数据</strong>（见 §T2.5）。 那四项是「按定性排序的近似」，不是事实 —— 引用时不要写成「原作 2.0 m/s」。</p>
+<p><strong>第二轮 / 第三轮各修掉一批「真错误」</strong>（不是保真度取舍，是实现与 wiki 不符）：</p>
+<ul>
+<li>第二轮：老兵小子的「4 连发」被写成单发 —— 原文 "They fire 4 bullets in a row"。</li>
+<li>第三轮：老兵霰弹枪的预判应为 <strong>100%</strong>（原文 "100% predictive aim"）、保险销头缺扑击、 抓握大师清场后不自动死且抓取必中、链枪手缺弹球脱手、枪坚果缺撞墙炸散大弹。</li>
+</ul>
+<p>这五处都属于「wiki 写明了、我们没做到」，改完才算"方式"对齐。逐条见 §T2.7。</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>怪</th>
+<th>原作机制</th>
+<th>现状</th>
+<th>原因 / 影响</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>钥匙小子 / 运气小子</td>
+<td>击杀掉<strong>钥匙 / 随机拾取</strong>；没打死传送消失</td>
+<td>只保留「逃跑 + 11s 超时传送消失」，<strong>不掉任何东西</strong></td>
+<td>本关按设计边界不做房间钥匙经济（见 <code>远征关卡03设计.md §9</code>）。行为层已一致；奖励层 2026-11-05 已裁决「整条钥匙经济退役」——钥匙小子与其它普通怪同口径（只掉铸币），不再算缺位</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>抓握大师</td>
+<td>抓人后把玩家<strong>扔回前几个房间</strong>，并<strong>重置那批房间、重新刷怪</strong></td>
+<td>抓人后把玩家<strong>抛回本方房间入口方向</strong>（10m 抛距 + 击退），不重置房间</td>
+<td><strong>第三轮已补</strong>：清场自动死亡、抓空 3 次消失、抓取改为可躲（见 §T2.7）。只剩"房间重置"缺链路 —— 它仍是"不造成伤害却改变关卡状态"的单位，但<strong>没有进度惩罚</strong>，威胁低于原作</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>拟态怪</td>
+<td><strong>开箱</strong>或被射击才现形；隐身时被打不扣血</td>
+<td><strong>靠近 3.4m 或被击中</strong>才现形；现形前不吃伤害也不开火</td>
+<td>没有宝箱系统（宝箱房挂 <code>STORAGE</code>，开箱走道具流转，不是 EGT 的箱子）。等价表达保住了"你没防备时会突然挨打"，但少了"贪心开箱"的心理博弈</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>硝酸怪</td>
+<td>死亡炸成<strong>一条线</strong>，方向朝远离玩家；贴脸则反转指向玩家</td>
+<td><strong>圆形爆炸</strong> + 伤害场（2s，每 0.5s 4 点）</td>
+<td>需给 <code>DeathBlastZone3D</code> 加方向性选区。当前是"禁区"而不是"可读方向的线"，躲避决策更简单。<strong>第三轮已补扑击</strong>（贴脸会先扑再炸）</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>书怪族 / 枪法师</td>
+<td>子弹拼出 <strong>R / N / Φ</strong> 与三角 / 圆 / X</td>
+<td>用<strong>角度序列</strong>逐笔近似（<code>LETTER_PATTERNS</code>），枪法师用<strong>螺旋</strong>近似"旋转图形"</td>
+<td>精确复刻需要"按路径点采样成方向序列"的通用图案器。当前形状读得出来，但不是像素级还原</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>链枪手</td>
+<td>子弹链<strong>可穿墙</strong></td>
+<td>子弹是普通弹，<strong>会被墙挡</strong></td>
+<td>"穿墙"要一条无视场景碰撞的弹道分支，会牵动反弹/命中/特效三处。当前表现为"链在开阔处很凶、在柱子后安全"</td>
+</tr>
+<tr class="odd">
+<td>附</td>
+<td>枪精灵</td>
+<td>打碎罐子 <strong>0.05%</strong> 概率生成（事件怪）</td>
+<td>只能由编成盒摆放</td>
+<td>事件通道依赖"打碎罐子"的运行时钩子；本关的易碎小物件是纯装饰，没有掉落/生成表</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>判断标准</strong>：以上六处都<strong>不影响"33 种怪都在、AI 与攻击方式同构"<strong>这个交付目标； 但它们确实让这一层比原作</strong>更容易</strong>（尤其 #1 #2 #3）。要做成"手感也像"， 下一批该补的是钥匙经济、房间重置与宝箱开箱，而不是再补怪。</p>
+</blockquote>
+<h2 id="t7-这一批的事实落在哪改任何一项要动哪几处">T7. 这一批的事实落在哪（改任何一项要动哪几处）</h2>
+<p>本页写的是<strong>为什么</strong>；下面这些才是<strong>唯一真源</strong>。改一只怪要同时动到的位置全在这张表里， 漏掉任何一处都会出现「文档说有、游戏里没有」或反过来。</p>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一真源</th>
+<th>谁来守</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>33 只的全部数值（hp/伤害/速度/冷却/弹速/射程）</strong></td>
+<td><strong><code>tools/retune_egt_monsters.py</code> 的 <code>SPEC</code></strong> —— 一处定义，写入 <code>Enemy3D.PROFILES</code> 与 <code>MonsterInjector.BASE_ENEMY_TYPES</code> 两处；关卡层再写一次 <code>per_kind</code></td>
+<td><code>_egt_monster_probe</code> + <code>_egt_tuning_runtime_probe</code>（逐只比对）</td>
+</tr>
+<tr class="even">
+<td>攻击骨架分派与弹道图案</td>
+<td><code>Enemy3D._perform_egt_attack()</code> / <code>_pattern_directions()</code></td>
+<td>同上（逐只实发一次攻击）</td>
+</tr>
+<tr class="odd">
+<td><strong>子弹能否飞出来 / 是否可见</strong></td>
+<td><code>_fire_projectile()</code> 下发的 <code>projectile_speed</code> / <code>projectile_range</code></td>
+<td><code>tools/_egt_bullet_visual_probe.gd</code>（逐只断言出弹 + 视觉 + 射程）</td>
+</tr>
+<tr class="even">
+<td>体型 / 染色</td>
+<td><code>Enemy3D.BODY_SCALE_BY_KIND</code> / <code>EnemyAvatar3D.COLORS</code> / <code>FORMAL_MODEL_TINT</code> / <code>PROXY_ASSET_KIND</code></td>
+<td><code>tools/_egt_variant_visual_probe.gd</code></td>
+</tr>
+<tr class="odd">
+<td>关卡级绝对数值</td>
+<td><code>data/level_plans/expedition_03/level_plan.json</code> → <code>monster_rules.stats.per_kind</code></td>
+<td><code>_egt_monster_probe.gd</code></td>
+</tr>
+<tr class="even">
+<td>逐房编成</td>
+<td>同文件顶层 <code>spawn_roster</code>（<code>by_node</code> / <code>by_kind</code> / <code>spawn_boxes_only</code>）</td>
+<td><code>tools/_egt_roster_probe.gd</code>（6 种子）</td>
+</tr>
+<tr class="odd">
+<td>敌群盒编成</td>
+<td><code>data/spawn_boxes/box_egt_*.json</code>（22 个）+ <code>SpawnBoxCatalog</code> 注册</td>
+<td>盒 ID 未注册 ⇒ 校验器直接报错</td>
+</tr>
+<tr class="even">
+<td>资产登记</td>
+<td>敌人账本 <code>资产主表</code> <strong>r21~r53</strong>（33 行，制作状态=程序占位，逻辑 ID 列写 <code>egt_*</code>）</td>
+<td><code>check_asset_registry.py --scope structure</code></td>
+</tr>
+<tr class="odd">
+<td>无损基线</td>
+<td><code>scripts/refresh_ledger_baseline_egt_enemies.py</code>（只补新行指纹，既有行逐位不动）</td>
+<td><code>tools/asset_pipeline/verify_ledger_split.py</code></td>
+</tr>
+<tr class="even">
+<td>功能追溯</td>
+<td><code>feature_registry.json</code> → <code>ENEMY-AI.development_records</code></td>
+<td><code>check_documentation_contracts.py</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>替换正式美术时的边界</strong>：账本的「制作状态」由 <code>程序占位</code> → <code>已完成</code> 时， 必须同时改 <code>PROXY_ASSET_KIND</code>（解除借用）、补自己的 PackedScene 到《3D-敌人》页， 而<strong>数值/行为键/体型/染色一律不动</strong> —— 换皮不该改手感，改手感要走数值评审。</p>
+</blockquote>
+<h2 id="t8-掉落2026-10-29">T8. 掉落（2026-10-29）</h2>
+<blockquote>
+<p>原作事实单独成文：<span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/普通怪掉落.md">普通怪掉落</span>。本节只写我们怎么落地。</p>
+</blockquote>
+<h3 id="t81-改之前的实测不是推测">T8.1 改之前的实测（不是推测）</h3>
+<p><code>tools/_egt_drop_probe.gd</code> 直接调 <code>RuntimeRewardCoordinator.resolve_kill()</code>，每只怪 4000 次。 <strong>33 只逐只都是同一组数</strong>（因为它们全走 <code>MonsterInjector.drop_spec_for</code> 的通用公式）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>改前实测</th>
+<th>原作</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>掉装备</td>
+<td><strong>16%</strong>（蓝图 <code>bp_pistol</code> / 模块 / 配件）</td>
+<td><strong>0%</strong></td>
+<td>✗ 完全相反</td>
+</tr>
+<tr class="even">
+<td>掉弹药</td>
+<td><strong>35%</strong> 每只，30–50 发</td>
+<td><strong>6% 清房一次</strong></td>
+<td>✗ 方向错 + 量级错</td>
+</tr>
+<tr class="odd">
+<td>铸币</td>
+<td><strong>100%</strong> 每只 3 个</td>
+<td>概率掉，自爆怪不掉</td>
+<td>△ 项目裁定 vs 原作</td>
+</tr>
+<tr class="even">
+<td>空手率</td>
+<td><strong>0%</strong></td>
+<td>大部分击杀只给铸币</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>钥匙小子</td>
+<td>掉普通装备</td>
+<td><del><strong>必掉 1 把钥匙</strong></del> <strong>已裁决（2026-11-05）：不是缺失，而是本关整条钥匙经济退役</strong>，钥匙小子与其它普通怪同口径</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>运气小子</td>
+<td>掉普通装备</td>
+<td><strong>必掉 1 个随机拾取物</strong></td>
+<td>✗ 同上</td>
+</tr>
+<tr class="odd">
+<td>清房结算</td>
+<td><strong>没有</strong>（房间无 <code>reward_plan</code>）</td>
+<td>20% 拾取物 + 6% 弹药</td>
+<td>✗ 整条缺失</td>
+</tr>
+</tbody>
+</table>
+<p>一条量化后果：一层 17 间 ≈ 68 只怪 × 16% ≈ <strong>11 件装备</strong>，而原作一层装备产出是 「2 个宝箱 + 1 个商店 ≈ 2~3 件」。<strong>我们这一层掉装备的密度是原作的 4 倍</strong>， 且是白送的（不需要钥匙、不用赌品质）。</p>
+<h3 id="t82-三条硬规则怎么落地">T8.2 三条硬规则怎么落地</h3>
+<table>
+<thead>
+<tr class="header">
+<th>规则</th>
+<th>落点</th>
+<th>具体做法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>普通怪<strong>不掉装备</strong></td>
+<td><code>monster_drop_table.legacy_fallback = false</code></td>
+<td>本表即<strong>全量清单</strong>：未登记的普通怪 = 明确不掉物品，<strong>不再回退通用公式</strong>。远征01 原先不写这个键；<strong>2026-11-10 起远征01 也写 <code>false</code>（空清单，普通怪只掉金币），并以 <code>variant_legacy_fallback = true</code> 让强化怪保持原掉落</strong>；<code>variant_legacy_fallback</code> 远征03 不写 ⇒ 默认 <code>false</code>，强化怪同样不掉物品</td>
+</tr>
+<tr class="even">
+<td><strong>自爆怪不掉铸币</strong></td>
+<td><code>monster_rules.currency.per_kind.&lt;kind&gt;.base = 0</code></td>
+<td><code>_resolve_currency_entry()</code> 在 <code>amount &lt;= 0</code> 时<strong>不生成 grant</strong>，地上不会出现 0 元球</td>
+</tr>
+<tr class="odd">
+<td><strong>弹药在清房结算</strong></td>
+<td><code>clear_rewards</code> → 生成期写入 <code>room.reward_plan.clear</code></td>
+<td>房间级走既有覆盖链 <code>房间 reward_plan &gt; 关卡 &gt; 怪物表 &gt; 全局默认</code>，<strong>不给 Dungeon3D 加分支</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="t83-两处照抄与一处映射">T8.3 两处「照抄」与一处「映射」</h3>
+<p><strong>照抄（原作有精确值）</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>清房拾取物概率</td>
+<td><strong>20%</strong>（联机 30%，我们单机取 20）</td>
+</tr>
+<tr class="even">
+<td>清房弹药概率（一层）</td>
+<td><strong>6%</strong></td>
+</tr>
+<tr class="odd">
+<td>拾取物权重（可映射部分）</td>
+<td>半心 36.06 / 整心 4.345 / 弹药 3.045 / Hegemony Credit 6.09（<strong>钥匙 24.36 已于 2026-11-05 去掉</strong>，见下）</td>
+</tr>
+<tr class="even">
+<td>Keybullet Kin</td>
+<td>必掉 1 钥匙 —— <strong>我们不做</strong>：业主 2026-11-05「远征03 的钥匙掉落可以全部去掉」</td>
+</tr>
+<tr class="odd">
+<td>Chance Kin</td>
+<td>必掉 1 随机拾取物</td>
+</tr>
+</tbody>
+</table>
+<p><strong>映射（原作有、我们没有对应道具）</strong> —— 删掉后按剩余权重归一化，<strong>可映射部分的相对比例不变</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>原作类别</th>
+<th>我们的对应物</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>半颗心 + 整颗心（40.4%）</td>
+<td><code>item_health_potion</code>（+30 HP）</td>
+<td>合并为一条，权重 40.405</td>
+</tr>
+<tr class="even">
+<td><del>钥匙（24.36%）</del></td>
+<td><del><code>item_room_key</code></del></td>
+<td><strong>2026-11-05 移除</strong>：本关钥匙经济整条退役（门与宝箱都不吃钥匙），留着只会掉出永远用不掉的垃圾道具</td>
+</tr>
+<tr class="odd">
+<td><del>弹药（3.045%）</del></td>
+<td><del><code>item_ammo_pack</code></del></td>
+<td><strong>2026-12-03 移除</strong>：通用弹药退役，备弹跟枪走；该权重按剩余项归一化</td>
+</tr>
+<tr class="even">
+<td>Hegemony Credit（6.09%）</td>
+<td><code>extraction_points</code>（8 + 1/层）</td>
+<td>映射到货币</td>
+</tr>
+<tr class="odd">
+<td>护甲 / Blank / Glass Guon Stone / Map / Supply Drop / Silver·Gold Shell</td>
+<td><strong>无</strong></td>
+<td>移除；权重按剩余项归一化</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t84-铸币口径一条项目裁定不是原作">T8.4 铸币口径：一条<strong>项目裁定</strong>，不是原作</h3>
+<p>原作铸币是概率掉；我们在 2026-10-14 已裁定「所有被击败的怪 100% 必掉货币」 （货币是独立通道，不算物品、不受空掉落影响）。远征03 沿用这条裁定， <strong>只按原作剪掉自爆族</strong>。所以本关的铸币率是 100%（27 只）/ 0%（6 只）， 这与原作「概率掉」不同 —— 引用时别混。</p>
+<p>**数量口径在 2026-10-30 统一过，见 §T8.7。**当前是 <code>default = {min:1, max:2}</code> （均值 1.5 枚），精英 / Boss 走 <code>per_tier</code>（50+20×floor / 200+20×floor）。</p>
+<blockquote>
+<p>我们<strong>没有照搬</strong>原作「一层平均 59 铸币」这个数字当配置 —— 我们做的是<strong>反推</strong>： 拿六张 flow 的真实怪数（43~62 只，均值 54）算「每只给多少枚，一层总量才落在 59 上」， 再按原作两条硬规则（自爆族不掉、精英/Boss 另档）修形。也就是说 59 是<strong>验收用的 目标值</strong>，不是写进配置的常量。推导见 §T8.7。</p>
+</blockquote>
+<h3 id="t85-这条改动留下的缺口同日已补">T8.5 这条改动留下的缺口（<strong>同日已补</strong>）</h3>
+<p>普通怪不掉装备之后，这一层的装备来源应该只剩宝箱房。当时 <code>REWARD</code> 房在运行时 <strong>没有任何处理</strong>（<code>content_type</code> 为空、归入 <code>FLOW_PEACEFUL_KINDS</code>，是纯空房间）， 所以那一刻这一层除了怪物掉落确实没有第二个装备来源。</p>
+<p>这个缺口在同一天补上了 —— 见 <strong>§T9 宝箱</strong>。现在的装备来源是：</p>
+<table>
+<thead>
+<tr class="header">
+<th>来源</th>
+<th>产出</th>
+<th>稳定度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>宝箱房</strong>（2 间）</td>
+<td>每箱 <code>drop_count = 2</code> 件（品质随箱子档位加成）</td>
+<td>稳定，<strong>免钥匙直开</strong>（2026-11-05 起）</td>
+</tr>
+<tr class="even">
+<td>Chance Kin</td>
+<td>1 个随机拾取物（抽 <code>loot_floor_1_2</code>）</td>
+<td>高风险：一层 1 只、11 秒内打不死就传送消失</td>
+</tr>
+<tr class="odd">
+<td>清房拾取物</td>
+<td>20% 抽一池（药水 40.4% / 货币 6.09% / 弹药 3.045%）</td>
+<td>概率</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>仍然没有</strong>的是 EGT 的「宝箱品质分级决定能开出什么档位」这套完整规则， 以及 2.25% 拟态。当前宝箱品质只做<strong>掉落品质加成</strong>（<code>quality_tier()</code> 0~3 档）， 不做独立的品质池。见 §T9.4。</p>
+</blockquote>
+<h3 id="t86-数据与门禁">T8.6 数据与门禁</h3>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一真源</th>
+<th>谁来守</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>谁掉什么（怪物侧）</td>
+<td><code>level_plan.json</code> → <code>monster_drop_table</code>（1 行 + <code>legacy_fallback: false</code>；Keybullet Kin 已于 2026-11-05 与其他普通怪同口径）</td>
+<td><code>tools/_egt_drop_probe.gd</code></td>
+</tr>
+<tr class="even">
+<td>清房结算</td>
+<td>同文件 <code>clear_rewards</code>（<code>applies_to_kinds</code> / <code>pickup</code> / <code>ammo</code>）</td>
+<td>同上 + <code>tools/_egt_clear_rewards_wiring_probe.gd</code></td>
+</tr>
+<tr class="odd">
+<td>铸币分档</td>
+<td>同文件 <code>monster_rules.currency</code>（<code>per_tier</code> 精英/Boss + <code>default</code> 1~2 枚 + <code>per_kind</code> 6 只自爆族归零）</td>
+<td><code>tools/_egt_shop_currency_probe.gd</code>（逐只 + 一层总量对标 ≈59）</td>
+</tr>
+<tr class="even">
+<td>覆盖率语义</td>
+<td><code>MonsterDropTable.compile()</code> 的 <code>full_coverage</code> ← <code>legacy_fallback</code></td>
+<td><code>_egt_drop_probe._verify_legacy_default()</code>（不配表时 <code>melee_chaser</code> 仍走旧公式，实测 14.4% / 36.5%）</td>
+</tr>
+<tr class="odd">
+<td>清房 → 房间记录</td>
+<td><code>FloorPlanGenerator._clear_reward_spec_for()</code></td>
+<td><code>_egt_clear_rewards_wiring_probe</code>（4 种子，断言和平区不被误配）</td>
+</tr>
+<tr class="even">
+<td>清房结算的房型边界</td>
+<td><code>Dungeon3D._ensure_room_clear_drop()</code>：<code>authored_layout_peaceful</code>（无怪房）/ <code>BOSS</code> / 非内容房<strong>早退</strong>，判据是标志不是房型名</td>
+<td><code>verify_expedition03_clear_drop_rooms</code>（31 检查；反向改判据 ⇒ 18 条精准变红）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code>_clear_reward_spec_for()</code> 返回的 spec 绝不能带 <code>spec_id</code>。</strong> <code>RewardSpec.normalize_ref()</code> 先看 <code>spec_id</code>，有它就去命名规格表里查 —— 内联 spec 必然查不到，于是整条清房掉落以 <code>UNKNOWN_SPEC</code> 静默作废。 这个坑的实际症状是「探针全绿但清房什么都不掉」（生成的 spec 校验通过， 只是 resolve 时被换成了空）。</p>
+</blockquote>
+<h3 id="t87-铸币统一为每只-12-枚2026-10-30">T8.7 铸币统一为「每只 1~2 枚」（2026-10-30）</h3>
+<blockquote>
+<p>业主原话：「怪物掉落里头先统一掉金币。」</p>
+</blockquote>
+<p>改之前的档位是<strong>按血量分 2 / 3 / 8 三档</strong>（<code>per_kind</code> 逐只写）。实测一层 52 只怪 合计约 <strong>82 枚</strong>（按当时 <code>floor=1</code> 的 <code>base+per_floor</code> 口径），而原作一层总量是 社区统计的 <strong>≈59 枚</strong>（非官方）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>口径</th>
+<th>一层总量</th>
+<th>相对原作 ≈59</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>旧：按血量 2/3/8</td>
+<td>约 82 枚</td>
+<td><strong>+39%</strong></td>
+</tr>
+<tr class="even">
+<td>新：统一 1~2 枚（均值 1.5）</td>
+<td><strong>61.3 枚</strong>（六张 flow 均值）</td>
+<td><strong>+3.8%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么是 1~2 枚而不是写死 1 枚</strong> —— 这是本次唯一一处"非整数"：</p>
+<table>
+<thead>
+<tr class="header">
+<th>写死值</th>
+<th>一层总量</th>
+<th>相对原作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 枚</td>
+<td>40.8 枚</td>
+<td>−31%</td>
+</tr>
+<tr class="even">
+<td>2 枚</td>
+<td>81.6 枚</td>
+<td>+38%</td>
+</tr>
+<tr class="odd">
+<td><strong>1~2 枚（均值 1.5）</strong></td>
+<td><strong>61.3 枚</strong></td>
+<td><strong>+3.8%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>原因是我们编成里<strong>自爆怪占 25%</strong>（13/52 只），而它们按原作规则掉 0 枚 —— 那 25% 的缺口如果用整数补，1 枚太少、2 枚正好翻倍，所以落到区间上。<code>{min,max}</code> 形态是 本次给 <code>RewardService._currency_amount_for()</code> 新开的（它原本只认 <code>{base, per_floor}</code>）， 求值仍走既有的 <code>_eval_amount()</code>（那个函数本来就支持 <code>{min,max}</code>）。</p>
+<p><strong>店铺价格对得上吗？</strong> 实测 <code>tools/_egt_shop_price_probe.gd</code>：商人货架 6 件价格区间 <strong>27 ~ 250 枚</strong>、中位约 113 枚。所以一层 61 枚的实际含义是 「<strong>攒一层买得起最便宜的 1~2 件，攒两层买得起中位价</strong>」—— 与原作 「一层≈59 铸币 / 商店一件 60~100」的节奏一致。</p>
+<p><strong>两处例外按原作保留</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>例外</th>
+<th>落点</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>自爆族不掉铸币</td>
+<td><code>per_kind.&lt;6 只&gt;.base = 0</code></td>
+<td><code>_resolve_currency_entry()</code> 在 <code>amount &lt;= 0</code> 时不生成 grant，地上不会出现 0 元球</td>
+</tr>
+<tr class="even">
+<td>精英 / Boss 走 <code>per_tier</code></td>
+<td><code>per_tier.elite = {50,20}</code> / <code>per_tier.boss = {200,20}</code></td>
+<td>数值与 <code>MonsterInjector.DROP_CURRENCY_*</code> 常量<strong>逐值一致</strong>，行为零变化</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠ <strong>不能只写 <code>default</code> 而不写 <code>per_tier</code></strong>：<code>_currency_amount_for()</code> 的候选顺序是 <code>per_tier → per_kind → default</code>，缺 <code>per_tier</code> 时精英与 Boss 会一起掉进 default， <strong>Boss 从 220 枚掉到 1~2 枚</strong>。这不是理论风险 —— 第一版只加了 <code>default</code>， 探针当场测出精英与 Boss 都是 1.00 枚。</p>
+</blockquote>
+<p><strong>门禁</strong>：<code>tools/_egt_shop_currency_probe.gd</code> 逐只验 33 只 + 精英 + Boss 的单只产出， 再按六张 flow 的真实怪数算一层总量，与 ≈59 比对（±30%）。当前 +3.8%。</p>
+<h3 id="t88-宝箱拟态mimic暂缓">T8.8 宝箱拟态（mimic）：<strong>暂缓</strong></h3>
+<blockquote>
+<p>业主原话：「宝箱还没做正式设计，先不做宝箱怪。」</p>
+</blockquote>
+<p><code>egt_mimic</code> 的数值 / AI / 掉落全部已注册（<code>Enemy3D.PROFILES</code>、<code>MonsterInjector</code>， hp 1000 / damage 17），<code>box_egt_mimic_trap.json</code> 也还在。但 <strong>2026-10-30 把它从 <code>spawn_roster.by_node.n07.boxes</code> 里摘掉了</strong> —— 它原本伪装成箱子摆在「商店前的辅助班」房。</p>
+<p>摘除的理由不是"不想做"，而是<strong>顺序问题</strong>：拟态的全部玩法值来自"它长得像一个你 正要开的宝箱"，而我们的宝箱本体仍是无正式设计的占位（品质池没拆、四档品质只做 掉落加成、拟态触发协议未定）。先把拟态摆进去，等于把「箱子会咬人」这条规则 钉在一个还要改的箱子上，改箱子时必然要回头改拟态。</p>
+<p>接回来的成本很低：把 <code>"box_egt_mimic_trap"</code> 加回 n07 的 <code>boxes</code> 即可， <code>egt_mimic</code> 的注册与掉落都不需要动。<strong>真正需要先做的是宝箱的正式设计</strong> （品质池拆分 / 拟态触发时机 / 拟态击败后的掉落是否走宝箱品质）。</p>
+<h2 id="t9-宝箱历史施工口径2026-11-07-已由当前规则取代">T9. 宝箱（历史施工口径；2026-11-07 已由当前规则取代）</h2>
+<blockquote>
+<p><strong>当前口径覆盖说明（2026-11-07）：</strong> 本节保留 2026-10-29 至 2026-11-05 的宝箱施工推导与验收证据，不再作为当前运行规则。当前规则以<a href="%E5%91%BD%E8%BF%90%E5%8D%A1%E5%85%AD%E5%85%B3%E6%8A%95%E6%94%BE%E8%AE%BE%E8%AE%A1.html">命运卡六关投放设计</a>、<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a>、<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征关卡03设计</a>和 <code>MODULE_INDEX.md</code> 为准：宝箱开启只负责按档位解析并散落奖励，不直接打开命运卡购买界面；普通宝箱有 30% 概率生成命运卡专用掉落物并另掉 2—3 件消耗品，高级宝箱 100% 生成专用掉落物并另掉 5—8 件其他物品及 1 把枪。玩家主动点击/按键交互专用掉落物后，才进入统一三选一购买事务。奖励解析、掉落物和完整运行接线仍为 <code>partial</code>，不能把本节旧验收结果视为当前链路已完成。</p>
+<p>业主需求原话（第一版）：「宝箱房也需要放宝箱，还有宝箱房的宝箱开启后除了会掉落外，会出现一张命运卡。」</p>
+<p>业主需求原话（2026-11-05，当时口径）：「宝箱开启方式是直接开启，开启的同时会弹出命运卡购买界面， 同时也会掉出掉在地上那个物品。不需要使用钥匙，远征03 的这个钥匙掉落可以全部去掉。」</p>
+</blockquote>
+<p><strong>当时施工语义一句话</strong>：按 E <strong>直接开</strong>（不消耗任何钥匙）→ 2 件物资落到地面 → 弹出与门后<strong>同一套</strong>三选一命运卡<strong>购买</strong>界面（本局金币）→ <strong>不再自动送卡</strong>。 拟态箱例外：当场变怪、物资在怪肚子里，且不弹购买界面。以上只保留为历史施工记录，当前宝箱规则以本节顶部覆盖说明为准。</p>
+<h3 id="t91-链路五段任何一段断了都表现为箱子不见了">T9.1 链路（五段，任何一段断了都表现为"箱子不见了"）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>位置</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>① 配置</td>
+<td><code>level_plan.json</code> 顶层 <code>treasure_chests</code></td>
+<td>每间几个箱子、掉落池、<code>drop_count</code>、每次给几张命运卡（<strong>本关配 0</strong>）</td>
+</tr>
+<tr class="even">
+<td>② 生成期</td>
+<td><code>FloorPlanGenerator._chest_placements_for()</code></td>
+<td>只给 <code>kind == "REWARD"</code> 的房写 <code>chest_placements</code>（含位置、品质、掉落参数）</td>
+</tr>
+<tr class="odd">
+<td>③ 白名单</td>
+<td>同文件 <code>room_from_source()</code></td>
+<td><strong>必须在这里登记 <code>chest_placements</code></strong>，否则字段被静默丢弃</td>
+</tr>
+<tr class="even">
+<td>④ 房间</td>
+<td><code>DungeonRoom3D._build_treasure_chests()</code></td>
+<td>进房时实例化 <code>TreasureChest3D</code>，接 <code>open_requested</code> → 上行 <code>chest_open_requested</code></td>
+</tr>
+<tr class="odd">
+<td>⑤ 结算</td>
+<td><code>Dungeon3D._on_chest_open_requested()</code></td>
+<td>收口箱子形态 → 抽掉落落地 → 弹命运卡购买界面</td>
+</tr>
+</tbody>
+</table>
+<p><strong>③ 是这一整批里最容易漏的一环。</strong> <code>room_from_source()</code> 是"出口白名单"： 不在这里列出的字段会被丢掉，且<strong>没有任何报错</strong>。本次实测踩到了 —— 生成期 <code>print</code> 明明有 <code>chest_placements</code>，运行时房间却是 0 只箱子， 查了三层才定位到白名单。同类坑在 <code>spawn_placements</code> / <code>reward_plan</code> 上都发生过（注释里都留着记录）。</p>
+<a id="t92-历史开箱时间轴抖动-蓄力-砰-余韵-弹窗淡入"></a><h3 id="t92-历史开箱时间轴抖动--蓄力--砰--余韵--弹窗淡入">T9.2 历史开箱时间轴：抖动 → 蓄力 → 砰 → 余韵 → 弹窗淡入</h3>
+<blockquote>
+<p>业主 2026-11-05 追加：「点击之后宝箱会抖两下，然后箱子砰的一下打开，然后才会弹出 命运卡界面。整个过程中需要有前置和后置，不要突然打开完全没有过渡。」</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>时刻</th>
+<th>段</th>
+<th>做了什么</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0.00</td>
+<td>认领</td>
+<td>置 <code>_opened</code>、发 <code>opened</code>（房间即刻记账）、抽好掉落</td>
+<td><strong>先记账再演</strong>：动画 1.1s，途中退出/切房若还没记，箱子会复活可再开一次</td>
+</tr>
+<tr class="even">
+<td>0.00–0.42</td>
+<td>抖动</td>
+<td>箱体绕 Z 轴 ±3.8°，两整周期（4 个半周期）</td>
+<td>一个半周期 0.105s：再快就成了高频嗡嗡，再慢就像在摇晃而不是被按住</td>
+</tr>
+<tr class="odd">
+<td>0.42–0.47</td>
+<td>回正</td>
+<td>归零 0.05s</td>
+<td>抖完停在斜的那一下最难看，也最容易和蓄力段抢读</td>
+</tr>
+<tr class="even">
+<td>0.47–0.59</td>
+<td>蓄力</td>
+<td>箱体压扁 <code>scale.y 0.94</code>、盖子反压 +3°</td>
+<td><strong>纯对比量</strong>：没有"按住"，后面的弹开只是"快"，不是"砰"</td>
+</tr>
+<tr class="odd">
+<td>0.59</td>
+<td><strong>砰</strong></td>
+<td>盖子弹到 −122°（过冲 18°）再回 −104°；箱体上跳 5.5cm；内部光冲到 7.0；音效；<strong>镜头冲击 0.14s</strong></td>
+<td>掉落物必须从箱口飞出，所以<strong>结算点绑这一帧</strong>，不是按下 E 的那一帧</td>
+</tr>
+<tr class="even">
+<td>0.59–0.95</td>
+<td>余韵</td>
+<td>盖子回落 −104°、箱体落地、光降回 3.2、箱体压暗</td>
+<td>后置过渡的一半：不能让"砰"之后画面立刻静止</td>
+</tr>
+<tr class="odd">
+<td>0.89</td>
+<td>弹窗</td>
+<td>购买界面整体 <code>modulate.a</code> 0→1，0.18s 淡入</td>
+<td>后置过渡的另一半：暗化层不是"啪"地盖上</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么掉落要等「砰」</strong>：在关着的箱子里先冒出物品，是最容易读出"程序在糊弄"的一种错。 <code>Dungeon3D</code> 用 <code>chest.get_open_burst_delay()</code> 对齐，不写死秒数 —— 第一版把回正的 0.05s 写成了魔法数字、常量只算 <code>抖动+蓄力</code>，掉落就比爆点早 0.05s。</p>
+<p><strong>为什么抽奖不等</strong>：<code>_resolve_chest_grants()</code> 是纯数据（读池、掷权重），提前抽好可以保证 「动画期间箱子被流送卸载 → 奖励不会跟着丢」。</p>
+<p><strong>为什么弹窗不早于 0.89s</strong>：<code>CHEST_BURST_TO_OVERLAY_SECONDS = 0.30</code> 是留给掉落物露脸的时间。 一弹窗就是全屏暗化，早于这段会让玩家只看到结果、看不到落点。</p>
+<p><strong>阶段是显式枚举</strong>（<code>OpenPhase</code>：CLOSED / SHAKING / CHARGING / BURSTING / SETTLING / OPENED）。 不用一串布尔拼状态 —— 布尔拼状态回答不了「现在到哪一段」，探针也就只能验"开没开"、 验不了"有没有前置过渡"。快照 <code>open_phase / open_phase_name / open_animation_done</code> 与 <code>opened</code> / <code>burst</code> / <code>open_animation_finished</code> 三个信号都对外可读。</p>
+<p><strong>减少动效</strong>（<code>accessibility/reduce_motion</code>）：跳过抖动与箱体上跳、跳过镜头冲击， <code>get_open_burst_delay()</code> 返回 0（箱子当帧落终态，掉落不再等 0.59s）。<strong>音效与盖子打开保留</strong> —— 直接不给反馈等于玩家按了 E 什么都没发生。</p>
+<a id="t921-历史开箱顺序收口形态-掉落落地-弹购买界面"></a><h3 id="t921-历史开箱顺序收口形态--掉落落地--弹购买界面">T9.2.1 历史开箱顺序：收口形态 → 掉落落地 → 弹购买界面</h3>
+<table>
+<thead>
+<tr class="header">
+<th>顺序</th>
+<th>为什么不能换</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>形态第一</td>
+<td><code>commit_opened()</code> 必须先收口，否则能反复按 E 白嫖多次掉落。它幂等，重复调用无副作用</td>
+</tr>
+<tr class="even">
+<td>掉落第二</td>
+<td>弹窗是全屏模态，先弹窗会把「地上掉了什么、掉在哪」整个盖住；玩家退出后只剩结果、看不到落点</td>
+</tr>
+<tr class="odd">
+<td>弹窗最后</td>
+<td>既是模态层级的需要，也让「砰」有 0.30s 的余韵留给掉落物</td>
+</tr>
+</tbody>
+</table>
+<p><code>TreasureChest3D.perform_interaction()</code> <strong>故意不置 <code>_opened</code></strong> —— 开箱结算（掉落 / 弹窗）由 <code>Dungeon3D</code> 负责，先置位再结算一旦抛错就会出现 「箱子开了、地上什么也没有」的假成功。状态由上层回调 <code>commit_opened()</code> 收口。</p>
+<p><strong>历史方案为什么改成「只买不送」</strong>：同一个箱子里同时存在「白送一张」和「拿钱买三张」两套口径， 玩家无法判断自己这次开箱到底赚到了什么；当时方案把宝箱设为本层唯一的命运卡入口，用购买界面一种口径最清楚。 该推导不代表当前规则；当前宝箱只散落奖励，命运卡由专用掉落物主动交互触发购买。</p>
+<h3 id="t93-数值与配置">T9.3 数值与配置</h3>
+<p><code>level_plan.json</code> → <code>treasure_chests</code>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>chest_per_room</code></td>
+<td>1</td>
+<td>EGT 一层每间宝箱房 1 只箱</td>
+</tr>
+<tr class="even">
+<td><del><code>requires_key</code></del></td>
+<td><strong>已删除</strong></td>
+<td>2026-11-05 业主：直接开启、不用钥匙。<code>TreasureChest3D</code> 与放置层都没有这个字段了</td>
+</tr>
+<tr class="odd">
+<td><code>quality_weights</code></td>
+<td>common 62 / uncommon 26 / rare 10 / epic 2</td>
+<td>按「房间 id + 层种子」<strong>确定性哈希掷骰</strong>（2026-10-30 修正，见下）</td>
+</tr>
+<tr class="even">
+<td><code>reward_pool_id</code></td>
+<td><code>loot_floor_1_2</code></td>
+<td>浅层装备池</td>
+</tr>
+<tr class="odd">
+<td><code>drop_count</code></td>
+<td>2</td>
+<td>「除了掉落」的下限：开箱至少 2 件，避免「只拿到 1 个电池」的亏本感</td>
+</tr>
+<tr class="even">
+<td><code>fate_card_per_open</code></td>
+<td><strong>0</strong></td>
+<td>2026-11-05 起命运卡一律走购买。保留这个键只为其它关卡可配，本关不给</td>
+</tr>
+</tbody>
+</table>
+<p><strong>品质掷骰的两次修正</strong>：最初是「按箱序号在权重排序表里轮转」，但 <code>chest_per_room = 1</code> ⇒ 序号恒为 0 ⇒ <strong>全层每只箱子都是 common</strong>，<code>rare</code>/<code>epic</code> 永远抽不到。 2026-10-30 改为「房间 id + 层种子」的 FNV 哈希掷骰：同 seed 同房间结果恒定 （流送重建 / 读档不变），权重才真的等于出现概率。</p>
+<p><strong>品质的唯一作用</strong>：<code>quality_tier()</code> → 0/1/2/3 档，喂给 <code>_apply_fate_item_quality()</code> 抬高掉落品质。它<strong>不改变掉落数量</strong> —— 数量由 <code>drop_count</code> 决定，玩家读得懂。</p>
+<h3 id="t94-与-egt-的差异">T9.4 与 EGT 的差异</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>原作</th>
+<th>现状</th>
+<th>性质</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宝箱品质分级</td>
+<td>棕/蓝/绿/红/黑五档，各自有独立品质池</td>
+<td>四档，只做品质加成，共用 <code>loot_floor_1_2</code></td>
+<td><strong>简化</strong>：池子没拆，开出什么档位主要看运气</td>
+</tr>
+<tr class="even">
+<td>拟态（2.25%，每点诅咒 +2.1%）</td>
+<td>开箱变拟态怪</td>
+<td>每箱 20%，见 §T12；<strong>不弹购买界面</strong>（战斗不能被模态卡住）</td>
+<td>有，数值不复刻</td>
+</tr>
+<tr class="odd">
+<td>开箱动画</td>
+<td>有</td>
+<td>有（抖动两下 0.42s → 蓄力 0.12s → 砰 0.14s → 余韵 0.24s，见 §T9.2）</td>
+<td>一致</td>
+</tr>
+<tr class="even">
+<td>钥匙</td>
+<td>需要</td>
+<td><strong>不需要</strong>（2026-11-05 业主裁定，本关钥匙经济退役）</td>
+<td><strong>有意偏差</strong></td>
+</tr>
+<tr class="odd">
+<td>开箱出卡</td>
+<td>不给命运卡（原作没有这套）</td>
+<td>弹<strong>购买</strong>界面（不白送）</td>
+<td>本工程自有机制</td>
+</tr>
+<tr class="even">
+<td>炸箱 / 空箱</td>
+<td>有</td>
+<td>无</td>
+<td>缺</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>钥匙供给的老结论已作废</strong>（原文按「清房 20% × 24.36% ≈ 4.8% 钥匙 + 门清房补一把」算过 一层只有 1~1.5 把、而宝箱 2 只的张力）。2026-11-05 起本关<strong>一把钥匙都没有</strong>： 门不吃、箱不吃、怪物表与清房池都不掉，所以那套「选哪个箱子开」的资源权衡 不再存在 —— 两个箱子都能开，取舍改成「攒不攒得起这一轮命运卡」。</p>
+</blockquote>
+<h3 id="t95-数据与门禁">T9.5 数据与门禁</h3>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一真源</th>
+<th>谁来守</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宝箱配置</td>
+<td><code>level_plan.json</code> → <code>treasure_chests</code></td>
+<td><code>tools/_egt_chest_probe.gd</code></td>
+</tr>
+<tr class="even">
+<td>位置 / 品质</td>
+<td><code>FloorPlanGenerator._chest_placements_for()</code></td>
+<td>同上（断言声明数 = 实例数）</td>
+</tr>
+<tr class="odd">
+<td>交互协议</td>
+<td><code>TreasureChest3D.get_interaction_candidate()</code> 等 6 个方法</td>
+<td>同上（已开箱后候选必须为空）</td>
+</tr>
+<tr class="even">
+<td>开箱结算</td>
+<td><code>Dungeon3D._on_chest_open_requested()</code></td>
+<td>同上（免钥匙直开 / 不扣钥匙 / 掉落数 = <code>drop_count</code> / 弹三选一购买界面 / <strong>不自动发卡</strong> / 重复开箱无新增）</td>
+</tr>
+<tr class="odd">
+<td><strong>开箱时间轴</strong></td>
+<td><code>TreasureChest3D</code> 的 <code>SHAKE_* / CHARGE_* / BURST_* / SETTLE_*</code> 与 <code>OPEN_BURST_DELAY_SECONDS</code></td>
+<td><code>tools/_egt_chest_probe.gd</code> 在 T+0、T+爆点−0.06、T+爆点+0.12、T+爆点+0.40 四个时刻分别断言「已认领但没开完 / 阶段仍在抖动或蓄力 / 掉落已落地但弹窗未出 / 弹窗已出且动画收尾」；变异测试：把 <code>_play_open_sequence()</code> 直接跳终态 ⇒ 该探针报 2 条红</td>
+</tr>
+<tr class="even">
+<td>字段透传</td>
+<td><code>room_from_source()</code> 白名单 + <code>TowerDescent3D._append_plan_room_record()</code></td>
+<td>漏一处的症状是「生成期有、运行时 0」</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>探针不能用 <code>room_type == "REWARD"</code> 找宝箱房 —— flow 的 kind 不写进运行时 <code>room_type</code>（<code>_flow_room_type()</code> 只区分 SAFE_ROOM / EXTRACTION_ROOM / BOSS_ROOM / COMMON_ROOM）， REWARD 房在运行时就是一间 <code>COMMON_ROOM</code>。判据要用 <strong><code>chest_placements</code> 非空</strong>。</p>
+<p><strong>时间断言要按真实时长等，不按帧等</strong>：动画是时间驱动的，按帧等会在不同帧率下得出两种结论。</p>
+</blockquote>
+<h3 id="t96-目视取证">T9.6 目视取证</h3>
+<p><span class="local-ref">图片保留在原工程：refs/egt/egt_treasure_chest.png</span></p>
+<p><code>tools/_egt_chest_render.tscn</code> 实拍（正交俯视 26°）。六格 = 四档品质 × 开/未开：</p>
+<table>
+<thead>
+<tr class="header">
+<th>能读出的</th>
+<th>靠什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>品质</td>
+<td>金属包边与锁扣的颜色（棕 / 蓝 / 绿 / 紫），以及发光强度</td>
+</tr>
+<tr class="even">
+<td>未开</td>
+<td>顶部有深色盖子 + 正中央的锁扣</td>
+</tr>
+<tr class="odd">
+<td><strong>已开</strong></td>
+<td>锁扣消失、盖子翻到箱体背后、<strong>箱口透出内部发光面</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>正交俯视图下"看内部发光"比"看盖子"可靠。</strong> 盖子绕后缘翻 104° 之后几乎与箱体背面重合， 俯视时会被箱体自己挡住；而 <code>_glow</code>（内部发光面）只在开箱后可见，是更稳的判据。 实际游戏里是透视动态视角，盖子翻起的动作肉眼可见，不存在这个问题。</p>
+</blockquote>
+<h4 id="开箱过渡的六帧实拍2026-11-05">开箱过渡的六帧实拍（2026-11-05）</h4>
+<p><span class="local-ref">图片保留在原工程：refs/egt/egt_chest_open_sequence.png</span></p>
+<p><code>tools/_egt_chest_open_sequence_render.tscn</code> 实拍（正交，俯角 24°）。六格按时间从左到右： <strong>抖动正向 3.8° → 抖动反向 3.8° → 蓄力压扁 + 盖子反压 → 砰（盖子 −120°、箱体上跳 5cm、箱口光爆） → 余韵（盖子回落到 −102°、箱体即将落回）→ 终态（−104°、常亮）</strong>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>能读出的</th>
+<th>靠什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>抖了<strong>两下</strong>（不是一下）</td>
+<td>第 1、2 格箱体倾斜方向相反且峰值等量</td>
+</tr>
+<tr class="even">
+<td>有"按住"的蓄力</td>
+<td>第 3 格箱体比其它格矮、盒子正但不发光</td>
+</tr>
+<tr class="odd">
+<td>"砰"是弹开不是开盖</td>
+<td>第 4 格盖子越过终态角度（−120° vs 终态 −104°）+ 箱口最强光带</td>
+</tr>
+<tr class="even">
+<td>有后置余韵</td>
+<td>第 5 格盖子已在回落路上、光已减弱、箱子还没完全落稳</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>取景是按<strong>开盖后</strong>的包围盒定的（盖子上翻后顶端到 y≈1.55m）。按关着的箱子取景会把第 4 格起的盖子裁出画面 —— 第一版就这样，图上像是"箱子长高了一截"。出图脚本同时把每格的实际变换（phase / lid / rot_z / pos_y / scale_y） 打到 stdout，改动画时可以直接对数值，不用靠眼睛猜。</p>
+</blockquote>
+<a id="t10-瞬移-游荡的落点约束2026-10-30-修"></a><h2 id="t10-瞬移--游荡的落点约束2026-10-30-修">T10. 瞬移 / 游荡的落点约束（2026-10-30 修）</h2>
+<blockquote>
+<p>业主报单：「我发现了这只怪物，瞬移后就无法被子弹打中，而且它的子弹也无法击中玩家。」</p>
+</blockquote>
+<h3 id="t101-症状本身就是线索">T10.1 症状本身就是线索</h3>
+<p><strong>双向都打不中</strong>这一条，比"打不中它"信息量大得多：</p>
+<table>
+<thead>
+<tr class="header">
+<th>症状</th>
+<th>可能的病灶</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>只有玩家打不中它</td>
+<td>命中盒 / 碰撞层 / 无敌帧</td>
+</tr>
+<tr class="even">
+<td>只有它的子弹打不中玩家</td>
+<td>弹道 / 发射点 / 玩家碰撞层</td>
+</tr>
+<tr class="odd">
+<td><strong>双向都打不中</strong></td>
+<td><strong>它已经不在玩家所在的那个空间里了</strong> —— 双方之间隔着一堵墙</td>
+</tr>
+</tbody>
+</table>
+<p>顺着第三种查下去，<code>egt_hollowpoint</code> 的瞬移落点算法确实会把怪送出房间。</p>
+<h3 id="t102-根因用圆形近似判矩形房且半径自增">T10.2 根因：用圆形近似判矩形房，且半径自增</h3>
+<p>原来的判定：</p>
+<pre class="gdscript"><code>func _is_point_inside_room_hint(point: Vector3) -&gt; bool:
+    # limit 依赖 global_position —— 也就是"当前位置到出生点的距离 + 6"
+    var limit := maxf(6.0, global_position.distance_to(_home_position) + 6.0)
+    return point.distance_to(_home_position) &lt;= limit</code></pre>
+<p>两个致命性质，合起来就是<strong>自促进漂移</strong>：</p>
+<ol type="1">
+<li><strong>圆形 vs 矩形</strong>：房间是矩形的，用「离出生点不超过 R」判"在房内"， 在角落方向差得很远（25×25 房半对角线 17.7m，沿边只有 12.5m）。</li>
+<li><strong>R 随当前位置增长</strong>：每瞬移一次，<code>global_position</code> 离出生点更远 ⇒ <code>limit</code> 变大 ⇒ 下一次允许更远。<strong>永远不会判定"出界"</strong>，只会一路加速往外飘。</li>
+</ol>
+<p>瞬移失败时的兜底也不解决问题：<code>target = global_position + offset * 0.5</code> 只是把这次位移折半， 下一次 <code>limit</code> 照样涨。</p>
+<p><strong>实测</strong>（<code>tools/_egt_blink_probe.gd</code>，25×25 房，600 次瞬移）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>怪</th>
+<th>出房率</th>
+<th>最远超界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>egt_hollowpoint（第 1 只）</td>
+<td><strong>84%</strong></td>
+<td><strong>99.84m</strong></td>
+</tr>
+<tr class="even">
+<td>egt_hollowpoint（第 2 只）</td>
+<td><strong>70%</strong></td>
+<td>50.20m</td>
+</tr>
+</tbody>
+</table>
+<p>99.84m 意味着它已经飘到隔壁好几间房之外了。玩家这一侧看到的是：怪还在眼前（房间墙只有 2.8m 高， 俯视相机越过墙顶能看到墙外一小片），但子弹打在墙上、它的子弹也打在墙上。</p>
+<h3 id="t103-同一模式的第二个受害者游荡枪精灵">T10.3 同一模式的第二个受害者：游荡（枪精灵）</h3>
+<p><code>_tick_egt_wander()</code> 是同一个写法 —— <strong>以出生点为圆心</strong>画随机圆：</p>
+<pre class="gdscript"><code>_wander_target = _home_position + Vector3(cos(angle), 0, sin(angle)) * radius * sqrt(randf())</code></pre>
+<p>而出生点通常落在<strong>房间角落</strong>（刷怪盒按格心摆）。以 8m 半径从角落画圆，一半在墙外。 游荡是"走过去"而不是瞬移，所以不会穿墙，但怪会<strong>一直朝墙外那个点走</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>判据</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>wander.radius_m</code></td>
+<td>8.0m</td>
+</tr>
+<tr class="even">
+<td>墙角 25×25 房</td>
+<td>58% 的目标点在房外，最远 5.91m</td>
+</tr>
+<tr class="odd">
+<td>表现</td>
+<td>贴着墙原地抽搐、永远到不了目标点 —— 机制等于失效，且不报错</td>
+</tr>
+</tbody>
+</table>
+<a id="t104-修法注入房间矩形-clamp"></a><h3 id="t104-修法注入房间矩形--clamp">T10.4 修法：注入房间矩形 + clamp</h3>
+<p><strong>几何由知道房间的那一层注入</strong>，怪自己不去猜：</p>
+<pre class="gdscript"><code># Dungeon3D._spawn_enemy_batch()，紧跟 `enemy.global_position = spawn_positions[index]`
+enemy.set_room_bounds(room.global_transform, room.get_dimensions() * 0.5)</code></pre>
+<pre class="gdscript"><code># Enemy3D：随机点先算出来，再夹进矩形（局部坐标），不做"重抽直到成功"
+func _clamp_into_room(point: Vector3) -&gt; Vector3:
+    var local := _room_bounds_transform.affine_inverse() * point
+    var margin := get_world_body_radius() + 0.6
+    local.x = clampf(local.x, -limit_x, limit_x)
+    local.z = clampf(local.z, -limit_z, limit_z)
+    ...</code></pre>
+<p>三个设计取舍：</p>
+<table>
+<thead>
+<tr class="header">
+<th>取舍</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>用 <strong>clamp</strong> 而不是重抽</td>
+<td>重抽可能空转（小房间 + 大半径时永远抽不到房内），clamp 一次就成功且分布仍随机</td>
+</tr>
+<tr class="even">
+<td>留 <code>半径 + 0.6</code> 边距</td>
+<td>瞬移直接改 transform、不过碰撞求解；贴墙落地会被下一帧碰撞挤开，表现为"瞬移过去抖一下"</td>
+</tr>
+<tr class="odd">
+<td><strong>未注入时退回旧路径</strong></td>
+<td>只有声明 <code>blink</code> / <code>wander</code> 的怪会走到这里，而它们全在远征03 ⇒ 塔楼与测试行为不变</td>
+</tr>
+</tbody>
+</table>
+<p>修后实测：瞬移 600 次 <strong>0% 出房</strong>（真实刷出的 2 只 + 墙角构造补测的 3 只，共 5 只全绿）； 游荡目标点 <strong>0% 出房</strong>。</p>
+<h3 id="t105-门禁三层各有边界">T10.5 门禁：三层，各有边界</h3>
+<table>
+<thead>
+<tr class="header">
+<th>探针</th>
+<th>覆盖</th>
+<th>能力</th>
+<th><strong>抓不到什么</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_egt_mechanic_probe</code></td>
+<td>33 只</td>
+<td>参数自洽：骨架枚举 / 落点半径 vs 房间 / 弹程 vs 射程 / damage 与骨架配对</td>
+<td><strong>任何运行期行为</strong> —— 参数完全合法的 bug 它看不见</td>
+</tr>
+<tr class="even">
+<td><code>_egt_blink_probe</code></td>
+<td>5 只（真实刷出 + 墙角构造）</td>
+<td>600 次压测<strong>真实落点函数</strong></td>
+<td>只覆盖 <code>blink</code> / <code>wander</code> 两类</td>
+</tr>
+<tr class="odd">
+<td><code>_egt_enemy_motion_probe</code></td>
+<td>26 种（2 种子真实战斗）</td>
+<td>一次性大位移穿墙（rush / leap / grab / 拉扯）</td>
+<td><strong>低频累积漂移</strong> —— 3s 窗口只够 1~2 次瞬移</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code>_egt_blink_probe</code> 才是这类 bug 的主门禁</strong>，<code>_egt_enemy_motion_probe</code> 是广度巡检，不能替代它。 这一点是实测出来的：把瞬移的房内约束撤掉后跑 motion 探针，<strong>结果仍然全绿</strong> —— 因为 4 秒里怪只瞬移 1~2 次，而那个 bug 要几十次累积才飘出房。</p>
+</blockquote>
+<h3 id="t106-方法论门禁必须先证明自己抓得住-bug">T10.6 方法论：门禁必须先证明自己抓得住 bug</h3>
+<p>这次有两处探针<strong>一开始是假绿</strong>的，都靠"反向验证"才发现：</p>
+<table>
+<thead>
+<tr class="header">
+<th>假绿</th>
+<th>现象</th>
+<th>真因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>瞬移压测第一版</td>
+<td>全绿</td>
+<td>射线从怪<strong>脚底</strong>穿过（浮空怪脚部 y≈1.5，碰撞柱在上方 0.9m），报"未命中任何物体"</td>
+</tr>
+<tr class="even">
+<td>顺带发现的第二处</td>
+<td>报"命中 Player3D"</td>
+<td>玩家和怪都被摆在房心、互相重叠，射线先撞玩家</td>
+</tr>
+<tr class="odd">
+<td>位移巡检第一版</td>
+<td>33 只全绿</td>
+<td>32 只<strong>位移 0.00m</strong> —— 构造出来的怪没进战斗（<code>_ai_decision.awareness</code> 要完整感知链），"没动"被记成"没出房"</td>
+</tr>
+</tbody>
+</table>
+<p>所以本轮定了一条验收规矩：<strong>新门禁必须先做一次"反向验证"</strong> —— 故意把被测的约束撤掉，确认探针<strong>报错</strong>，再恢复。撤掉后仍全绿的门禁等于没装。</p>
+<p>本轮两次反向验证的结果：</p>
+<table>
+<thead>
+<tr class="header">
+<th>撤掉的约束</th>
+<th>探针反应</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>wander</code> 的 clamp</td>
+<td><code>egt_gun_fairy</code> 58% 目标点出房，FAIL ✓</td>
+</tr>
+<tr class="even">
+<td><code>blink</code> 的 clamp + 矩形判定</td>
+<td>84% / 70% 出房，FAIL ✓</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t107-数据与门禁登记">T10.7 数据与门禁登记</h3>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一真源</th>
+<th>谁来守</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间矩形注入</td>
+<td><code>Dungeon3D._spawn_enemy_batch()</code> → <code>Enemy3D.set_room_bounds()</code></td>
+<td>——</td>
+</tr>
+<tr class="even">
+<td>瞬移落点</td>
+<td><code>Enemy3D._blink_to_random()</code> → <code>_clamp_into_room()</code></td>
+<td><code>_egt_blink_probe</code>（600 次压测）</td>
+</tr>
+<tr class="odd">
+<td>游荡目标点</td>
+<td><code>Enemy3D._tick_egt_wander()</code> → <code>_clamp_into_room()</code></td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td>机制参数自洽</td>
+<td><code>Enemy3D.PROFILES</code></td>
+<td><code>_egt_mechanic_probe</code>（33 只）</td>
+</tr>
+<tr class="odd">
+<td>真实战斗位移</td>
+<td>——</td>
+<td><code>_egt_enemy_motion_probe</code>（26 种 / 2 种子）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="t11-体型先定世界高再回算缩放2026-10-30">T11. 体型：<strong>先定世界高，再回算缩放</strong>（2026-10-30）</h2>
+<blockquote>
+<p>业主原话：「还有只怪物太小了，好像是用了小僵尸的模型做了分裂的怪物，怪物不用这么小。可以用其它模型」</p>
+</blockquote>
+<h3 id="t111-不是某一只小是整批小">T11.1 不是"某一只小"，是整批小</h3>
+<p>实测（<code>tools/_egt_enemy_size_probe.gd</code>，玩家身高按 1.8m 当尺）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>怪</th>
+<th>借用资产</th>
+<th>世界高</th>
+<th>玩家比</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>egt_blobulin</strong>（分裂三阶）</td>
+<td>melee_chaser</td>
+<td><strong>0.36m</strong></td>
+<td><strong>0.20×</strong></td>
+</tr>
+<tr class="even">
+<td>egt_blobuloid</td>
+<td>melee_chaser</td>
+<td>0.56m</td>
+<td>0.31×</td>
+</tr>
+<tr class="odd">
+<td>egt_blobulon（母体）</td>
+<td>melee_chaser</td>
+<td>0.91m</td>
+<td>0.51×</td>
+</tr>
+<tr class="even">
+<td>egt_bullat</td>
+<td>exploder</td>
+<td>0.49m</td>
+<td>0.27×</td>
+</tr>
+<tr class="odd">
+<td>egt_grenat</td>
+<td>exploder</td>
+<td>0.63m</td>
+<td>0.35×</td>
+</tr>
+<tr class="even">
+<td>egt_keybullet_kin</td>
+<td>melee_chaser</td>
+<td>0.78m</td>
+<td>0.43×</td>
+</tr>
+<tr class="odd">
+<td><strong>合计 13 只</strong>低于 0.55×</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>0.36m 意味着它比玩家的膝盖高一点点 —— 读起来是"花园地精"，不是"会杀了你的敌人"。</p>
+<h3 id="t112-根因两层倍率相乘没人算过乘积">T11.2 根因：两层倍率相乘，没人算过乘积</h3>
+<pre class="gdscript"><code>scale = Vector3.ONE * DEFAULT_BASE_SIZE_MULTIPLIER(0.70) * BODY_SCALE_BY_KIND[kind]
+世界高 = 资产基准高 × scale</code></pre>
+<p><code>BODY_SCALE_BY_KIND</code> 的 egt 段写的是<strong>族内相对阶梯</strong>（分裂 1.00 / 0.62 / 0.40）， 写的人想的是"比母体小一圈"。但 0.40 要再乘 0.70 才落到世界：</p>
+<pre><code>1.30m（小僵尸基准高）× 0.70 × 0.40 = 0.36m</code></pre>
+<p>写表的人和读表的人都不觉得 0.40 有问题 —— <strong>因为缩放本身没有语义，世界高才有。</strong></p>
+<h3 id="t113-新口径target_height_m-是唯一真源">T11.3 新口径：<code>TARGET_HEIGHT_M</code> 是唯一真源</h3>
+<p>生成器 <code>tools/retune_egt_body_sizes.py</code> 以目标世界高为准，反算缩放：</p>
+<pre><code>BODY_SCALE = TARGET_HEIGHT / (资产基准高 × 0.70)</code></pre>
+<p>资产基准高取 <code>EnemyAvatar3D.FOOTPRINT_PROFILES[资产].height</code> （它本来就是按"实际模块化模型的最大轮廓"定的，是最稳的高度代理）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>族</th>
+<th>目标区间</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>远程族</td>
+<td>1.22 ~ 1.52m</td>
+<td>比玩家矮一档，读起来是"人形敌人"；族内随威胁单调</td>
+</tr>
+<tr class="even">
+<td><strong>分裂族</strong></td>
+<td><strong>1.00 ~ 1.60m</strong></td>
+<td>业主点名的族。三阶仍分得出"越裂越小"，但最小那只也到 1.00m</td>
+</tr>
+<tr class="odd">
+<td>爆炸族</td>
+<td>1.00 ~ 1.48m</td>
+<td>自爆怪压扁贴地；同样不低于 1.00m</td>
+</tr>
+<tr class="even">
+<td>法术 / 书怪族</td>
+<td>1.30 ~ 1.70m</td>
+<td>悬浮施法者偏高，仍是房间里最显眼的</td>
+</tr>
+<tr class="odd">
+<td>触发 / 逃逸族</td>
+<td>1.06 ~ 1.60m</td>
+<td>钥匙小子一直在跑，最小也要看得见</td>
+</tr>
+</tbody>
+</table>
+<p><strong>下限 1.00m（≈ 玩家 0.55×）</strong> 是业主那句"不用这么小"的可执行版本。</p>
+<h3 id="t114-为什么不换模型">T11.4 为什么不换模型</h3>
+<p>查过全仓资产：普通怪模型只有 3 个（<code>melee_chaser</code> 野猪 / <code>ranged_caster</code> 孢子射手 / <code>fat_zombie03</code> 胖僵尸），其余全是 Boss / 精英 / 武器 / 场景件。 <strong>32 只复刻怪挤在 3 个模型上</strong>，"换模型"只会让更多怪撞脸 —— 那是把问题变严重。</p>
+<p>所以本轮选<strong>改体型</strong>：同一模型放大到 1.0~1.7m 之后，从"小僵尸"读起来就是"人形敌人"。 业主诊断的"用了小僵尸的模型"本身没错（分裂族确实借 <code>melee_chaser</code>）， 但真正的问题不是借了谁，是<strong>借来的模型被缩到了 1/5</strong>。</p>
+<h3 id="t115-碰撞柱必须受门洞约束这是本轮改出来的新风险">T11.5 碰撞柱必须受门洞约束（这是本轮改出来的新风险）</h3>
+<p>放大体型时<strong>碰撞柱也跟着放大</strong>（它是根节点的子节点，继承 <code>scale</code>）。这一步差点造出硬卡死：</p>
+<table>
+<thead>
+<tr class="header">
+<th>怪</th>
+<th>修前直径</th>
+<th>修后直径</th>
+<th>门洞</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>egt_gunsinger</td>
+<td>1.97m</td>
+<td><strong>2.278m</strong></td>
+<td>2.2m</td>
+</tr>
+<tr class="even">
+<td>egt_gunjurer</td>
+<td>1.86m</td>
+<td>2.145m</td>
+<td>2.2m</td>
+</tr>
+</tbody>
+</table>
+<p><code>gunsinger</code> 的碰撞直径 <strong>2.278m &gt; 门洞 2.2m</strong> —— 它<strong>物理上过不了门</strong>。</p>
+<p>这类 bug 特别难发现，因为三条现成的门禁都抓不到：</p>
+<table>
+<thead>
+<tr class="header">
+<th>门禁</th>
+<th>为什么抓不到</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_egt_roster_probe</code></td>
+<td>只验刷怪盒的落位几何，不验"怪能不能走出这间房"</td>
+</tr>
+<tr class="even">
+<td><code>_egt_enemy_motion_probe</code></td>
+<td>只验"不出房、不穿地"，过不了门的怪恰好<strong>不会出房</strong></td>
+</tr>
+<tr class="odd">
+<td><code>verify_3d_enemy_behavior_flow</code></td>
+<td>只验原生怪（<code>melee_chaser</code> 等）的碰撞口径</td>
+</tr>
+</tbody>
+</table>
+<p>所以只能靠在体型探针里加一条<strong>可通行判据</strong>：</p>
+<pre><code>碰撞直径 ≤ 门洞 × 0.85 = 1.87m   ⇒   半径上限 0.935m</code></pre>
+<p>留 15% 余量：① 门扇是双开推门，实际净宽略小于 2.2m；② 怪贴边过门还要算 <code>safe_margin = 0.035</code> 与转向擦碰。</p>
+<h4 id="-上限只对-egt_-生效">⚠ 上限<strong>只对 <code>egt_*</code> 生效</strong></h4>
+<p>原生怪的 <code>FOOTPRINT_PROFILES.radius</code> 是<strong>各自的玩法口径</strong>，不是"模型宽度"： <code>boss</code> 1.92 是为了让巨型目标好打中、<code>summoner</code> 1.22 是刻意留的防穿模余量。 无差别夹会把这些设计意图一起改掉 —— 实测直接打挂 <code>verify_3d_enemy_behavior_flow</code> 的 <code>Non-zombie collision radius must be 1.2200, got 1.1131</code>。</p>
+<p>本轮的越界<strong>是放大体型引入的</strong>，所以修也只修被放大的那批。这个坑值得记： <strong>"给所有怪加一条通用约束"永远是错的起点</strong>，先问"这条约束是谁的问题"。</p>
+<h4 id="视觉与碰撞的有意解耦">视觉与碰撞的有意解耦</h4>
+<p>夹过之后模型会比碰撞柱宽（<code>gunsinger</code> 约 18%）。这是刻意的：</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>硬约束</th>
+<th>能不能超</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>碰撞柱</td>
+<td>关卡几何（门洞、走廊宽度）</td>
+<td><strong>不能</strong> —— 超了就是走不过去</td>
+</tr>
+<tr class="even">
+<td>模型</td>
+<td>观感</td>
+<td>可以 —— 怪兽的爪子、披风本就常超出碰撞体</td>
+</tr>
+</tbody>
+</table>
+<p>反过来（让碰撞柱跟着模型任意放大）会造出"看得见、走不过门"的怪， 那比"边缘打空 18%"严重得多。</p>
+<h3 id="t116-血条宽度必须同步回算">T11.6 血条宽度必须同步回算</h3>
+<p><code>HEALTH_BAR_SIZE_BY_KIND</code> 的 egt 段原本是 <code>基类宽 × 旧缩放</code> 手算的。 不同步改，就会出现"体型变大、血条还是窄的" —— 远看像贴错标签。 生成器按 <code>基类宽 × 新缩放</code> 重算，保留原有可读性下限（不低于 0.72）与高度档 （&lt;1.7 → 0.15，&lt;2.0 → 0.16，其余 0.18；爆炸族恒 0.14，否则一排黄条压满屏幕）。</p>
+<h3 id="t117-判据也要一起改比世界高不比-scale">T11.7 判据也要一起改：比"世界高"，不比 <code>scale</code></h3>
+<p><code>_egt_variant_visual_probe</code> 原来看 <code>BODY_SCALE_BY_KIND</code> 判"族内倒挂" （血更厚的那只不该看起来更小）。这条规则没错，但<strong>判据选错了变量</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>怪</th>
+<th>资产基准</th>
+<th>scale</th>
+<th>世界高</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>egt_gripmaster</td>
+<td>summoner 1.82m</td>
+<td>1.02</td>
+<td><strong>1.30m</strong></td>
+</tr>
+<tr class="even">
+<td>egt_chance_kin</td>
+<td>melee_chaser 1.30m</td>
+<td>1.19</td>
+<td><strong>1.08m</strong></td>
+</tr>
+</tbody>
+</table>
+<p><code>gripmaster</code> 的倍率更小、屏幕上却明显更高。用 <code>scale</code> 判会得出 「屏幕上一只明显更大、判据说它们更小」的荒谬结论 —— 这是<strong>假报错</strong>， 和上一轮那种<strong>假通过</strong>一样有害。</p>
+<p>改判据为 <code>世界高 = FOOTPRINT_PROFILES[资产].height × 根节点 scale</code>， 并把"族内不能有两只看起来一样大"也切到同一变量上（它当场抓出 <code>keybullet_kin</code> 与 <code>gun_fairy</code> 都是 1.02m 的真实撞车）。</p>
+<p><strong>反向验证</strong>：把 <code>blobulin</code>（hp=10）的世界高抬到 1.82m 超过 <code>blobuloid</code>（hp=100）， 探针立刻报倒挂 ✓。</p>
+<h3 id="t118-数据与门禁">T11.8 数据与门禁</h3>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一真源</th>
+<th>谁来守</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>目标世界高</td>
+<td><code>tools/retune_egt_body_sizes.py</code> 的 <code>TARGET</code></td>
+<td>——</td>
+</tr>
+<tr class="even">
+<td>缩放与血条宽</td>
+<td>由生成器写入 <code>Enemy3D.BODY_SCALE_BY_KIND</code> / <code>HEALTH_BAR_SIZE_BY_KIND</code></td>
+<td><code>_egt_enemy_size_probe</code>（33 只逐个量世界高，下限 0.55×）</td>
+</tr>
+<tr class="odd">
+<td>碰撞直径可通行上限</td>
+<td><code>Enemy3D.MAX_COLLISION_RADIUS_M</code> = 0.935（门洞 2.2 × 0.85 ÷ 2）</td>
+<td>同上（33 只逐个量直径，上限 1.87m）；<strong>只对 <code>egt_*</code> 生效</strong></td>
+</tr>
+<tr class="even">
+<td>族内不撞车 / 不倒挂</td>
+<td>——</td>
+<td><code>_egt_variant_visual_probe</code>（按<strong>世界高</strong>判）</td>
+</tr>
+<tr class="odd">
+<td>变大后不卡死</td>
+<td>——</td>
+<td><code>_egt_enemy_motion_probe</code>（真实战斗，无出房 / 无穿地）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠ <strong>改这张表必须用生成器，不要手改单行</strong>。手改只会改到缩放，漏掉血条宽， 而且下一次有人「把某只调大一点」时又会重新掉进"两层倍率相乘"的坑。</p>
+</blockquote>
+<h2 id="t12-宝箱拟态2026-10-30-接回">T12. 宝箱拟态（2026-10-30 接回）</h2>
+<blockquote>
+<p>业主要求：「继续做宝箱房」→ 选定「拟态接回」这一层。</p>
+</blockquote>
+<h3 id="t121-为什么现在才能接">T12.1 为什么现在才能接</h3>
+<p>2026-10-30 曾把 <code>egt_mimic</code> 从编成里摘掉，理由写在 <code>level_plan.json</code> 的 n07 注释里：</p>
+<blockquote>
+<p>宝箱还没做正式设计，先不做宝箱怪 —— 先做拟态等于把「箱子会咬人」这条规则钉在一个还要改的箱子上。</p>
+</blockquote>
+<p>那个前置条件现在已经成立：宝箱的<strong>钥匙 / 掉落 / 命运卡 / 品质</strong>四段都在 <a href="#t9-%E5%AE%9D%E7%AE%B12026-10-29">§T9</a> 里过完了，箱子的契约不再变。于是拟态可以从「编成里的一只伪装怪」升级成 <strong>「宝箱本体在开箱那一瞬间变成怪」</strong>—— 这才是 EGT 里那条机制的原意。</p>
+<h3 id="t122-新旧两版拟态的区别不是同一件事">T12.2 新旧两版拟态的区别（不是同一件事）</h3>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>旧（<code>box_egt_mimic_trap</code>）</th>
+<th>新（宝箱拟态）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>载体</td>
+<td>刷怪盒里的一只怪</td>
+<td><strong>宝箱自己</strong></td>
+</tr>
+<tr class="even">
+<td>伪装手段</td>
+<td><code>PROFILES.egt_mimic.disguise.reveal_radius_m = 3.4</code>，怪自己蹲着等玩家靠近</td>
+<td>玩家看到的就是一只普通宝箱，<strong>数据层才分得出</strong></td>
+</tr>
+<tr class="odd">
+<td>现形时机</td>
+<td>靠近 3.4m 或被打中</td>
+<td><strong>按下 E 的那一帧</strong></td>
+</tr>
+<tr class="even">
+<td>钥匙</td>
+<td>不涉及</td>
+<td><strong>也不涉及</strong>（2026-11-05 起宝箱免钥匙直开，拟态同样不扣）</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 新版在出生那一刻就必须<strong>立刻解除 <code>disguise</code></strong>（<code>reveal_disguise_now()</code>）。 不解除的话它会带着伪装态出生，而伪装态的语义是「静止、不攻击、<strong>不吃伤害</strong>」—— 玩家会看到一只从箱子里钻出来、然后原地装死打不动的怪。</p>
+<h3 id="t123-触发口径每箱独立掷和品质各用各的盐">T12.3 触发口径：每箱独立掷，和品质各用各的盐</h3>
+<pre><code>盐 = "&lt;房间id&gt;#&lt;层种子&gt;#&lt;箱序号&gt;"
+品质 = _chest_quality_for_salt(weights, 盐)
+拟态 = _roll_ratio(盐 + ":mimic") &lt; chance</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>设计点</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>用<strong>确定性哈希</strong>（FNV-1a）而不是 <code>RandomNumberGenerator</code></td>
+<td>RNG 要被 seed 与复位，调用顺序一变结果就变；纯函数谁调都一样，探针能复算</td>
+</tr>
+<tr class="even">
+<td>盐里带<strong>层种子</strong></td>
+<td>否则同一张 flow 骨架的 <code>reward_01</code> 局局都是同一个品质 / 都是拟态，会被玩家背下来</td>
+</tr>
+<tr class="odd">
+<td>品质与拟态<strong>各用各的盐</strong></td>
+<td>共用一个盐会造出「品质越高越可能是拟态」这种隐性相关 —— 不报错，但玩家的体感会歪</td>
+</tr>
+<tr class="even">
+<td><code>chance = 0.2</code></td>
+<td>一层 2 只箱子 ⇒ 36% 的局至少遇见 1 只；受钥匙限制玩家通常只开 1~1.5 只，实际期望 ≈0.4 只/层，约两三局一次。稀有到不会让人不敢开箱，又密到能被记住</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t124-经济不吃钥匙物资在怪肚子里2026-11-05-改">T12.4 经济：<strong>不吃钥匙</strong>，物资在怪肚子里（2026-11-05 改）</h3>
+<pre><code>开箱 → 箱子消失 + 刷拟态 → 击杀 → 才掉 drop_count 件（不再额外出命运卡）</code></pre>
+<blockquote>
+<p>2026-11-05 之前是「开箱 → 扣钥匙 → 箱子消失 + 刷拟态 → 击杀 → 掉 drop_count 件 + 1 张命运卡」。 业主当天裁定钥匙全退役、命运卡改走购买，所以拟态的代价从「钥匙白花」变成「白跑一趟」： 箱子当场没了、物资在那只怪肚子里，它跑掉/被卡掉就真没了。</p>
+</blockquote>
+<p><strong>拟态不弹命运卡购买界面</strong>：开箱那一刻正在刷怪，全屏模态会把战斗卡在背后。 这是有意的例外，别当成"忘了弹"。</p>
+<p>物资改成击杀后掉（<code>_deliver_chest_mimic_loot</code>），是因为「开箱就给」会把拟态降格成 「白送一只怪」—— 风险与回报脱钩。现在跑了就真没了。</p>
+<p>实测：击杀拟态地上会出 <strong>3 件</strong>而不是 2 件 —— 因为拟态<strong>同时也是一只普通怪</strong>， 击杀还要走一次怪物掉落表。这不是 bug，判据因此写成 <code>&gt;= drop_count</code>。</p>
+<h3 id="t125-四个不拦住就静默错的点">T12.5 四个"不拦住就静默错"的点</h3>
+<table>
+<thead>
+<tr class="header">
+<th>点</th>
+<th>不拦会怎样</th>
+<th>拦在哪</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>清房语义</strong></td>
+<td>宝箱房被 <code>_mark_room_cleared()</code> 记成「已清内容房」：白送一次清房结算（宝箱房 <code>reward_plan</code> 是空的，但 <code>resolve_clear</code> 有全局兜底），并且「已清内容房数」+1 ⇒ <strong>提前满足撤离门与传送支线的解锁条件</strong></td>
+<td><code>_resolve_room_enemy_departure()</code> 里按 <code>chest_mimic</code> 标记提前 return</td>
+</tr>
+<tr class="even">
+<td><strong>贴脸刷怪</strong></td>
+<td>玩家开箱时就贴在箱子前，在箱子位置刷怪会让怪与玩家重叠，<strong>接触伤害在生成的那一帧就结算</strong></td>
+<td><code>_chest_mimic_spawn_position()</code> 少于 3m 就沿「箱子→玩家」反向推开</td>
+</tr>
+<tr class="odd">
+<td><strong>箱子不消失</strong></td>
+<td>房间中央留一块<strong>看不见的挡路石头</strong>（只藏视觉不关碰撞），玩家会当成 bug</td>
+<td><code>_vanish_for_mimic()</code> 视觉与 <code>CollisionShape3D.disabled</code> 一起收</td>
+</tr>
+<tr class="even">
+<td><strong>伪装态没解除</strong></td>
+<td>怪静止、不攻击、<strong>不吃伤害</strong> —— 看起来像"卡住了且打不动"</td>
+<td><code>mimicked.reveal_disguise_now()</code></td>
+</tr>
+</tbody>
+</table>
+<p>前两条属于同一类：<strong>玩家看得懂的东西在骗人</strong>。第三条是纯物理出错。 而清房那一条最隐蔽 —— 它不报错、不改任何画面，只是把数值悄悄改了。</p>
+<h3 id="t126-顺带修掉的死配置全层每只箱子都是-common">T12.6 顺带修掉的死配置：全层每只箱子都是 common</h3>
+<p>做拟态时读 <code>_chest_placements_for()</code> 才发现品质是这么掷的：</p>
+<pre class="gdscript"><code>"quality": _chest_quality_for_index(qualities, index)   # ordered[index % ordered.size()]</code></pre>
+<p>本意是「一房里多只箱子按权重轮流拿品质」。但 <code>chest_per_room = 1</code> ⇒ <code>index</code> <strong>恒为 0</strong> ⇒ <code>ordered[0]</code> 就是权重最高的那一档 ⇒ <strong>全层每只箱子都是 common</strong>， <code>rare</code>(10) / <code>epic</code>(2) 永远抽不到，<code>quality_weights</code> 整段是死配置。</p>
+<p>它的症状极其隐蔽：箱子确实开了、确实掉了东西、命运卡也给了， 只是「抽到史诗」这件事<strong>从来没有发生过</strong>。这类"配置看起来生效、其实恒等于常数" 的 bug，只有拿分布去量才会露出来 —— 所以 A 层探针直接跑 4000 个虚拟房间比比例：</p>
+<table>
+<thead>
+<tr class="header">
+<th>档</th>
+<th>期望</th>
+<th>实测（4000 房）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>common</td>
+<td>62.0%</td>
+<td>62.3%</td>
+</tr>
+<tr class="even">
+<td>uncommon</td>
+<td>26.0%</td>
+<td>25.9%</td>
+</tr>
+<tr class="odd">
+<td>rare</td>
+<td>10.0%</td>
+<td>10.0%</td>
+</tr>
+<tr class="even">
+<td>epic</td>
+<td>2.0%</td>
+<td>1.9%</td>
+</tr>
+<tr class="odd">
+<td>拟态</td>
+<td>20.0%</td>
+<td>19.7%</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t127-门禁与反向验证">T12.7 门禁与反向验证</h3>
+<p><code>_egt_mimic_chest_probe</code> 分三层，每层只验一件事：</p>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>覆盖</th>
+<th><strong>抓不到什么</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A 生成器掷骰（4000 虚拟房，不建地牢）</td>
+<td>品质分布 / 拟态率 / 同盐幂等</td>
+<td>字段有没有活着到运行时</td>
+</tr>
+<tr class="even">
+<td>B 字段透传</td>
+<td><code>mimic</code> / <code>mimic_monster_kind</code> 穿过 <code>room_from_source()</code> 白名单后与实例逐值一致</td>
+<td>分支行为</td>
+</tr>
+<tr class="odd">
+<td>C 运行时全链路</td>
+<td><strong>不扣钥匙</strong> / 开箱不掉物 / 刷怪不贴脸 / 出生即现形 / 进入战斗 / 现形后箱子消失 / <strong>流送重建后仍是消失态</strong> / 击杀掉回 / 击杀不自动发卡 / <strong>不算清房</strong> / 不重复结算</td>
+<td>真实随机下"这箱到底是不是拟态"（C 层显式置真，见下）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>C 层显式 <code>chest.mimic = true</code> 的理由</strong>：本 seed 那只箱子只有 20% 是拟态， 依赖种子撞上会让这条探针的结论随种子飘。而 A 层已证明掷骰按 20% 出拟态、 B 层已证明字段确实落到实例上 —— 所以 C 层要测的是「标记为真之后那条分支对不对」， 不是「标记怎么来的」。B 层里那条 <code>placement.has("mimic")</code> 才是防"数据里根本没这个字段"的。</p>
+<p><strong>反向验证（延续 §T10.6 的规矩，四条全中）</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>撤掉的约束</th>
+<th>探针反应</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_resolve_room_enemy_departure</code> 的 <code>chest_mimic</code> 拦截</td>
+<td>FAIL ✓：<code>房间被标成已清（false → true）</code> + <code>已清内容房数 0 → 1</code></td>
+</tr>
+<tr class="even">
+<td>刷怪推离玩家的 3m</td>
+<td>FAIL ✓：<code>刷怪：离玩家 0.00m</code></td>
+</tr>
+<tr class="odd">
+<td>品质盐固定成常量（等价于旧的索引轮转）</td>
+<td>FAIL ✓：<code>common 100.0% / rare 0.0% / epic 0.0%</code></td>
+</tr>
+<tr class="even">
+<td><code>_vanish_for_mimic()</code> 清视觉与碰撞</td>
+<td>FAIL ✓：<code>箱子视觉=true 碰撞已关=false</code></td>
+</tr>
+<tr class="odd">
+<td><code>reveal_disguise_now()</code> 那一行</td>
+<td>FAIL ✓：<code>拟态出生仍是伪装态</code></td>
+</tr>
+<tr class="even">
+<td><code>_restore_treasure_chests()</code> 的拟态分支</td>
+<td>FAIL ✓：<code>流送重建：已开=false 视觉=true 碰撞已关=false</code> —— 更糟的是它连「已开」都丢了，等于<strong>可以再开一次</strong>（刷钥匙 / 刷怪）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>最后一条抓到过一次自己的假绿，值得单记</strong>：第一版探针是 <code>await</code> 两帧之后才读 <code>mimicked._disguised</code>。而 <code>egt_mimic</code> 的 <code>reveal_radius_m = 3.4</code>，我们刷在 <strong>3.0m</strong> 处 —— 下一帧 <code>_tick_egt_disguise</code> 就自己解除了伪装，于是「没调 <code>reveal_disguise_now()</code>」 这件事被探针自己的等待掩盖掉，删了那行<strong>仍然全绿</strong>。 修法是把取怪与读伪装位都挪到<strong>同一帧</strong>（<code>_spawn_enemy_batch</code> 是同步 <code>add_child</code>）。</p>
+<p>这条同时说明另一件事：<code>reveal_disguise_now()</code> 目前<strong>是冗余的</strong>（靠 3.0 &lt; 3.4 兜住了）， 但只要有人把 <code>CHEST_MIMIC_MIN_SPAWN_DISTANCE_M</code> 调过 3.4，它立刻变成唯一保险。 保留它、并且用同帧断言把它钉住，比"反正现在不需要"更划算。</p>
+</blockquote>
+<h3 id="t128-数据与门禁">T12.8 数据与门禁</h3>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一真源</th>
+<th>谁来守</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>拟态概率 / 变什么怪</td>
+<td><code>level_plan.json</code> 的 <code>treasure_chests.mimic</code></td>
+<td><code>_egt_mimic_chest_probe</code> A 层（分布）</td>
+</tr>
+<tr class="even">
+<td>品质权重</td>
+<td>同文件 <code>quality_weights</code></td>
+<td>同上（分布，旧实现会在这里红）</td>
+</tr>
+<tr class="odd">
+<td>拟态字段透传</td>
+<td><code>chest_placements[].mimic</code> → <code>TreasureChest3D.mimic</code></td>
+<td>同上 B 层</td>
+</tr>
+<tr class="even">
+<td>拟态刷怪 / 掉回 / 不算清房</td>
+<td><code>Dungeon3D._reveal_chest_mimic</code> / <code>_deliver_chest_mimic_loot</code></td>
+<td>同上 C 层</td>
+</tr>
+<tr class="odd">
+<td>怪物体型与碰撞</td>
+<td><code>MonsterInjector.BASE_ENEMY_TYPES.egt_mimic</code></td>
+<td><code>_egt_enemy_size_probe</code>（33 只全量）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="t1210-机械拟态表现与剪辑契约">T12.10 机械拟态表现与剪辑契约</h3>
+<ul>
+<li>依 <a href="../16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html#npc-%E4%B8%8E%E6%80%AA%E7%89%A9%E9%AA%A8%E9%AA%BC%E8%92%99%E7%9A%AE%E7%A1%AC%E8%A7%84%E5%88%99">NPC 与怪物骨骼蒙皮硬规则</a>，宝箱实体交接后的 <code>egt_mimic</code> 与普通开箱共用 <code>SKEL-MIMIC-CHEST-001</code> 及同签名的模型／动作双母版。刚性零件各以 <code>1.0</code> 权重绑定对应骨；箱盖、牙座、脚、炮与散架均由骨骼驱动。<code>MouthSocket</code>、<code>Muzzle_L/R</code> 由同帧骨姿态给出；<code>Root</code> 静止，原地表现位移只进 <code>ChestVisual</code> 骨，不驱动物理根。保留两档稳定 Prefab、<code>+Z</code> 正面、原有行为和存档；未投放的旧独立编成不是本次接入入口。</li>
+<li>宝箱伪装和展开使用同一副模型，通过分件运动改变轮廓，不切换网格。解锁、开缝、侧仓推出、腿部落地、牙排外翻、阻尼回摆，按机械部件分段表演；变形 <code>mimic_transform = 1.40 s</code>，不得短于 <code>1.00 s</code>。箱盖依旧是箱盖，护角展开成脚。上下五枚倒圆方齿嵌进随动牙座，不悬空；双臂展开后外移，主炮壳与箱体之间露出承力连杆和轴环，闭箱时收回。</li>
+<li>资产只提供两个攻击套路。<code>mimic_shoot_lr</code>：怪物自身左侧在前，右侧在后；炮口回缩、箱盖和另一侧随动。<code>mimic_pounce → mimic_swallow → mimic_chew → mimic_spit → mimic_recover</code>：扑近、合盖吞入、摇箱咀嚼、吐出、复位；五段分别可调用，咀嚼可循环。两侧特效挂点 <code>Muzzle_L</code> / <code>Muzzle_R</code>；吞吐演出挂点 <code>MouthSocket</code>。受击 <code>mimic_hit</code>、散架 <code>mimic_death</code>，均使用部件错拍而非单纯整根晃动。</li>
+<li>激活分两条：闭箱 → 伸臂 → 站起 → 突然张大嘴，此后可立即接「直扑」（不经过待机），也可进入普通战斗。两条路径共用 1.40 秒变形，不压缩节拍。三次机械锁止分别为 Blender 60 fps 的第 28–34、54–61、70–76 帧，停顿时长 <code>Δt = (末帧 − 首帧) ÷ 60</code>，即约 0.10 / 0.12 / 0.10 秒。变形末姿态与扑击首姿态一致，不允许双模型重叠演出。</li>
+<li><strong>战斗姿态与普攻。</strong> 展开后，常态保持上下方齿露出；原地待机，发生水平移动才按实际位移推进 <code>mimic_walk</code> 的左右跨步循环（每走 <code>1.24 m</code> 为一圈），无动画根位移。普通攻击沿用旧 <code>egt_mimic</code> 的 <code>volley</code> / <code>volley_alt</code> 环弹规格，左右炮交替各发射半圈，合成该轮 8 / 12 发；不改每发伤害。</li>
+<li><strong>攻击选择。</strong> 变形后，视线通畅且玩家可捕获时，水平距离 <code>7 ≤ d ≤ 10 m</code> 并且扑击冷却就绪，优先扑击；否则只要在射程且普攻就绪，就打普通环弹。普攻射程至少覆盖 10 m。两招独立计时：扑击片段开始时设置 <code>CD扑击 = 2 × 基础攻击冷却</code>；普攻收招时设置 <code>CD普攻 = 基础攻击冷却</code>，两者沿用怪物攻击频率倍率。开箱直扑分支保留，不受 7 m 下限限制。机械拟态的正面为 <code>+Z</code>，最低视距为共用默认视距 13.5 m；仍遵守视锥、房间归属和遮挡检测，不改其他敌人感知。扑击前摇 0.23 s 不变，动画与位移同步延展，<code>T = max(0.55 s, 0.23 s + 实际计划位移 ÷ 11 m/s)</code>。</li>
+<li><strong>扑击锁点，不追踪。</strong> 进入扑击预备时取玩家当下的水平位置，冻结本次目标点与前向；预备和飞扑全程不随玩家移动修正。实际位移由敌人状态机及物理碰撞负责；撞墙或未咬中直接收招，不吸附、不控制玩家。只有接触窗口中嘴部扫掠实际命中、且目标未闪避或无敌时，才进入吞入 → 咀嚼 → 吐出。</li>
+<li><strong>控制与释放。</strong> 玩家侧统一持有本次演出控制权；命中至吐出期间角色不接收行动输入，吐出后经过倒地与起身再交还控制。敌人死亡、退出场景、目标失效或演出异常必须释放本次控制，不清除其它系统的锁。扑击、吞吐和控制均为会话内临时状态，不写入存档；恢复时玩家不得继承锁。</li>
+<li>动画只负责表现及挂点，不发伤害、不持有玩家锁。散架按拆开的部件分别求地面支撑：<code>z偏移 = z地板 - z最低点</code>，先触地再回弹，末帧稳定贴地；负责死亡掉落、拟态概率及清房语义的既有系统不变。未接入或未验收的运行路径须在开发记录中标明。</li>
+</ul>
+<h3 id="t129-没做到的">T12.9 没做到的</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>拟态不会<strong>假装</strong>成宝箱被搜刮</td>
+<td>原作里拟态在你靠近时会有细微异样（呼吸感）。我们数据层就有 <code>mimic</code> 标记，但闭合时普通箱和拟态箱共用外观，运行时<strong>刻意不透露</strong>额外视觉线索；开箱生成的 <code>egt_mimic</code> 接管原箱视觉，旧独立编成的拟态不受影响</td>
+</tr>
+<tr class="even">
+<td>房间不封门</td>
+<td>宝箱房是和平房，门常开，玩家可以跑。与 Gungeon 一致（拟态箱本来就不封门），但也意味着"跑了就没了"是玩家自己的选择</td>
+</tr>
+<tr class="odd">
+<td>拟态不响应命运卡</td>
+<td>无「宝箱品质被命运卡改写」的联动</td>
+</tr>
+</tbody>
+</table>
+</main></body></html>

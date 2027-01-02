@@ -1138,13 +1138,14 @@ func _spawn_branch_room(
 ) -> DungeonRoom3D:
 	var room := DungeonRoom3D.new()
 	room.name = "SecretRoom_%s" % room_id
+	room.set_meta("secret_template", template_id)
 	if not test_spec.is_empty():
 		room.set_meta("test_room_objective", str(test_spec.get("objective", "")))
 		room.set_meta("borrowed_layout_room_id", str(test_spec.get("source_room_id", "")))
 	# 子图房的门是**普通通道门**，不是主路那种消耗钥匙、触发命运卡、要求清房的关卡门：
 	#   ① 子图里没有钥匙产出，`requires_key = true` 会让门永远打不开（死路）；
 	#   ② 命运三选一属于主路推进节奏，在可选的支线里插一张卡只会打断战斗；
-	#   ③ `requires_clear = true` 会把玩家锁在一间 5 强化 + 2 普通的房里 ——
+	#   ③ `requires_clear = true` 会把玩家锁在一间有守卫的房里 ——
 	#      支线是可选内容，绝不能因为打不过就永远出不去。
 	# 三项都关掉，门就回到「按 E 开、纯通行」。
 	var free_door_policy := {"requires_key": false, "requires_clear": false, "triggers_fate": false}
@@ -1497,6 +1498,9 @@ func _hidden_in_shell(node: Node, shell_root: Node) -> bool:
 	while probe != null and probe != shell_root:
 		if probe is Node3D and not (probe as Node3D).visible:
 			return true
+		# 外挑吊顶不定义可行走层的墙、门足迹。
+		if str(probe.name).begins_with("ceiling_deck_"):
+			return true
 		if bool(probe.get_meta("editor_preview_only", false)):
 			return true
 		probe = probe.get_parent()
@@ -1753,7 +1757,7 @@ func _on_branch_room_player_entered(room: DungeonRoom3D) -> void:
 ##
 ## 为什么需要它：子图房间不在 `_room_by_id` 里，`Dungeon3D.get_interaction_candidate`
 ## 按 `_current_room_id` 取房会取到 null。不补这条，子图的房间门永远按不开 ——
-## 玩家会卡在第二间门外，而房间里那 7 只怪也永远打不到。
+## 玩家会卡在第二间门外，而房间里的怪也永远打不到。
 func nearest_closed_door(world_position: Vector3) -> Dictionary:
 	var best: Dictionary = {}
 	for room_id in _branch_rooms:

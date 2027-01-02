@@ -1,0 +1,407 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>新关卡场景制作流程｜从白盒和效果图到 Godot 实机</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>新关卡场景制作流程｜从白盒和效果图到 Godot 实机</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（2项）</summary><ul class="toc"><li><a href="#新关卡场景制作流程从白盒和效果图到-godot-实机">新关卡场景制作流程｜从白盒和效果图到 Godot 实机</a></li><li><a href="#流程">流程</a></li></ul></details><p class="source">来源：docs/v0.1/10.1_3D场景美术生产流程.md</p><h1 id="新关卡场景制作流程从白盒和效果图到-godot-实机">新关卡场景制作流程｜从白盒和效果图到 Godot 实机</h1>
+<p><strong>ASSET-SCENE-3D r8 · 2026-12-16 · 工程 0.1.0</strong>　适用战局与远征的新关卡场景，包括结构件、可见的固定设施、主题陈设、门、活动机关外观、隐藏区与首领房环境。<strong>一关一套、全幅三图、结构 UV 固定、装饰按新效果图拆件。</strong></p>
+<blockquote>
+<p>唯一启动入口：<code>/shellstorm2-level-scene</code>。本页取代旧场景制作阶段链；<a href="10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">10.3 验收标准</a>取代其美术放行标准。保留<a href="design/%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html">关卡与白盒流程</a>、<a href="05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html">05.2 版图契约</a>、<a href="%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入</a>和<a href="design/%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">分支墙高</a>。已有房间的纯摆位修改不触发旧关全量换图。旧资产可维护，不能被写成已经通过新规。</p>
+</blockquote>
+<p><a href="design/refs/level_scene/%E5%9C%BA%E6%99%AF%E5%BC%80%E5%B7%A5%E5%8D%95.html">开工单及逐房表</a> · <a href="design/refs/level_scene/%E5%87%BA%E5%9B%BE%E6%8F%90%E7%A4%BA%E8%AF%8D.html">三图提示词</a> · <span class="local-ref" title="原工程路径（本次未同步）：design/refs/level_scene/atlas_contract.json">UV 坐标文件</span> · <span class="local-ref" title="原工程路径（本次未同步）：design/refs/level_scene/UV固定分区.png">分区图</span> · <span class="local-ref" title="原工程路径（本次未同步）：../../scripts/level_scene.py">检查工具</span></p>
+<h2 id="流程">流程</h2>
+<p><strong>四步交付，三次确认。</strong> 先按设计走白盒，再在 Blender 里看带颜色的完整房间。确认后按白盒直接拼装游戏内全关，不再单做 Godot 样房，也没有样房审批。最后按实际运行版本签收。</p>
+<p><span class="local-ref">图片保留在原工程：design/refs/level_scene/关卡场景基本流程图.png</span></p>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>交付物</th>
+<th>由谁决定</th>
+<th>对应检查</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S1</td>
+<td>关卡设计文档 + 可走查的整关白盒</td>
+<td>① 确认设计与动线</td>
+<td>A01–A02</td>
+</tr>
+<tr class="even">
+<td>S2</td>
+<td>一个带颜色贴图的整房 .blend，含全部组件</td>
+<td>② 确认房间与组件</td>
+<td>A03 · A04 颜色 · A05 源件</td>
+</tr>
+<tr class="odd">
+<td>S3</td>
+<td>全关正式房间 .tscn + 更新后的关卡设计文档</td>
+<td>制作方逐房自检</td>
+<td>A04–A09 · A11 初测</td>
+</tr>
+<tr class="even">
+<td>S4</td>
+<td>可运行版本 + 实机视频、性能与验收报告</td>
+<td>③ 最终签收</td>
+<td>A10–A12 · 复核 A01–A09</td>
+</tr>
+</tbody>
+</table>
+<h3 id="从哪里开始在哪里停">从哪里开始，在哪里停</h3>
+<ul>
+<li><strong>已有设计或概念图</strong>：核对当前版本、原确认和禁改项，只补缺项。概念图决定造型与用色，白盒决定尺寸、路线和门位。两者冲突先列差异，不凭图改关。已有明确同版确认无需重签。</li>
+<li><strong>只做方案、拆件或灰模</strong>：按指定范围停下，标为过程稿。<strong>“交 Blender”默认指 S2 的完整带色房间</strong>，不是灰模、摆满原点的零件库或单张渲染图。不得把设计需求、确认图片或验收要求当成付费出图、正式导入或发布授权。</li>
+<li><strong>只验收或改旧房间</strong>：验收只读。原有房间局部维护只复测影响面和全部共用房间，不强制迁移；保护未提交手调、旧图和老关存档。若明确委托按新规重制，则对新组件执行新标准，先核对与旧结构的兼容性。</li>
+</ul>
+<h3 id="每一步怎样交接">每一步怎样交接</h3>
+<p>用<a href="design/refs/level_scene/%E5%9C%BA%E6%99%AF%E5%BC%80%E5%B7%A5%E5%8D%95.html">开工单</a>登记关卡、批次、阶段和输入版本。<strong>先给可打开的主文件，再给实拍、检查数据、差项、退回点和下一步</strong>。证据放工程外任务包 <code>evidence/S1/</code> 至 <code>evidence/S4/</code>。已有批次按版本和内容对照，旧编号不能直接当新编号，不改旧档。</p>
+<p>人工决定与 <a href="10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">A01–A12 技术结论</a>分列。未回复不视为批准。缺范围、关键证据或授权时停止相应交付；修改后按原条件重测影响面，不把后一步尚未开展的检查填成通过。</p>
+<h4 id="s1-设计文档与关卡白盒先把整关走通">S1 设计文档与关卡白盒｜先把整关走通</h4>
+<ul>
+<li><strong>你提供</strong>：给出关卡编号或暂名、主题、玩法目标、本次范围和禁改项。已有主设计、白盒或参考图直接给版本或路径。</li>
+<li><strong>主交付</strong>：一份可编辑的关卡设计文档和一套可打开、可走查的整关白盒。交付白盒源、运行入口及复现方法，不用开工单或平面图代替。</li>
+<li><strong>随附证据</strong>：整关路线图、同尺度逐房标注图和无字图、走查短片。附房表、端口配对、结构校验和改前对照；复用旧白盒须注明版本与差异。</li>
+<li><strong>验收条件</strong>：按房号核对用途、轮廓、门位、主支线、出生、交互、刷新、封区与撤离。实际能走通，设计与白盒一致。若有错门、断路或高度冲突，先修结构或明确兼容方案。</li>
+<li><strong>下一步</strong>：你确认设计、路线和保留项。布局改动回本步；同版已有确认可沿用。</li>
+</ul>
+<p>主设计写清关卡身份、目标体验、房间用途和顺序、连接图、尺寸与高度、玩法点位、改动范围和禁改清单。白盒交可编辑 L1/L2/L3 结构源及相应可打开的白盒场景，附同版本运行或走查入口、必要的投影及校验结果。验收者能从文档中的房号直接找到白盒房间。</p>
+<h4 id="s2-概念图到-blender-整房打开一个文件看完整房间">S2 概念图到 Blender 整房｜打开一个文件，看完整房间</h4>
+<ul>
+<li><strong>你提供</strong>：指定概念图、关键风格和要展示的房型。已有图就沿用，缺少的角度再补。房间尺度、门位和动线以 S1 白盒为准。</li>
+<li><strong>主交付</strong>：一个可编辑的整房 .blend。打开默认视图就能看到拼好的通用房间；通用地板、直墙、L 转角、门墙、独立门扇和全部编号组件都在同一文件里。</li>
+<li><strong>随附证据</strong>：附概念图同视角对照、编号拆件图、分类总览、四向图、结构试拼与开闭对照。归档组件源、尺寸与面数、UV 分区、第一张颜色图及生成回执。</li>
+<li><strong>验收条件</strong>：每件都已展开 UV，实际采样同一张 2048² 的 albedo.png（sRGB）。复制单个 .blend 到空目录重开，逐件能选中、能编辑、能看到材质，不能缺图、串色或堆在原点。</li>
+<li><strong>下一步</strong>：你在整房文件里确认造型、颜色和组件完整性。只做到 Blender 就停在这里，不导入 Godot。</li>
+</ul>
+<p><strong>交一份主文件，保留两种查看方式。</strong> 文件名示例：<code>&lt;level_id&gt;_通用房间_v###.blend</code>。</p>
+<ul>
+<li><strong>整房视图</strong>：默认显示完整房间和实际材质，入口、地板、直墙、L 转角、门墙、门扇及场景陈设按白盒拼好。墙与门扇分开，能单独选中并检查开闭。</li>
+<li><strong>组件视图</strong>：同一文件内按编号排列每个可编辑组件，含复用件、新件和未在这个房间摆放的变体。可切换集合或场景查看；不要把所有备选件塞进室内，也不要整屋合并成一个网格。</li>
+<li><strong>首张贴图</strong>：将 Nano Banana 3 的 2048² 颜色图 albedo.png（sRGB）打包进 .blend。所有表面经 AtlasUV 取色，接入 Base Color。不能用色块、概念图投影或空 UV 层代替。</li>
+<li><strong>独立重开</strong>：将单个交付文件复制到空目录，在新进程中打开。确认没有必需的外部库或缺图；对照拆件表逐件核对模型、UV 和贴图。归档源与独立组件包不能替代这个文件。</li>
+</ul>
+<p>材料库与房间引用同一批组件，视图互斥，不重复叠显。按 <code>概念图编号 → AssetID → 集合/对象 → UV 岛及格位</code> 逐项勾对，区分唯一定义和重复实例。所有建模件都必须在文件内；仅由贴图表现或由玩法持有的条目注明去向。</p>
+<h4 id="s3-模型导入与全关拼装按白盒拼好每个正式房间">S3 模型导入与全关拼装｜按白盒拼好每个正式房间</h4>
+<ul>
+<li><strong>你提供</strong>：沿用已确认的白盒、概念图与 Blender 版本。说明允许接入的房间和需保留的手调内容；未经授权不覆盖现有布局。</li>
+<li><strong>主交付</strong>：游戏内可加载的全关房间场景文件（.tscn）和更新后的关卡设计文档。附正式入口、复现方式、逐房索引和依赖，不能只交模型目录或截图。</li>
+<li><strong>随附证据</strong>：按 S2 同一 UV 补齐法线和金属度，导出独立 GLB、制作预制件并按白盒逐房装配。附三图、碰撞与挂点、顶视和游戏视角图、过门记录及变更表。</li>
+<li><strong>验收条件</strong>：逐房打开并从实际入口加载。比对白盒与正式场景的尺寸、方向、门位、通行、灯光、交互和刷新，核对设计文档列出的路径与实际引用。缺房、错配或文档未更新都要返工。</li>
+<li><strong>下一步</strong>：制作方逐房核对并交付文件。取消独立样房及其审批；正式房间全部对应后进入整关验收。</li>
+</ul>
+<p><strong>本步只交一次，以下为制作方内部顺序。</strong></p>
+<ul>
+<li><strong>补齐三图</strong>：沿用已确认的颜色图和 atlas.json。用 Nano Banana 3 分别生成 normal_gl.png（OpenGL +Y）和 metallic.png（线性灰度），与颜色图同格同方向。三张母图全幅缩至 1024²，运行时共用。</li>
+<li><strong>导入模型</strong>：保留原源，优化另存并重开。逐件导出纯视觉、无嵌图 GLB，接入稳定预制件，检查贴图绑定、分段碰撞、挂点与门的开合。不得把 Blender 整房直接导成一个 GLB。</li>
+<li><strong>按白盒拼装</strong>：用 S1 的房表、朝向和端口拼装所有正式房间及变体。保留已授权的手调、灯光与开关，覆盖入口、主支线、隐藏借壳、首领环境和撤离。共享的房间可以指向同一文件，逐一注明。</li>
+<li><strong>回填主设计</strong>：更新 S1 的同一份主设计，写明文件路径、房间功能与连接、实际组件版本、逐房截图、变更原因、保留项和复现入口。按影响更新刷新图。未经确认的结构偏差退回 S1，不能改文档迁就错装。</li>
+</ul>
+<p>在设计文档附 <code>房号/变体 → 白盒房间与端口 → 正式 res://…tscn → 真实入口与版本 → 逐房证据</code> 对照表。再列计划数、已映射数、唯一文件数、缺失数及原因。错门、错房、遗漏、不可加载或文档失配，均不能交为全关完成。</p>
+<h4 id="s4-整关实机验收与移交按同一版本签收整关">S4 整关实机验收与移交｜按同一版本签收整关</h4>
+<ul>
+<li><strong>你提供</strong>：按版本、房号和视频时间点反馈需要修正的地方，决定是否签收。</li>
+<li><strong>主交付</strong>：可复现的整关版本、正常光照实机视频及逐房时间索引、更新后的图鉴与刷新图、性能报告、验收结论和回退说明。</li>
+<li><strong>随附证据</strong>：记录首入、流送、反向过门、重进、读档、交互与撤离，附三图真实依赖、逐机位面数、设备帧时、正式清单、账本与文件校验值。</li>
+<li><strong>验收条件</strong>：逐项核对 A01–A12。所有适用必测项均有证据，无失败、阻塞或未测，预警已复核。问题按来源退回，复测受影响的所有引用房间，替换旧证据。</li>
+<li><strong>下一步</strong>：你签收明确版本。签收不等于授权提交代码或发布。</li>
+</ul>
+<h3 id="制作细则与工具入口">制作细则与工具入口</h3>
+<p><strong>开工示例</strong>（工程根执行；示例编号不是已登记关卡）。<code>check</code> 用于整关资料预检，不作为 S1 或 S2 的通过条件；它要求完整三图、运行绑定及采样证据。<code>init</code> 仅创建工程外任务包，不创建关卡、不覆盖原件、不调用图片服务。重复执行用不同的批次名。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/level_scene.py init <span class="at">--level</span> expedition_XX <span class="at">--run</span> art01</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/level_scene.py check <span class="at">--job</span> <span class="st">"上一步输出的任务目录"</span></span></code></pre></div>
+<h3 id="s1先把不能改的东西标出来">S1｜先把不能改的东西标出来</h3>
+<ol type="1">
+<li>在 <a href="design/%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a>和关卡主设计确认 <code>block_id / level_id / floor_range / design_scope / asset_family</code>、入口与返回路径、目标设备、房间清单和本次授权。表单未定、缺真实白盒或高度族未登记时，只做缺项表、风格探索与预算，不推测门洞或直接投产。新建结构与接入交给 <code>09-level-plan-authoring</code>，关卡与美术不共用一份可写拓扑。</li>
+<li>L1 管层与策略，L2 管房表、连接和内容，L3 管模板、尺寸、端口与约束。沿用现存分支和序号，不能把 00 的房数、方向、首领、种子或机制当新关默认值。检查结构源、运行投影及同源图纸；不擅改触发、刷怪、掉落、门禁、导航算法、存档或运行开关。仅在批准的结构任务中同步相应数据。</li>
+<li>标注图画出真实轮廓、承重面、井坑、楼梯、全候选门、中心线、出生与撤离、开关、暗门、交互、宝箱、刷新盒和有意封闭区。无字图须用同机位、同尺度，另附必要的立面或剖面。效果图与结构不符时以白盒为准，有意改变通路则先回主设计。</li>
+<li>从 <code>assets/registry/ledger_index.json</code> 找 <code>scenes</code>，按 AssetID、路径、源版本和 SHA 查重；记录原件、导出、预制件及消费者。既有正式 TSCN 优先，先读工作区，不以 Git HEAD 替换未提交手调。照<span class="local-ref" title="原工程路径（本次未同步）：../WORKSPACE_LAYOUT.md">工作区规范</span>将改前文件保存在工程外 <code>ShellStorm2-backup/&lt;批次&gt;/before_edits/</code>。同内容复用不是复制一个新 ID。</li>
+</ol>
+<h3 id="s1s3五个公共模块的接口与墙高">S1–S3｜五个公共模块的接口与墙高</h3>
+<p><strong>新制通用墙。</strong> 新通用直墙、L 转角两臂和门墙两侧的墙体从完成地面到连续墙顶为 12.9 m。门洞、门扇、门楣和楼层间距各按白盒单独核对，不随墙拉高。 5 m 模数和标准墙厚 0.30 m 不变。墙芯、完成面、装饰极值和碰撞分列，不能以局部顶饰凑高度。S1 在剖面标出净空，S2 量实物，S3 从导入文件和游戏内实例复测。</p>
+<p><strong>现状与目标分开</strong>：<a href="design/%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">墙高路由</a>和<span class="local-ref" title="原工程路径（本次未同步）：../../assets/registry/expedition_scene_height_contract.json">存量机器契约</span>用于识别既有资产。00/01 现有通用直墙视觉 11.9 m、逻辑 12.0 m，并非新规格。旧塔楼、03 公馆分段墙、深井和桥坑仍按各自契约维护。遇 12 m 叠层、顶盖、遮挡或已有上墙冲突，先出剖面对照并确认适配办法；不能靠缩放旧件、改层距或叠两套墙消除冲突。</p>
+<table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>锚点、拼法、边界</th>
+<th>UV 归属</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>通用地板</td>
+<td>5×5 m、一格一砖；样例厚 0.30 m，厚度中心为原点，实例 Y −0.15 m，使顶面约在 0。核实实际走行面、格缝、A/B 和坑底高度；由楼层舞台承重时，砖不重复碰撞</td>
+<td><code>floor</code>。A/B 可用已批准的旋转或材质常量，不能另开图</td>
+</tr>
+<tr class="even">
+<td>通用直墙</td>
+<td>一槽 5 m，标准厚 0.30 m，新通用墙高 12.9 m；底面中心落白盒墙线上。端面、墙裙、上沿在模块内解决，双侧可见时两侧都有完成面</td>
+<td><code>wall_U/M/L</code> 与 <code>rib</code>，外侧不新增整套图</td>
+</tr>
+<tr class="odd">
+<td>L 转角</td>
+<td>角根在两臂交点，<strong>不是包围盒中心</strong>。以 <span class="local-ref" title="原工程路径（本次未同步）：../../assets/art/props/dungeon_3d/prp_corner_l_5m.tscn">L 角实例</span> 为例，局部 +X、−Z 各 5 m，饰面朝 −Z、+X，凹象限朝室内；两臂墙顶同为 12.9 m，各臂独立碰撞，不补大方盒，不再叠两面直墙。按目标族旋转验证四角</td>
+<td>同直墙，转角共用同一腰线高度和收边格，不另开 L 角贴图</td>
+</tr>
+<tr class="even">
+<td>门墙</td>
+<td>整个 5 m 槽为一个门框，墙顶齐 12.9 m；样例净洞 2.2×2.5 m，左右柱各 1.4 m、中心 X ±1.8 m，门洞上方独立门楣。根用完整门槽底面中心，不用门柱中心。黑幕开口和实际实体净高分开校验</td>
+<td>柱、楣用墙带和 <code>rib</code>，内沿取固定共用细节；墙面纹理不可横盖门洞</td>
+</tr>
+<tr class="odd">
+<td>活动门扇</td>
+<td>只复用视觉与挂点，闭合阻挡、状态、动画、灯与交互由同一 <code>RoomDoor3D</code> 管理。存量扇体 2.20×0.18×2.492 m（宽×厚×高）只作实测参照，按真洞和行程校准；不要在墙里再烘一扇或加第二份碰撞</td>
+<td><code>door</code> 正反面共用，边框 <code>steel/dark/rubber</code>，灯 <code>amber</code>；开关靠参数而非额外贴图</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>连接按 <code>port_id</code> 配对、<code>position_m</code> 与 <code>outward</code> 在本地 XZ 定义，Marker 局部 +Z 朝外。整房连同端口、美术和刷新区按 90° 整数步共同旋转。墙贴墙的两端世界位置误差 ≤ 0.01 m、朝外向量点积 ≤ −0.999；有走廊时各端分别对其接口核验。未接端口封实，显式端口与旧 <code>lane</code> 不混算。共享边只允许一套墙、门框、扇、门碰撞与状态机，另一端引用同一实体。</li>
+<li>从实墙换门墙先核对各自长轴与装饰朝向，不能直接照搬旋转。根、视觉、实体、相机代理必须在一个门槽中。贴墙双面看，反向过门看，开闭与折返都测。不要用轻微移动掩盖双门、双墙或埋在门洞里的阻挡。</li>
+</ul>
+<h3 id="s2把效果图变成一张可执行的拆件表">S2｜把效果图变成一张可执行的拆件表</h3>
+<p>先读主视角，再看立面。沿玩家行进方向给画面标号：<strong>复用结构、关卡识别件、重复装饰、纯表面信息、独立玩法实体</strong>。每个编号必须有去向；无法从效果图可靠看出的背面、侧面和铰接关系，补正交图或标明待定。效果图与三视图可用批准的图像工具，<strong>不替代下面三张正式纹理</strong>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>观察到什么</th>
+<th>怎样处理</th>
+<th>判断依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>墙板颜色、门禁条带、地砖线脚</td>
+<td>结构不动，换固定格上的表面设计</td>
+<td>不影响轮廓、门缝或碰撞</td>
+</tr>
+<tr class="even">
+<td>机柜、机械臂、工作台等大轮廓</td>
+<td>各做一个独立预制件；写明正面、底座和操作面</td>
+<td>需要挡路、产生视差或重复放置</td>
+</tr>
+<tr class="odd">
+<td>多间房重复的柜架、箱子、管道</td>
+<td>一个母件，多处实例，按功能编组</td>
+<td>不为方位、房号、摆放次数复制模型</td>
+</tr>
+<tr class="even">
+<td>铭牌、螺钉、浅槽、小磨损</td>
+<td>放在现有格内，用颜色和法线表达</td>
+<td>默认玩法镜头看不出轮廓变化</td>
+</tr>
+<tr class="odd">
+<td>商人、奖励、开关、活动门</td>
+<td>保留功能节点和 Owner，只交接视觉与空间接口</td>
+<td>不将交互体焊进背景或静态装饰</td>
+</tr>
+</tbody>
+</table>
+<p>每件写 <code>图上编号 → 功能 → 复用/新建 → AssetID → 真实尺寸与轴 → UV 格 → 同屏份数 × 单件三角面 → 碰撞/挂点 → 出现房间</code>。新房型自有及引用的唯一定义合计 ≤50；同族常规 ≤3，有明确状态轴最多 5，实例另计。既有超限不追溯凑数。<strong>不能按旧清单倒推出新效果图必须包含八件。</strong> <strong>硬性规定（2026-12-17 业主）：</strong> 确认要做哪些组件时，每件组件必须先用 <strong>Nano Banana 3</strong> 制作正交<strong>三视图</strong>（正面/侧面/俯视）作为建模基准并保留原件与回执；必须<strong>确认组件在房间中的比例</strong>（与房间开间、门洞 2.2×2.5 m、地面 5 m 格的相对尺寸）；组件本体使用<strong>简模</strong>（低面数、方块化结构，重轮廓和功能面，不追曲面细部）。三视图、比例确认与简模要求缺一不得进入建模。</p>
+<h3 id="s2s3整关一套三图先交颜色再补法线和金属度">S2–S3｜整关一套三图：先交颜色，再补法线和金属度</h3>
+<p>按整关场景材质依赖的<strong>并集</strong>计数，不按房间、材质、楼层或文件夹分别给额度。主路、支线、封舱、首领房的环境、复用结构、活动门扇和固定装饰都算。角色本体、UI、独立玩法特效和物品走对应资产域，登记排除依据；静态招牌、发光条、固定机关外壳不能伪装成特效。任何可达的额外场景表面贴图都要追查，不能只统计新导出的三个文件。</p>
+<table>
+<thead>
+<tr class="header">
+<th>正式图</th>
+<th>必须由 Nano Banana 3 生成的内容</th>
+<th>运行时读取</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>albedo.png</code></td>
+<td>纯固有色，无阴影、高光、环境光遮蔽或已经发亮的光晕</td>
+<td>RGB，sRGB；Godot <code>source_color</code></td>
+</tr>
+<tr class="even">
+<td><code>normal_gl.png</code></td>
+<td>同格、同轮廓、同磨损位置的切线空间法线，OpenGL +Y，平面约 (128,128,255)</td>
+<td>RGB，线性数据，TBN 正确；Godot <code>hint_normal</code>，不重复翻绿通道</td>
+</tr>
+<tr class="odd">
+<td><code>metallic.png</code></td>
+<td>独立金属度灰度图，不是粗糙度、明暗图或 ORM；裸金属趋白、漆层/橡胶/塑料趋黑</td>
+<td>8 位灰度，线性读 R；金属度与高光亮度无关</td>
+</tr>
+</tbody>
+</table>
+<p><strong>制作顺序</strong>：先做锁格参考底板与无字边界模板 → 依据效果图生成整关颜色图 → S2 把实际颜色图绑定到所有组件，在整房中确认颜色与 UV → S3 以相同模板和定稿色图分别生成法线和金属度。三次都检查真实连接、实际模型、返回文件、分辨率和生成回执。每图可分区返工，但该图所有有效内容都须来自该模型，保留各次来源及所用矩形。原始回图、对位、裁边、通道整理、法线归一化、边缘扩展、缩放分别记账。不得用本地从底色推导法线/金属度，不得换模型补齐，不把无回执的试验图当成正片。模型不可用或结果不合格时暂停对应放行，先做其他独立步骤；提交结果不明不自动重付。</p>
+<p><strong>不设第四张。</strong> 粗糙度用材质标量或顶点属性；自发光用同张颜色图配合材质参数、顶点标记或独立发光表面；AO 不另做贴图。颜色、法线、金属度不混入透明层或额外数据通道。纯材料参数变化不增加文件。GLB 不嵌图；源、运行图和导入缓存分别留存，运行图只保留三张唯一载荷。禁止每个预制件复制三张，或保留旧色盘、门灯图、单件 ORM 作为运行场景的隐藏依赖。</p>
+<h4 id="固定-uv-与装饰区">固定 UV 与装饰区</h4>
+<p><span class="local-ref">图片保留在原工程：design/refs/level_scene/UV固定分区.png</span></p>
+<p><span class="local-ref" title="原工程路径（本次未同步）：design/refs/level_scene/atlas_contract.json">机器模板</span>以本次 <code>vault/v001/rects.json</code> 的坐标为依据。母图统一 <strong>2048×2048</strong>；运行将三张<strong>全幅</strong>同步缩为 <strong>1024×1024</strong>，满足项目 1024 上限；不要沿用旧批次只截下半幅的变换。像素原点在左上，X 向右、Y 向下，矩形记作 <code>(x,y,w,h)</code>，右边、下边不含。<strong>cell 是占位，area 才是可采样区</strong>。法线与金属度不得各自重新排版。</p>
+<table>
+<thead>
+<tr class="header">
+<th>固定 ID</th>
+<th>cell</th>
+<th>area</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>floor</code></td>
+<td>0,0,1024,1024</td>
+<td>5,5,1014,1014</td>
+<td>锁定地板格；边缘、砖缝四向对照</td>
+</tr>
+<tr class="even">
+<td><code>wall_U</code></td>
+<td>1024,0,640,512</td>
+<td>1031,7,626,498</td>
+<td>墙上段</td>
+</tr>
+<tr class="odd">
+<td><code>wall_M</code></td>
+<td>1024,512,640,512</td>
+<td>1031,519,626,498</td>
+<td>墙中段</td>
+</tr>
+<tr class="even">
+<td><code>wall_L</code></td>
+<td>1664,0,384,640</td>
+<td>1671,7,370,626</td>
+<td><strong>墙下段</strong>，图像逆时针 90° 存放，不是 L 角</td>
+</tr>
+<tr class="odd">
+<td><code>rib</code></td>
+<td>1664,640,384,384</td>
+<td>1671,647,370,370</td>
+<td>墙肋、顶边、门楣、侧封和转角接缝</td>
+</tr>
+<tr class="even">
+<td><code>door</code></td>
+<td>0,1024,448,512</td>
+<td>7,1031,434,498</td>
+<td>活动门扇主面</td>
+</tr>
+<tr class="odd">
+<td><code>amber</code></td>
+<td>1240,1832,152,48</td>
+<td>1246,1838,140,36</td>
+<td>门灯色块</td>
+</tr>
+<tr class="even">
+<td><code>steel</code></td>
+<td>1760,1632,288,112</td>
+<td>1767,1639,274,98</td>
+<td>金属收边</td>
+</tr>
+<tr class="odd">
+<td><code>dark</code></td>
+<td>1760,1744,288,112</td>
+<td>1767,1751,274,98</td>
+<td>暗部与嵌槽</td>
+</tr>
+<tr class="even">
+<td><code>rubber</code></td>
+<td>1760,1856,144,112</td>
+<td>1767,1863,130,98</td>
+<td>胶条</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>以 1536 高的展开墙为基准，纵向切线为 0、573、1149、1536，分别进 U、M、L。墙高不同按比例定位，几何不拉伸。先确定最终 UV 再生成切线法线；若旋转已有法线岛，像素和切线 XY 分量须一起转，逆时针 90° 时 <code>(nx,ny)→(−ny,nx)</code>，重新归一化，以四向斜光验证。禁止仅旋图片。</li>
+<li>给定 area <code>(x,y,w,h)</code> 和局部左上归一坐标 <code>(s,t)</code>，端点取像素中心：<code>u=(x+0.5+s×(w−1))/2048</code>，<code>v图=(y+0.5+t×(h−1))/2048</code>。Blender 底左 UV 为 <code>(u,1−v图)</code>；按导出器约定转换一次，Godot 端用定位格检查方向，不手动翻两次。例：门面中心在图坐标 <code>(0.109375,0.625)</code>，Blender 为 <code>(0.109375,0.375)</code>。</li>
+<li>固定的是<strong>格位、方向、走线与接口</strong>，美术内容依新效果图重做。下半部扣除门扇与公共细节后为装饰区。模板给出 33 个可重排示例格；可合并、拆分、改名，不越界、不留相互覆盖，保留完整分区与未用格记录。新装饰 area 距 cell 边至少 8 个母图像素，旧样格按模板留边；空白区扩边不做独立载荷。三图共同使用一份定稿坐标和同一缩放链；颜色在合适色域重采样、法线缩放后归一化、金属度保持线性值。</li>
+<li>接缝重复可在同一材质语义下有意复用，逐岛登记。非同义岛不互压、不跨格。夹边采样、禁整图重复，检查近景和最远玩法镜头的渗色及导入压缩。固定区迁移须另立版、列全消费者，旧关不自动迁移。</li>
+</ul>
+<h3 id="s2s3可编辑模型与引擎接入">S2–S3｜可编辑模型与引擎接入</h3>
+<ol type="1">
+<li><strong>S2 源件</strong>：用米制，Blender Z 向上、Godot Y 向上；新设施默认底面中心、面向玩家的一侧明确标记。导出参照 Blender <code>(x,y,z)</code> → Godot <code>(x,z,−y)</code>，只转换一次。取实际世界矩阵，房内局部为 <code>inverse(room_frame_world) × instance_world</code>。应用缩放，根保持单位比例，不用负缩放做左右件。已有地砖、转角等优先服从实际锚点。链接集合偏移归零。</li>
+<li>每个独立替换件各有 AssetID、可编辑母版、输出集合、LOD 策略、UV 岛表、分段碰撞和挂点约定。灰模先叠图确认高度、体量、轮廓、开口、功能面和层次；按玩家视距取舍倒角、圆柱边数和背面。删除全封闭内部面、重复内壳和无贡献细分，不删转角背面、阴影轮廓或需双面看到的结构。检查法线、切线、零面积和穿插。默认共享主体材质，确需发光另分表面但共用三图。</li>
+<li><strong>S3 导入</strong>：保留源文件哈希，<strong>另存优化版，关闭后重开优化版再导出</strong>。记录优化前后导入等效三角面、材质表面和包络，四向同机位对照。三角化不算优化。复用件的源、优化、输出、稳定引用及验收证据一致才免重导；换图不等于允许牺牲接口。</li>
+<li>纯视觉 GLB 不带碰撞、灯、相机、预览门扇或内嵌图片。Godot 复用稳定 <code>PackedScene</code>，预制件负责模型、分段形状和挂点；门状态、互动范围与灯效仍归原功能 Owner。直件可单盒；L、U、门洞、桥、货架脚和机械臂按真实轮廓分段。机械臂按底座到夹爪测方向，不能只看根的 <code>+Z</code>。</li>
+<li>新关用整图 <code>AtlasUV</code>，每个格以实际最终材质在 Godot 取样。共享基件如果仍依赖旧色盘、独立墙图、半图 UV、ORM 或强制后导入重绑，先做<strong>新关专用的兼容外观</strong>，复用兼容的接口与几何，不合新墙高的旧件另制；需要改 UV 的另存受控派生，不改共用母版，不复制旧材质。用同一组外部三图绑完门框、灯与装饰，检查导入后的真实依赖和动态门扇。缺兼容能力标为待实现，不能用文档声称已接好。</li>
+</ol>
+<p><strong>参照，不是每关配额</strong>：上次八件各取一份，5,950 → 5,196 三角面。根据本关最重视角重新给定单件上限，先估 <code>Σ(单件导入三角面 × 最重视角同屏份数)</code>，加上邻房、永久结构、交互与装饰；勿按整关总量分摊。</p>
+<table>
+<thead>
+<tr class="header">
+<th>样件</th>
+<th style="text-align: right;">导入三角面</th>
+<th style="text-align: right;">自带碰撞盒</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>活动门扇</td>
+<td style="text-align: right;">236</td>
+<td style="text-align: right;">0</td>
+<td>原门节点负责活动阻挡</td>
+</tr>
+<tr class="even">
+<td>装甲小箱</td>
+<td style="text-align: right;">398</td>
+<td style="text-align: right;">1</td>
+<td>低频点缀</td>
+</tr>
+<tr class="odd">
+<td>机械臂</td>
+<td style="text-align: right;">1,524</td>
+<td style="text-align: right;">6</td>
+<td>作业位，不指向墙</td>
+</tr>
+<tr class="even">
+<td>数据库机柜</td>
+<td style="text-align: right;">1,054</td>
+<td style="text-align: right;">5</td>
+<td>形成分区边界</td>
+</tr>
+<tr class="odd">
+<td>储物柜</td>
+<td style="text-align: right;">426</td>
+<td style="text-align: right;">1</td>
+<td>低饱和基底</td>
+</tr>
+<tr class="even">
+<td>货架</td>
+<td style="text-align: right;">610</td>
+<td style="text-align: right;">1</td>
+<td>成对装卸位</td>
+</tr>
+<tr class="odd">
+<td>管线</td>
+<td style="text-align: right;">548</td>
+<td style="text-align: right;">3</td>
+<td>顺墙或沿封舱盖板</td>
+</tr>
+<tr class="even">
+<td>装甲储物箱</td>
+<td style="text-align: right;">400</td>
+<td style="text-align: right;">3</td>
+<td>交接点，不填角</td>
+</tr>
+</tbody>
+</table>
+<h3 id="s3按白盒拼装游戏内正式房间">S3｜按白盒拼装游戏内正式房间</h3>
+<p>Blender 中的一间房用于审阅美术与复用组件，<strong>正式布局以各自白盒和现有 Godot 房间为准，不复制同一套摆位</strong>。逐房对照实际尺寸、入口、交互与留白；正式室内和邻房接缝都要进入游戏检查。</p>
+<p><strong>示例：把一间机库做成可复用模块。</strong> 先画门到门的主线，再画大封区与交互接近线。用主机、储物柜围出一层边界。让作业面面向通道，在两个装卸位各点一组短货架。若两个柜列在角落需要接起来，可将两个有角度许可的机柜沿平面 45° 排齐，柜前留操作面，门墙和地板不动。只沿竖轴旋转，保持落地，确认真实碰撞与导航保守包络均未挡路。角度不是每关必做项。</p>
+<ul>
+<li><strong>按用途分组</strong>：检修臂配工位，机房用短柜列，桥心留空，商站面朝过道，事件房强化互动标志，撤离屋让信标成为第一视觉焦点。相邻房至少改变一个可感知的空间特征，例如直行与绕行、转折位置、功能分区或明暗层次，不用换色堆件伪造差异。</li>
+<li><strong>控制高饱和件</strong>：两类箱子、彩色货架及同等抢眼的替代装饰合并计数，连续最多 2 件。不要交替换型号凑长排。默认先用 0–2 组，超过 6 件/房列入复审，不把上次的 6 当最低值。用整关清单和镜头对照判密度，不靠降低整张图饱和度。</li>
+<li><strong>有意封大区，消除小凹槽</strong>：不用多层箱架填死转角。背面沿墙收齐，或完全开放为有用途的通路；不留能钻进去却转不了身的夹道。不在地图中央、转弯切线和门前散放孤立小件。封闭舱内不摆不可见设备，不留库存碰撞或刷新点；低盖板可铺少量管道，保留遮光与实体，不能将过道相机压进舱内。低舱盖和整屋顶盖区分处理。</li>
+<li><strong>编辑权</strong>：正式布局是 Godot TSCN。仅首次无场景时按批准来源初始化；已有房间不由 Blender、JSON、通用脚本重生覆盖。手调只改相关实例和必要引用，保留门、灯、开关、标记、禁用状态与设备。只有实例根归房间，内部 Mesh、碰撞和挂点留在预制件。重建须另获授权、隔离预演并人工合并。关卡生成器不是三方合并工具。</li>
+</ul>
+<h3 id="s4整关材料交接">S4｜整关材料交接</h3>
+<ul>
+<li><span class="local-ref" title="原工程路径（本次未同步）：../ART_SOURCE_LAYOUT.md">制作源边界</span>：<code>art_source/environments/tower_zones/&lt;block_id&gt;/source/&lt;level_id&gt;/v###/</code> 下保管本关母版、独立优化源、纹理原件回执和 UV 清单；旧库沿用现有路径。共享基础组件不按房号复制。<code>assets/art/environments/tower_zones/&lt;block_id&gt;/</code> 下 <code>components/</code>、<code>runtime/</code> 使用已登记的稳定无版本路径，示例 <code>components/&lt;level_id&gt;/atlas/{albedo,normal_gl,metallic}.png</code>。使用同一外部三图和共享材质，不给每间房另建图集。</li>
+<li>逐项记录源版本、运行路径、SHA、挂点、碰撞责任、占地、引用关卡/房号和首次使用、预热、流送、释放。同步组件目录、房间清单、场景分账与无损基线，按<a href="design/%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html#53-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%BD%92%E6%A1%A3%E8%A7%84%E8%8C%83">关卡流程 §5.3</a>维护正式刷新图。交付时列明真实画面、失败项、未测范围及恢复位置；不要将“已写入”改述为“已验收”。</li>
+<li>历史参照：<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-15_exp00_route_kit.md">套件</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-15_exp00_clearance.md">通道与封舱</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-16_exp00_rhythm.md">斜角和箱架</span>。旧批次的色图只对设备区使用了模型，法线与 ORM 来自本地，运行只取下半幅。<strong>复用的是格位、造型经验和检查方法，不是那套图的合格结论。</strong></li>
+</ul>
+</main></body></html>

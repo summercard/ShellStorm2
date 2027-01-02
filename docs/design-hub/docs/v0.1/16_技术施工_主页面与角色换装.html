@@ -1,0 +1,424 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜主页面与角色换装 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜主页面与角色换装 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（7项）</summary><ul class="toc"><li><a href="#技术施工主页面与角色换装-v01">技术施工｜主页面与角色换装 v0.1</a></li><li><a href="#1-启动主页">1. 启动主页</a></li><li><a href="#2-avatar槽位">2. Avatar槽位</a></li><li><a href="#3-资产制作合同">3. 资产制作合同</a></li><li><a href="#4-基地衣柜设施与脱困">4. 基地衣柜设施与脱困</a></li><li><a href="#5-验收">5. 验收</a></li><li><a href="#6-开场页舞台灯">6. 开场页舞台灯</a></li></ul></details><p class="source">来源：docs/v0.1/16_技术施工_主页面与角色换装.md</p><h1 id="技术施工主页面与角色换装-v01">技术施工｜主页面与角色换装 v0.1</h1>
+<p>更新日期：<strong>2026-10-14</strong></p>
+<h2 id="1-启动主页">1. 启动主页</h2>
+<p>2026-09-22 用户参考图修订（ENTRY-AVATAR r2）：主页采用左侧白青标题与品红数字、切角霓虹按钮，右侧角色的基地实景构图。<code>MainEntryScreen3D</code>是展示状态唯一所有者，新增独立Camera3D、独立CameraAttributesPractical和相机专属Environment，不改玩法镜头资源、全局画质、世界时间或基地灯开关。</p>
+<p>展示点位于99F全息平台南侧，背后使用真实基地发光设施；角色是当前已装配外观与武器的只读网格快照，不实例化第二个Player3D，不复制玩法脚本、碰撞、库存或存档。真实玩家保留原出生位置，展示锁定输入；无基地的独立测试场景退回原角色附近取景。只读视觉快照替代旧版“不复制角色视觉”的限制，不能据此改变98F新游戏出生契约。</p>
+<p>镜头初始垂直FOV 34°，近景景深关闭、远景柔化，仅该相机持有；冷白主光、暖面光、青蓝与品红轮廓光均只照展示层。主页菜单包含开始和设置，按钮提供入场、呼吸流光、悬停/手柄焦点位移和按下反馈。设置复用PauseMenu3D画质/操作页，暂时提升到主页层，不暴露脱困/复位档案动作。开始使用1.15秒遮黑交接，再恢复原current camera、HUD、输入；开始、跳过、重复调用及意外卸载统一清理展示节点。世界场景不切换、玩法位置与存档不重置。</p>
+<p>验收入口：<code>verify_main_entry_cinematic_flow</code>（真实渲染、资源隔离、位置不变、按钮/设置与清理），既有入口分流及外观持久化回归仍保留。</p>
+<h3 id="11-入口语义与唯一触发规则">1.1 入口语义与唯一触发规则</h3>
+<p><code>TowerDescent3D</code>同时承载开始展示、99F基地和塔楼行动，因此“加载了主场景”不等于“进入开始界面”。<code>GameEntryFlow</code>是进程级唯一入口意图所有者：第一次进入主场景默认为<code>cold_start</code>；局内场景切换必须在切换前登记一次性意图，由新场景消费后立即清除。</p>
+<table>
+<thead>
+<tr class="header">
+<th>入口原因</th>
+<th>入口类型</th>
+<th>入口覆盖层</th>
+<th>出生契约</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>进程冷启动 · <strong>全新存档</strong></td>
+<td><code>main_entry</code></td>
+<td><code>OpeningMovieScreen3D</code> 开场影片</td>
+<td>98F办公室</td>
+</tr>
+<tr class="even">
+<td>进程冷启动 · <strong>已有存档</strong></td>
+<td><code>main_entry</code></td>
+<td><code>MainEntryScreen3D</code> 主页菜单</td>
+<td>按存档进度</td>
+</tr>
+<tr class="odd">
+<td>明确点击“返回开始界面”</td>
+<td><code>main_entry</code></td>
+<td>同冷启动，按存档形态二选一</td>
+<td>按存档进度</td>
+</tr>
+<tr class="even">
+<td>复位存档后重新开始</td>
+<td><code>main_entry</code></td>
+<td><code>OpeningMovieScreen3D</code> 开场影片</td>
+<td>98F办公室</td>
+</tr>
+<tr class="odd">
+<td>死亡结算返回</td>
+<td><code>gameplay</code></td>
+<td>无</td>
+<td>强制99F基地中点</td>
+</tr>
+<tr class="even">
+<td>成功返航/撤离</td>
+<td><code>gameplay</code></td>
+<td>无</td>
+<td>99F基地</td>
+</tr>
+<tr class="odd">
+<td>有效战局读档／重载</td>
+<td><code>gameplay</code></td>
+<td>无</td>
+<td>重建保存楼层后出生于该层入口安全房间中心</td>
+</tr>
+<tr class="even">
+<td>无可续局快照的冷启动／重载</td>
+<td><code>gameplay</code></td>
+<td>无</td>
+<td>按最后基地快照的100F／99F固定出生点；旧档再回退新手进度</td>
+</tr>
+</tbody>
+</table>
+<p>主页不得再由<code>_ready()</code>、场景路径、角色坐标、楼层或死亡UI自行猜测是否打开。以后新增“返回开始界面”按钮时，必须先调用<code>GameEntryFlow.request_main_entry()</code>，再切换到主场景；切换失败必须撤销该请求。</p>
+<p>塔楼固定相机更新在主页或衣柜持有镜头期间暂停；覆盖层关闭后恢复既有相机链。</p>
+<h3 id="12-全新存档开场影片entry-avatar-r3">1.2 全新存档开场影片（ENTRY-AVATAR r3）</h3>
+<p>全新存档不再先给主页菜单，而是<strong>开场影片 → 无缝进入玩法</strong>：loading 结束后播 <code>assets/movie/opening_mv.ogv</code>（20.06 s，赛博朋克末日前史，含音轨），播完渐黑交接，玩家直接站在 98F 主人的办公室里开始主线开场 01。已有存档照旧走主页菜单，见 §1.1 表。</p>
+<p><strong>互斥与判据。</strong> <code>MainEntryScreen3D</code>（主页菜单）与 <code>OpeningMovieScreen3D</code>（开场影片）是同一个入口的<strong>两个互斥出口</strong>，由<code>TowerDescent3D._install_main_entry_screen()</code>二选一，共存于同一槽位<code>_main_entry_screen</code>（公共父类<code>CanvasLayer</code>）。塔楼只按三个契约调用它们 —— <code>prepare_gameplay_hud()</code> / <code>is_camera_override_active()</code> / <code>transition_finished</code> 信号 —— 不按具体类型分支。</p>
+<p>分流判据<code>TowerDescent3D._should_play_opening_movie()</code><strong>复用</strong><code>_should_open_new_game_in_master_office()</code>，不另立一套：“播影片”与“98F 办公室开局”必须是同一个判据，否则会出现「播了影片却落 99F 基地」这种只在真机复现的错位。复用同时白送三道否决 —— <code>is_expedition()</code>（远征没有 98F 办公室）、<code>spawn_target == base_99f</code>（死亡返城／撤离返航显式落 99F）、<code>_returning_to_tower03</code>。此外“已有 runtime 快照”必然否决，与<code>REASON_RUNTIME_RESTORE</code>入口天然互斥，故<strong>续档重进永不重播开场影片</strong>。</p>
+<p><strong>所有权交接。</strong> 影片层不切场景、不复制角色、不读写存档，与主页同一套写法：展示期间锁玩家输入、隐藏<code>HUD</code>，播完按<code>FADE_IN_BLACK(0.45s) → 交还 → FADE_OUT_BLACK(0.70s)</code>两段渐黑收口，全黑时才归还输入与 HUD，结束后<code>queue_free()</code>自己并发一次<code>transition_finished</code>。塔楼据此才发<code>gameplay_started</code>，开场剧情（<code>nar_tower_opening_01_wake</code>）挂那一发 —— 这条时序在主页那里已经踩过坑，影片层沿用同一约定。跳过可接受任意键／鼠标点击／手柄键；<code>_exit_tree()</code>同样收口，异常卸载不留半接管状态。</p>
+<p><strong>loading 阶段（<code>StartupLoadingScreen</code>）随后台预加载走真实进度。</strong> 该页从<code>change_scene_to_file()</code>同步切换改为<code>ResourceLoader.load_threaded_request(TARGET_SCENE, "", true)</code>后台预加载（<code>use_sub_threads = true</code>，否则只预载 PackedScene 壳、实例化时照样同步卡），进度条读真实进度，<code>已完成</code>与<code>最短展示 1.10 s</code>两者都满足才切（两值取大、单调不减，不会回跳）。阶段文案随之由<strong>按时间分段</strong>改为<strong>按进度分段</strong>。若预加载不可用或失败，退回同步切换，由目的场景自己报错 —— 不新增失败态。理由：主场景真实存档下启动实测 8～12 秒（见<code>MODULE_INDEX</code>启动卡顿诊断），同步切换会让进度条停在 100% 冻住十几秒再硬跳，而开场影片正接在这段之后，玩家会误判成“卡死了、动画没了”。</p>
+<p><strong>音频。</strong> 影片音轨随<code>Music</code>总线（旁白／配乐属音乐域），无<code>Music</code>总线时退回<code>Master</code>。</p>
+<p><strong>资源与限制（两条硬约束）。</strong></p>
+<ol type="1">
+<li><p><strong>运行格式必须是 Ogg Theora</strong>：Godot 4.x 的<code>VideoStreamPlayer</code>只支持<code>.ogv</code>。源文件归档在<code>art_source/movie/opening/</code>（不入包），运行资产在<code>assets/movie/</code>（<code>assets/</code>不在导出排除列表内，会进包；计入包体约 +10.9 MB）。</p></li>
+<li><p><strong>Windows 上只有部分 FFmpeg 构建能产出可播的 Theora</strong>：Godot 论坛已确认“gyan.dev 构建的 Theora 编码器是坏的，产出的视频是垃圾”，必须用 BtbN 构建。坏构建的症状是：ffmpeg 自己解码都报<code>error in unpack_block_qpis</code>，Godot 里表现为整屏彩虹噪点（画面结构尚在、颜色全错）；该症状与编码质量<code>-q:v</code>、分辨率是否 16 倍数<strong>均无关</strong>，不要往这两个方向排查。</p>
+<p>已在本机留了一份可用构建：<code>I:\工作项目\shellstrom2\ShellStorm2-work\scratch\ffmpeg_btbn\ffmpeg-master-latest-win64-gpl\bin\ffmpeg.exe</code>。本轮实际使用的转码命令：</p>
+<pre><code>ffmpeg -i &lt;源&gt;.mp4 -c:v libtheora -q:v 7 -c:a libvorbis -q:a 6 -vf "fps=30" &lt;输出&gt;.ogv</code></pre>
+<p>转完<strong>必须自解一遍</strong>再落位（<code>ffmpeg -v error -i &lt;输出&gt;.ogv -f null -</code> 应零输出），否则会把坏码流带进工程 —— 坏码流用 ffmpeg 仍能放出画面，只有 Godot 会花屏，靠肉眼看 ffmpeg 的播放结果<strong>验不出来</strong>。</p></li>
+</ol>
+<p><strong>headless 铁律。</strong> headless 下<code>load()</code>一个<code>.ogv</code>会让<strong>整个 Godot 进程挂死</strong>（不报错、不返回，只能超时杀掉；<code>ResourceLoader.exists()</code>正常）。因此影片层在<code>test_mode / headless</code>下<strong>连<code>VideoStreamPlayer</code>节点都不创建</strong>，直接走自我交接；<code>TowerDescent3D._install_main_entry_screen()</code>原有早退也继续生效。自动验收只允许验证「资源存在且非空」「分流判定」「headless 自我交接」三件事，<strong>真实播放与画面无缝性必须走真实渲染验收</strong>。</p>
+<p>验收入口：<code>verify_opening_movie_entry_flow</code>（资源存在／分流判定／headless 交接），真实窗口播放与交接时序走渲染探针。</p>
+<h2 id="2-avatar槽位">2. Avatar槽位</h2>
+<p>当前正式衣柜使用六个纯表现槽：<code>body / head / hand / feet / hat / glasses</code>。每个槽至少有3个合法变体；目前使用程序材质变色和现有角色组件验证完整链路。选择外观只调用<code>PlayerAvatar3D</code>既有装配入口，不改变角色碰撞、属性、武器、背包或动画所有权。</p>
+<p><code>glasses</code> 在衣柜显示为“面饰”，同时容纳眼镜、护面与 <code>electronic_mask</code> 电子面具。电子面具为新建角色及缺失/非法面饰ID的默认值；已经保存的合法选择（包括 <code>none</code>）保持原值。面饰通过 <code>HeadJoint/FaceAccessorySocket</code> 跟随既有头部动作，在原换装入口选中、卸下和保存；使用女仆头时沿用面饰防穿插隐藏规则，保留选择以便切回兔头。面具归属角色组件，Blender 集合为 <code>01_部件/眼镜/眼镜__electronic_mask</code>，与兔耳的“部件/样式”两级分类一致。复制当前兔头前侧曲面并轻微前移制作黑色亮面壳，原头部网格、材质和源文件保持原样；蓝色方块眼睛为面具自身视觉几何。独立 GLB 和 PackedScene 使用稳定无版本路径；版本保存在源Blend、清单和台账中。新配件不修改原角色骨架、动作、碰撞或武器。</p>
+<p>电子面具 v002 每眼使用5×14颗10.8mm方块，眼睛约66.8×192.8mm；独立模型/动作双母版保留同一共享骨架签名。面具的 <code>ExpressionPlayer</code> 默认循环 <code>mask_idle</code>（12秒），包括两次眨眼和两段短闪；另提供 <code>mask_blink</code>（0.26秒）与 <code>mask_flicker</code>（0.42秒）单次剪辑。Blink形态键留在GLB，Blender创作的线性闭眼/亮度曲线经JSON中转为Godot AnimationLibrary；GLTF不携带发光强度动画，因此局部表现适配器直接消费曲线值。每实例独立发光材质；不新增玩家状态，不使用程序生成角色姿势。版本、三段剪辑及文件哈希登记在角色账本和<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-01_bunny_electronic_mask_v002.md">验收记录</span>。</p>
+<p>v003扩展为8个独立网格表达组件：平静、开心、难过、红色生气、惊讶、爱心、疑问和警示。它们只替换显示网格，不改变面饰配置。<code>CharacterExpressionSystem</code>独立拥有表情ID、随机与保持时间；<code>PlayerExpressionStateAdapter</code>消费<code>Player3D.presentation_state_changed</code>并暂时随机调用；面具显示端只消费事件并播放原局部动画。系统初始平静，4秒后开始背景随机，后续3–6秒切换且不连续重复；状态变化也可调用，明确指定的表情可保持。符号不压缩眨眼。完整接口、拒绝和生命周期见<a href="design/character_expression_system.html">独立表情系统设计</a>，制作与验收见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-01_character_expression_system.md">交付记录</span>。</p>
+<p>v004按追加参考移除全部嘴部网格，放大加粗眼睛/爱心/?/!，颗粒11.8mm、间距14mm；默认平静每侧6×15颗。保留8种ID与独立选择/随机/状态调用，继续使用原局部眨眼/闪烁。原11网格、骨架与v001–v003双母版不变，子资产各升级v002并更新既有账本行，见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-01_character_expression_mouth_free.md">无嘴部深化验收</span>。</p>
+<p>v005将8种表情材质自发光从5降至1.25，弱化光晕、保持方块和色彩清楚；双母版与稳定GLB同步，闪烁仍按原相对亮度曲线。父面具v005、子组件v003，详见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-01_character_expression_soft_emission.md">自发光减弱验收</span>。</p>
+<p>衣柜界面保持实际角色居中：左侧为当前穿搭，右侧为分类和140×140方形物品框。关闭或每次选择后，将稳定变体ID写入<code>BaseData.avatar_customization</code>；再次进入主页面、衣柜或读档时应用同一记录。</p>
+<p>死亡返城、成功撤离和普通场景恢复不会实例化<code>MainEntryScreen3D</code>，因此不能再依赖主页或衣柜顺便恢复外观。<code>Dungeon3D._ready()</code>在正式玩法初始化时直接通过<code>AvatarCustomizationPersistence</code>把<code>BaseData.avatar_customization</code>应用到当前真实<code>Player3D</code>；自动化<code>test_mode</code>不读取开发者档案。这样热返99F与冷启动使用同一外观事实源，退出重进不再成为“修复外观”的必要步骤。</p>
+<p>换装不建立独立存档文件，继续随<code>BaseData</code>总档一起原子保存。存档封套使用<code>canonical_json_v3</code>：写盘前递归将所有Dictionary键规范为JSON字符串键，并完成一次内存JSON往返后再摘要，解决武器装配枚举槽位或高精度数值与换装共同保存时的校验差异；<code>BaseManager.save_base()</code>只有在写盘后重新读取、校验成功且revision一致时才返回成功，因此衣柜的“已保存”表示该档确实可以重新加载。旧<code>canonical_json_v2</code>整数武器槽位缺陷档优先按旧校验值精确迁移；其他v2档仅在封套与载荷的revision、原因、时间戳完全互证且核心BaseData类型完整时迁移。迁移后立即重存为v3，截断、非SHA-256格式或元数据不一致的损坏档仍拒绝。</p>
+<h2 id="3-资产制作合同">3. 资产制作合同</h2>
+<p><strong>2026-09-09 角色生产流程重构：</strong> 当前双文件、共享骨架、部件/配件集合、动作中转和表现层接入规则见 <a href="16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html">角色美术制作与动作导入流程</a>。以下 1.5m 母版说明保留为历史尺寸参考，不能代替新版本包的源/动作/骨架签名合同。</p>
+<p>角色美术母版位于<code>art_source/characters/player/chr_player_avatar_template_3d/source/chr_player_avatar_template_source_v001.blend</code>。合同为1.50米参考高度、脚底中心原点、Blender前向<code>-Y</code>/Godot前向<code>-Z</code>、根缩放1，并提供七个制作槽与九个挂点。正式资产可替换视觉组件，但运行时稳定槽ID和挂点名不得变化。</p>
+<p>项目内未安装Skill草案位于<code>skills_drafts/player-avatar-asset-standard/</code>；在项目验证成熟前不安装到Codex全局目录。</p>
+<h2 id="4-基地衣柜设施与脱困">4. 基地衣柜设施与脱困</h2>
+<p><code>avatar_wardrobe</code>通过现有<code>BaseFacility3D → BaseFacilityCatalog → TowerDescent3D/BaseWorld3D</code>菜单链打开，不新增第二套交互系统。</p>
+<p>ESC返回基地中心是安全脱困，不是战局撤离：仅角色处于99/100层基地安全体积且无过渡事务时可用，目标为既有<code>facility</code>中心出生点；战局中按钮禁用并显示原因。</p>
+<p>同一ESC暂停页复用<code>UI-SCREEN-PAUSE-3D</code>增加“复位游戏存档”。按钮始终经过二次确认；确认后由<code>BaseManager.reset_game_save()</code>停止旧行动快照提供者、写入并回读校验一份全新<code>BaseData 2.0</code>封套，再清除旧<code>.bak</code>，最后重置世界时间、关卡选择与局内命运状态并返回正式主场景。复位范围包括基地、蓝图、物品、外观、时间和当前行动；独立<code>graphics_settings.cfg</code>明确保留。写入或回读失败时保留原内存档与磁盘回退链，不允许只清内存后继续运行。</p>
+<h2 id="5-验收">5. 验收</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">主页以99F基地纯视觉代理（非Player逻辑）接管：独立Camera3D、独立CameraAttributes与相机专属Environment，不改动真实玩家、玩法镜头或世界位置。</label></li>
+<li><label><input type="checkbox">主页使用视觉快照代理（uses_visual_snapshot）与独立展示摄像机（dedicated_camera）/独立attributes（dedicated_attributes），真实玩家yaw不被主页修改；展示锁定南向，摄像机固定于角色南侧正面。</label></li>
+<li><label><input type="checkbox">主页灯光限定为展示层专用（presentation_lights_only）：PortraitKey、FaceFill(能量1.3)、CyanRim、MagentaRim四盏独立OmniLight，只照展示层、不产生展示外阴影；开始过渡过半后释放rig，过渡结束确认无展示rig残留。</label></li>
+<li><label><input type="checkbox" checked>主页默认不创建角色展示灯或舞台组。显式启用后，<code>StageBeam</code>（光柱）与 <code>StagePool</code>（光斑）由网格绘制，容器内只有 <code>StageKeyLight</code> 照亮地砖；开始游戏、跳过或卸载后清理自动布光。见下文第 6 节。</label></li>
+<li><label><input type="checkbox" checked>启动页只响应冷启动、新档重启或显式返回主页；死亡返城、撤离和普通重载不触发。</label></li>
+<li><label><input type="checkbox" checked>死亡结算返回时即使新手标记异常，也依入口契约强制落在99F基地，不改送100F天台。</label></li>
+<li><label><input type="checkbox" checked>六类外观均至少3项，方形物品框与当前穿搭区可读。</label></li>
+<li><label><input type="checkbox" checked>外观只影响表现并进入同一基地存档。</label></li>
+<li><label><input type="checkbox" checked>死亡、撤离或普通场景恢复直接返回玩法时，无需经过主页或重启即可恢复六类已保存外观。</label></li>
+<li><label><input type="checkbox" checked>带整数武器装配槽位的总档可保存六类换装并在模拟重启后恢复。</label></li>
+<li><label><input type="checkbox" checked>写盘成功必须通过回读校验和revision核对，旧v2整数槽位缺陷档可定向迁移。</label></li>
+<li><label><input type="checkbox" checked>衣柜关闭后恢复相机与输入锁。</label></li>
+<li><label><input type="checkbox" checked>脱困只在基地安全体积内可用，战局中不可使用。</label></li>
+<li><label><input type="checkbox" checked>ESC复位存档具备二次确认、写后回读、旧备份清除和主场景全新启动；画面设置保留。</label></li>
+</ul>
+<h2 id="6-开场页舞台灯">6. 开场页舞台灯</h2>
+<p>开场页原来只有一盏 <code>SpotLight3D</code>（高 5.2m、能量 7.0）加一盏面部补光，两者 <code>light_cull_mask</code> 都锁死在 <code>RENDER_LAYER_PLAYER</code>。<strong>地板永远不参与这次渲染</strong>，所以既不会出现地面光斑，也没有可看见的光柱——角色身上是亮的，但看不出"有一束光打下来"。</p>
+<p>补的三件，各管一层：</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>类型</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>StageKeyLight</code></td>
+<td><code>OmniLight3D</code></td>
+<td><strong>真正照亮地砖</strong>（对应靶场 <code>WastelandLight3D</code> 的灯珠）</td>
+</tr>
+<tr class="even">
+<td><code>StagePool</code></td>
+<td><code>CylinderMesh</code> 薄圆片</td>
+<td>叠加发光，补出光斑的"芯"</td>
+</tr>
+<tr class="odd">
+<td><code>StageBeam</code></td>
+<td><code>CylinderMesh</code> 锥</td>
+<td>可见光柱（靶场没有这层）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="61-亮度对齐两轮实测数据">6.1 亮度对齐（两轮实测数据）</h3>
+<p><strong>第一轮失败的原因不是参数，而是少了一层。</strong> 靶场那圈亮光的结构是「真实 OmniLight 照亮地砖」+「LightPool 叠加发光」两层。只做第二层，无论 alpha 调到多少都只是一块贴在地上的半透明圆片——它没有照亮任何东西。</p>
+<p>用像素采样量化，靶场暖色像素均值 <strong>82.1</strong>、p90 <strong>145.3</strong>；登录页初始只有 <strong>46.9</strong> / <strong>49.2</strong>。p90 差 66% 是"缺高亮层次"的直接证据。</p>
+<p>调参过程（每轮都实测）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>轮次</th>
+<th>改动</th>
+<th>暖色均值</th>
+<th>p90</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>初始</td>
+<td>alpha 0.18 / emission 0.72</td>
+<td>46.9</td>
+<td>49.2</td>
+</tr>
+<tr class="even">
+<td>①</td>
+<td>alpha 0.32 / emission 1.30</td>
+<td>54.9</td>
+<td>61.2</td>
+</tr>
+<tr class="odd">
+<td>②</td>
+<td>alpha 0.55 / emission 2.10</td>
+<td>63.3</td>
+<td>75.5</td>
+</tr>
+<tr class="even">
+<td>③</td>
+<td><strong>补 StageKeyLight 真照明</strong></td>
+<td><strong>64.9</strong></td>
+<td><strong>77.9</strong></td>
+</tr>
+</tbody>
+</table>
+<p>第 ①② 轮证明「只调 alpha 收益递减」：alpha 从 0.18 翻到 0.55（3 倍），均值只涨 35%。因为暗背景上叠色的上限被橙色色值锁死，加再多也只是更接近纯橙，不会更亮。</p>
+<p>最终参数（相对靶场的偏离有据可依）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>靶场值</th>
+<th>本项目值</th>
+<th>偏离理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>光柱/主光颜色</td>
+<td><code>(1.0, 0.58, 0.24)</code></td>
+<td>同值</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>光斑贴片色</strong></td>
+<td>同暖橙</td>
+<td><strong><code>(1.0, 0.82, 0.56)</code></strong></td>
+<td>见下方「为什么必须单独一个值」</td>
+</tr>
+<tr class="odd">
+<td>光斑 alpha</td>
+<td>0.18</td>
+<td><strong>0.96</strong></td>
+<td>光斑颜色几乎完全由 albedo 决定，底层地砖只透出 4%</td>
+</tr>
+<tr class="even">
+<td>光斑半径</td>
+<td>3.2m</td>
+<td><strong>1.75m</strong></td>
+<td>靶场是房间照明；这里是近景聚光</td>
+</tr>
+<tr class="odd">
+<td>主光能量</td>
+<td>2.5</td>
+<td><strong>13.0</strong></td>
+<td>靶场射程 8.5m 摊薄到整间；这里射程 5.0m，需更集中</td>
+</tr>
+<tr class="even">
+<td>主光高度</td>
+<td>2.12m</td>
+<td><strong>2.15m</strong></td>
+<td>放低会打出顶部高光块，抬高后分布均匀</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-为什么光斑色必须与舞台暖橙分开一个踩过的坑">6.2 为什么光斑色必须与舞台暖橙分开（一个踩过的坑）</h3>
+<p><code>_make_stage_pool_material()</code> 用的是 <code>SHADING_MODE_UNSHADED</code>。<strong>unshaded 会跳过光照阶段，而 <code>emission</code> 正是在光照阶段累加的</strong> —— 所以 <code>emission_energy_multiplier</code> 对最终画面完全没有影响。</p>
+<p>实测证据：把倍率从 2.7 拉到 10.0，同一区域的 RGB 一个像素都没变（<code>(140, 87, 44)</code> 恒定）。在这之前所有"提亮"尝试都调在这条死路上。</p>
+<p><strong>unshaded 材质下唯一有效的亮度杠杆是 albedo 颜色。</strong> 直接拿 <code>(1.0, 0.58, 0.24)</code> 渲染出来是 sRGB 约 <code>(140, 87, 44)</code> —— 一块暗棕橙，看着就是"淡"。所以光斑单独用一个更亮的色值 <code>(1.0, 0.82, 0.56)</code>。</p>
+<p>实测亮度变化（光斑内圈）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>RGB</th>
+<th>亮度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>暗棕版 <code>(1.0, 0.58, 0.24)</code></td>
+<td>(140, 87, 44)</td>
+<td>95.2</td>
+</tr>
+<tr class="even">
+<td>提亮版 <code>(1.0, 0.82, 0.56)</code></td>
+<td>(140, 119, 87)</td>
+<td><strong>121.0</strong></td>
+</tr>
+</tbody>
+</table>
+<p>提升 27%，而<strong>范围始终是 1.75m 不变</strong>。</p>
+<p>⚠️ 区分两件事：<strong>光斑范围</strong>由 <code>STAGE_POOL_RADIUS_M</code> 控制，<strong>光斑亮度</strong>由 <code>STAGE_POOL_COLOR</code> 控制。曾经为了"更亮"去扩大半径，结果范围变大、亮度没变，正是这两个概念混淆导致的。</p>
+<h3 id="63-光柱方向下淡上亮">6.3 光柱方向：下淡上亮</h3>
+<p><code>bottom_fade = 0.78</code>、<code>top_fade = 0.18</code>。这两个值与直觉相反，值得说明：</p>
+<ul>
+<li><code>bottom_fade</code> <strong>覆盖到 78% 高度</strong>。角色高 1.5m、光柱 5.2m，人物完全落在这段里，所以人物所在区域是渐暗的 —— 光柱不会在角色身上糊成一块。</li>
+<li><code>top_fade</code> 只留 18%，顶端柔和收尾但不提前衰减，视觉重心因此上移。</li>
+</ul>
+<p>实测垂直剖面（画面 y 越小越靠上）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>亮度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>y=40（顶部）</td>
+<td>57.7</td>
+</tr>
+<tr class="even">
+<td>y=160</td>
+<td>56.6</td>
+</tr>
+<tr class="odd">
+<td>y=280</td>
+<td>50.6</td>
+</tr>
+<tr class="even">
+<td>y=430（角色下方）</td>
+<td>46.7</td>
+</tr>
+</tbody>
+</table>
+<p>顶部到底部递减约 19%。</p>
+<h3 id="64-光柱与光斑的半径必须分开">6.4 光柱与光斑的半径必须分开</h3>
+<p><code>STAGE_BEAM_BOTTOM_RADIUS_M</code>（1.45m）≠ <code>STAGE_POOL_RADIUS_M</code>（2.30m）。</p>
+<p>起初共用一个常量，结果扩大光斑时把锥体一起撑宽：锥底到 2.3m 后，5.2m 高的锥在近景里<strong>糊满整个上半屏</strong>，变成一片棕色渐变而不是一束光。两者职责不同 —— 光斑负责"地面被照亮的范围"，光柱只负责"一束光打下来"的形态。</p>
+<p>验收守的是「光柱不得比光斑宽」（那样会在光斑外围留下没有落点的悬空锥脚），而不是强制相等。</p>
+<h3 id="65-收灯动画">6.5 收灯动画</h3>
+<p>进游戏时舞台灯<strong>收缩 0.30 秒后消失</strong>，而不是直接删除。直接删在画面上是一次硬切，光柱会在一帧内凭空不见，读起来像 bug。</p>
+<ul>
+<li>锥体与地面光斑同步做 XZ 缩放（1.0 → 0.04）+ 亮度淡出，主光同步降能量</li>
+<li>缩放原点在锥体中心（本地原点是母线中点），所以底端收得比顶端快 —— 视觉上就是"底下的范围收起来"</li>
+<li>用 <code>tween_method</code> 而不是改网格半径：<code>CylinderMesh</code> 是共享资源，改它会影响所有实例</li>
+<li>照角色的两盏展示灯<strong>立刻灭</strong>（它们本来就不该进玩法），只有舞台灯走动画</li>
+</ul>
+<p>验收 <code>verify_main_entry_stage_light</code> 的 <code>_verify_dismiss_animation</code> 专门抓这个：它断言 <code>start_game()</code> 后节点<strong>仍然存在</strong>（若立刻没了就是硬切）、动画中途缩放<strong>已经变小但未到终点</strong>（证明是渐进而非瞬间缩完再等）、结束后彻底消失。这条断言实测有效 —— 临时改回硬删会立刻变红：<code>start_game 后舞台灯立刻消失 —— 没有收束过程，是一次硬切</code>。</p>
+<p><strong>角色主光也改成暖色</strong>（<code>Color(1.0, 0.80, 0.62)</code>）。原来冷白照角色 + 暖橙画光柱，结果角色偏灰、只有脚下是暖的，冷暖割裂让"光打在角色身上"在观感上不成立。不用纯橙 <code>(1.0, 0.58, 0.24)</code> 当照明——那是发光体色，会把角色染成橘色；取同色相提亮，保留暖调又让肤色不发暗。</p>
+<a id="66-开场页压暗均匀蒙层-径向暗角修灰蒙蒙"></a><h3 id="66-开场页压暗均匀蒙层--径向暗角修灰蒙蒙">6.6 开场页压暗：均匀蒙层 → 径向暗角（修「灰蒙蒙」）</h3>
+<p><strong>问题</strong>：整块 <code>ColorRect</code> 以 alpha <code>0.46</code> 的深蓝 <code>(0.031, 0.055, 0.086)</code> 盖住全屏。 反推验证：剥掉这层后亮度 69 → 103（<strong>+48%</strong>）。</p>
+<p><strong>改法</strong>：保留 <code>Backdrop</code> 节点（路径不变），改用它承载径向渐变 <code>canvas_item</code> shader：</p>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>center_alpha</code></td>
+<td><strong>0.06</strong></td>
+<td>画面中心几乎不压暗</td>
+</tr>
+<tr class="even">
+<td><code>edge_alpha</code></td>
+<td><strong>0.46</strong></td>
+<td>四边保持原来的压暗量</td>
+</tr>
+<tr class="odd">
+<td><code>inner_radius</code></td>
+<td>0.25</td>
+<td>从此处开始变暗</td>
+</tr>
+<tr class="even">
+<td><code>outer_radius</code></td>
+<td>0.80</td>
+<td>到此处压到最深</td>
+</tr>
+</tbody>
+</table>
+<p>距离用 <code>UV*2-1</code> 求椭圆半径（四角≈1.41、四边中点≈1.0），所以暗角是跟着屏幕比例走的，换分辨率不变形。</p>
+<p><strong>实测（同一张真机截图反推）</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th>均匀 0.46</th>
+<th>径向暗角</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>平均饱和度</td>
+<td>0.226</td>
+<td><strong>0.269</strong></td>
+</tr>
+<tr class="even">
+<td>无彩像素占比</td>
+<td>34.4%</td>
+<td><strong>27.8%</strong></td>
+</tr>
+</tbody>
+</table>
+<p>内部渲染实测压暗量：正中保留 <strong>94.9%</strong>（压暗 5.1%），四角保留 <strong>64.5%</strong>（压暗 35.4%）—— 中心透、四边暗的梯度成立。</p>
+<p><strong>为什么颜色仍用 <code>PRISM_DIM</code></strong>：它现在只决定「边缘暗角的颜色」，不再是整屏蒙层，所以既保留冷调又不会给画面灌灰。</p>
+<p><strong>影响范围</strong>：<code>Backdrop</code> 节点只存在于 <code>MainEntryScreen3D.tscn</code>，全项目其他菜单（售货机 / 仓库 / 暂停 / 恢复）各有自己的压暗层，互不影响。改这四个常量只影响登录页。</p>
+<p><strong>验收</strong>：<code>verify_main_entry_stage_light._verify_entry_vignette</code> 断言 <code>center &lt; edge - 0.05</code> 且 <code>center &lt;= 0.15</code>。实测有效 —— 把 center 改回 0.46 会立刻报两条失败： <code>压暗中心不比边缘更透（说明又退回了均匀蒙层，画面会发灰）</code>。</p>
+<h3 id="67-安全边界的变更">6.7 安全边界的变更</h3>
+<p>原来 <code>StageKeyLight</code> 不存在，验收断言「容器内 Light3D 数量必须为 0」。加了真照明后该断言改为：</p>
+<pre><code>容器内 Light3D 数量 == 1
+且必须名为 StageKeyLight
+且必须照 WORLD 层（否则照不亮地砖，等于没加）
+且必须标记 main_entry_only
+进游戏后必须为 0</code></pre>
+<p>「进游戏必删」仍由三条释放路径守住（<code>start_game</code> / <code>_finish_transition</code> / <code>_exit_tree</code>），且验收里有独立的树扫描断言。<strong>亮度和漏光风险是取舍</strong>：要照亮基地地砖就必须放开 WORLD 层，靠"只在展示期存在 + 三处必删 + 断言盯住"来控制，而不是靠不点灯。</p>
+<p><strong>验证观感必须带泛光</strong>：项目在 <code>GraphicsSettingsManager._apply_environment()</code> 里开了 glow（强度 0.86、bloom 0.08、HDR 阈值 0.90）和体积雾（0.0035）。截图场景若不带这些，光斑边缘会硬成色块、光柱会像实体——<strong>那是探针失真，不是资产问题</strong>。</p>
+<p><strong>为什么不用真光源</strong>：真要把地板照亮，就得把 <code>light_cull_mask</code> 扩到 WORLD 层，那会让这盏灯在玩家还没离开出发点的基地里透出光——而开场页覆盖的就是真实基地场景。用叠加混合画出光柱/光斑，视觉上与体积光接近，代价是零受光面影响。</p>
+<p><strong>挂载与跟随</strong>：舞台灯容器直接 <code>add_child</code> 到<strong>角色节点</strong>下，挂在角色局部坐标 <code>(0, ·, 0)</code>。玩家节点原点即脚底，所以光柱竖直居中、光斑贴脚，落地校正/站上台面全部由父子关系自动跟随——不需要改 <code>_process</code>，也不需要任何位置同步代码。</p>
+<p><strong>释放点</strong>：<code>start_game()</code>（点击开始）、<code>skip_to_gameplay()</code> / <code>_finish_transition()</code>（直接进入）、<code>_exit_tree()</code>（节点异常卸载）三处都会调 <code>_remove_intro_spotlight()</code>，把舞台灯连同展示灯一并释放。</p>
+<h3 id="68-舞台灯开关登录页与游戏内共用">6.8 舞台灯开关（登录页与游戏内共用）</h3>
+<p><strong>2026-11-30 用户调整：</strong> 主界面默认不创建展示用角色聚光、面光、光柱、地面光斑和地面主光。只关闭这组展示灯，不改变基地原有布光、玩法手电或进游戏交接。可将 <code>MainEntryScreen3D.intro_lighting_enabled</code> 设为 <code>true</code> 恢复主页自动布光；开启时沿用原参数与收灯动画。</p>
+<p>舞台灯<strong>不常驻</strong>。原公开方法仍可显式开关舞台组（光柱、光斑和地面主光）：</p>
+<pre class="gdscript"><code>entry.set_stage_light_enabled(true)   # 立即重建，挂在当前角色身上
+entry.set_stage_light_enabled(false)  # 立即摘除并释放
+entry.is_stage_light_enabled()
+entry.toggle_stage_light()</code></pre>
+<p>拿句柄：</p>
+<pre class="gdscript"><code>var entry := MainEntryScreen3D.get_active_entry()
+if entry != null:
+    entry.toggle_stage_light()</code></pre>
+<p><code>get_active_entry()</code> 之所以在游戏内也有效，是因为 <code>TowerDescent3D._install_main_entry_screen()</code> 只 <code>add_child</code>、<strong>从不释放</strong>这个 CanvasLayer；进游戏后只是 <code>screen.visible = false</code>，节点仍活着。</p>
+<p><strong>为什么用「按需创建 / 销毁」而不是「常驻 + visible 开关」</strong>：常驻要多一条可能失效的路径 —— 只要有一处没把 <code>visible</code> 置回 false，光柱就会跟着玩家进基地，而这正是本功能最不能出的错。按需创建的失效模式是「没开出来」（一眼可见），常驻的失效模式是「不该亮时亮了」（静默漏光）。代价只是每次新建两个 <code>ShaderMaterial</code>，首次有极小的编译开销。</p>
+<p><strong>角色引用会失效</strong>：<code>_build_intro_stage()</code> 通过 <code>_resolve_stage_light_owner()</code> 取宿主 —— 优先用展示期记下的玩家，若已失效则回退到当前在树的 <code>player_3d</code> 分组。这样游戏内重生、换场景后仍能开在当前角色身上。</p>
+<p><strong>游戏内触发入口</strong>：本改动<strong>不新增任何按键或 UI</strong>（那属于游戏流程）。项目当前也没有可复用的调试热键（<code>debug_ray</code> 绑了 V 键但无任何代码引用）。需要热键时在上层单独接一次调用即可。</p>
+<p><strong>这条改动不碰任何游戏流程</strong>：相机、<code>input_locked</code>、<code>aim_yaw</code>、<code>visual_root</code>、<code>_presenting</code>、<code>screen.visible</code>、<code>fov</code> 全部一字未改，<code>_process</code> 保持原样。只新增了两块可见几何、它们的材质，以及一个开关方法。</p>
+<p>验收：<code>verify_main_entry_stage_light</code> —— 先验证默认模式不创建任何主页展示灯且能正常开始游戏；再显式开启验证舞台组的光源、几何、材质、收灯和手动重开启。</p>
+</main></body></html>

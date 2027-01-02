@@ -127,7 +127,7 @@ func _run() -> void:
 				check(not bool((row.get("encounter", {}) as Dictionary).get("requires_event_resolution", true)), "01 room_09 event resolution must be optional")
 	if tower._room_by_id.size() == 13:
 		var base := load("res://scenes/ExpeditionLevel01_3D.tscn").instantiate() as TowerDescent3D
-		check(not base.room_ceiling_light_only and not base.require_entry_reachable_spawns and base.run_seed_override < 0, "01 keeps its original room and seed policies")
+		check(not base.room_ceiling_light_only and base.require_entry_reachable_spawns and base.run_seed_override < 0, "01 uses reachable placement and its own daylight / seed policies")
 		check((base.get_node("DirectionalLight3D") as DirectionalLight3D).sky_mode != DirectionalLight3D.SKY_MODE_SKY_ONLY, "01 keeps its daylight")
 		base.free()
 		var entry := tower._room_by_id["start"] as DungeonRoom3D
@@ -837,8 +837,27 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 				if str(entry.get("type", "")) == "exploder":
 					authored_bombs += low
 		var off_count := 0
+		var placed: Array[Enemy3D] = []
+		var closest_gap := INF
+		var space := room.get_world_3d().direct_space_state
 		for enemy: Enemy3D in spawned:
 			var kind := enemy.enemy_kind
+			var pos3 := enemy.global_position
+			var contact := PhysicsShapeQueryParameters3D.new()
+			contact.shape = enemy.collision_shape.shape
+			contact.transform = enemy.collision_shape.global_transform.translated(Vector3.UP * DungeonRoom3D.SPAWN_GROUND_TOP_MAX_M)
+			contact.collision_mask = 1
+			var wall := space.intersect_shape(contact, 1)
+			var floor_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(pos3 + Vector3.UP * 0.45, pos3 - Vector3.UP * 0.8, 1))
+			var which := "%s %s at %s" % [enemy.get_persistent_id(), kind, room.to_local(pos3)]
+			check(wall.is_empty(), "static obstruction: " + which + " " + str(wall))
+			check(not floor_hit.is_empty(), "unsupported spawn: " + which)
+			for prior in placed:
+				var gap := prior.global_position.distance_to(pos3) - prior.get_world_body_radius() - enemy.get_world_body_radius()
+				closest_gap = minf(closest_gap, gap)
+				if gap < -0.001:
+					check(false, "overlap %s with %s gap=%.3f" % [which, prior.get_persistent_id(), gap])
+			placed.append(enemy)
 			check(STATS.has(kind), "%s authored kind: %s" % [id, kind])
 			var box_id := enemy.get_persistent_id().get_slice(":", 1)
 			var box_index := box_id.trim_prefix("box_").to_int() if box_id.begins_with("box_") else -1
@@ -853,7 +872,7 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 				check(absf(offset.x) < half.x and absf(offset.y) < half.y, "actual spawn stays within its original box: %s/%s" % [id, box_id])
 			if i == 3:
 				check(not workstations.any(func(bounds: AABB) -> bool:
-						return bounds.grow(0.34).has_point(enemy.global_position)), "03 enemy is outside authored desk volumes")
+						return bounds.grow(0.34).has_point(enemy.global_position)), "03 enemy is outside authored desk volumes: "+which)
 			var stats: Vector2i = STATS.get(kind, Vector2i.ZERO)
 			check(Vector2i(enemy.max_hp, enemy.contact_damage) == stats, "%s actual HP/DMG: %s %d/%d" % [id, kind, enemy.max_hp, enemy.contact_damage])
 			if kind == "exploder":
@@ -883,6 +902,7 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 			if kind.begins_with("interferer_"):
 				var group := enemy.get_persistent_id().get_slice(":", 1)
 				interferers_by_group[group] = int(interferers_by_group.get(group, 0)) + 1
+		print("DENSITY ", id, " count=", placed.size(), " min_body_gap_m=", closest_gap)
 		check(off_count == authored_off, "%s off-phase count %d matches declared unpowered count %d" % [id, off_count, authored_off])
 		check(interferers_by_group.keys().size() == authored_interferer_boxes.size()
 			and interferers_by_group.keys().all(func(key: Variant) -> bool: return authored_interferer_boxes.has(str(key).trim_prefix("box_").to_int()))
@@ -943,9 +963,9 @@ func _verify_rooms(tower: TowerDescent3D) -> void:
 	probe.free()
 
 func _verify_bridge_roster_plan(placements: Array) -> void:
-	var expected := {"melee_chaser": 32, "exploder": 2, "crt_lasher": 2, "crt_shooter": 2, "crt_orb": 1}
-	var expected_crt_by_box := {4: "crt_lasher", 6: "crt_orb", 7: "crt_lasher", 9: "crt_shooter", 11: "crt_shooter"}
-	var expected_box_counts := [4, 2, 4, 5, 3, 3, 3, 3, 3, 3, 3, 3]
+	var expected := {"melee_chaser": 110, "exploder": 2, "crt_lasher": 2, "crt_shooter": 2, "crt_orb": 1}
+	var expected_crt_by_box := {5: "crt_lasher", 10: "crt_orb", 11: "crt_lasher", 15: "crt_shooter", 20: "crt_shooter"}
+	var expected_box_counts := [4, 4, 4, 4, 4, 4, 4, 6, 3, 4, 1, 6, 4, 3, 6, 4, 4, 6, 6, 4, 4, 4, 4, 6, 4, 4, 6]
 	var box_counts: Array[int] = []
 	var totals := {}
 	var crt_by_box := {}
@@ -967,9 +987,9 @@ func _verify_bridge_roster_plan(placements: Array) -> void:
 				check(effective == 1 and not crt_by_box.has(i) and entry.get("crt_start_powered", false), "05 keeps one powered CRT in bridge box %d" % i)
 				crt_by_box[i] = kind
 		box_counts.append(box_count)
-	check(totals == expected, "05 declares all 39 actors with the corrected kinds: %s" % str(totals))
+	check(totals == expected, "05 declares 117 actors including two shoulder bombers: %s" % str(totals))
 	check(crt_by_box == expected_crt_by_box, "05 spreads its five CRTs across the assigned bridge boxes: %s" % str(crt_by_box))
-	check(box_counts == expected_box_counts, "05 retains the original occupancy of all twelve boxes: %s" % str(box_counts))
+	check(box_counts == expected_box_counts, "05 has 28 at entry, 53 along the bridge and 36 at exit: %s" % str(box_counts))
 
 
 func _verify_room_lighting(room: DungeonRoom3D, starts_on := false) -> void:
@@ -1028,8 +1048,7 @@ func _chest_count_in(room: DungeonRoom3D) -> int:
 
 func _authored_count(room: DungeonRoom3D) -> Vector2i:
 	# `count_bonus` / `count_multiplier` 是放置层语义：倍率先乘、增量加在**首条非身份条目**上
-	# （与 `Dungeon3D._collect_box_stage_entries` 同口径）。room_05 用 +1/+2/+2 对齐远征01，
-	# 这里不跟着算就会把「声明 39 只」判成「实际超量」。
+	# （与 `Dungeon3D._collect_box_stage_entries` 同口径）。
 	var result := Vector2i.ZERO
 	for placement: Dictionary in room.spawn_placements:
 		var multiplier := maxi(1, int(placement.get("count_multiplier", 1)))

@@ -72,5 +72,42 @@
     "room_09",
     "room_10"
   ],
-  "instance_count": 22
+  "instance_count": 22,
+  "runtime_interaction": {
+    "design_revision": "V002",
+    "plan": "data/level_plans/expedition_00/level_plan.json",
+    "capability": "furnishing.reactive_vault",
+    "profile": "cargo_rack",
+    "owner": "src/world3d/ReactiveVaultProp3D.gd",
+    "mesh_adapter": "src/world3d/ReactivePropParts3D.gd",
+    "debris": "src/world3d/ReactivePropDebris3D.gd",
+    "instance_count_by_room": {
+      "room_01": 2,
+      "room_02": 2,
+      "room_03": 2,
+      "room_04": 2,
+      "room_05": 4,
+      "room_06": 3,
+      "room_08": 3,
+      "room_09": 2,
+      "room_10": 2
+    },
+    "parts": {
+      "frame": 1,
+      "cargo": 9
+    },
+    "vfx": [
+      "VFX-VAULT-BURST-3D",
+      "VFX-BOOKCASE-LANDING-DUST-3D"
+    ],
+    "audio_events": [
+      "enemy.explosion",
+      "combat.melee.heavy_impact"
+    ],
+    "verification": {
+      "scene": "tests/verification/verify_reactive_vault_props.tscn",
+      "design": "docs/v0.1/design/远征关卡00设计.md",
+      "record": "docs/v0.1/development/2026-12-28_exp00_reactive_registry.md"
+    }
+  }
 }

@@ -362,18 +362,45 @@ func _process(delta: float) -> void:
 	var pixel := _pixel
 	var elevation := clampf(e.global_position.y - e._home_position.y, 0., 3.) if e._home_initialized else 0.
 	var hover := maxf(0., float(Pixel.catalog[pixel.sprite_id].get("hover", 0.)) - elevation)
+	if pixel.rig:
+		pixel.heading = -e.global_basis.z
+	if pixel.mechanism:
+		pixel.mechanism.ring_clock = e._crt_ring_elapsed
 	pixel.global_position = e.global_position + Vector3.UP * hover
 	pixel.shadow.ground_drop = hover + (elevation if e.enemy_kind.begins_with("egt_") else 0.)
 	pixel.motion = clampf(Vector2(e.velocity.x,e.velocity.z).length()*.46,0.,1.)
-	pixel.attack = move_toward(pixel.attack,1. if ai_state=="attack" else (.52 if ai_state=="telegraph" else 0.),delta*8.)
+	if not pixel.rig:
+		pixel.attack = move_toward(pixel.attack,1. if ai_state=="attack" else (.52 if ai_state=="telegraph" else 0.),delta*8.)
 	pixel.warning = (.47+.37*sin(pixel.t*15.)) if ai_state in ["telegraph","death_warning"] else 0.
 	if not _prefer_crt:
 		var target := 1. if ai_state in ["dead","defeated"] else (.78 if not _ambush_revealed else 0.)
 		pixel.fall = move_toward(pixel.fall,target,delta*3.)
 
-func flash_hit(_play_hit_pose := true, _damage_confirmed := false) -> void:
+# A vertical world offset projects too low on the pitched camera.
+func pixel_head_offset() -> Vector3:
+	if is_instance_valid(_pixel) and _pixel.rig:
+		var camera := get_viewport().get_camera_3d()
+		if camera:
+			return camera.global_basis.y.normalized()*_pixel.body_height*1.22
+	return Vector3.ZERO
+
+func pixel_shot() -> void:
+	if is_instance_valid(_pixel) and _pixel.rig:
+		_pixel.rig.shot = 1.
+
+func scatter_pixel_parts(hit: Vector3) -> void:
 	if is_instance_valid(_pixel):
+		_pixel.scatter_death(hit)
+
+func flash_hit(play_hit_pose := true, damage_confirmed := false) -> void:
+	if is_instance_valid(_pixel):
+		if _pixel.rig and damage_confirmed:
+			_refresh_sprite()
 		_pixel.flash_hit()
+		if _pixel.rig and play_hit_pose and damage_confirmed:
+			var actor := get_parent() as Enemy3D
+			if actor and actor.current_hp > 0:
+				_pixel.rig.impact(actor._last_hit_direction,_pixel.global_basis,actor._hit_knockback)
 	elif has_animated_boss():
 		_formal_boss_root.call("flash_hit")
 
@@ -392,6 +419,7 @@ func get_component_snapshot() -> Dictionary:
 	return {"enemy_kind":enemy_kind,"base_kind":_base_kind,"ai_state":ai_state,
 		"body_attached":is_body_attached(),"components":["skeletal_model","state_vfx"] if _root else [],
 		"component_count":2 if _root else 0,"pixel_skin":id,"level":_level_id,
+		"presentation":{"clip":_pixel.action_id,"motion":_pixel.motion} if _pixel else {},
 		"elite_content_id":_elite_content_id,"boss_content_id":_boss_content_id,
 		"crt_clip":str(_crt_clip),"ambush_revealed":_ambush_revealed}
 
@@ -403,6 +431,8 @@ func sample_crt_visual(phase: String, elapsed: float) -> void:
 		_crt_clip = StringName(phase)
 		_pixel.power = 0. if phase=="off" else (clampf(elapsed/CrtRules.BOOT_SECONDS,.08,1.) if phase=="boot" else 1.)
 		_pixel.fall = 0.
+		if _pixel.mechanism:
+			_pixel.mechanism.power_state(phase,elapsed)
 
 func get_crt_clip() -> StringName:
 	return _crt_clip
@@ -411,10 +441,19 @@ func begin_crt_death(active: bool) -> void:
 	_crt_clip = &"death" if active else &"death_unpowered"
 	# Keep the former playback windows so room settlement and revival stay synchronized.
 	_crt_retire_seconds = .95 if not active or enemy_kind.begins_with("interferer_") else (43./24. if enemy_kind=="crt_orb" else 1.5)
+	if has_crt_visual() and _pixel.mechanism:
+		if not active:
+			_pixel.hurt = 0.
+		_pixel.mechanism.begin_death(_pixel.bones,active,_crt_retire_seconds)
 
 func sample_crt_death(seconds: float) -> bool:
 	if has_crt_visual():
-		_pixel.fall = smoothstep(0.,_crt_retire_seconds,seconds)
+		if _pixel.mechanism:
+			_pixel.fall = _pixel.mechanism.sample_death(seconds)
+			if _pixel.shadow:
+				_pixel.shadow.visible = _pixel.fall<.45
+		else:
+			_pixel.fall = smoothstep(0.,_crt_retire_seconds,seconds)
 	return seconds >= _crt_retire_seconds
 
 func get_crt_shooter_muzzle_world() -> Variant:
@@ -422,10 +461,20 @@ func get_crt_shooter_muzzle_world() -> Variant:
 		return _pixel.get_screen_emitter_position()
 	return null
 
-func sync_presentation(state: String, _state_time: float, speed: float,
-		_telegraph_duration: float, _recovery_duration: float, _base_speed := 0., _delta := 0.) -> void:
+func sync_presentation(state: String, state_time: float, speed: float,
+		telegraph_duration: float, recovery_duration: float, _base_speed := 0., _delta := 0.) -> void:
 	if _pixel:
 		_pixel.motion = clampf(speed*.46,0.,1.)
+		_pixel.action_id = ("running" if speed > .05 else "idle") if state in ["idle","chase"] else state
+		if _pixel.rig:
+			var actor := get_parent() as Enemy3D
+			if _pixel.mechanism and actor and enemy_kind=="crt_orb":
+				var distance := speed*_delta if state in CrtRules.ORB_ROLL_STATES else 0.
+				_pixel.mechanism.travel(distance,actor.global_basis.x.length(),_delta)
+			var discovering := state == "alert" and actor != null and actor._startup_active
+			_pixel.rig.sync_action(state,state_time,telegraph_duration,recovery_duration,
+					actor._startup_turn_sec if discovering else 0.,
+					actor._startup_total if discovering else 0.)
 		if _prefer_crt and _pixel.power >= 1.:
 			_crt_clip = StringName(state)
 
@@ -484,6 +533,8 @@ func has_animated_elite() -> bool:
 
 
 func sync_death_warning(elapsed: float, duration: float, radius := 0.0) -> void:
+	if is_instance_valid(_pixel) and _pixel.rig:
+		_pixel.rig.sync_action("telegraph",elapsed,duration,0.,0.,0.)
 	if radius > 0.0 and is_instance_valid(_tell_ring) and _base_kind in ["fat_zombie03", "fat_zombie21"]:
 		if _blast_edge_material == null:
 			_blast_edge_material = ShaderMaterial.new()
@@ -502,6 +553,12 @@ func sync_death_warning(elapsed: float, duration: float, radius := 0.0) -> void:
 func sync_elite_presentation(context: Dictionary) -> void:
 	if has_animated_elite():
 		_formal_elite_root.call("sync_context", context)
+		if _pixel and _pixel.rig:
+			var hit := float(context.get("hit_time",0.))
+			var end := float(context.get("action_duration",0.))
+			var elapsed := float(context.get("action_elapsed",0.)) if context.get("action_active",false) else -1.
+			_sync_skill_window(elapsed,hit,end)
+
 
 func get_animated_elite_root() -> Node3D:
 	return _formal_elite_root if has_animated_elite() else null
@@ -512,7 +569,27 @@ func get_animated_boss_root() -> Node3D:
 	return _formal_boss_root if has_animated_boss() else null
 
 func sync_boss_presentation(context: Dictionary) -> void:
-	if has_animated_boss():_formal_boss_root.sync_context(context)
+	if has_animated_boss():
+		_formal_boss_root.sync_context(context)
+		if _pixel and _pixel.rig:
+			var actor := get_parent() as Enemy3D
+			var spec: Dictionary = MonitorBossCombat.SKILLS.get(context.get("skill_id",""),{})
+			if actor and actor.monitor_combat and not spec.is_empty():
+				_sync_skill_window(actor.monitor_combat.elapsed,spec.windup,spec.end)
+			else:
+				_sync_skill_window(-1.,0.,0.)
+
+func _sync_skill_window(elapsed: float, hit: float, end: float) -> void:
+	var actor := get_parent() as Enemy3D
+	if actor and actor.ai_state=="alert" and actor._startup_active:
+		_pixel.rig.sync_action("alert",actor._state_time,0.,0.,actor._startup_turn_sec,actor._startup_total)
+	elif elapsed<0. or hit<=0.:
+		_pixel.rig.sync_action("idle",0.,0.,0.,0.,0.)
+	elif elapsed<hit:
+		_pixel.rig.sync_action("telegraph",elapsed,hit,0.,0.,0.)
+	else:
+		_pixel.rig.sync_action("recovery",elapsed-hit,0.,maxf(.35,end-hit),0.,0.)
+
 
 func _material(color: Color, metallic: float, roughness: float, emission := false, alpha := false) -> StandardMaterial3D:
 	var material := StandardMaterial3D.new()

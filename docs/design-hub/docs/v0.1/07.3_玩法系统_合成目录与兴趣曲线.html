@@ -1,0 +1,139 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玩法系统｜合成目录与兴趣曲线 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>玩法系统｜合成目录与兴趣曲线 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（7项）</summary><ul class="toc"><li><a href="#玩法系统合成目录与兴趣曲线-v01">玩法系统｜合成目录与兴趣曲线 v0.1</a></li><li><a href="#1-当前范围">1. 当前范围</a></li><li><a href="#2-随机工坊契约">2. 随机工坊契约</a></li><li><a href="#3-两条近战定向规则">3. 两条近战定向规则</a></li><li><a href="#4-枪械工坊与档案边界">4. 枪械工坊与档案边界</a></li><li><a href="#5-退役项与旧存量">5. 退役项与旧存量</a></li><li><a href="#6-验收边界">6. 验收边界</a></li></ul></details><p class="source">来源：docs/v0.1/07.3_玩法系统_合成目录与兴趣曲线.md</p><h1 id="玩法系统合成目录与兴趣曲线-v01">玩法系统｜合成目录与兴趣曲线 v0.1</h1>
+<p>功能ID：<code>RUN-SYNTHESIS</code>（依附 <code>RUN-FORGE</code>）。状态：<strong>旧定向碎片方案退役；当前契约只保留随机工坊与两条近战定向规则</strong>。适用游戏工程：<code>0.1.0</code>。更新日期：2026-11-24。</p>
+<blockquote>
+<p>旧版目录共九条定向配方：七条消耗蓝图碎片，两条消耗近战武器。现仅保留后者；旧碎片兴趣曲线、<code>bp_charge</code> 保底及钥匙流量不再适用。历史背景见 <span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-18_synthesis_pity_settlement.md">旧保底开发记录</span> 和 <span class="local-ref" title="原工程路径（本次未同步）：development/CHANGELOG.md">变更日志</span>。</p>
+</blockquote>
+<h2 id="1-当前范围">1. 当前范围</h2>
+<ul>
+<li>九种蓝图碎片不再是实物，也不再进入掉落、搜索、宝箱/容器、商店、剧情奖励、保底、背包、保险或合成材料。</li>
+<li>普通房间钥匙不再是实物，也不再进入开局、清房、搜索、掉落、箱子、商店、保底或合成；普通房间门改由清房、事件或其它非物品门闸条件处理。</li>
+<li>保留 <code>bp_</code> 枪械装配 ID、枪械工坊的金币升级/解锁与既有已解锁档案。<code>bp_</code> 在枪械/装配语境中是稳定 ID，不表示可拾取蓝图碎片。</li>
+<li>保留武器改造台的随机 R1/R2/R3：重铸、融合、随机合成。随机配方不读取已退役碎片，也不以新物品替代碎片。</li>
+<li>保留两条近战定向路线：棒球棍 → 巨型工业断刃 → 攻城裂甲斧。定向材料是实际近战武器，不是钥匙物品；其金币费用、解锁条件和产出必须沿现有工坊/改造台契约，不新增第三条近战路线。</li>
+<li>教皇 <code>fate_sun_key</code> 稳定 ID 仅保留历史快照与合法读档兼容；正位、逆位均不再投放、不发普通钥匙。其它尚未施工的钥匙牌不在本轮自创替代效果。</li>
+</ul>
+<h2 id="2-随机工坊契约">2. 随机工坊契约</h2>
+<p>武器改造台仍按<a href="07.2_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%AD%A6%E5%99%A8%E6%94%B9%E9%80%A0%E5%8F%B0.html">武器改造台</a>执行：任意<strong>仍为合法存量的非空物品</strong>可作为材料，武器作为蓝本；退役蓝图碎片、普通房间钥匙及其历史字典不得重新进入材料池。</p>
+<table>
+<thead>
+<tr class="header">
+<th>配方</th>
+<th>条件</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R1 重铸</td>
+<td>1 把武器且燃料熔炼值 ≥ 3</td>
+<td>原枪身随机重掷品质/弹种等允许字段</td>
+</tr>
+<tr class="even">
+<td>R2 融合</td>
+<td>≥ 2 把武器</td>
+<td>从投入武器中随机选蓝本并生成一把新实例</td>
+</tr>
+<tr class="odd">
+<td>R3 随机合成</td>
+<td>0 把武器且燃料熔炼值 ≥ 6</td>
+<td>从当前工坊已解锁枪身池随机生成；数量仍受现行上限约束</td>
+</tr>
+</tbody>
+</table>
+<p>R1/R2/R3 继续按金币费用公式成交，失败时投入物、金币和盘面原子回滚。具体熔炼值、品质、费用、弹种和事务规则唯一见<a href="07.2_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%AD%A6%E5%99%A8%E6%94%B9%E9%80%A0%E5%8F%B0.html">武器改造台</a>，本页不复制常量。</p>
+<h2 id="3-两条近战定向规则">3. 两条近战定向规则</h2>
+<p>近战定向不是“钥匙配方”，而是现有近战武器之间的明确升级入口：</p>
+<table>
+<thead>
+<tr class="header">
+<th>方向</th>
+<th>输入</th>
+<th>输出</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>近战定向一</td>
+<td><code>weapon_baseball_bat</code> + 合法材料</td>
+<td><code>weapon_greatblade</code></td>
+<td>只消费实际棒球棍实例；按现行金币/熔炼事务结算</td>
+</tr>
+<tr class="even">
+<td>近战定向二</td>
+<td><code>weapon_greatblade</code> + 合法材料</td>
+<td><code>weapon_waraxe</code></td>
+<td>只消费实际断刃实例；不新增钥匙物品或碎片</td>
+</tr>
+</tbody>
+</table>
+<p>两条规则都必须保留完整 <code>weapon_instance_id</code> 事务语义；输入销毁与输出新实例同一事务完成，失败不得丢失输入。定向产物沿原枪械装配 ID、已解锁档案和普通售卖/存档规则流转。</p>
+<p>本轮不新增近战第三级、不新增替代钥匙、不把任意消耗品伪装成定向凭据。</p>
+<h2 id="4-枪械工坊与档案边界">4. 枪械工坊与档案边界</h2>
+<ul>
+<li>枪械工坊仍以金币解锁枪身、弹药和配件的长期许可；解锁是永久档案状态，不是掉落实物，也不是蓝图碎片库存。</li>
+<li>工坊已解锁档案继续作为 R3 随机枪身池和其它合法枪械产出的过滤条件；未解锁内容不得因退役碎片被替换或自动解锁。</li>
+<li>原 <code>bp_pistol</code>、<code>bp_shotgun</code>、<code>bp_rifle</code>、<code>bp_machinegun</code>、<code>bp_sniper</code>、<code>bp_launcher</code>、<code>bp_charge</code> 等 ID 在枪械装配、性能和档案引用中保持稳定；其“碎片”解释、掉落成员和合成钥匙解释全部失效。</li>
+</ul>
+<h2 id="5-退役项与旧存量">5. 退役项与旧存量</h2>
+<table>
+<thead>
+<tr class="header">
+<th>退役项</th>
+<th>当前处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>九种蓝图碎片实物</td>
+<td>合法读档边界过滤；不生成、不掉落、不搜索、不交易、不入合成</td>
+</tr>
+<tr class="even">
+<td><code>synthesis_pity.bp_charge</code></td>
+<td>退役；合法读档时过滤该退役计数，不直接编辑用户存档</td>
+</tr>
+<tr class="odd">
+<td>七条消耗碎片的 <code>SYN-*</code> 定向配方</td>
+<td>退役；不迁移为其它配方，不补发替代物；两条近战定向规则保留</td>
+</tr>
+<tr class="even">
+<td>普通 <code>item_room_key</code></td>
+<td>合法读档边界过滤；不再消费、返还、出售或保底</td>
+</tr>
+<tr class="odd">
+<td>教皇 <code>fate_sun_key</code></td>
+<td>稳定 ID 保留兼容；正逆位不投放、不发钥匙</td>
+</tr>
+<tr class="even">
+<td>Boss 下行权限、剧情稀土钥匙、非物品门闸</td>
+<td>按各自现行关卡/剧情契约保留，不得误删为普通钥匙</td>
+</tr>
+</tbody>
+</table>
+<p>“过滤”只发生在合法读档/迁移事务形成新内存快照的边界；本轮不直接改正式用户存档文件，不动其它资产和物品。</p>
+<h2 id="6-验收边界">6. 验收边界</h2>
+<p>验收应分别核对运行时、存档迁移和内容导航：</p>
+<ol type="1">
+<li>当前奖励、搜索、箱子、商店、保底和普通门流程没有蓝图碎片或普通房间钥匙的活跃产出语义。</li>
+<li>掉落池移除退役成员后，其余成员按原权重归一；不出现替代物或隐式补发。</li>
+<li>R1/R2/R3 仍可按金币完整结算；两条近战定向仍保留，且不依赖碎片/普通钥匙。</li>
+<li><code>bp_</code> 装配 ID、已解锁档案和合法枪械实例不被退役迁移误删。</li>
+<li>太阳钥印只保留稳定 ID 兼容，不进入当前投放、不发普通钥匙；未施工钥匙牌不产生自创效果。</li>
+<li>不以本文档门禁结果宣称运行时、XLSX、真实关卡或用户存档已经测试完成。</li>
+</ol>
+</main></body></html>

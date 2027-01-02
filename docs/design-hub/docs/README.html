@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工程文档入口</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>工程文档入口</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（1项）</summary><ul class="toc"><li><a href="#工程文档入口">工程文档入口</a></li></ul></details><p class="source">来源：docs/README.md</p><h1 id="工程文档入口">工程文档入口</h1>
+<p>美术制作前另读 <span class="local-ref" title="原工程路径（本次未同步）：ART_SOURCE_LAYOUT.md">美术制作源与运行资产目录</span>：当前源统一进入 <code>art_source/</code> 并参与 Git/LFS；正式导入文件保持原路径，过程产物写入工程外工作目录。</p>
+<p>当前工程版本为 <strong>0.1.0</strong>，版本文档位于 <a href="v0.1/README.html">v0.1</a>。完整复评原基线为 <code>a419bc6a</code>；功能关系计划已对齐新拉取基线 <code>622d6c4a</code>（2026-09-23）。文档整理不代表新游戏版本发布。</p>
+<p>开始开发依次阅读：</p>
+<ol type="1">
+<li><a href="DOCUMENTATION_STANDARD.html">文档驱动开发规范</a>：如何先确定设计，再实施、验证、记账。</li>
+<li><span class="local-ref" title="原工程路径（本次未同步）：WORKSPACE_LAYOUT.md">工作区与目录规范</span>：工程根、工程外产物出口与备份的稳定约定；<strong>动手写任何产物前先读这一篇</strong>。</li>
+<li><a href="v0.1/MODULE_INDEX.html">当前功能与契约索引</a>：确定模块所有者、设计依据、数据、接入和验收入口。</li>
+<li><a href="v0.1/README.html">游戏设计</a>及<a href="v0.1/design/README.html">功能设计目录</a>：先确认目标玩法，再读索引列出的技术施工与当前差距。</li>
+<li><span class="local-ref" title="原工程路径（本次未同步）：v0.1/audits/2026-09-24_global_acceptance.md">2026-09-24全局验收</span>及<span class="local-ref" title="原工程路径（本次未同步）：v0.1/audits/2026-09-24_global_feature_matrix.md">37项逐项验收表</span>：当前工作区的架构、设计、资产、运行验收与磁盘情况；<span class="local-ref" title="原工程路径（本次未同步）：v0.1/audits/2026-09-23_full_project_reassessment.md">9月23日复评</span>保留原时点证据。</li>
+<li>涉及运行时功能、关卡或资产制作时，按<a href="v0.1/13.2_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E7%BB%9F%E4%B8%80%E8%A7%84%E8%8C%83.html">性能优化统一规范</a>登记首次使用、复用与释放条件，交付前核对预算。当前排期见<span class="local-ref" title="原工程路径（本次未同步）：v0.1/development/2026-12-12_performance_improvement_plan.md">本轮性能改善计划</span>。</li>
+</ol>
+<p>功能之间的输入、状态Owner、交接与文档补全顺序见<a href="v0.1/FEATURE_RELATIONSHIP_PLAN.html">功能关系计划</a>和<a href="v0.1/FEATURE_RELATIONSHIP_MATRIX.html">37项跟踪表</a>。完整复评保留原时点结果；后续实测以开发记录及跟踪表为准。</p>
+<p>开发与内容制作工具统一从<a href="v0.1/TOOL_INDEX.html">工具类总索引</a>进入：总设计中的工具类章节、独立设计、程序入口、验收与开发记录使用同一工具ID追溯。</p>
+<p>0.2 的修改登记入口见<a href="v0.2/PLAN.html">0.2 版本计划·变更登记册</a>：按模块归属追加记录，只登记、不定稿，不提升 <code>project.godot</code> 版本号。</p>
+<p>旧主题文件路径继续保留以免旧链接失效，但已建立功能设计页的规则主源在 <code>design/</code>；未迁移功能在跟踪表标记。开发记录已实际迁入 <span class="local-ref" title="原工程路径（本次未同步）：v0.1/development/README.md">development</span>；原变更日志、推送摘要、成品化验收页只保留导航。</p>
+<p><code>archive/</code> 仅供回溯。<code>docs/art/</code> 保存具体资产批次的验收证据，不能覆盖版本设计。工程<strong>外</strong>的产物一律走 <code>ShellStorm2-work/</code>（出口与分目录见<span class="local-ref" title="原工程路径（本次未同步）：WORKSPACE_LAYOUT.md">工作区与目录规范</span>）；工程内不留 <code>outputs/</code>，必须长期追溯的审计摘要放入版本的 <code>audits/</code>。</p>
+<p>外部作品的公开资料整理放 <span class="local-ref" title="原工程路径（本次未同步）：v0.1/reference/README.md">v0.1/reference</span>：只作写设计页时的<strong>对照样本</strong>，没有 FeatureID、不进 <code>MODULE_INDEX</code>、不被 <code>data/</code> 或 <code>src/</code> 引用，与本工程设计页冲突时一律以设计页为准。</p>
+</main></body></html>

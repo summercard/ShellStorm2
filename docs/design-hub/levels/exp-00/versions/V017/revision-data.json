@@ -1,0 +1,181 @@
+{
+  "version": "V017",
+  "status": "historical_preview",
+  "source_hash": "063267f217569b99daadec0fa10582356a44832735aed311c44ab5ea1dd0ca83",
+  "baseline_file": "baseline-layout.json",
+  "room_revisions": {
+    "room_04": {
+      "closed": [
+        [
+          -20,
+          -22.5
+        ],
+        [
+          -5,
+          7.5
+        ]
+      ],
+      "new_wall": [
+        -12.5,
+        7.5
+      ],
+      "chest2_new": [
+        -17,
+        10.5
+      ],
+      "old_color_scope": "closed wing only"
+    },
+    "room_05": {
+      "bridge_center_before": 24,
+      "bridge_center_after": 12,
+      "ends": 15,
+      "new_turrets": [
+        [
+          -5.8,
+          10
+        ],
+        [
+          5.8,
+          3
+        ],
+        [
+          -5.8,
+          -4
+        ],
+        [
+          5.8,
+          -11
+        ]
+      ],
+      "player_path": "clearance A-star"
+    },
+    "room_09": {
+      "south_strip": [
+        [
+          -15,
+          5
+        ],
+        [
+          15,
+          20
+        ]
+      ],
+      "south_wall_old_z": 20,
+      "south_wall_new_z": 5,
+      "new_size": [
+        30,
+        25
+      ],
+      "chest3_requested": [
+        0,
+        1.5
+      ],
+      "spawn_group_requested": [
+        7.5,
+        -1
+      ]
+    }
+  },
+  "boss": {
+    "route_local_xz": [
+      [
+        0,
+        -22.5
+      ],
+      [
+        -25,
+        -22.5
+      ],
+      [
+        -25,
+        7.5
+      ],
+      [
+        -15,
+        7.5
+      ],
+      [
+        -15,
+        22.5
+      ],
+      [
+        -30,
+        22.5
+      ],
+      [
+        -30,
+        37.5
+      ],
+      [
+        0,
+        37.5
+      ],
+      [
+        0,
+        12.5
+      ],
+      [
+        15,
+        12.5
+      ],
+      [
+        15,
+        32.5
+      ],
+      [
+        30,
+        32.5
+      ],
+      [
+        30,
+        2.5
+      ],
+      [
+        10,
+        2.5
+      ],
+      [
+        10,
+        -12.5
+      ],
+      [
+        10,
+        -17.5
+      ],
+      [
+        2,
+        -20
+      ]
+    ],
+    "route_length_m": 293.3815,
+    "preview_phase_times": {
+      "first": 15,
+      "loop": 29,
+      "loopEnd": 140,
+      "armEnd": 162,
+      "riseEnd": 167,
+      "finish": 179,
+      "duration": 188
+    },
+    "marked_side_bridge_retraction": true,
+    "grid_m": 5,
+    "display_retreat_z": {
+      "center": -47,
+      "sides": -44
+    },
+    "shaft_depth_m": 36,
+    "outer_ring_collapse": {
+      "outer_tiles": 16,
+      "core_tiles": 9
+    },
+    "engagement_beats": 6,
+    "rise_sec": 0.42,
+    "fall_sec": 2
+  },
+  "visual_features": [
+    "hit_feedback",
+    "awareness_states",
+    "radar_pulse"
+  ],
+  "source": "Historical runnable HTML + preserved baseline; reconstructed design summary."
+}

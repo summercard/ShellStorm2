@@ -1,0 +1,88 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>甩线怪｜单屏 CRT 近战怪</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>甩线怪｜单屏 CRT 近战怪</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（5项）</summary><ul class="toc"><li><a href="#甩线怪单屏-crt-近战怪">甩线怪｜单屏 CRT 近战怪</a></li><li><a href="#形态">形态</a></li><li><a href="#动作24-fps">动作（24 fps）</a></li><li><a href="#blender-骨骼蒙皮制作契约v005-模型v007-动作">Blender 骨骼蒙皮制作契约（v005 模型／v007 动作）</a></li><li><a href="#状态消费与当前运行边界">状态消费与当前运行边界</a></li></ul></details><p class="source">来源：docs/v0.1/design/甩线怪设计.md</p><h1 id="甩线怪单屏-crt-近战怪">甩线怪｜单屏 CRT 近战怪</h1>
+<p><code>ENEMY-AI / ASSET-PIPELINE</code>，工程 <code>0.1.0</code>，r4（2026-12-03 用户设计：原预切件归并为四大两小，补齐骨骼状态剪辑）。AssetID <code>ENM-CRT-LASHER</code>、内容 ID <code>crt_lasher</code>。它是<a href="%E5%B9%B2%E6%89%B0%E8%80%85%E8%AE%BE%E8%AE%A1.html">干扰者</a>同系列的独立怪物，不是 A/B/C 的第四张技能卡。远征 00 显式投放，干扰者 B 可沿原路招募，未进入旧随机刷怪池。制作母版为 v005 模型／v007 动作，正式游戏载入优化版 v009，熄屏碎裂不走小僵尸死亡特效。</p>
+<h2 id="形态">形态</h2>
+<p>只复用干扰者 <code>CRT_04</code> 的等比机壳、弧面屏、旋钮、天线、状态灯，保留原单机尺寸。壳体使用黑／冷灰公共色盘，屏幕为琥珀色单眼，继承 CRT 横扫和轻微横移，不使用技能文字。机身正面为 Blender <code>−Y</code>，以 Z=0 为地面。六根自由端电线负责移动，其中右前线负责攻击；其余五根在攻击时撑地。展示相机、范围辅助与地面不属于怪物。</p>
+<h2 id="动作24-fps">动作（24 fps）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>表现</th>
+<th style="text-align: right;">帧段</th>
+<th>节拍</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>idle</code></td>
+<td style="text-align: right;">1–61</td>
+<td>2.50 秒循环；机身轻晃、短暂眨眼、线尖小动。</td>
+</tr>
+<tr class="even">
+<td><code>move</code></td>
+<td style="text-align: right;">65–89</td>
+<td>1.00 秒循环；六条线错相抓地和回摆，机身左右扭动；无根运动。</td>
+</tr>
+<tr class="odd">
+<td><code>attack</code></td>
+<td style="text-align: right;">93–113</td>
+<td>前 10 帧卷线示意，随后 2 帧内甩到最远并立即回收；第 105 帧是单次命中参考，不是命中事件。</td>
+</tr>
+<tr class="even">
+<td><code>hurt</code></td>
+<td style="text-align: right;">117–129</td>
+<td>0.50 秒；机身迅速后仰侧抖，眼睛短暂错行；真实扣血的红闪继续由共用规则负责。</td>
+</tr>
+<tr class="odd">
+<td><code>death</code></td>
+<td style="text-align: right;">133–169</td>
+<td>1.50 秒；先丢失信号，熄屏、机壳失力；第 138 帧将完整机体交给独立碎裂特效。源 Action 在交接姿势保持，本体不承载碎块轨道。</td>
+</tr>
+<tr class="even">
+<td><code>crt_off</code></td>
+<td style="text-align: right;">177–189</td>
+<td>0.50 秒静止保持；机壳伏低、六线足压地，屏幕与指示灯不发光。原 WAKE 源的 1–13 帧为旧版对照。</td>
+</tr>
+<tr class="odd">
+<td><code>crt_boot</code></td>
+<td style="text-align: right;">192–228</td>
+<td>1.50 秒单次；从 <code>crt_off</code> 同姿开场，局部雪花、扫描和眼睛复亮，六线错相展开，末帧等于待机首姿。原 WAKE 源的 16–52 帧为旧版对照。</td>
+</tr>
+<tr class="even">
+<td><code>death_unpowered</code></td>
+<td style="text-align: right;">233–256</td>
+<td>断电或开机中被击杀，从当前骨骼姿态过渡到低位塌伏、不碎裂；母版 23/24 秒，游戏沿用原 0.95 秒表现窗口。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="亮态死亡与独立碎裂r4">亮态死亡与独立碎裂（r4）</h3>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/vfx/combat_3d/crt_lasher_break/source/vfx_crt_lasher_break_v001.blend">VFX-CRT-LASHER-BREAK-3D</span> 用 <code>02_破碎特效_四大两小</code> 独立集合，根在 Blender <code>Z=0</code>（Godot <code>Y=0</code>）。从首版预切的机壳、弧屏、配套硬件与线段归并为四块带外壳的大件和两块小件（中央玻璃缺角、右前断线头）；旧线段贴合第 138 帧线足轮廓，原接座并入大件，不额外增加碎件。只允许六个可独立编辑的刚性网格。小件先翻弹、重壳分批落地，最终停在不同角度；不重切活体、不用物理刚体、碰撞或伤害，也不夹带另一台完整机体。</p>
+<p>游戏消费契约：<code>Enemy3D</code> 仍提交和结算死亡；角色表现采样 <code>crt_death</code>。在 <code>(138−133)/24</code> 秒，同一死亡实例只切一次：将独立特效放在同一表现场景根和朝向，先起播成功，再隐藏本体，不让两者同屏。碎块局部帧 1–32（<code>31/24</code> 秒），使用总死亡时间减交接时间。失败时继续保留已有可用表现，不重复提交死亡。未开机的死亡不出现碎块。</p>
+<h3 id="甩线命中提案">甩线命中提案</h3>
+<p>只检查前方的短扇面，基于怪物根到目标的水平距离：<code>d ≤ 1.95 m</code>，<code>dot(normalize(Δ), forward) ≥ cos(24°) ≈ 0.9135</code>；全角 48°。最大甩出方向稍偏右，不能扫到机身侧后。第 105 帧只作为表现参考；<code>Enemy3D</code> 在出手时以单位水平前向和单位目标方向检查一次，遮挡、超距及在有效窗前被取消均不命中，同一次攻击不得重复。现行警觉启动、AI、数值、碰撞、存档和死亡提交归宿主；动作不得提交玩法事件或阻塞游戏的死亡结算。范围、伤害和速度的最终投放随运行接入复验。</p>
+<h2 id="blender-骨骼蒙皮制作契约v005-模型v007-动作">Blender 骨骼蒙皮制作契约（v005 模型／v007 动作）</h2>
+<p>遵循 <a href="../16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html#npc-%E4%B8%8E%E6%80%AA%E7%89%A9%E9%AA%A8%E9%AA%BC%E8%92%99%E7%9A%AE%E7%A1%AC%E8%A7%84%E5%88%99">NPC 与怪物骨骼蒙皮硬规则</a>。<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/crt_lasher/source/model/enm_crt_lasher_model_v005.blend">模型母版</span>拥有静止骨架、网格和权重；<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/crt_lasher/source/animation/enm_crt_lasher_animation_v007.blend">动作母版</span>复用同一骨架 <code>SKEL-CRT-LASHER-001</code>。<code>Root</code> 原点固定，<code>Body</code> 刚性带动机壳、屏幕、灯、后壳短线和六处线根接座；六根线各用五节连续骨链，相邻权重归一，单顶点至多两骨。骨链按实际弧线拟合，不强行镜像。绑定态保持原单屏轮廓、朝向 <code>−Y</code> 及名义包络约 <code>1.83 × 1.68 × 2.00 m</code>。</p>
+<ul>
+<li><code>idle</code> 原曲线保留，<code>(61−1)/24 = 2.50 s</code>；预览 1–60，第 61 帧闭合。机壳轻晃、三线支撑；32–34 帧的短眨眼只驱动屏幕材质。</li>
+<li><code>move</code> 参考 v004 的六足起落顺序；双组三足错相抬起、向前回摆，支撑段相对机身向后推，机壳随承重左右扭转。<code>(89−65)/24 = 1.00 s</code>，预览 65–88，第 89 帧闭合；不让 <code>Root</code> 推进。</li>
+<li><code>attack</code> 参考 v004 的右侧卷线、两帧出线与回收。93–103 帧蓄力，105 帧为最远姿态，113 帧回到 <code>idle</code> 起姿，单次时长 <code>(113−93)/24 = 0.833 s</code>。稳住另外五根线足；只有攻击线 <code>Cable_lash_02.R</code> 的局部 Y 可以给线缆放长，机壳、线根接座及其余骨骼不缩放，不用形态键。第 105 帧只供取样，不提交判定。</li>
+<li>八段为独立 Pose Action，NLA 只用于预览；动作母版默认预览唤醒 192–228 帧。屏幕图集由独立材质参数采样，不驱动网格。切换碎块由表现宿主处理，动作母版不带碎裂网格。验收见<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">状态动作与碎裂记录</span>。</li>
+</ul>
+<h2 id="状态消费与当前运行边界">状态消费与当前运行边界</h2>
+<p>沿用<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#crt-%E7%B3%BB%E5%88%97%E6%96%AD%E7%94%B5%E4%B8%8E%E5%94%A4%E9%86%92">系列开机状态契约</a>。<code>Enemy3D</code> 拥有 <code>off → boot → active</code>，<code>EnemyAvatar3D</code> 显示：<code>off / boot</code> ⇒ <code>crt_off / crt_boot</code>；有速度的 <code>patrol / chase / search / return</code> ⇒ <code>crt_move</code>；<code>telegraph / attack / recovery</code> ⇒ <code>crt_attack</code> 的蓄力、12/20 出手、收招时段；<code>stagger</code> ⇒ <code>crt_hurt</code>，按现有 0.25 秒硬直窗采样；其余活动态回 <code>crt_idle</code>。房间流送 <code>dormant</code> 不是断电；不新增玩法状态。亮态和暗态死亡的表现分开，不改变击杀、掉落、存档与回收所有权。</p>
+<p>正式 Godot 沿原 <code>enm_crt_lasher_wake.glb</code> 路径使用优化 v009（998 三角）、32 骨、11 个蒙皮网格和八段骨骼剪辑。与黄眼射手使用同一套低模几何：连续机壳、原弧屏和屏幕 UV、六条蒙皮线足；主干减少截面边数，保留各线的足端与骨链。运行屏幕图集为 256×256，沿用原 4×3 图格和 24 fps 采样，骨骼仍以 96 Hz 导入。亮态死亡先采样整机的 <code>crt_death</code>，再切换到共用的 <code>vfx_crt_lasher_break_root_top3d.tscn</code>；稳定的 <code>enm_crt_lasher_death.glb</code> 仍只提供六件网格和 <code>break</code> 剪辑。暗态走 <code>crt_death_unpowered</code>，不生成碎片。刷怪、技能与存档口径不变；见<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">本轮减面记录</span>。</p>
+</main></body></html>

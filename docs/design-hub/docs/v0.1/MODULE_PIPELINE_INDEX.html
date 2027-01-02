@@ -1,0 +1,628 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShellStorm2 模块制作链路 · 工具 · 实用逻辑 · 评判维度</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>ShellStorm2 模块制作链路 · 工具 · 实用逻辑 · 评判维度</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#shellstorm2-模块制作链路--工具--实用逻辑--评判维度">ShellStorm2 模块制作链路 · 工具 · 实用逻辑 · 评判维度</a></li><li><a href="#0-三句话用法">0 三句话用法</a></li><li><a href="#1-模块总表按代码量排序">1 模块总表（按代码量排序）</a></li><li><a href="#2-通用六步链路所有模块同一套">2 通用六步链路（所有模块同一套）</a></li><li><a href="#3-逐模块链路--工具--逻辑--评判">3 逐模块：链路 / 工具 / 逻辑 / 评判</a></li><li><a href="#4-评判五维统一尺子">4 评判五维（统一尺子）</a></li><li><a href="#5-工具清单">5 工具清单</a></li><li><a href="#6-本次整理发现的缺口按风险排序">6 本次整理发现的缺口（按风险排序）</a></li><li><a href="#7-怎么复现本文数据">7 怎么复现本文数据</a></li></ul></details><p class="source">来源：docs/v0.1/MODULE_PIPELINE_INDEX.md</p><a id="shellstorm2-模块制作链路-工具-实用逻辑-评判维度"></a><h1 id="shellstorm2-模块制作链路--工具--实用逻辑--评判维度">ShellStorm2 模块制作链路 · 工具 · 实用逻辑 · 评判维度</h1>
+<blockquote>
+<p>版本：2026-10-20 整理版 适用：ShellStorm2 v0.1.0（<code>project.godot</code> → <code>config/name="弹壳风暴2"</code>，<code>config/features=PackedStringArray("4.6","Forward Plus")</code>，主场景 <code>res://scenes/StartupLoadingScreen.tscn</code>） 统计口径：2026-10-20 14:20 在 2 号机（<code>I:\工作项目\shellstrom2\ShellStorm2</code>）实测，<code>src/**/*.gd</code> 递归统计文件数与行数 与既有文档的关系：<code>docs/v0.1/MODULE_INDEX.md</code>（43,146 字符）按 FeatureID 记「交付了什么」；本文补「每个模块怎么造、用什么工具、核心逻辑落在哪几个文件、验收怎么判」。两份不重复，一起看。 <strong>关卡专项链路另见</strong> <a href="19_%E8%BF%9C%E5%BE%8103%E4%B8%93%E9%A1%B9%E5%B7%A5%E4%BD%9C%E9%93%BE%E8%B7%AF.html">19 远征03 专项工作链路</a>：本文按「模块」切，那份按「关卡」切。做远征03 的房间美术、AI 节奏、位移反馈时先读那份 —— 它给的是从报单到可提交的完整路径与门禁清单，本文给的是模块内部构成。</p>
+</blockquote>
+<hr>
+<h2 id="0-三句话用法">0 三句话用法</h2>
+<ol type="1">
+<li>接活先查第 1 节总表，定位模块 + 主入口文件 + 设计文档。</li>
+<li>按第 2 节六步链路走，每步产物落盘到指定位置，别只在脑子里过。</li>
+<li>收工用第 4 节五维判，<strong>任一维缺证据就不许标「已完成」</strong>；「专项通过」和「全局通过」必须分开写。</li>
+</ol>
+<hr>
+<h2 id="1-模块总表按代码量排序">1 模块总表（按代码量排序）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>目录</th>
+<th>.gd 文件</th>
+<th>行数</th>
+<th>职责</th>
+<th>主入口文件</th>
+<th>设计依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡场景</td>
+<td><code>src/world3d</code></td>
+<td>40</td>
+<td>33,563</td>
+<td>塔层副本、房间、门、波次、撤离</td>
+<td><code>Dungeon3D.gd</code>(9482)、<code>TowerDescent3D.gd</code>(6979)、<code>DungeonRoom3D.gd</code>(5848)</td>
+<td><code>design/远征关卡01设计.md</code>、<code>design/远征关卡02设计.md</code>、<code>design/新关卡设计表_测试关卡99.md</code></td>
+</tr>
+<tr class="even">
+<td>UI / HUD</td>
+<td><code>src/ui</code></td>
+<td>51</td>
+<td>16,274</td>
+<td>全部界面、HUD、面板、交互</td>
+<td><code>UIStyleFactory.gd</code>(1928)、<code>InventoryUI.gd</code>(1756)、<code>WorkbenchPanel.gd</code>(1355)</td>
+<td><code>design/UI与UX全局设计及全界面清单.md</code>、<code>design/UI风格规范_棱镜线框.md</code></td>
+</tr>
+<tr class="odd">
+<td>玩家</td>
+<td><code>src/player3d</code></td>
+<td>32</td>
+<td>9,182</td>
+<td>移动、相机、动画状态机、手电、视野</td>
+<td><code>Player3D.gd</code>(2828)、<code>PlayerAvatar3D.gd</code>(1786)、<code>FlashlightColorTweaker.gd</code>(1225)</td>
+<td><code>development/2026-10-07_player_*.md</code> 系列（v025–v037）</td>
+</tr>
+<tr class="even">
+<td>关卡生成</td>
+<td><code>src/map</code></td>
+<td>9</td>
+<td>7,174</td>
+<td>平面图生成、方案校验、怪物注入</td>
+<td><code>FloorPlanGenerator.gd</code>(3509)、<code>LevelPlanValidator.gd</code>(1562)、<code>MonsterInjector.gd</code>(875)</td>
+<td><code>design/关卡设计与制作流程.md</code>、<code>design/触发器刷怪设计.md</code></td>
+</tr>
+<tr class="odd">
+<td>敌人 / AI</td>
+<td><code>src/enemy3d</code></td>
+<td>17</td>
+<td>6,355</td>
+<td>怪物行为、AI 调度、精英池</td>
+<td><code>Enemy3D.gd</code>(2923)、<code>MonsterAIManager.gd</code>(724)、<code>EnemyAvatar3D.gd</code>(534)</td>
+<td><code>design/怪物设计.md</code></td>
+</tr>
+<tr class="even">
+<td>特效</td>
+<td><code>src/vfx</code></td>
+<td>45</td>
+<td>4,995</td>
+<td>击杀、弹壳、弹体、云海等 3D 特效池</td>
+<td><code>VfxGooDeathBase3D.gd</code>(528)、<code>VfxBulletBody3D.gd</code>(436)</td>
+<td><code>src/特效添加说明.md</code>（源内说明）</td>
+</tr>
+<tr class="odd">
+<td>基地 / 经济</td>
+<td><code>src/base</code></td>
+<td>10</td>
+<td>4,574</td>
+<td>存档、物品注册、蓝图、结算</td>
+<td><code>BaseManager.gd</code>(1645)、<code>ItemRegistry.gd</code>(1399)、<code>BlueprintRegistry.gd</code>(658)</td>
+<td><code>design/基地经济与存档结算设计.md</code></td>
+</tr>
+<tr class="even">
+<td>武器 / 命运卡</td>
+<td><code>src/weapons</code></td>
+<td>13</td>
+<td>4,484</td>
+<td>装配树、工坊配方、命运卡引擎</td>
+<td><code>FateCardEngine.gd</code>(1158)、<code>FateCardPresets.gd</code>(628)、<code>WeaponForge.gd</code>(547)</td>
+<td><code>design/命运卡六关投放设计.md</code>、<code>design/装备与棋盘式包裹设计.md</code></td>
+</tr>
+<tr class="odd">
+<td>游戏规则层</td>
+<td><code>src/game</code></td>
+<td>12</td>
+<td>2,736</td>
+<td>卡牌桥接、背包模块、经济报价、地图触发</td>
+<td><code>FateCardGameBridge.gd</code>(686)、<code>InventoryModule.gd</code>(582)、<code>FateEconomyService.gd</code>(354)</td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td>核心框架</td>
+<td><code>src/core</code></td>
+<td>16</td>
+<td>2,651</td>
+<td>25 个 autoload、时间、输入、画质、性能</td>
+<td><code>GraphicsSettingsManager.gd</code>(406)、<code>AudioManager.gd</code>(392)、<code>GamepadInput.gd</code>(366)</td>
+<td><code>docs/DOCUMENTATION_STANDARD.md</code> + <code>project.godot</code></td>
+</tr>
+<tr class="odd">
+<td>战斗</td>
+<td><code>src/combat3d</code></td>
+<td>6</td>
+<td>2,508</td>
+<td>枪械模型、弹道、命中华彩</td>
+<td><code>WeaponModel3D.gd</code>(1272)、<code>Projectile3D.gd</code>(805)、<code>CombatEffect3D.gd</code>(209)</td>
+<td><code>design/战斗奖励与物品流转设计.md</code></td>
+</tr>
+<tr class="even">
+<td>叙事</td>
+<td><code>src/narrative</code></td>
+<td>4</td>
+<td>2,135</td>
+<td>剧情推进、适配器、脚本</td>
+<td><code>NarrativeAdapter3D.gd</code>(1235)、<code>NarrativeDirector3D.gd</code>(605)</td>
+<td><code>design/主线剧情剧本.md</code>、<code>design/主线剧情节点表.md</code></td>
+</tr>
+<tr class="odd">
+<td>奖励</td>
+<td><code>src/rewards</code></td>
+<td>6</td>
+<td>2,079</td>
+<td>掉落服务、奖池、掉落表</td>
+<td><code>RewardService.gd</code>(654)、<code>RewardPoolRegistry.gd</code>(485)、<code>RewardSpec.gd</code>(350)</td>
+<td><code>design/战斗奖励与物品流转设计.md</code></td>
+</tr>
+<tr class="even">
+<td>训练场</td>
+<td><code>src/training3d</code></td>
+<td>9</td>
+<td>1,819</td>
+<td>靶场、刷怪台、卡牌台</td>
+<td><code>TrainingRange3D.gd</code>(696)</td>
+<td>无独立设计文档（实验性）</td>
+</tr>
+<tr class="odd">
+<td>基地 3D</td>
+<td><code>src/base3d</code></td>
+<td>9</td>
+<td>1,324</td>
+<td>99F 场景设施、广播、可推座椅</td>
+<td><code>BaseFacility3D.gd</code>(281)、<code>BaseWorld3D.gd</code>(235)</td>
+<td><code>design/基地经济与存档结算设计.md</code></td>
+</tr>
+<tr class="even">
+<td>音频</td>
+<td><code>src/audio</code></td>
+<td>5</td>
+<td>629</td>
+<td>音乐调度、世界音环境</td>
+<td><code>MusicManager.gd</code>(226)、<code>WorldAudioEnvironment3D.gd</code>(199)</td>
+<td><code>design/音效系统与资产设计.md</code>、<code>design/音乐播放清单.md</code></td>
+</tr>
+<tr class="odd">
+<td>本地化</td>
+<td><code>src/i18n</code></td>
+<td>3</td>
+<td>490</td>
+<td>中英文文本包、回退链</td>
+<td><code>GameTextPackZhCN.gd</code>(303)、<code>GameText.gd</code>(163)</td>
+<td><code>design/武器构建链路文本本地化设计.md</code></td>
+</tr>
+<tr class="even">
+<td>设计配置</td>
+<td><code>src/framework</code></td>
+<td>1</td>
+<td>208</td>
+<td>集中式设计常量</td>
+<td><code>GameDesignConfig.gd</code>(208)</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>后处理</td>
+<td><code>src/postfx</code></td>
+<td>1</td>
+<td>110</td>
+<td>后处理覆盖层</td>
+<td><code>PostfxOverlay.gd</code>(110)</td>
+<td>调试面板文档</td>
+</tr>
+<tr class="even">
+<td>表情系统</td>
+<td><code>src/presentation</code></td>
+<td>2</td>
+<td>73</td>
+<td>角色表情</td>
+<td><code>CharacterExpressionSystem.gd</code>(51)</td>
+<td><code>design/character_expression_system.md</code></td>
+</tr>
+<tr class="odd">
+<td>开放世界</td>
+<td><code>src/open_world</code></td>
+<td>1</td>
+<td>73</td>
+<td>天际线建筑材质绑定</td>
+<td><code>skyline08_existing_material_bind.gd</code>(73)</td>
+<td><code>design/rooftop_*</code>、<code>design/tower04_*</code></td>
+</tr>
+<tr class="even">
+<td>验收基建</td>
+<td><code>src/testing</code></td>
+<td>3</td>
+<td>57</td>
+<td>探针计时/输出/退出</td>
+<td><code>VerificationClock.gd</code>、<code>VerificationOutput.gd</code>、<code>VerificationQuitter.gd</code></td>
+<td><code>tests/README.md</code></td>
+</tr>
+<tr class="odd">
+<td>伤害数字（旧）</td>
+<td><code>src/fx</code></td>
+<td>1</td>
+<td>45</td>
+<td>旧版伤害数字实例</td>
+<td><code>CombatDamageNumber3D.gd</code>(45)</td>
+<td>已被 <code>src/vfx</code> 取代，见第 6 节缺口 3</td>
+</tr>
+<tr class="even">
+<td>资源占位</td>
+<td><code>src/assets</code></td>
+<td>0</td>
+<td>0</td>
+<td>空目录</td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合计：296 个 .gd 文件，约 103,538 行。</strong></p>
+<p>读表要点：</p>
+<ul>
+<li><strong>一半以上的复杂度在前三名</strong>：world3d + ui + player3d = 58,019 行，占 56%。改这三个目录要按「大改」流程走。</li>
+<li><strong>单文件风险最高</strong>：<code>world3d/Dungeon3D.gd</code> 9,482 行，一个文件里塞了门后流程、刷怪、撤离、存档、命运卡三选。</li>
+<li><strong><code>src/game</code> 是规则层</strong>，不放界面不放表现，只放「怎么算」。它和 <code>src/weapons</code> 一起构成玩法真源。</li>
+</ul>
+<hr>
+<h2 id="2-通用六步链路所有模块同一套">2 通用六步链路（所有模块同一套）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>步</th>
+<th>做什么</th>
+<th>产物写哪</th>
+<th>工具</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 定身份</td>
+<td>查 FeatureID、模块归属、当前版本</td>
+<td><code>docs/v0.1/MODULE_INDEX.md</code> 对应条目</td>
+<td>手查 + <code>Select-String</code></td>
+</tr>
+<tr class="even">
+<td>2 写规则</td>
+<td>目标规则主源（不是施工笔记）</td>
+<td><code>docs/v0.1/design/&lt;功能&gt;.md</code></td>
+<td>文档先行，代码后写</td>
+</tr>
+<tr class="odd">
+<td>3 建独立入口</td>
+<td>让功能能脱离正式流程被单独跑起来</td>
+<td><code>tests/verification/*.gd</code> 或 <code>tools/probe_*.gd</code> + <code>.tscn</code></td>
+<td>Godot 场景直跑</td>
+</tr>
+<tr class="even">
+<td>4 实现</td>
+<td>只动本模块目录，跨模块改接口要先记契约</td>
+<td><code>src/&lt;module&gt;/</code></td>
+<td>Godot 4.6 + Codex CLI</td>
+</tr>
+<tr class="odd">
+<td>5 取证</td>
+<td>真实渲染截图 / 探针日志 / 帧时采样</td>
+<td>工程外 <code>ShellStorm2-work/</code>（工程内不落 <code>outputs/</code>）</td>
+<td>探针 + 截图 + <code>VerificationOutput</code></td>
+</tr>
+<tr class="even">
+<td>6 记账</td>
+<td>交付记录 + 索引/台账同步</td>
+<td><code>docs/v0.1/development/YYYY-MM-DD_&lt;slug&gt;.md</code> + <code>CHANGELOG.md</code></td>
+<td>文档</td>
+</tr>
+</tbody>
+</table>
+<p>这套流程不是本文发明的，是工程既有规范：<code>docs/DOCUMENTATION_STANDARD.md</code> 第 2 节「开发顺序」写的六步，和上表一一对应。所有历史交付都能在 <code>development/</code> 里找到对应记录（目前 200+ 篇）。</p>
+<p><strong>四级验收口径（必须分开写，不能混）</strong>：</p>
+<ol type="1">
+<li><strong>专项通过</strong> — 探针脚本绿灯，只证明这条逻辑对</li>
+<li><strong>真实渲染通过</strong> — 有实际画面截图，不是编辑器视口</li>
+<li><strong>完整工程通过</strong> — 从启动到目标功能的全流程跑通</li>
+<li><strong>设备通过</strong> — 移动端 / 低配机实测</li>
+</ol>
+<p>历史文档里大量出现「专项与真实渲染通过，完整工程与移动端未验」——这不是偷懒，是诚实分级。<strong>判卷时看到只写了「通过」，要先问是哪一级。</strong></p>
+<hr>
+<a id="3-逐模块链路-工具-逻辑-评判"></a><h2 id="3-逐模块链路--工具--逻辑--评判">3 逐模块：链路 / 工具 / 逻辑 / 评判</h2>
+<a id="31-核心框架-srccore16-文件-2651-行"></a><h3 id="31-核心框架-srccore16-文件--2651-行">3.1 核心框架 <code>src/core</code>（16 文件 / 2,651 行）</h3>
+<ul>
+<li><strong>链路</strong>：<code>project.godot</code> 注册 autoload → 单例提供全局状态 → 场景按名取用 → 调试开关走单一常量块</li>
+<li><strong>工具</strong>：直接读 <code>project.godot</code> 的 <code>[autoload]</code> 段；启动日志 <code>&gt; /tmp/ss2_run.log</code></li>
+<li><strong>实用逻辑</strong>：<strong>25 个 autoload 就是全项目骨架</strong>，加载顺序即依赖顺序： <code>VfxPool → Global → GameEntryFlow → GameManager → AudioManager → BaseManager → GameTimeManager → BlueprintRegistry → FateCardGameBridge → LevelSelect → InputSettings → InputDevice → GamepadInput → MobileInput → MonsterAIManager → EliteRosterService → GameplaySpatialRegistry3D → GraphicsSettingsManager → PostfxOverlay → RuntimePerformanceManager → SceneParticleToggle3D → MusicManager → DialogueUI → NarrativeDirector → IrisTransition</code></li>
+<li><strong>评判</strong>：autoload 名全局唯一（<code>check_classname_unique.py</code> 可查重）｜启动到主场景 8–12 秒（2026-10-11 启动诊断基线）｜启动日志 0 报错 0 资源缺失</li>
+</ul>
+<a id="32-玩家-srcplayer3d32-文件-9182-行"></a><h3 id="32-玩家-srcplayer3d32-文件--9182-行">3.2 玩家 <code>src/player3d</code>（32 文件 / 9,182 行）</h3>
+<ul>
+<li><strong>链路</strong>：Blender 动作源 → Godot 导入 → <code>PlayerAvatar3D</code> 状态机 → <code>Player3D</code> 输入/移动/相机 → 视觉层（手电 <code>PlayerFlashlight3D</code>、视野 <code>PlayerVision3D</code>）→ 状态库截图取证</li>
+<li><strong>工具</strong>：<code>Player3DStateGallery.tscn</code>（546 行状态画廊，逐个动作摆拍）、<code>FlashlightColorTweaker</code>（P 键面板）、<code>tests/verification/capture_*</code>、Blender</li>
+<li><strong>实用逻辑</strong>：
+<ul>
+<li>调试键：<code>;</code> <code>'</code> <code>[</code> <code>]</code> <code>F12</code> <code>=</code> <code>-</code>，相机步进常量集中在 <code>Player3D.gd</code> L61–L72（<code>DEBUG_SCALE_STEP_RATIO 0.10</code>、<code>DEBUG_CAMERA_TRAILING_STEP_M 0.20</code>、YAW 5°/-75~+75、PITCH 5°/-80~+60、<code>PAN_STEP_M 0.20</code>、<code>PAN_MAX_M 6.0</code>）</li>
+<li>近战顿帧：<code>request_melee_hit_stop(frames:=1)</code>，clamp 1..4，无通用 hitstop 字段</li>
+<li>动画播放保留用户指定的 1.25 倍速</li>
+</ul></li>
+<li><strong>评判</strong>：四方向速度一致｜握枪贴合位置｜脚底锁地不滑｜真实渲染截图（非视口）｜移动端未验必须标红</li>
+</ul>
+<a id="33-战斗与枪械-srccombat3d-srcweapons19-文件-6992-行"></a><h3 id="33-战斗与枪械-srccombat3d--srcweapons19-文件--6992-行">3.3 战斗与枪械 <code>src/combat3d</code> + <code>src/weapons</code>（19 文件 / 6,992 行）</h3>
+<ul>
+<li><strong>链路</strong>：枪身底表 → <code>WeaponInstance</code> 实例 → <code>WeaponAssemblyTree</code> 装配树 → 计算属性 → <code>Projectile3D</code> 发射 → 命中结算 → 伤害数字 + 特效</li>
+<li><strong>工具</strong>：<code>WeaponAssemblyTreePanel.tscn</code>（可视化装配）、<code>WorkbenchPanel</code>（工坊事务）、<code>tools/probe_weapon_drop_rates.gd</code>、<code>tools/probe_attachment_semantics.gd</code></li>
+<li><strong>实用逻辑</strong>：
+<ul>
+<li><strong>最终伤害 = <code>damage</code> + <code>bullet_damage</code></strong>，两项同时乘 <code>WeaponDropGrade.damage_multiplier(drop_grade)</code>；root 为空返回 <code>{}</code></li>
+<li>近战顿帧 1–4 帧；伤害数字分层阈值 <code>HEAVY_AMOUNT_THRESHOLD 40</code>（<code>src/vfx/DamageNumberStyle.gd</code>）</li>
+<li><code>WeaponForge</code> 三配方：R1 <code>remelt</code>（1 武器 + ≥1 弹药模块）、R2 <code>fusion</code>（≥2 武器取伤害最高为蓝本）、R3 <code>synthesis</code>（熔炼值 ≥6，产出 <code>floor(V/6)</code> 把，上限 3）</li>
+<li>常量：<code>MELT_THRESHOLD 6</code>、<code>MAX_MELT_OUTPUT 3</code>、<code>MELT_VALUES</code>（common1/uncommon2/rare3/epic4/legendary6）、<code>WEAPON_WEIGHT_STEP</code>（blue 0.55 / purple 1.35 / gold 1.75）、托盘 <code>5×5 = 25</code></li>
+</ul></li>
+<li><strong>评判</strong>：弹道可见位置与实际命中点一致｜六件套体感数值（射速/后坐/换弹/散布/伤害/手感）逐项对表｜三配方成功率梯度可复现（R=0 约 70/25/5，R=10 约 53/35/12）｜整数进整数出无小数残留</li>
+</ul>
+<a id="34-敌人与-ai-srcenemy3d17-文件-6355-行"></a><h3 id="34-敌人与-ai-srcenemy3d17-文件--6355-行">3.4 敌人与 AI <code>src/enemy3d</code>（17 文件 / 6,355 行）</h3>
+<ul>
+<li><strong>链路</strong>：<code>design/怪物设计.md</code> → 白盒 → Blender 模型/动作 → <code>Enemy3D</code> 行为 → <code>MonsterAIManager</code> 调度 → 掉落表 → 探针（<code>probe_monster_drops</code>、<code>probe_weapon_drop_rates</code>）</li>
+<li><strong>工具</strong>：<code>tools/monster_startup_capture.gd</code>（首用加载耗时）、<code>probe_ranged_eye_scan.gd</code>、<code>preview_melee_zombie.gd</code>、<code>preview_fat_zombie03.gd</code></li>
+<li><strong>实用逻辑</strong>：分离查询有节流（2026-09-29 记录）；重力与分离独立成篇（2026-09-29）；同类怪物首用加载曾测 259 / 327 ms</li>
+<li><strong>评判</strong>：同屏 N 只时帧时不崩｜不穿墙不叠人｜掉落率复现（固定种子同结果）｜受击/死亡反馈可见</li>
+</ul>
+<a id="35-关卡生成-srcmap9-文件-7174-行"></a><h3 id="35-关卡生成-srcmap9-文件--7174-行">3.5 关卡生成 <code>src/map</code>（9 文件 / 7,174 行）</h3>
+<ul>
+<li><strong>链路</strong>：关卡方案（<code>data/level_plans</code>）→ <code>LevelPlanLoader</code> → <code>FloorPlanGenerator</code> 生成 → <code>LevelPlanValidator</code> 校验 → <code>MonsterInjector</code> 注入刷怪 → 运行时落场景</li>
+<li><strong>工具</strong>：<code>scripts/build_expedition03_level_plan.py</code>、<code>probe_expedition01_plan_dump.gd</code>、<code>probe_expedition_room_footprint*</code></li>
+<li><strong>实用逻辑</strong>：
+<ul>
+<li><strong><code>data/level_plans</code> 当前 0 个文件</strong> —— 关卡方案没有落盘，靠程序生成或运行时内存，改关卡前必须先确认方案来源</li>
+<li>其余数据：<code>layouts</code> 2、<code>map_themes</code> 4、<code>spawn_boxes</code> 7</li>
+<li>Validator 是硬门槛，必须 0 错才进场景</li>
+</ul></li>
+<li><strong>评判</strong>：连跑 100 次无越界/无死房/无重叠｜门锚点严格对齐（2026-09-28 显式门洞锚点规范）｜刷怪容量不溢出｜生成耗时在预算内</li>
+</ul>
+<a id="36-关卡场景-srcworld3d40-文件-33563-行"></a><h3 id="36-关卡场景-srcworld3d40-文件--33563-行">3.6 关卡场景 <code>src/world3d</code>（40 文件 / 33,563 行）</h3>
+<ul>
+<li><strong>链路</strong>：设计文档出关卡表 → 白盒（<code>scenes/ExpeditionLevel01_3D.tscn</code> 等）→ 组件化装配 → 光照/氛围（<code>TowerAtmosphere3D</code>）→ 门/波次/撤离接线 → 探针取证</li>
+<li><strong>工具</strong>：<code>tests/verification/probe_expedition*</code>（30+ 个）、<code>cam</code>/<code>shot</code> 系列截图探针、<code>F12</code> 截图</li>
+<li><strong>实用逻辑</strong>：
+<ul>
+<li><code>Dungeon3D.gd</code>（9,482 行）仍持有历史门后流程、购买、波次、撤离和自动存档逻辑；命运卡入口收口后，门后流程不再是当前远征01/03的购卡入口</li>
+<li>历史门后三选：<code>_show_door_fate_choices()</code> → 冻结报价 → 记录 policy 快照 → 逐张独立购买态 → 余额兜底；当前专用掉落物应复用同一购买事务，不能复制第二套扣费 Owner</li>
+<li>房间层 <code>DungeonRoom3D</code> 管单房间内容，<code>SecretBranch3D</code> 管支线</li>
+</ul></li>
+<li><strong>评判</strong>：走行空间无卡死｜门表现与锚点一致｜光照分层（雾/体积雾）｜<strong>性能是历史挂点</strong>：云海场景 P95 曾达 54–64 ms（2026-10-04），动 world3d 必须带帧时对比</li>
+</ul>
+<a id="37-基地与经济-srcbase-srcbase3d19-文件-5898-行"></a><h3 id="37-基地与经济-srcbase--srcbase3d19-文件--5898-行">3.7 基地与经济 <code>src/base</code> + <code>src/base3d</code>（19 文件 / 5,898 行）</h3>
+<ul>
+<li><strong>链路</strong>：<code>BaseManager</code>（唯一写入口）→ <code>ItemRegistry</code> / <code>BlueprintRegistry</code> 注册 → <code>ProfileSaveService</code> 落盘 → <code>BaseWorld3D</code> 表现 → 设施交互</li>
+<li><strong>工具</strong>：<code>probe_insurance_capacity.gd</code>、<code>probe_base99_remaining_placement.gd</code>、<code>capture_workbench_entry.gd</code></li>
+<li><strong>实用逻辑</strong>：<strong>存档只有 <code>BaseManager</code> 一个写入口</strong>，其他模块一律调它；调试解锁走 <code>debug_unlock_expedition_level("expedition_02")</code>（仅 P 键面板「预留」页调用）</li>
+<li><strong>评判</strong>：存档 schema 迁移有版本号且可回滚｜经济结算前后对账｜设施摆放不重叠不悬空｜旧档能读新档不能倒退</li>
+</ul>
+<a id="38-命运卡跨-weapons-game-ui-data"></a><h3 id="38-命运卡跨-weapons--game--ui--data">3.8 命运卡（跨 <code>weapons</code> / <code>game</code> / <code>ui</code> / <code>data</code>）</h3>
+<ul>
+<li><strong>链路</strong>：<code>TarotFateCatalog</code> 定义 → <code>FateCardPresets</code> 卡池 → <code>FateOfferPolicy</code> 关卡投放 → 统一三选一事务 → <code>FateEconomyService</code> 报价 → <code>FateCardGameBridge</code> 应用效果 → UI 呈现</li>
+<li><strong>当前入口</strong>：占卜屋局间预选，或命运卡专用掉落物主动点击/按键交互；宝箱只负责按档位解析并散落奖励，不直接打开购买界面。<code>FateCardDropPickup3D</code>、<code>ChestRewardService</code>、普通/高级宝箱 pending/散落/恢复和角色正式击杀生产链已通过专项；六关投放、完整远征回归、完整存档往返和全工程门禁仍为 <code>partial</code>。</li>
+<li><strong>工具</strong>：<code>DivinationMenu.tscn</code>、<code>FateCardCollectionMenu.tscn</code>、<code>TrainingFateBenchPanel</code>（训练场试卡）、<code>data/fate/level_pools.json</code></li>
+<li><strong>实用逻辑</strong>：
+<ul>
+<li>六关累计投放 <strong>21 / 33 / 45 / 57 / 69 / 78</strong> 个 <code>stable_card_id</code>；01、02 仅正位，03 起少量逆位，06 全开</li>
+<li><code>level_pools.json</code> 目前只配了 <code>expedition_01</code>（<code>upright_only: true</code>，21 张），其余关卡策略缺失时 <strong>fail-closed 直接不投放</strong></li>
+<li>报价只由「门序号 + 该门基准房收益 + 种子」决定，<strong>与玩家钱包无关</strong>；<code>SCHEMA_VERSION 3</code>、价格带 0.85–1.15、<code>MIN_CARD_PRICE 40</code>、<code>fate_sun_bounty</code> 上限 100</li>
+<li>同一次三张不重复；旧局快照不重掷</li>
+</ul></li>
+<li><strong>评判</strong>：投放分布对表｜报价恒在价格带内｜购买失败原额退币｜卡效果生效后存档一致｜逆位未实现的关卡不得误开</li>
+</ul>
+<a id="39-奖励与物品流转-srcrewards-srcgameinventorymodule18-文件-4815-行"></a><h3 id="39-奖励与物品流转-srcrewards--srcgameinventorymodule18-文件--4815-行">3.9 奖励与物品流转 <code>src/rewards</code> + <code>src/game/InventoryModule</code>（18 文件 / 4,815 行）</h3>
+<ul>
+<li><strong>链路</strong>：掉落表 <code>MonsterDropTable</code> → <code>RewardPoolRegistry</code> 奖池 → <code>RewardService</code> 结算 → <code>RuntimeRewardCoordinator</code> 派发 → 背包/仓库；宝箱另由 <code>ChestRewardService</code> 按档位解析标准 grants，命运卡凭据再经主动交互进入统一购卡事务</li>
+<li><strong>工具</strong>：<code>probe_monster_drops.gd</code>、<code>probe_weapon_drop_rates.gd</code>、<code>capture_run_loot_readout.gd</code>、<code>verify_chest_reward_service</code></li>
+<li><strong>实用逻辑</strong>：掉落按档位分池（common/uncommon/rare/epic/legendary 五档），奖池权重在 <code>RewardPoolRegistry</code> 集中定义，<code>RewardSpec</code> 描述单条奖励；<code>ChestRewardService</code> 使用宝箱/房间稳定ID派生独立随机流，不消费刷怪主RNG</li>
+<li><strong>评判</strong>：权重和归 1｜固定种子可复现｜宝箱普通/高级规则及命运卡凭据元数据正确｜背包满时的不丢失策略明确｜局内→撤离→基地三段不丢件；完整远征与真实渲染仍单独核签</li>
+</ul>
+<a id="310-ui-hud-srcui51-文件-16274-行"></a><h3 id="310-ui--hud-srcui51-文件--16274-行">3.10 UI / HUD <code>src/ui</code>（51 文件 / 16,274 行）</h3>
+<ul>
+<li><strong>链路</strong>：<code>design/UI与UX全局设计及全界面清单.md</code> 定界面 → <code>UIStyleFactory</code> 出统一控件 → 各面板实现 → 截图取证</li>
+<li><strong>工具</strong>：<code>UIStyleFactory.gd</code>（1,928 行，所有控件的唯一出处）、<code>preview_dialogue_ui.gd</code>、<code>probe_base_facility_label_visual.gd</code></li>
+<li><strong>实用逻辑</strong>：风格规范「棱镜线框」；<code>HudReloadRing.gd</code> 用 <code>_draw()</code> 画 2D 环贴在武器图标上；面板切换走 <code>IrisTransition</code> 转场</li>
+<li><strong>评判</strong>：符合棱镜线框规范｜16:9 / 21:9 / 手机比例都不溢出｜暂停态可操作项正确｜键鼠与手柄都能走完</li>
+</ul>
+<a id="311-叙事-srcnarrative-uidialogue2135-行-对话-ui"></a><h3 id="311-叙事-srcnarrative--uidialogue2135-行--对话-ui">3.11 叙事 <code>src/narrative</code> + <code>ui/dialogue</code>（2,135 行 + 对话 UI）</h3>
+<ul>
+<li><strong>链路</strong>：<code>design/主线剧情剧本.md</code> → <code>data/narrative/*.json</code>（11 份）→ <code>NarrativeDirector3D</code> 推进 → <code>NarrativeAdapter3D</code> 适配场景 → <code>DialogueUI</code> 呈现</li>
+<li><strong>工具</strong>：<code>preview_dialogue_ui.gd</code>、<code>probe_speech_bubble_3d.gd</code></li>
+<li><strong>实用逻辑</strong>：触发语义有独立规范（2026-09-23 剧情触发语义 + 跨局历史），同一节点不重复触发，跨局历史单独存</li>
+<li><strong>评判</strong>：节点表与脚本一一对应｜跨局不重播｜跳过不卡流程｜对话文案与本地化包一致</li>
+</ul>
+<a id="312-音频-srcaudio-coreaudiomanager-coresynthsfx约-1250-行"></a><h3 id="312-音频-srcaudio--coreaudiomanager--coresynthsfx约-1250-行">3.12 音频 <code>src/audio</code> + <code>core/AudioManager</code> + <code>core/SynthSfx</code>（约 1,250 行）</h3>
+<ul>
+<li><strong>链路</strong>：<code>design/音效系统与资产设计.md</code> + <code>音乐播放清单.md</code> → 资产入 <code>assets</code> → <code>MusicCatalog</code> 登记 → <code>MusicManager</code> 调度 → <code>WorldAudioEnvironment3D</code> 做空间环境</li>
+<li><strong>工具</strong>：<code>SynthSfx.gd</code>（229 行，程序化合成音效，无需外部素材）</li>
+<li><strong>实用逻辑</strong>：音乐按场景/楼层切换；headless 退出曾有泄漏（2026-09-17 记录已修）</li>
+<li><strong>评判</strong>：切场景不断音不叠音｜退出无残留进程｜循环点无爆音｜音量分层（BGM/SFX/环境）独立可调</li>
+</ul>
+<a id="313-特效-srcvfx-srcpostfx46-文件-5105-行"></a><h3 id="313-特效-srcvfx--srcpostfx46-文件--5105-行">3.13 特效 <code>src/vfx</code> + <code>src/postfx</code>（46 文件 / 5,105 行）</h3>
+<ul>
+<li><strong>链路</strong>：需求 → 单特效脚本 → <code>VfxPool</code>（autoload）池化 → 调用方按需 dispatch → 参数进 P 键面板</li>
+<li><strong>工具</strong>：<code>VfxPool3D.gd</code>（全局池）、<code>FlashlightColorTweaker</code>（后处理参数实时调）、<code>preview_combat_vfx_batch2.gd</code></li>
+<li><strong>实用逻辑</strong>：全部特效走池，不在战斗帧里 new；后处理覆盖层走 <code>GraphicsSettingsManager.set_debug_postfx()</code>，可持久化到 <code>user://postfx_tuning.json</code></li>
+<li><strong>评判</strong>：同屏峰值不掉帧｜池化无泄漏（数量回落到基线）｜视觉不遮挡准星与敌人轮廓｜可一键关闭做性能对照</li>
+</ul>
+<a id="314-训练场-srctraining3d9-文件-1819-行"></a><h3 id="314-训练场-srctraining3d9-文件--1819-行">3.14 训练场 <code>src/training3d</code>（9 文件 / 1,819 行）</h3>
+<ul>
+<li><strong>链路</strong>：无独立设计文档 → 直接按测试需求搭 → <code>TrainingRange3D</code> 总管 → 子件（刷怪台/靶位/卡牌台/补给箱）</li>
+<li><strong>工具</strong>：<code>scenes/TrainingRange3D.tscn</code></li>
+<li><strong>实用逻辑</strong>：靶位命中用真实弹道判定，不是假扣血；卡牌台调 <code>TrainingFateBenchPanel</code> 试卡；刷怪台可指定类型与数量</li>
+<li><strong>评判</strong>：靶位判定与正式一致｜试卡效果与实战一致｜退出训练场不污染正式存档</li>
+</ul>
+<a id="315-本地化-srci18n3-文件-490-行"></a><h3 id="315-本地化-srci18n3-文件--490-行">3.15 本地化 <code>src/i18n</code>（3 文件 / 490 行）</h3>
+<ul>
+<li><strong>链路</strong>：玩家可见文案抽到 <code>GameTextPackZhCN</code> → 稳定 ID → <code>GameText</code> 统一取词 → 缺词走回退链</li>
+<li><strong>实用逻辑</strong>：默认中文，英文预留（<code>GameTextPackEn</code> 仅 24 行，基本空壳）；内部 ID 与调试口径不翻译</li>
+<li><strong>评判</strong>：无硬编码中文残留｜缺词回退不显示 key｜切换语言不重启</li>
+</ul>
+<a id="316-美术资产管线-art_source-assets-scenes"></a><h3 id="316-美术资产管线-art_source--assets--scenes">3.16 美术资产管线 <code>art_source</code> / <code>assets</code> / <code>scenes</code></h3>
+<ul>
+<li><strong>链路</strong>：参考图 → Blender 源（<code>art_source/</code>，Git+LFS，不入包）→ 导出 glTF/场景 → Godot 导入 → 命名与台账 → 运行时引用</li>
+<li><strong>工具</strong>：Blender + <code>blender_level_builder</code> 插件（2026-09-14 记录）、<code>scripts/art_source_paths.py</code>、<code>scripts/check_asset_registry.py</code>、<code>scripts/asset_guard.py</code></li>
+<li><strong>实用逻辑</strong>：贴图上限 <strong>玩家 ≤1024、怪物（含 Boss）≤512、其他 ≤1024</strong>；正式 PCK 曾从 502.73 MiB 压到 267.12 MiB；源文件 1,095 份 Blend 保真</li>
+<li><strong>评判</strong>：命名符合 <code>check_asset_runtime_naming.py</code>｜三角数/材质数在预算内｜完全重复贴图 0｜源与运行资产一一对应（<code>check_asset_registry.py</code> 绿灯）</li>
+</ul>
+<a id="317-开放世界-srcopen_world-scenesopen_world_"></a><h3 id="317-开放世界-srcopen_world--scenesopen_world_">3.17 开放世界 <code>src/open_world</code> + <code>scenes/open_world_*</code></h3>
+<ul>
+<li><strong>链路</strong>：<code>design/rooftop_*</code> / <code>tower04_*</code> 出方案 → 分块建（chunk 30/60/100/500 m）→ 手调摆位增量同步 → 运行时挂载</li>
+<li><strong>实用逻辑</strong>：<code>skyline08</code> 只有 73 行材质绑定脚本，几何全在场景里；手调增量要单独同步回源，否则重生成会覆盖</li>
+<li><strong>评判</strong>：与塔体高差不冲突（曾记「屋面比塔3主天台低 10m」）｜碰撞齐全｜路线回归不破（曾测 319/0）｜远景不穿帮</li>
+</ul>
+<hr>
+<h2 id="4-评判五维统一尺子">4 评判五维（统一尺子）</h2>
+<p>同一把尺子量所有模块，缺一维就不算完。</p>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>合格线</th>
+<th>证据要求</th>
+<th>常见挂点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>① 功能正确</strong></td>
+<td>主路径 + 拒绝路径都能跑通</td>
+<td>探针输出 + 手工复现步骤</td>
+<td>只测 happy path，失败分支没写</td>
+</tr>
+<tr class="even">
+<td><strong>② 视觉达标</strong></td>
+<td>真实渲染截图，不是编辑器视口</td>
+<td>1080p 或 1440p 截图，能看出材质/光照</td>
+<td>用白盒代替成品；截图裁剪掩盖缺陷</td>
+</tr>
+<tr class="odd">
+<td><strong>③ 性能</strong></td>
+<td>同场景 P95 帧时与基线比不退化</td>
+<td>帧时采样表（中位 + P95）</td>
+<td>只报平均帧率；不标测试机配置</td>
+</tr>
+<tr class="even">
+<td><strong>④ 数据安全</strong></td>
+<td>schema 有版本号，可迁移可回滚</td>
+<td>存档前后 dump 对比</td>
+<td>直接改字段不迁移；旧档读新档崩</td>
+</tr>
+<tr class="odd">
+<td><strong>⑤ 可回归</strong></td>
+<td>探针脚本入库且能重跑</td>
+<td>探针文件名 + 最近一次日志</td>
+<td>一次性截图，下次改动无法复验</td>
+</tr>
+</tbody>
+</table>
+<p><strong>红线三条</strong>：</p>
+<ol type="1">
+<li>「专项通过」不许写成「已完成」。项目既有写法是四级（专项 / 真实渲染 / 完整工程 / 设备），照抄。</li>
+<li>改动超 500 行或跨 2 个以上模块，必须补一条 <code>development/</code> 记录，写清改前基线。</li>
+<li>数值类改动（伤害、掉落、价格）必须给「改前 → 改后」对照表，不给数字就当没做。</li>
+</ol>
+<hr>
+<h2 id="5-工具清单">5 工具清单</h2>
+<table>
+<thead>
+<tr class="header">
+<th>工具</th>
+<th>干什么</th>
+<th>位置 / 命令</th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>Godot 4.6</strong> (Forward+)</td>
+<td>引擎本体</td>
+<td>工程根 <code>project.godot</code></td>
+<td>主场景 <code>scenes/StartupLoadingScreen.tscn</code></td>
+</tr>
+<tr class="even">
+<td><strong>Codex CLI 0.163.0</strong></td>
+<td>代码代理</td>
+<td><code>C:\Users\zhuangmenghong\AppData\Roaming\npm\codex.cmd</code></td>
+<td>ChatGPT 账号登录，工作目录 <code>I:\工作项目\shellstrom2</code></td>
+</tr>
+<tr class="odd">
+<td><strong>WorkBuddy</strong></td>
+<td>工程助手</td>
+<td><code>.workbuddy/</code>、<code>.workbuddy-ai/</code></td>
+<td>与 Codex 并存</td>
+</tr>
+<tr class="even">
+<td><strong>探针套件</strong></td>
+<td>取证主力</td>
+<td><code>tests/verification/*.gd</code>（130+ 个）</td>
+<td>命名规律：<code>probe_</code> 查参数、<code>capture_</code> 出图、<code>preview_</code> 看表现</td>
+</tr>
+<tr class="odd">
+<td><strong>tools 探针</strong></td>
+<td>参数扫描</td>
+<td><code>tools/probe_*.gd</code> + 同名 <code>.tscn</code></td>
+<td>必须配 tscn 才能直跑</td>
+</tr>
+<tr class="even">
+<td><strong>构建脚本</strong></td>
+<td>关卡/资产生成</td>
+<td><code>scripts/*.py</code>（20+ 个）</td>
+<td><code>build_expedition03_level_plan.py</code>、<code>assemble_block00_facilities.py</code> 等</td>
+</tr>
+<tr class="odd">
+<td><strong>工具链自检</strong></td>
+<td>Python 单测</td>
+<td><code>tests/tooling/test_*.py</code></td>
+<td>校验脚本本身别写错</td>
+</tr>
+<tr class="even">
+<td><strong>Blender + 关卡插件</strong></td>
+<td>资产源</td>
+<td><code>art_source/</code>（1,095 份 Blend）</td>
+<td>源不入包，Git+LFS</td>
+</tr>
+<tr class="odd">
+<td><strong>Git + LFS</strong></td>
+<td>版本管理</td>
+<td><code>.gitattributes</code></td>
+<td>大文件走 LFS</td>
+</tr>
+<tr class="even">
+<td><strong>包体审计</strong></td>
+<td>体积台账</td>
+<td><code>I:\工作项目\shellstrom2\包体审计_20261017.md</code>（8,322 B）、<code>仓库体积审计_20261011.md</code>（10,391 B）</td>
+<td>在工程上一层目录</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="6-本次整理发现的缺口按风险排序">6 本次整理发现的缺口（按风险排序）</h2>
+<ol type="1">
+<li><strong><code>world3d/Dungeon3D.gd</code> 9,482 行单文件</strong> — 门后流程、购买、波次、撤离、存档全在一个文件。任何改动都可能牵连全局，建议先按「门流程 / 波次 / 撤离 / 存档」四块拆，再动功能。</li>
+<li><strong><code>data/level_plans</code> 是空的（0 文件）</strong> — 关卡方案没落盘。改关卡前必须先确认方案是程序生成还是临时内存，否则改不到点子上。</li>
+<li><strong>伤害数字两套并存</strong> — <code>src/fx/CombatDamageNumber3D.gd</code>(45 行) 与 <code>src/vfx/VfxDamageNumber3D.gd</code> 同时在，容易改错文件。</li>
+<li><strong><code>WeaponForge.gd</code> 注释与常量不一致</strong> — 文件头写「6×6 = 36 格」，实际常量 <code>TRAY_COLUMNS/ROWS = 5</code>、<code>TRAY_CAPACITY = 25</code>。以常量为准，注释待改。</li>
+<li><strong>探针没有统一 runner</strong> — <code>tests/</code> 根目录只有 <code>README.md</code> 和 <code>test_runtime_texture_roles.py</code>，130+ 探针靠手工逐个跑，回归成本高。</li>
+<li><strong><code>src/assets</code> 是空壳</strong> — 0 个 <code>.gd</code>，目录还在，容易误以为有内容。</li>
+</ol>
+<hr>
+<h2 id="7-怎么复现本文数据">7 怎么复现本文数据</h2>
+<p>在 2 号机 PowerShell 里跑：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 各模块文件数与行数</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="va">$r</span><span class="op">=</span><span class="st">'I:\工作项目\shellstrom2\ShellStorm2'</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-ChildItem</span> <span class="st">"</span><span class="va">$r</span><span class="st">\src"</span> <span class="op">-</span>Directory <span class="op">|</span> <span class="fu">ForEach-Object</span> <span class="op">{</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="va">$f</span><span class="op">=</span><span class="fu">Get-ChildItem</span> <span class="va">$_</span><span class="op">.</span><span class="fu">FullName</span> <span class="op">-</span>Recurse <span class="op">-</span>Filter <span class="op">*.</span><span class="fu">gd</span> <span class="op">-</span>File</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="va">$l</span><span class="op">=</span><span class="dv">0</span><span class="op">;</span> <span class="cf">foreach</span><span class="op">(</span><span class="va">$x</span> <span class="kw">in</span> <span class="va">$f</span><span class="op">){</span><span class="va">$l</span><span class="op">+=(</span><span class="fu">Get-Content</span> <span class="va">$_</span><span class="op">.</span><span class="fu">FullName</span> <span class="op">|</span> <span class="fu">Measure-Object</span> <span class="op">-</span>Line<span class="op">).</span><span class="fu">Lines</span><span class="op">}</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"{0}</span><span class="ch">`t</span><span class="st">{1}</span><span class="ch">`t</span><span class="st">{2}"</span> <span class="op">-</span>f <span class="va">$_</span><span class="op">.</span><span class="fu">Name</span><span class="op">,</span><span class="va">$f</span><span class="op">.</span><span class="fu">Count</span><span class="op">,</span><span class="va">$l</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="co"># autoload 清单</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">Select-String</span> <span class="op">-</span>Path <span class="st">"</span><span class="va">$r</span><span class="st">\project.godot"</span> <span class="op">-</span>Pattern <span class="st">'^\w+="\*res://'</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="co"># 各模块最大文件</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">Get-ChildItem</span> <span class="st">"</span><span class="va">$r</span><span class="st">\src"</span> <span class="op">-</span>Recurse <span class="op">-</span>Filter <span class="op">*.</span><span class="fu">gd</span> <span class="op">-</span>File <span class="op">|</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">Sort-Object</span> Length <span class="op">-</span>Descending <span class="op">|</span> <span class="fu">Select-Object</span> <span class="op">-</span>First <span class="dv">15</span> Name<span class="op">,</span>Length</span></code></pre></div>
+<p>数字对不上就说明代码变了，以新数为准，本文日期不追改。</p>
+<hr>
+<p><em>整理：杰西卡　2026-10-20　机器：2 号机（SS-zhuangmenghong）</em></p>
+</main></body></html>

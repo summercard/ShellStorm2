@@ -1,0 +1,253 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音乐系统与配乐资产 · v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>音乐系统与配乐资产 · v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（10项）</summary><ul class="toc"><li><a href="#音乐系统与配乐资产--v01">音乐系统与配乐资产 · v0.1</a></li><li><a href="#1-架构总览">1. 架构总览</a></li><li><a href="#2-当前配乐清单v01">2. 当前配乐清单（v0.1）</a></li><li><a href="#3-触发点">3. 触发点</a></li><li><a href="#4-audio-总线">4. Audio 总线</a></li><li><a href="#5-如何添加新曲目">5. 如何添加新曲目</a></li><li><a href="#6-临时静音--调试">6. 临时静音 / 调试</a></li><li><a href="#7-验收">7. 验收</a></li><li><a href="#8-已知限制--待办">8. 已知限制 / 待办</a></li><li><a href="#9-bug-修复记录">9. Bug 修复记录</a></li></ul></details><p class="source">来源：docs/v0.1/14.8_音乐系统与配乐资产.md</p><a id="音乐系统与配乐资产-v01"></a><h1 id="音乐系统与配乐资产--v01">音乐系统与配乐资产 · v0.1</h1>
+<blockquote>
+<p>本文档描述 ShellStorm2 的音乐架构、当前已生成的配乐、触发点与扩展方式。</p>
+</blockquote>
+<hr>
+<h2 id="1-架构总览">1. 架构总览</h2>
+<p>音乐系统由三个核心模块组成，全部解耦于场景代码：</p>
+<pre><code>src/audio/
+├── MusicCatalog.gd   # 静态注册表：music_id → 资产 / 音量 / 淡入淡出 / 选曲模式
+├── MusicManager.gd   # autoload 单例：play / push_and_play / restore / pause / stop
+└── MusicTrigger.gd   # 触发点组件（class_name）：可挂场景任意节点</code></pre>
+<p><strong>调用流程</strong>：</p>
+<pre><code>场景代码 / MusicTrigger     MusicManager (autoload)      AudioStreamPlayer
+   │                          │                              │
+   ├─ push_and_play("boss") ──►│                              │
+   │                          ├─ push 上一个 music_id 到栈      │
+   │                          ├─ 选 A/B (random)               │
+   │                          ├─ fade out 旧曲                 │
+   │                          ├─ load(track_path) ──────────────►│
+   │                          ├─ fade in 新曲                   │
+   │                          ├─ 监听 finished → 循环（按模式选下一首）│
+   │                          │                              │
+   │ restore() ──────────────►│                              │
+   │                          ├─ pop 栈 → 上一首                │</code></pre>
+<p><strong>关键设计原则</strong>：</p>
+<ol type="1">
+<li><strong>解耦</strong>：场景代码只发"我要播什么"（music_id 字符串），不持有 AudioStreamPlayer / 不管 fade / 不选 A 或 B</li>
+<li><strong>可管理</strong>：新增曲目只需在 <code>MusicCatalog.ENTRIES</code> 加一行，<strong>不动 MusicManager</strong></li>
+<li><strong>跨场景持久</strong>：MusicManager 是 autoload，切换 TowerDescent3D ↔︎ BaseWorld3D 不重置</li>
+<li><strong>栈式历史</strong>：<code>push_and_play</code> / <code>restore</code> 让 Boss 房"进入→离开"自动恢复进入前的曲子（descent_suspense）</li>
+</ol>
+<hr>
+<h2 id="2-当前配乐清单v01">2. 当前配乐清单（v0.1）</h2>
+<p>通过 Suno.cn AI 生成，纯交响管弦，instrumental。全部 A/B 两版，按 <code>random</code> 模式随机播放。</p>
+<table>
+<thead>
+<tr class="header">
+<th>music_id</th>
+<th>用途</th>
+<th>情绪</th>
+<th>BPM</th>
+<th>时长 A / B</th>
+<th>风格特征</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>base_passion</code></td>
+<td>基地大厅 / 备战室</td>
+<td>热血 · 激情 · 振奋</td>
+<td>110–120</td>
+<td>53s / 103s</td>
+<td>弦乐群 + 铜管 + 定音鼓 + 钢琴</td>
+</tr>
+<tr class="even">
+<td><code>rooftop_relax</code></td>
+<td>天台休息区（floor ≥100）</td>
+<td>轻松 · 放松 · 宁静</td>
+<td>70–80</td>
+<td>75s / 94s</td>
+<td>弦乐（柔和）+ 长笛 + 竖琴 + 钢片琴</td>
+</tr>
+<tr class="odd">
+<td><code>descent_suspense</code></td>
+<td>99→98F 下塔探索</td>
+<td>紧张 · 悬疑 · 恐怖</td>
+<td>80–90</td>
+<td>174s / 133s</td>
+<td>低频弦乐 + 大提琴 + 定音鼓弱奏 + 钟琴 + 不和谐和声</td>
+</tr>
+<tr class="even">
+<td><code>boss_intense</code></td>
+<td>Boss 房（95/90/85F）</td>
+<td>激烈 · 史诗 · 战斗</td>
+<td>140–150</td>
+<td>104s / 173s</td>
+<td>全编制 + 定音鼓 + 钹 + 大鼓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>资产路径</strong>：</p>
+<pre><code>assets/audio/music/
+├── base_passion/{base_passion_a_v001.ogg, base_passion_b_v001.ogg}
+├── rooftop_relax/{rooftop_relax_a_v001.ogg, rooftop_relax_b_v001.ogg}
+├── descent_suspense/{descent_suspense_a_v001.ogg, descent_suspense_b_v001.ogg}
+└── boss_intense/{boss_intense_a_v001.ogg, boss_intense_b_v001.ogg}</code></pre>
+<p><strong>Sun任务编号</strong>（可重新生成）：</p>
+<ul>
+<li>base_passion_a: <code>2092992444135116800</code>, base_passion_b: <code>2092992444135116801</code></li>
+<li>rooftop_relax_a: <code>2092992535981985792</code>, rooftop_relax_b: <code>2092992535981985793</code></li>
+<li>descent_suspense_a: <code>2092992639673569280</code>, descent_suspense_b: <code>2092992639673569281</code></li>
+<li>boss_intense_a: <code>2092992454658625536</code>, boss_intense_b: <code>2092992454658625537</code></li>
+</ul>
+<hr>
+<h2 id="3-触发点">3. 触发点</h2>
+<table>
+<thead>
+<tr class="header">
+<th>触发点位置</th>
+<th>触发条件</th>
+<th>行为</th>
+<th>music_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>BaseWorld3D._ready()</code></td>
+<td>进入基地</td>
+<td><code>play()</code></td>
+<td><code>base_passion</code></td>
+</tr>
+<tr class="even">
+<td><code>TowerAtmosphere3D.set_floor_number(&gt;=100)</code></td>
+<td>楼顶</td>
+<td><code>play()</code></td>
+<td><code>rooftop_relax</code></td>
+</tr>
+<tr class="odd">
+<td><code>TowerAtmosphere3D.set_floor_number(&lt;100, %5!=0)</code></td>
+<td>进入关卡层</td>
+<td><code>play()</code></td>
+<td><code>descent_suspense</code></td>
+</tr>
+<tr class="even">
+<td><code>TowerAtmosphere3D.set_floor_number(&gt;0, %5==0)</code></td>
+<td>Boss 房（95/90/85F）</td>
+<td><code>push_and_play()</code></td>
+<td><code>boss_intense</code></td>
+</tr>
+<tr class="odd">
+<td><code>TowerAtmosphere3D</code> 全体播放</td>
+<td><code>background_music_enabled == false</code>（远征关卡）</td>
+<td><code>stop()</code></td>
+<td>—— 不播</td>
+</tr>
+</tbody>
+</table>
+<h3 id="31-远征关卡整关不播背景音乐2026-10-12-主人指定">3.1 远征关卡：整关不播背景音乐（2026-10-12 主人指定）</h3>
+<p>远征关卡（<code>expedition_01</code> / 99）是<strong>单层独立行动</strong>，<code>floor_index</code> 恒为 0 ⇒ 上面那张表会把它判成「楼顶」，整关放着 <code>rooftop_relax</code>。</p>
+<p>实现：<code>TowerDescent3D._install_atmosphere()</code> 在创建 atmosphere 时写入</p>
+<pre class="gdscript"><code>_atmosphere.set("background_music_enabled", not is_expedition())</code></pre>
+<p><code>TowerAtmosphere3D._update_music_for_floor()</code> 在最前面拦这个开关：为 false 时<strong>直接 <code>mgr.stop()</code> 并返回</strong>（不落任何 <code>play()</code> / <code>push_and_play()</code> 分支）。<code>stop()</code> 一并承担「清掉上一场景残留曲目」——<code>MusicManager</code> 是 autoload，从基地/塔楼切进来时 <code>base_passion</code> / <code>rooftop_relax</code> 还挂着。</p>
+<p>两个必须遵守的约束：</p>
+<ol type="1">
+<li><strong>开关必须写在 <code>add_child(_atmosphere)</code> 之前。</strong> <code>add_child</code> 会立刻触发 <code>TowerAtmosphere3D._ready()</code> → <code>set_floor_number(100)</code>；晚一步就会漏掉第一次判定。</li>
+<li><strong>拦的是本场景的全部 MusicManager 播放</strong>，含 Boss 房的 <code>push_and_play()</code>（远征单层目前走不到 Boss 分支，但语义上开关是整关级的）。</li>
+</ol>
+<p>塔楼（<code>TowerDescent3D.tscn</code>）不受影响：<code>is_expedition()</code> 为 false ⇒ 开关保持默认 <code>true</code>，楼层音乐行为一字不变。验收见 <code>verify_expedition_level01_flow</code> 的 <code>_verify_background_music_disabled()</code> 与 <code>_verify_default_tower()</code> 里的塔楼回归断言。</p>
+<p><strong>返回机制</strong>：Boss 房逻辑压栈——进入 95F Boss → <code>push_and_play("boss_intense")</code>；离开 95F 回到 96F → <code>set_floor_number(96)</code> → 走非 Boss 分支 → <code>play("descent_suspense")</code>（注意当前实现用 <code>play()</code> 直接覆盖，未显式 <code>restore()</code>，如需严格"恢复进入前曲目"需要追踪上一次非 Boss music_id）。</p>
+<hr>
+<h2 id="4-audio-总线">4. Audio 总线</h2>
+<ul>
+<li><strong>bus 名称</strong>：<code>Music</code>（默认挂在 Master 下）</li>
+<li><strong>总音量</strong>：<code>AudioServer.set_bus_volume_db(Music)</code>（运行时调节）</li>
+<li><strong>当前 MusicManager 不实现总音量持久化</strong>——如需主人面板音量控制，需在 <code>GraphicsSettingsManager</code> 或 <code>PauseMenu3D</code> 增加 slider → <code>MusicManager.set_volume_db()</code></li>
+</ul>
+<h3 id="41-生命周期与退出约定2026-09-17">4.1 生命周期与退出约定（2026-09-17）</h3>
+<p>本项目<strong>没有 <code>AudioBusLayout</code> 资源</strong>，<code>Music</code> 总线由 <code>MusicManager._ensure_music_bus()</code> 在 autoload <code>_ready()</code> 里运行期补建。既然是运行期建的，退出就得自己收回——<code>MusicManager._exit_tree()</code> 承担三件事：</p>
+<ol type="1">
+<li><code>stop()</code> + <code>stream = null</code>：仍在播的 <code>AudioStreamPlayer</code> 会让 <code>AudioServer</code> 继续持有 <code>AudioStreamOggVorbis</code> 及其 <code>OggPacketSequence</code>，引擎退出时 <code>ResourceCache</code> 报 <code>ERROR: N resources still in use at exit</code>（验收判 exit 4）。</li>
+<li>若 <code>Music</code> 总线是运行期补建的（<code>_created_music_bus</code> 标记），<code>AudioServer.remove_bus()</code> 收回，避免留下一枚孤立的 StringName。</li>
+<li>置 <code>_shutting_down</code> 拦住拆除期间才恢复的延迟 <code>play()</code>：<code>BaseWorld3D._start_base_music_with_delay()</code> 会 <code>await get_tree().create_timer(0.1).timeout</code> 再 <code>play("base_passion")</code>，而 autoload 先于当前场景退出树——该协程若恰在 <code>_exit_tree()</code> 之后醒来，就会把 stream 重新挂回播放器，泄漏照旧。守卫要放两份：<code>play()</code> 和 <code>_play_track()</code>（后者是 <code>_on_stream_finished</code> 循环重播的入口，绕过 <code>play()</code>）。</li>
+</ol>
+<p><strong>headless 约定</strong>：<code>_play_track()</code> 在 <code>DisplayServer.get_name() == "headless"</code> 时<strong>不 <code>load()</code>、不播放</strong>，只落 <code>_current_music_id</code> / <code>_current_track_path</code> 并发 <code>music_changed</code>，随后提前返回。原因：Ogg 回放对象（<code>AudioStreamPlaybackOggVorbis</code> / <code>OggPacketSequence</code>）在 headless 进程退出时无法稳定释放，会随机触发 exit 4，仅靠 <code>stop()</code> + <code>stream = null</code> 压不住。写法与仓库既有约定一致——参见 <code>src/core/AudioManager.gd:72</code>（"Headless validation不创建播放器，但仍可通过 <code>validate_runtime_assets()</code> 校验文件"）与 <code>src/core/SynthSfx.gd:18</code> 的 <code>_exit_tree()</code>。效果：</p>
+<ul>
+<li><strong>headless（验收套件对非渲染场景一律加 <code>--headless</code>）</strong>：只校验状态与资产存在性，完全不产生回放对象 → 无泄漏。<code>verify_music_system</code> 仍以 <code>get_current_music_id()</code> 断言，全部保持通过。</li>
+<li><strong>真实运行（渲染场景）</strong>：照常加载并播放，行为不变。</li>
+</ul>
+<p>推论：<code>is_playing()</code> 在 headless 下<strong>恒为 <code>false</code></strong>，判断"当前在放哪首"请用 <code>get_current_music_id()</code>。</p>
+<blockquote>
+<p>症状、根因排查过程与逐场景验收证据见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-09-17_music_manager_headless_exit_leak.md">独立开发记录</span>。</p>
+</blockquote>
+<hr>
+<h2 id="5-如何添加新曲目">5. 如何添加新曲目</h2>
+<p><strong>步骤</strong>：</p>
+<ol type="1">
+<li><strong>生成音乐</strong>：用 Suno.cn API 或内置 music_generate，下载 mp3</li>
+<li><strong>放入</strong>：<code>assets/audio/music/&lt;scene_name&gt;/&lt;music_id&gt;_&lt;version&gt;.mp3</code></li>
+<li><strong>触发 Godot 自动 import</strong>：用编辑器运行一次，或 <code>godot --headless --editor --quit</code> 让 importer 扫描</li>
+<li><strong>注册到 Catalog</strong>：编辑 <code>src/audio/MusicCatalog.gd</code> 的 <code>ENTRIES</code> 加一项：
+<pre class="gdscript"><code>{
+    "music_id": "my_new_music",
+    "title": "我的新曲",
+    "scene": "BaseWorld3D",
+    "description": "...",
+    "tracks": [
+        "res://assets/audio/music/my_new_music/track_a_v001.ogg",
+        "res://assets/audio/music/my_new_music/track_b_v001.ogg",
+    ],
+    "selection_mode": "random", # random | sequential | first
+    "loop": true,
+    "default_volume_db": -2.0,
+    "fade_in_seconds": 1.2,
+    "fade_out_seconds": 1.2,
+    "bus": "Music",
+},</code></pre></li>
+<li><strong>触发点</strong>：在场景 <code>_ready()</code> 或流程节点调 <code>MusicManager.play("my_new_music")</code> / <code>push_and_play("my_new_music")</code></li>
+</ol>
+<p><strong>MusicManager / MusicTrigger 不需要任何改动</strong>——所有曲目通过 music_id 字符串寻址。</p>
+<hr>
+<a id="6-临时静音-调试"></a><h2 id="6-临时静音--调试">6. 临时静音 / 调试</h2>
+<ul>
+<li><strong>暂停</strong>：<code>MusicManager.pause()</code></li>
+<li><strong>恢复</strong>：<code>MusicManager.resume()</code></li>
+<li><strong>停止</strong>：<code>MusicManager.stop()</code>（不弹栈）</li>
+<li><strong>当前音乐</strong>：<code>MusicManager.get_current_music_id()</code> / <code>get_current_track_path()</code></li>
+<li><strong>是否在播</strong>：<code>MusicManager.is_playing()</code> / <code>is_playing("base_passion")</code>——注意 headless 下恒为 <code>false</code>（见 §4.1）</li>
+</ul>
+<hr>
+<h2 id="7-验收">7. 验收</h2>
+<ul>
+<li><code>tests/verification/verify_music_system.tscn</code> 已加：
+<ul>
+<li>4 个 music_id 全部注册</li>
+<li>A/B 两版音频全部存在</li>
+<li>MusicManager autoload 可访问 + Music 总线存在</li>
+<li>重复 <code>play()</code> 不中断同一曲目</li>
+<li><code>push_and_play()</code> 后 <code>restore()</code> 回到上一首</li>
+<li>未知 music_id 拒绝</li>
+<li><code>stop()</code> 后栈清空 → <code>restore()</code> 返回 false</li>
+</ul></li>
+<li>跑法：<code>godot --headless --path . --scene res://tests/verification/verify_music_system.tscn</code></li>
+<li>期望日志：<code>MUSIC_SYSTEM_OK: catalog ok, autoload ok, A/B loaded, repeat-play stable, push/restore works, unknown-id rejected</code></li>
+<li><strong>预期错误</strong>：第 6 项刻意 <code>play("__nonexistent__")</code> 以断言"未知 music_id 被拒绝"，<code>MusicManager.play()</code> 会用 <code>push_error</code> 报出。该行已在 <code>tests/verification/expected_errors/verify_music_system.txt</code> 声明为预期，日志门禁（<code>scripts/check_verification_log.py</code>）不会因此判 exit 3；断言本身失败仍会 exit 1。</li>
+<li><strong>无泄漏</strong>：修好 §4.1 的退出约定 + headless 约定后，本场景在验收套件里应为 exit 0（此前 HEAD 版会报 <code>6 resources still in use at exit</code> → exit 4/3）。</li>
+</ul>
+<hr>
+<a id="8-已知限制-待办"></a><h2 id="8-已知限制--待办">8. 已知限制 / 待办</h2>
+<ul>
+<li>❗ Boss 房"恢复上一首"当前未走严格 <code>restore()</code>——<code>set_floor_number()</code> 直接 <code>play("descent_suspense")</code> 覆盖。如果之前在基地回到 boss 区再回基地，会直接切 <code>base_passion</code>，不会自动 pop 栈。</li>
+<li>❗ 总音量没有持久化 UI</li>
+<li>❗ 没有 <code>MusicZone3D</code> 区域触发器（如果以后想"走过某扇门切歌"再加）</li>
+<li>❗ 没有"随机选曲时不让同一首连播 N 次"的去重逻辑</li>
+</ul>
+<hr>
+<h2 id="9-bug-修复记录">9. Bug 修复记录</h2>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/14.8_音乐系统与配乐资产_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+</main></body></html>

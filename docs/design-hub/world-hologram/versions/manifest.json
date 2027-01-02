@@ -1,0 +1,197 @@
+{
+  "current": "W016",
+  "versions": [
+    {
+      "id": "W001",
+      "label": "一体化世界沙盘首版",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "2bc37b918da0e4767b8fd32c3aa107787055b511de3ff055a53bca734e55837c",
+        "revision-notes.md": "d1b907118df313fe8bf4e23909bddc320e5cf5192dc03245dad5c8530291d696",
+        "world-data.json": "0cdc23673ad49e69a74e56defdd8d910b5877997ce8d26ae834bcb6fdf0df7c9"
+      }
+    },
+    {
+      "id": "W002",
+      "label": "大世界轮廓与局部独立视图",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "a9df7b2d41053bf4c5e9b9115f459bb0489d08544a6750fd56a5fa2ab25f1d08",
+        "revision-notes.md": "e961af5e64931ea4074d5a748fc521626a836a1aac2ec978849116dc3cabe6ee",
+        "world-data.json": "5d21ecceb9fe4a4b47ef4a61f5aa6d0890b99e3fea5c530474b06ec2b66e1f47"
+      }
+    },
+    {
+      "id": "W003",
+      "label": "末世城市建筑与高空云海",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "5e8644d65e4e495e975cd7a487565f06ce0787f7206b409507b2b609d1c5c856",
+        "revision-notes.md": "cc4d93f7369d8ecc123028a5a3d3207f739df77662b23951e6500a1773624a6f",
+        "world-data.json": "acc50cd7a6b20546e004be6aa1bd78499c8c9e340f2482d56966d7c00ad06077"
+      }
+    },
+    {
+      "id": "W004",
+      "label": "云海下移与中转塔楼",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "6bd2fa45df9af9b9530c056618b326862ffef8c9bad641f9175bfa6b721833c4",
+        "revision-notes.md": "b5531979259b0ce85afa5c0356a219b906729173f308ece5b20a597c4eaa060b",
+        "world-data.json": "013f66b970c314ea081b57ae0cdc1d09509a178aa91a722ed1f388605bed0570"
+      }
+    },
+    {
+      "id": "W005",
+      "label": "电车主线与倒悬地底",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "77cf58b5dacff0f771e51c310e6c3e4b4af2c99dd7ff8a0414594ecb33e1ff20",
+        "revision-notes.md": "ce55b06ab85a8f6abe85e4e7b91c8943dec3a6b09834a151e7d12c2cd742b005",
+        "world-data.json": "384ee5cd29c2f45e429f64d12b9d2e97bd1abb975c141ee7e56c8d939124e591"
+      }
+    },
+    {
+      "id": "W006",
+      "label": "俯视与竖向剖面查看",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "26d640c0109c750f8941702cc8fe37273193c48835cb3776ed81565d0e46998b",
+        "revision-notes.md": "2e2774503cdcfb874260aa699c94e2763a9da99ccca2eca94c86aafdcbdba892",
+        "world-data.json": "1b494f5c2d6c6d71d917625845609fc15e5da6759d079b82455a568e1a4994a1"
+      }
+    },
+    {
+      "id": "W007",
+      "label": "入口出口与灾变城市、公馆布怪",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "107a235170f207f5b7073520f2b031b0131c7afc7854bbe59e1f30028af9c658",
+        "revision-notes.md": "f5937e25dac4bf59685a37eb9efae8363d852e20120d43dc78df909aec1e2b50",
+        "world-data.json": "26571fd1c0c867bf25214ed3d5417b0debf612b1e07d38c93fe52bb8b8c9fac2"
+      }
+    },
+    {
+      "id": "W008",
+      "label": "轻度城市损毁示意",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "b71b188aa9e4879e59ed6671d77ecc132ac41645924a158d035af4c0d31523a3",
+        "revision-notes.md": "5ff21a02cda0b2b612012ad17e7add90f18f621e04458e6561f5d6ff34b88aab",
+        "world-data.json": "25caacfa3583548875cef16e03ca18476fecf6a4d395c0139ae3e9432eb15a30"
+      }
+    },
+    {
+      "id": "W009",
+      "label": "断空之桥结构与真实衔接",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "39a9402ed08756de08df778adb12a3f128e66ec0d895db91677873bf01c7acdf",
+        "revision-notes.md": "11691f287b708d44e130c205e3ec4ff0924d71f5f6f72b8d0f92c9f1e8355005",
+        "world-data.json": "f30fa6353dfbf6197f87b79f0287540d906aebf068af9572f0053cfc5be5c95f"
+      }
+    },
+    {
+      "id": "W010",
+      "label": "断空桥破口剖示及顶视清晰度",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "3830ccc7bc7a97c7e6b7b27041d52ebeae5190dcf38461663397de80a0bf7b22",
+        "revision-notes.md": "d051e503185691ad3b8a2f07800e7c8d610684d1cb9b38d713cd0ce473401541",
+        "world-data.json": "1a996fa916407dd3b3bbb299ae94f3fdb720406bd86cd6398dfa2271fff09f0e"
+      }
+    },
+    {
+      "id": "W011",
+      "label": "无限公馆真实家具与宝箱点",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "53f7f451fe987ecb432b2e843328594ddb0e5deb156978b5a4dcb99eca94252f",
+        "revision-notes.md": "659f1986f4415cca8deaefe3e700b39a91bcd4b5a0c6d2a1e202ff6e5aeec93b",
+        "world-data.json": "c2f4645f8846d2925dad047747728c3a68ddb4bc254e0879b40562110ce18367"
+      }
+    },
+    {
+      "id": "W012",
+      "label": "废弃医院真实家具、编成与巨蛇双阶段",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "c99dc8542b99e4f7f9fd649dbbb95a85c9558aad47d13a2bb18f41a4b3619207",
+        "revision-notes.md": "ba0369b91928a8cf0fb5222c69737d10ede1e48f3a81a9569cf51bb9215018c9",
+        "world-data.json": "505ce2df66e38b34eca59593e2d917ccd91c077ba0312496e3836dd79c461c7b"
+      }
+    },
+    {
+      "id": "W013",
+      "label": "无限公馆固定种子完整布局及Boss三阶段",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "717507e588f7ea273ee8415e430783936eb36d1e30c102e68de6648ff68ada8c",
+        "revision-notes.md": "b787987228a46ff4d9d9778d593e421eb882c179dfbc1a7cef085f0169361e4a",
+        "world-data.json": "c4af637f85dbf2606c56627b1b9d89493a3f82df89cca683eeb4738916e5fc2f"
+      }
+    },
+    {
+      "id": "W014",
+      "label": "医院与公馆预演验收修正",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "53060ce5699291bcf1b60ce10de016b2f5c68b8988e084aff057ff149dfd7ec0",
+        "revision-notes.md": "4d48f3019c68ce4c2d73c54603871185bdc5e4fb241fd952bc7da69edf86388d",
+        "world-data.json": "107951aae015d5362372b02bb9883e106363d9bfd0e1c4657ac040cb88f88707"
+      }
+    },
+    {
+      "id": "W015",
+      "label": "逐房浏览与战斗节奏验收版",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "f1fbdd09b99b834ac6ca76f83504437bdb20e74c168130b15faec6eca34141d1",
+        "revision-notes.md": "4b97d0081a1f49548b8e81ca897a4e57c23ec26f16b7a73222251fe5733df9b6",
+        "world-data.json": "bdf4cb38b20e72487476fc9af7b3f1dd0424ea7ef5ea2a6003f67b284561020f"
+      }
+    },
+    {
+      "id": "W016",
+      "label": "02与03标准化验收交付",
+      "date": "2026-12-24",
+      "exp00": "V022",
+      "files": {
+        "exp00-revision-data.json": "701b96bf4dddd05b499b794b6906938cc16456328f4b211291a143bd218deab6",
+        "index.html": "cca56e6a4b7345ea2c2990487664cc5fe2b9351694c3a1f017eedfae8a493c2f",
+        "revision-notes.md": "91bf2bea5949bffd27f2935c8d35ab8d9525ebc167bd8277df85cd6de1dc1408",
+        "world-data.json": "01c192f6568af95a4f849d3bbfcfebf96b315c0496f57ee8c273d08d18608d03"
+      }
+    }
+  ]
+}

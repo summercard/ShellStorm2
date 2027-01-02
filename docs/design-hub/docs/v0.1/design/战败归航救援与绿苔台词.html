@@ -1,0 +1,281 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玩法设计｜战败归航救援与绿苔台词</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>玩法设计｜战败归航救援与绿苔台词</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#玩法设计战败归航救援与绿苔台词">玩法设计｜战败归航救援与绿苔台词</a></li><li><a href="#1-目标">1. 目标</a></li><li><a href="#21-演出期间玩家完全不能操作">2.1 演出期间玩家完全不能操作</a></li><li><a href="#2-触发条件">2. 触发条件</a></li><li><a href="#3-台词内容全部在-npccatalog代码里没有字面量">3. 台词（内容全部在 NpcCatalog，代码里没有字面量）</a></li><li><a href="#4-救援箱">4. 救援箱</a></li><li><a href="#5-失败与边界">5. 失败与边界</a></li><li><a href="#6-明确不做">6. 明确不做</a></li><li><a href="#7-验收">7. 验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/战败归航救援与绿苔台词.md</p><h1 id="玩法设计战败归航救援与绿苔台词">玩法设计｜战败归航救援与绿苔台词</h1>
+<p>FeatureID：<code>BASE-RESCUE</code>；工程版本 <code>0.2</code>；设计修订 r2（2026-11-08）； 来源：<span style="color:#1565C0"><strong>[用户设计]</strong></span> 主人原话——</p>
+<blockquote>
+<p>当我在远征关卡被击败后，我回到 99F 基地的时候，（会进入一个短暂的剧情）是趴着的状态，然后我基地里不是有个绿色的 NPC 吗？会站在我边上，对着我说：『啧啧，太危险了，看我把你捞回来了。感谢我吧，我还帮你捞回了点东西，下次去可要小心了。』分两句说，说完玩家跳起来，可以操作。出现的时候它的边上会放着一个箱子（拿现在的宝箱，做成浅灰色的）。这个宝箱打开后会掉落随机 1-2 个你在上个战局内的物品（包括装备和包裹的，不包含保险箱里的），然后 1-2 个随机的补给物品，可以是血瓶、弹药、手雷、电池。打开后过 10 秒宝箱会消失，消失的特效使用收租人的消失特效。</p>
+</blockquote>
+<p>r2 追加（同日）「对话可以多做几套」，并给出连败台词与随机池，见 §3。</p>
+<p>r3（同日，二次澄清）「对话并不是一定要出现『啧啧，太危险了……』这句，这句也是随机出现的选择，不是固定的两句」 ⇒ <strong>没有固定台词</strong>：每次归航从候选段里随机挑一整段播，讲几句就播几句。同时补一句硬要求 「这个时候需要玩家无法操作，鼠标旋转也不行」，见 §2.1。</p>
+<p>状态：<span style="color:#EF6C00"><strong>[部分完成]</strong></span> 逻辑链与 headless 专项已通过；真实渲染对照、玩家相机下的气泡观感尚未出图，见 §6。</p>
+<p>技术契约：<a href="../20_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0NPC.html">20 技术施工·基地NPC §14</a>；存档字段登记见 <a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09 §4</a>。</p>
+<h2 id="1-目标">1. 目标</h2>
+<p>远征阵亡不是「黑屏回基地、东西没了」，而是<strong>被绿苔捞回来</strong>：一段几秒的短演出把损失说清楚，再用一只浅灰箱子把「他还帮你捞回了点什么」兑现。</p>
+<p>四件事必须在同一段体验里成立：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>玩家看到</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>自己趴在地上，绿苔站在旁边</td>
+<td>归航瞬间锁操作，表现钉在倒地终点帧</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>绿苔说一段（每段 1–2 句，<strong>随机挑</strong>）</td>
+<td>逐句气泡，说完自己起身</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>起身后能立刻操作</td>
+<td>演出结束即交还全部输入</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>边上摆着一只浅灰宝箱</td>
+<td>开箱掉「上局物品 1–2 件 + 补给 1–2 件」，10 秒后消失</td>
+</tr>
+</tbody>
+</table>
+<h2 id="21-演出期间玩家完全不能操作">2.1 演出期间玩家完全不能操作</h2>
+<p>业主 r3 口径：「这个时候需要玩家无法操作，鼠标旋转也不行，这个就是剧情过程」。</p>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>移动 / 翻滚 / 开火 / 交互</td>
+<td><code>input_locked</code>（既有）＋ 每帧把水平位置钉回归航点、清掉水平速度</td>
+</tr>
+<tr class="even">
+<td>鼠标转身 / 准星</td>
+<td><code>Player3D.aim_locked</code>（新增）—— 既有 <code>input_locked</code> <strong>按设计不拦瞄准</strong>，那是给剧本 <code>actor.face</code> 留的口子</td>
+</tr>
+<tr class="odd">
+<td>玩法按键（换枪、快捷物品、大地图、K 展示面板）</td>
+<td><code>Dungeon3D._unhandled_input</code> 在演出期间整段返回</td>
+</tr>
+<tr class="even">
+<td>背包（键盘 I / 点 HUD 头像）</td>
+<td><code>InventoryUI</code> 与 HUD 点击都用 <code>is_control_fully_locked()</code> 挡掉</td>
+</tr>
+<tr class="odd">
+<td>ESC / 暂停</td>
+<td><strong>不挡</strong>：万一演出卡住，玩家仍能呼出菜单</td>
+</tr>
+</tbody>
+</table>
+<p>台词是<strong>逐字显示</strong>的（打字机，30 字/秒，与底栏同速）：一句 26 字约 0.9 秒打完，打完再停留 3.2 秒。 演出期间输入被锁，所以没有"按键跳过"这条路——玩家看完整句。 | 起身之后 | 两个锁一起放开，实测按键能立刻走动（验收 R14b） |</p>
+<h2 id="2-触发条件">2. 触发条件</h2>
+<table>
+<thead>
+<tr class="header">
+<th>条件</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>只有<strong>远征关卡</strong>阵亡</td>
+<td>塔楼（98F/100F/99F 内部）死亡不演；塔楼没有「上一局携带物」这个概念</td>
+</tr>
+<tr class="even">
+<td>必须走<strong>死亡归航</strong>入口</td>
+<td>入口原因 = <code>death_return_99f</code>。冷启动、普通返航、续档不重演（东西照给）</td>
+</tr>
+<tr class="odd">
+<td>有救援暂存才演</td>
+<td>结算时抽出来的那份清单为空 ⇒ 只放箱子不放戏（例如空手进图送死）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不重演但照给</strong>：玩家开箱前退过游戏、这次是普通启动 → 跳过趴地与台词，只把箱子摆出来。 理由：演出是「刚才发生的事」的补叙，重启后不该假装刚死一次；但那份捞回来的东西必须还在。</p>
+<h2 id="3-台词内容全部在-npccatalog代码里没有字面量">3. 台词（内容全部在 <code>NpcCatalog</code>，代码里没有字面量）</h2>
+<h3 id="31-没有固定台词">3.1 没有"固定台词"</h3>
+<p>每次战败归航从候选段里<strong>随机挑一整段</strong>，那段讲几句就播几句。四段候选：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>内容</th>
+<th>句数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>「啧啧，太危险了，看我把你捞回来了。」／「感谢我吧，我还帮你捞回了点东西，下次去可要小心了。」</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>「别泄气，这点小问题难不住你。」</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>「世上无难事，只要肯攀登，以前一个很伟大的人说的。」</td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>「这次还不错，零件一个没少。」</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>第 1 段只是候选之一，<strong>不是必说的开场白</strong>（业主 r3 明确）。</p>
+<h3 id="32-连败专属段优先于随机">3.2 连败专属段（优先于随机）</h3>
+<p>「连续战败」= 远征阵亡连续次数，成功撤离清零，塔楼死亡不改变。命中下表时<strong>只播专属段</strong>，不再叠随机段。</p>
+<table>
+<thead>
+<tr class="header">
+<th>连败次数</th>
+<th>专属段</th>
+<th>语气</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>①「看见那只僵尸了吗？接下来换你咬它了！」②「但是你首先得先长上牙齿，啧啧。」</td>
+<td>打趣</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>「…………，你……」</td>
+<td>无语</td>
+</tr>
+<tr class="odd">
+<td>1 / ≥ 4</td>
+<td>走 §3.1 的随机候选</td>
+<td>安慰</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么第 1 段拆成两个气泡</strong>：整段 47 字在气泡的两行口径下会排到五行、顶出画面上缘（与 20 号文档 §13.6 同一条约束）。拆开后每句都在两行内，观感仍是「一口气说两句」。</p>
+<h2 id="4-救援箱">4. 救援箱</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>外观</td>
+<td>现有普通宝箱模型，身板与箱边<strong>平涂浅灰</strong>（摘掉色盘贴图，不是把木色压暗）；内部发光面跟冷白，不带品质橙光</td>
+</tr>
+<tr class="even">
+<td>内容</td>
+<td>由上局死亡结算那一刻抽出：<strong>本局物品 1–2 件</strong>（背包 + 双手武器 + 背上背包，<strong>不含保险格</strong>）＋ <strong>补给 1–2 件</strong></td>
+</tr>
+<tr class="odd">
+<td>补给池</td>
+<td>治疗药水 / 通用弹药 ×20 / 小电池 / 手雷（都是正式物品 ID，不新增内容）</td>
+</tr>
+<tr class="even">
+<td>抽取方式</td>
+<td>独立随机流（种子 = 本局种子），同种子同结果；同一实例不重复抽到</td>
+</tr>
+<tr class="odd">
+<td>武器口径</td>
+<td><strong>原来那把</strong>（业主 2026-11-09）：枪按实例整体归还 —— <code>weapon_instance_id</code>、星命运刻印 <code>fate_upgrades</code>、装配快照 <code>assembly_snapshot</code> 全部原样带出；不是"同型号新枪"。装备槽是运行态权威，背包里若有同实例的旧字典，以装备槽那份为准</td>
+</tr>
+<tr class="even">
+<td>开箱</td>
+<td>完全复用普通宝箱链（抖动 → 蓄力 → 砰 → 落地 → 房间账），只是奖励来源换成清单</td>
+</tr>
+<tr class="odd">
+<td>消失</td>
+<td>开箱后 <strong>10 秒</strong>，用 <code>VFX-TELEPORT-OUT-3D</code>（收租人撤退同一件）收走，碰撞与交互同时失效</td>
+</tr>
+<tr class="even">
+<td>箱子位置</td>
+<td>绿苔旁边（离归航点约 2.5m、离绿苔约 1m 的走道空位）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么保险格里的不算「捞回来」</strong>：保险柜本来就是「必定保住」的那一份，再捞一次等于同一件东西给两遍；而且业主原话明确「不包含保险箱里的」。</p>
+<p><strong>为什么不给第二个状态所有者</strong>：清单在死亡结算事务里写盘（<code>BaseData.rescue_cache</code>），开箱那一刻清空。演出、箱子、台词都只是读它。</p>
+<h2 id="5-失败与边界">5. 失败与边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>上局什么都没带（空手进图）</td>
+<td>清单里只剩补给 1–2 件，戏照演（他确实捞了补给）</td>
+</tr>
+<tr class="even">
+<td>背包 + 装备全在保险格</td>
+<td>只剩补给；箱子里不会有「物品」档</td>
+</tr>
+<tr class="odd">
+<td>箱子位置算不出合法落点</td>
+<td>不把东西塞回箱心；该件留在待补发账里，下次进房补</td>
+</tr>
+<tr class="even">
+<td>开箱前退出游戏</td>
+<td>重启后不再演，箱子还在原地；清单不丢</td>
+</tr>
+<tr class="odd">
+<td>暂存清空写盘失败</td>
+<td>内存已清（本次不再发），磁盘仍是旧的 ⇒ 重启可能再给一箱，留 warning</td>
+</tr>
+<tr class="even">
+<td>演出中途切场景</td>
+<td><code>_exit_tree</code> 归还输入独占（含鼠标锁），不会把玩家永久钉住</td>
+</tr>
+<tr class="odd">
+<td>血量在锁之后被回填</td>
+<td><code>set_input_locked()</code> 在 <code>hp&lt;=0</code> 时静默不生效 ⇒ 演出方<strong>逐帧</strong>兜底重锁</td>
+</tr>
+<tr class="even">
+<td>候选段池为空</td>
+<td>跳过说话直接起身（不因为有内容缺就把人钉在演出里）</td>
+</tr>
+<tr class="odd">
+<td>台词内容缺失</td>
+<td>跳过说话直接起身（不因为有内容缺就卡流程）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-明确不做">6. 明确不做</h2>
+<ul>
+<li>不给绿苔加救援/任务面板、不记「救过你几次」的历史（连败计数只做语气，不做成就）</li>
+<li>不做「用钱换回更多物品」的讨价还价</li>
+<li>不做箱子里的物品在基地直接可用（仍走正常拾取 → 背包）</li>
+<li>真实渲染对照（玩家相机下的趴姿、气泡间隙、浅灰箱上色）尚未出图，列为本功能待补验收</li>
+</ul>
+<h2 id="7-验收">7. 验收</h2>
+<p>入口 <code>tests/verification/verify_base99_rescue</code>（<code>core</code>）。断言组与实测结果见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-08_base99_defeat_rescue.md">开发记录</span>。</p>
+</main></body></html>

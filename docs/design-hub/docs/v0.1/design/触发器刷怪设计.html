@@ -1,0 +1,2145 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>触发器刷怪（Spawn Box）设计契约</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>触发器刷怪（Spawn Box）设计契约</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#触发器刷怪spawn-box设计契约">触发器刷怪（Spawn Box）设计契约</a></li><li><a href="#0-全项目刷怪路径总览2026-10-15-核对源码后补">0. 全项目刷怪路径总览（2026-10-15 核对源码后补）</a></li><li><a href="#1-为什么改现状证据">1. 为什么改（现状证据）</a></li><li><a href="#2-设计目标三层解耦">2. 设计目标：三层解耦</a></li><li><a href="#3-数据契约">3. 数据契约</a></li><li><a href="#4-运行时链路改造后">4. 运行时链路（改造后）</a></li><li><a href="#5-废弃清单业主裁定全废弃没盒就不刷">5. 废弃清单（业主裁定：全废弃，没盒就不刷）</a></li><li><a href="#6-迁移路径">6. 迁移路径</a></li><li><a href="#7-验收判据门禁">7. 验收判据（门禁）</a></li><li><a href="#8-分期">8. 分期</a></li><li><a href="#9-待修缺口与本轮收尾清单2026-09-26">9. 待修缺口与本轮收尾清单（2026-09-26）</a></li><li><a href="#10-运行时遭遇事件encounter-event2026-10-15">10. 运行时遭遇事件（Encounter Event，2026-10-15）</a></li></ul></details><p class="source">来源：docs/v0.1/design/触发器刷怪设计.md</p><h1 id="触发器刷怪spawn-box设计契约">触发器刷怪（Spawn Box）设计契约</h1>
+<blockquote>
+<p>业主裁定 2026-09-26：<strong>废弃现有公式刷怪，改为可摆放的「触发盒」</strong>。 职责分层：<strong>盒子只负责出怪</strong>（含延迟秒数），<strong>调用机制与盒子分开写</strong>。 试点范围：<strong>远征01</strong>。</p>
+</blockquote>
+<p>关卡逐房的怪物刷新图是主设计的正式配套附件，不由本系统文档另维护一份编成。查阅<a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征关卡00怪物刷新图</a>或<a href="refs/expedition01/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征关卡01怪物刷新图</a>；顶视截图、标注、命名、归档及更新方法统一见<a href="%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html#53-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%BD%92%E6%A1%A3%E8%A7%84%E8%8C%83">关卡设计与制作流程 §5.3</a>。改变布置先改权威关卡设计源，再同步运行投影并生成附件。</p>
+<h2 id="0-全项目刷怪路径总览2026-10-15-核对源码后补">0. 全项目刷怪路径总览（2026-10-15 核对源码后补）</h2>
+<blockquote>
+<p>本文其余章节只讲<strong>触发盒</strong>这一条线。但项目里能出怪的地方不止一处， 读下面几节之前先建立全貌，否则容易把「同一台引擎的两种数据」当成两条独立管线。 本节的每个数字都由源码核对得出，不是设计意图。</p>
+</blockquote>
+<h3 id="01-一句话结构">0.1 一句话结构</h3>
+<p><strong>4 条入口、3 条旁路、1 个出口。</strong> 三条编成数据喂同一台<strong>房间波次链</strong>引擎， 另外两条是独立入口；所有路径最终都汇进 <code>_spawn_enemy_batch()</code> 这一个实例化出口。</p>
+<pre class="text"><code>编成来源（同一台引擎，按优先级互斥）        独立入口
+  ① 刷怪盒   spawn_placements              ④ 剧情刷怪   narrative_spawn_enemies
+  ② 设计源   enemy_spawn_plan              ⑤ 遭遇事件   EncounterEventHost3D
+  ③ 房型公式 BOSS/ELITE/TRAP/BASEMENT
+        ↓                                        ↓
+  房间波次链 _commit_room_waves → _spawn_next_room_wave
+        ↓
+  旁路：延迟出怪 / 预约刷怪 / 下场房追加
+        ↓
+  ┌────────────────────────────────────────┐
+  │ 唯一实例化出口  _spawn_enemy_batch()     │
+  │ 数值 / AI / 掉落 / 存活账 / 落点判据     │
+  │ 都只有这一套真源                        │
+  └────────────────────────────────────────┘</code></pre>
+<h3 id="02-三条编成来源同一台引擎的三种数据">0.2 三条编成来源：同一台引擎的三种数据</h3>
+<p><code>Dungeon3D._spawn_room_enemies()</code>（<code>Dungeon3D.gd:2917</code>）在玩家进房时按<strong>优先级互斥</strong>分流， 三条来源全部汇进 <code>_commit_room_waves()</code>（:3427）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>编成来源</th>
+<th>判据（代码位置）</th>
+<th>生效条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><strong>刷怪盒</strong></td>
+<td><code>_spawn_box_waves()</code> :3093（读 <code>room.spawn_placements</code>）</td>
+<td>声明了盒子就<strong>只认盒子</strong>，另两条全不参与</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><strong>设计源</strong></td>
+<td><code>_authored_spawn_waves()</code> :3070（读 <code>room.enemy_spawn_plan</code>）</td>
+<td>过 <code>is_spawn_plan_authorable_room()</code> 门且非 BOSS 房</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><strong>房型公式</strong></td>
+<td><code>match room.room_type</code> :2969 起 + <code>desired = 4 + floor*2 + (2 large / 4 arena / 0)</code></td>
+<td>前两条都没命中时的兜底</td>
+</tr>
+</tbody>
+</table>
+<p><strong>「什么时候出」另有一层，与「出什么」分开（§3.3）</strong>：既有机制是<strong>进房即出</strong>， 2026-10-16 起多了<strong>踩点触发式遭遇</strong>（<code>encounter.trigger</code>，见 §3.3.1）—— 玩家走到房间内某点才开始，到点停刷、一波清完才出下一波。远征01 <code>room_03</code> 是第一个用户， 它因此<strong>不再有刷怪盒</strong>（编成改写进 <code>encounter.stages[].monsters</code>）。</p>
+<p>⚠️ <strong>盒子与设计源不是两条平行管线</strong>，是同一台引擎的两种<strong>编成数据格式</strong>。 差别在于盒子能指定<strong>落点、错开延迟、按盒数分波</strong>，设计源不能 —— 但推进引擎完全相同： 首波 → 清完 → 间歇 → 下一波。</p>
+<h3 id="021-强化怪升级穿过全部三条来源2026-10-16">0.2.1 强化怪升级穿过全部三条来源（2026-10-16）</h3>
+<p>「普通怪变种（-强化怪）」（见 <code>怪物设计.md</code> §普通怪变种）按关卡概率 <code>monster_rules.strong_variant.chance</code> 把普通怪换成强化版（远征01 = 0.03，且 <code>suppressed_rooms = ["room_03","room_04","room_06","room_09","room_10"]</code> 的五倒计时房不随机升级，普通房无显式强化、仅3%概率；五房第三波SF1+F2+原其它小怪为显式编成，不被随机替换，见 <code>怪物设计.md</code>）。升级点落在 <strong>统一生成出口</strong> <code>MonsterInjector._generate_basic_enemy()</code>，所以上面三条编成来源 （刷怪盒 / 设计源 / 房型公式）<strong>自动全部覆盖</strong>，不需要各自改一遍。</p>
+<p>⚠️ <strong>这正是它不能做在「随机池」里的原因</strong>：远征01 走刷怪盒（优先级 1）， 池子 <code>_get_available_types_for_level()</code> 在该关<strong>根本不参与</strong>，做在池里等于没做。</p>
+<p>两个例外：</p>
+<ul>
+<li><strong>精英</strong>以 <code>allow_strong = false</code> 调用 —— 精英是身份指派，且还要叠「巨大化」词缀， 再升一次会变成双重强化。</li>
+<li>三个强化怪种也<strong>可被点名</strong>（<code>SpawnBoxCatalog.ALLOWED_BOX_TYPES</code> 与设计源 <code>pool</code> 都收）， 好让「这一房固定放一只强化胖子」这种编排写得出来。</li>
+</ul>
+<p>施工口径见 <code>06_技术施工_怪物精英与Boss.md</code> §3.3。</p>
+<h3 id="03-两个独立入口不经过房间波次链">0.3 两个独立入口（不经过房间波次链）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>入口</th>
+<th>代码位置</th>
+<th>唯一调用方</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>剧情刷怪</strong></td>
+<td><code>narrative_spawn_enemies()</code> :3675</td>
+<td><code>NarrativeAdapter3D.gd:1244</code>（剧本 <code>scene.spawn</code>）</td>
+<td>演出中的定点刷怪，带 <code>narrative_spawned</code> 标记</td>
+</tr>
+<tr class="even">
+<td><strong>遭遇事件</strong></td>
+<td><code>EncounterEventHost3D.encounter_event_spawn()</code> :74</td>
+<td><code>Dungeon3D.start_encounter_event()</code></td>
+<td>撤离防守、设施触发、剧情事件（见 §10）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="04-三条旁路">0.4 三条旁路</h3>
+<table>
+<thead>
+<tr class="header">
+<th>旁路</th>
+<th>代码位置</th>
+<th>谁在用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>延迟出怪</strong></td>
+<td><code>_queue_delayed_spawn()</code> :3350 → 定时器 <code>_on_delayed_spawn_timeout()</code> :3369</td>
+<td>盒子的 <code>spawns[].delay_sec</code></td>
+</tr>
+<tr class="even">
+<td><strong>预约刷怪</strong></td>
+<td><code>_reserve_room_spawn()</code> :4121 → <code>_flush_reserved_room_spawns()</code> :4151</td>
+<td>蜂巢怪召唤、<strong>Boss 增援</strong>、房间休眠恢复</td>
+</tr>
+<tr class="odd">
+<td><strong>下场房追加</strong></td>
+<td><code>apply_world_fate_card()</code> :5278（<code>fate_sun_reinforce</code>）</td>
+<td>命运卡效果，注进<strong>下一间房的首波</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="05-唯一出口的-6-个调用点">0.5 唯一出口的 6 个调用点</h3>
+<p><strong>落点边界契约（2026-11-02修复）</strong>：房间战斗的显式世界坐标（分裂/召唤预约、延迟、遭遇，以及placement=room_floor的剧情）和盒内落点都不得绕过房间边界。世界锚点剧情（楼梯/天台等，narrative_spawned且placement不是room_floor）的授权空间由剧情适配器拥有，不能按房间平面夹取；该能力判据集中在Dungeon3D._uses_room_bound_spawn，不按关卡ID特判。<code>DungeonRoom3D.resolve_enemy_spawn_position</code>拥有几何校验：请求点满足房内轮廓与离墙净距时逐字保留坐标；否则在既有安全候选池中找最近合法点，保持原有高度。不存在合法点或输入非有限时返回<code>Vector3.INF</code>，由<code>Dungeon3D</code>原整批失败/波次保留规则收口，不在房外实例化。校验不改变怪种、数量、延迟、奖励和存活预约账。多标高Boss合法原位不压回Y=0；世界/局部坐标始终经房间Transform转换。旧存档位置亦在恢复后使用同一几何Owner修复，保留生命、计时、持久ID与预约数，不修改存档schema。专项入口<code>verify_enemy_spawn_boundary</code>；真实运行证据见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-02_enemy_spawn_boundary.md">开发记录</span>。</p>
+<p><code>_spawn_enemy_batch()</code>（<code>Dungeon3D.gd:3522</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>行</th>
+<th>调用方</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>:3450</td>
+<td><code>_commit_room_waves</code> —— 房间波次链<strong>首波</strong></td>
+</tr>
+<tr class="even">
+<td>:4057</td>
+<td><code>_spawn_next_room_wave</code> —— 房间波次链<strong>后续波</strong></td>
+</tr>
+<tr class="odd">
+<td>:3404</td>
+<td><code>_on_delayed_spawn_timeout</code> —— 延迟出怪</td>
+</tr>
+<tr class="even">
+<td>:4151</td>
+<td><code>_flush_reserved_room_spawns</code> —— 预约刷怪</td>
+</tr>
+<tr class="odd">
+<td>:3729</td>
+<td><code>narrative_spawn_enemies</code> —— 剧情刷怪</td>
+</tr>
+<tr class="even">
+<td><code>EncounterEventHost3D:74</code></td>
+<td>遭遇事件</td>
+</tr>
+</tbody>
+</table>
+<p><strong>两个容易被误算进来、但不是布怪的</strong>：<code>Dungeon3D:7280</code> 是<strong>房间休眠恢复</strong>重建敌人 （还原状态，不是新刷）；<code>Player3DStateGallery:284</code> 是角色画廊预览用。</p>
+<h3 id="06-三条必须知道的陷阱">0.6 三条必须知道的陷阱</h3>
+<ol type="1">
+<li><strong>摆了盒子就全量接管。</strong> 该房的波次数、每波数量、怪物组成全部由盒子给， 设计源 <code>enemy_spawn_plan</code> 与房型公式<strong>都不再参与</strong>。这是最容易踩的预期落差。</li>
+<li><strong>「至少 N 只」不是「精确 N 只」。</strong> 盒子与设计源走「至少」口径（会补到 ≥ N，<strong>可能超</strong>）； 遭遇事件（§10）是<strong>精确 N</strong>（超出截断）。撤离防守从公式迁到遭遇事件时，这里产生了行为差异。</li>
+<li><strong>不要再加第 N 条管线。</strong> 要做新玩法（新设施、新剧情触发、Boss 增援变体）， 优先复用 <code>start_encounter_event(config)</code> —— 它已支持前置条件、波次、<code>max_alive</code>、 完成/取消条件与存档恢复（§10）。</li>
+</ol>
+<h3 id="07-各条路径的文档归属">0.7 各条路径的文档归属</h3>
+<table>
+<thead>
+<tr class="header">
+<th>路径</th>
+<th>权威文档</th>
+<th>维护者 Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>刷怪盒</td>
+<td><strong>本文 §1—§9</strong></td>
+<td><code>09-level-plan-authoring</code>（摆放）/ <code>shellstorm2-level-scene</code>（只核对净空和真实落点）</td>
+</tr>
+<tr class="even">
+<td>设计源 <code>enemy_spawn_plan</code></td>
+<td><a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a> / <a href="../05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html">05.2 版图白盒规范</a></td>
+<td><code>09-level-plan-authoring</code></td>
+</tr>
+<tr class="odd">
+<td>房型公式</td>
+<td>本文 §1（现状证据）</td>
+<td>无（兜底路径，不建议扩展）</td>
+</tr>
+<tr class="even">
+<td>剧情刷怪</td>
+<td><a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08 剧情触发</a> §5</td>
+<td><code>10-narrative-timeline-authoring</code></td>
+</tr>
+<tr class="odd">
+<td>遭遇事件</td>
+<td><strong>本文 §10</strong></td>
+<td>无（运行时调用）</td>
+</tr>
+<tr class="even">
+<td>延迟 / 预约 / 下场房追加</td>
+<td>本文 §0.4 + <a href="../13_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E4%B8%8E%E7%83%AD%E7%AE%A1%E7%90%86.html">13 性能优化</a> §11</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<h3 id="08-boss-循环增援的数量边界">0.8 Boss 循环增援的数量边界</h3>
+<p>房间级 <code>boss_reinforcement_plan</code> 仍由既有 Boss 增援链消费，不改遭遇事件的完成模式。 <code>count_step</code> 必须是有限非负整数（允许 JSON 的 <code>0.0</code> 等整数值）；<code>0</code> 表示每轮数量不递增， 如 <code>initial_count=3</code>、<code>count_step=0</code>、<code>max_count_per_round=3</code> 表示每轮固定三只。 <code>initial_count</code>、<code>max_count_per_round</code>、<code>max_reinforcement_alive</code> 仍必须是有限正整数。 负数、非整数、字符串、布尔值和非有限数值一律拒绝；旧正数步长的递增行为保持不变。</p>
+<h2 id="1-为什么改现状证据">1. 为什么改（现状证据）</h2>
+<p>现有刷怪只有<strong>一个入口</strong> <code>Dungeon3D._spawn_room_enemies(room)</code>（<code>src/world3d/Dungeon3D.gd:2135</code>）， 触发时机写死在 <code>_on_room_entered</code>（L2124）：</p>
+<pre class="gdscript"><code>if room.room_type in HOSTILE_ROOM_TYPES:
+    _spawn_room_enemies(room)          # 玩家进房 → 一次刷满</code></pre>
+<p>它<strong>本身就是一个"触发盒"</strong>，只不过被写死成唯一一个、且不可配置：</p>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>现状（硬编码）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>盒范围</td>
+<td><strong>整个房间</strong>，不可调、不可摆</td>
+</tr>
+<tr class="even">
+<td>触发条件</td>
+<td><strong>玩家进入</strong>，唯一，不可选</td>
+</tr>
+<tr class="odd">
+<td>刷什么</td>
+<td>三条路并存：①设计源 <code>enemy_spawn_plan</code> ②房型分支 BOSS/ELITE/TRAP/BASEMENT ③<strong>公式兜底</strong></td>
+</tr>
+<tr class="even">
+<td>刷几只</td>
+<td>count 区间随机 + 公式补兵 + 命运卡加兵，<strong>共 5 处代码在改同一件事</strong></td>
+</tr>
+</tbody>
+</table>
+<p>其中<strong>公式兜底</strong>（L2190）是维护成本的主源：</p>
+<pre class="gdscript"><code>var desired := 4 + floor * 2 + (2 if room.size_class == "large" else 4 if room.size_class == "arena" else 0)</code></pre>
+<p>⇒ 业主判定：<strong>不可控、维护成本巨大</strong>，改为显式可摆放的触发盒。</p>
+<h2 id="2-设计目标三层解耦">2. 设计目标：三层解耦</h2>
+<p>业主原话要点：</p>
+<ul>
+<li>触发盒<strong>本身是一个独立的文件</strong>，可以用来调用，<strong>类似 prefab</strong>；</li>
+<li><strong>每个房间独立调用</strong>触发盒的放置位置，进入房间后每个触发盒可独立调整；</li>
+<li>调用触发盒的<strong>机制本身不和触发盒一起写</strong>；<strong>触发盒只负责出怪</strong>，可以出现<strong>延迟几秒</strong>出怪的选择；</li>
+<li>玩家进入战斗房 → 房间机制调用<strong>第一波</strong>（第一波触发<strong>几个盒子</strong>）→ 本波全灭 → 触发第二波； <strong>这一整套（波次推进）都要做好</strong>。</li>
+</ul>
+<p>⇒ 拆成三层，各自独立演进：</p>
+<pre><code>┌─ ① 盒子资产层（独立文件，类似 prefab）────────────────────┐
+│  data/spawn_boxes/&lt;box_id&gt;.json                          │
+│  只管：范围默认尺寸、出什么怪、几只、每条延迟几秒          │
+│  不知道：哪个房间用它、什么时候用                          │
+└──────────────────────────────────────────────────────────┘
+                        ↓ 被引用
+┌─ ② 房间放置层（每个房间独立声明）─────────────────────────┐
+│  floors/floor_XX.json 房间记录：spawn_placements[]        │
+│  声明：在本房局部坐标 (x,z) 放 &lt;box_id&gt;，尺寸/朝向可覆盖   │
+└──────────────────────────────────────────────────────────┘
+                        ↓ 被调度
+┌─ ③ 调用机制层（与盒子分开写）─────────────────────────────┐
+│  encounter.stages[]：第 N 波调用哪几个盒子实例            │
+│  复用现有波次推进：全灭 → 2s 间隙 → 下一波                 │
+└──────────────────────────────────────────────────────────┘</code></pre>
+<p><strong>关键取舍</strong>：远征版图 <code>mode=constrained</code>，几何由<strong>生成器按种子现算</strong>（不是一张手工搭好的 关卡场景），故<strong>不存在可在 Godot 编辑器里直接拖盒子的关卡场景</strong>，「手动摆放」落在<strong>数据层</strong>： 盒子写成独立文件、房间用<strong>局部绝对砖心</strong>引用（§3.2.1）。 2026-09-26 起主路房型<strong>钉死</strong>（<code>pin_content_templates</code>）⇒ 每局同一张图 ⇒ 砖心坐标跨种子稳定、 可逐盒精调（「01 号盒往北挪一格砖」）。 摆放辅助 = 砖格图（<code>_scratch/expedition_spawn_boxes/dump_tile_grid.py</code>，标出可作盒心的砖） ＋ 落点散点预览图（<code>render_box_map.py</code>）。</p>
+<h2 id="3-数据契约">3. 数据契约</h2>
+<h3 id="31-盒子资产-dataspawn_boxesbox_idjson">3.1 盒子资产 <code>data/spawn_boxes/&lt;box_id&gt;.json</code></h3>
+<div class="sourceCode" id="cb5"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"schema"</span><span class="fu">:</span> <span class="st">"shellstorm2.battle.spawn_box"</span><span class="fu">,</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"schema_version"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"box_id"</span><span class="fu">:</span> <span class="st">"box_corner_ambush"</span><span class="fu">,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"note"</span><span class="fu">:</span> <span class="st">"角落包夹（小盒 3×3 m）：近战×2 贴身起手，共 2 只。"</span><span class="fu">,</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"shape"</span><span class="fu">:</span> <span class="st">"box"</span><span class="fu">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"size_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">3.0</span><span class="ot">,</span> <span class="fl">3.0</span><span class="ot">,</span> <span class="fl">3.0</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"spawns"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"melee_chaser"</span><span class="fu">,</span> <span class="dt">"count"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span> <span class="dt">"delay_sec"</span><span class="fu">:</span> <span class="dv">0</span><span class="er">.</span><span class="dv">0</span> <span class="fu">}</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"placement_policy"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"min_spacing_m"</span><span class="fu">:</span> <span class="fl">1.7</span><span class="fu">,</span> <span class="dt">"wall_recess_tiles"</span><span class="fu">:</span> <span class="dv">1</span> <span class="fu">}</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>box_id</code></td>
+<td>✅</td>
+<td>全局唯一，与文件名一致</td>
+</tr>
+<tr class="even">
+<td><code>shape</code></td>
+<td>✅</td>
+<td><code>box</code> | <code>cylinder</code>（<code>cylinder</code> 用 <code>size_m[0]</code> 作直径）</td>
+</tr>
+<tr class="odd">
+<td><code>size_m</code></td>
+<td>✅</td>
+<td>盒子默认尺寸 <code>[width, height, depth]</code>（米）；<strong>取 (x,z) 作盒面</strong>，放置层可覆盖。<strong>逐实例生效尺寸不得 &lt; 2×2 m</strong></td>
+</tr>
+<tr class="even">
+<td><code>spawns</code></td>
+<td>✅</td>
+<td><strong>出怪清单</strong>，盒子唯一的职责</td>
+</tr>
+<tr class="odd">
+<td><code>spawns[].type</code></td>
+<td>✅</td>
+<td>怪物类型 ID。6 类普通怪（<code>melee_chaser</code>/<code>ranged_caster</code>/<code>summoner</code>/<code>exploder</code>/<code>ambusher</code>/<code>fat_zombie03</code>）+ <code>elite</code>/<code>boss</code> 两种身份指派；03运行规则见<a href="%E8%83%96%E5%AD%90%E5%83%B5%E5%B0%B803%E8%BF%90%E8%A1%8C%E9%85%8D%E7%BD%AE.html">胖子僵尸配置</a></td>
+</tr>
+<tr class="even">
+<td><code>spawns[].count</code></td>
+<td>✅</td>
+<td>整数或 <code>{min,max}</code> 区间</td>
+</tr>
+<tr class="odd">
+<td><code>spawns[].delay_sec</code></td>
+<td>➖</td>
+<td>该条<strong>出怪延迟</strong>，默认 0</td>
+</tr>
+<tr class="even">
+<td><code>placement_policy.min_spacing_m</code></td>
+<td>➖</td>
+<td>盒内分离度下限（实际下限 = <code>max(怪体直径 1.7, 本值)</code>）</td>
+</tr>
+<tr class="odd">
+<td><code>placement_policy.wall_recess_tiles</code></td>
+<td>➖</td>
+<td><strong>整盒（含边缘）<strong>离墙内缩圈数（1 圈 = 5 m），默认 <code>1</code>；<code>0</code> = 允许贴墙。⚠ 判的是</strong>盒边</strong>不是盒心（2026-09-26 收紧，见 §3.2.1 / §7.1-H）</td>
+</tr>
+<tr class="even">
+<td><del><code>placement_policy.prefer_edge</code></del></td>
+<td>⛔</td>
+<td><strong>2026-09-26 废弃</strong>：盒内一律随机撒点、不贴边。仍从 JSON 读出仅为兼容旧资产，运行时不再使用（见 §7.1 / §9 缺口 b）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>盒子不含</strong>：房间引用、波次序号、触发条件 —— 那是 ②③ 层的事。</p>
+<h4 id="311-盒子一律是小型单位业主-2026-09-26-口径">3.1.1 盒子一律是<strong>小型单位</strong>（业主 2026-09-26 口径）</h4>
+<p>业主原话：<em>「一个房间可以触发多个盒子，每个盒子都是一个小型单位」</em> —— 故通用盒一律重定义为 小盒。<strong>当前资产共 7 个 <code>box_id</code> = 5 个小盒 ＋ 2 个大盒例外</strong>（例外系业主逐次点名，均在本表留档）：</p>
+<table>
+<thead>
+<tr class="header">
+<th><code>box_id</code></th>
+<th>盒面</th>
+<th>编成（→ 表示延迟后补）</th>
+<th><code>min_spacing_m</code></th>
+<th>例外</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>box_corner_ambush</code></td>
+<td><strong>3×3</strong></td>
+<td>近战×2（共 2 只）</td>
+<td>1.7</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>box_center_elite</code></td>
+<td><strong>4×4</strong></td>
+<td>精英×1 → 0.5s 近战×1</td>
+<td>2.0</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>box_corridor_column</code></td>
+<td><strong>2×4</strong></td>
+<td>近战×2 → 1.5s 胖子僵尸×1（共 3 只）</td>
+<td>1.7</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>box_wall_arc</code></td>
+<td><strong>4×2</strong></td>
+<td>远程×1~2</td>
+<td>1.7</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>box_room_spread</code></td>
+<td><strong>4×4</strong></td>
+<td>近战×2 → 1.0s 爆×1（共 3 只）</td>
+<td>1.8</td>
+<td></td>
+</tr>
+<tr class="even">
+<td><code>box_boss_arena</code></td>
+<td><strong>8×8</strong></td>
+<td>Boss×1 → 1.5s 精英×2 → 3.0s 召唤者×1</td>
+<td>2.8</td>
+<td>🔴 大盒①</td>
+</tr>
+<tr class="odd">
+<td><code>box_bridge_center</code></td>
+<td><strong>10×14</strong></td>
+<td>近战×8 → 1.0s 胖子僵尸×4 → 2.0s 远程×4（共 16 只）</td>
+<td>1.7</td>
+<td>🔴 大盒②（桥房专属）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>大盒① <code>box_boss_arena</code>（8×8，出 4 只）</strong>：Boss 需要更大活动面 —— 业主 2026-09-26 口径下的 唯一例外。 <strong>大盒② <code>box_bridge_center</code>（10×14，出 16 只，2026-09-29）</strong>：桥房「<strong>桥心压制</strong>」专用， 业主要求<strong>单盒一次压制 16 只</strong>（小僵尸×8 起手封路 + 胖子僵尸×4 顶线 + 警察僵尸×4 远程压阵）。 下面三条都是<strong>实测结论，不是随手拍的数字</strong>：</p>
+<ul>
+<li><strong>宽 10 m 是桥宽下限</strong>，不是可调项：桥心可走面只有 <strong>2 格（10 m）宽</strong>，盒一宽就压进两侧 下沉区/柱子（§3.2.1 判据 B/H 的约束面）；</li>
+<li><strong><code>wall_recess_tiles</code> 必须写 <code>0</code></strong>：默认 <code>1</code> 要求盒心周围 10.02 m 见方<strong>全是地砖</strong>，而桥 只有 2 格宽 —— 桥里<strong>任何砖心都不满足</strong>，原地容量恒为 <strong>0</strong>（实测）。写 <code>1</code> ⇒ 盒永远空转。 故本盒是全关<strong>唯一</strong> <code>wall_recess_tiles = 0</code> 的盒。</li>
+<li>盒心必然<strong>偏离桥轴对称 2.5 m</strong>（桥心砖心恒在 <code>x = ±2.5</code>，判据 G 的必然结果，无解）。 实测落地：<code>box_bridge_center (10.0, 14.0) cap 22 drift 0.00</code>、单盒实现 <strong>16/16 只</strong>。</li>
+</ul>
+</blockquote>
+<blockquote>
+<p><strong>2026-09-26 收敛编成</strong>（业主裁定「数据侧收敛编成」，消解容量告急）：<code>box_room_spread</code> 5×5→<strong>4×4</strong> 且 4 只→<strong>3 只</strong>（去伏击）；<code>box_corridor_column</code> 2×5→<strong>2×4</strong>；<code>box_corner_ambush</code> 保 3×3、 3 只→<strong>2 只</strong>（去 1.0s 远程）。改后 6 盒全部满足「盒面 ≤ 4 m、一盒 ≤ 3 只」的小盒口径 （<strong>该口径只约束小盒，不约束上表两个大盒例外</strong>）。</p>
+</blockquote>
+<p>⇒ 小盒通常1—4只，两个大盒及显式实例覆盖另算，不把“每房2—5盒”当硬上限。远征01现行01/02/05/07/08分别4/4/12/7/2盒，共29普通盒＋Boss4=33；五trigger无placement，09为EVENT双职房。旧42盒/38内容盒仅属于2026-10-15时点，逐房现值以远征01主设计§4.5.2为准。 「一房几个刷怪点」由<strong>放置实例数</strong>决定，不再由单个大盒的面积决定。</p>
+<h3 id="32-房间放置-spawn_placements">3.2 房间放置 <code>spawn_placements</code></h3>
+<p><strong>手摆预置盒直接落点（2026-12-11）</strong>：<code>encounter.authored_box_direct=true</code> 仅允许在不带触发区或倒计时的 <code>preplaced</code> 盒编成中启用，不和最小玩家距离约束并用。作者对盒内空间承担责任：按盒中心、宽深和朝向在房间局部平面均布，每个实例留在其原盒；运行时不扫描家具、楼面或入门连通性，不以玩家距离或活怪占位重选，也不跨盒补点。数据校验、稳定实例 ID、一次波次记账、计入清房规则和既有分帧机制不变。未声明、踩点倒计时、首领及剧情专用编排使用原路径。</p>
+<p>房间记录新增数组字段（与 <code>enemy_spawn_plan</code> 同级）：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="er">"spawn_placements":</span> <span class="ot">[</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">"box"</span><span class="fu">:</span> <span class="st">"box_corner_ambush"</span><span class="fu">,</span> <span class="dt">"center_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-22.5</span><span class="ot">,</span> <span class="fl">-17.5</span><span class="ot">]</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">"box"</span><span class="fu">:</span> <span class="st">"box_wall_arc"</span><span class="fu">,</span>      <span class="dt">"center_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-12.5</span><span class="ot">,</span> <span class="fl">-17.5</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"rotation_deg"</span><span class="fu">:</span> <span class="dv">90</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">"box"</span><span class="fu">:</span> <span class="st">"box_room_spread"</span><span class="fu">,</span>   <span class="dt">"center_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-2.5</span><span class="ot">,</span> <span class="fl">-12.5</span><span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>box</code></td>
+<td>✅</td>
+<td>引用 <code>box_id</code></td>
+</tr>
+<tr class="even">
+<td><code>center_m</code></td>
+<td>✅</td>
+<td>盒心<strong>房间局部坐标</strong> <code>[x, z]</code>（与房表 <code>center_m</code> 同坐标系、同朝向）。🔴 <strong>必须是 5m 地砖的砖心</strong> —— 见 §3.2.1</td>
+</tr>
+<tr class="odd">
+<td><code>size_m</code></td>
+<td>➖</td>
+<td>覆盖盒子的 <code>[width, depth]</code>（省略＝用资产默认）；<strong>不得 &lt; 2×2 m</strong>。<strong>归一约定：只在与资产默认不同时才写</strong>（与默认逐值相同的覆盖一律省略 —— 2026-09-26 已把 <code>floor_00.json</code> 里 39 处与默认相同的内联覆盖删除）</td>
+</tr>
+<tr class="even">
+<td><code>rotation_deg</code></td>
+<td>➖</td>
+<td>绕 Y 轴旋转，默认 0；<strong>只许 0 / 90 / 180 / 270</strong></td>
+</tr>
+<tr class="odd">
+<td><code>delay_sec</code></td>
+<td>➖</td>
+<td>整个盒子的<strong>额外启动延迟</strong>（叠加在 <code>spawns[].delay_sec</code> 之上）</td>
+</tr>
+<tr class="even">
+<td><code>count_bonus</code></td>
+<td>➖</td>
+<td><strong>逐实例出怪增量</strong>（正整数，默认 0 = 不加）。加在盒资产 <code>spawns[]</code> 的<strong>首条非 <code>elite</code>/<code>boss</code> 条目</strong>上；见 §3.2.2</td>
+</tr>
+<tr class="odd">
+<td><code>count_multiplier</code></td>
+<td>➖</td>
+<td><strong>逐实例出怪倍率</strong>（整数 ≥ 1，默认 1 = 不乘）。每条非 <code>elite</code>/<code>boss</code> 条目各乘一次；首条非身份条目再加一次 bonus，见 §3.2.2</td>
+</tr>
+<tr class="even">
+<td><code>spawn_overrides</code></td>
+<td>➖</td>
+<td>有键时以非空完整清单替代本实例 <code>spawns</code>；缺键沿用共享资产。条目沿用 <code>{type, count, delay_sec}</code> 原格式，非法或空清单直接拒绝，不回退共享盒；见 §3.2.5</td>
+</tr>
+</tbody>
+</table>
+<p><strong>实例序</strong>：数组下标即<strong>盒子实例 id</strong>，供 ③ 层按序引用。</p>
+<h4 id="325-实例出怪清单覆盖与统一解析入口">3.2.5 实例出怪清单覆盖与统一解析入口</h4>
+<p><code>SpawnBoxCatalog.resolve_placement_box(placement: Dictionary) -&gt; Dictionary</code> 是校验、生产刷怪和 Fate 收益估算消费实例清单的共同入口；成功返回与 <code>load_box()</code> 相同的独立深拷贝，<code>spawns[]</code> 统一为 <code>{type: String, count_min: int, count_max: int, delay_sec: float}</code>，失败返回 <code>{}</code>。 有 <code>spawn_overrides</code> 键时完整替换本实例清单（不合并、不追加）；缺键时共享盒行为保持不变。 覆盖不改形状、尺寸、落点策略、延迟叠加和房间地形归一，不写共享盒 JSON、不污染共享缓存。</p>
+<p>覆盖与共享盒复用同一严格条目校验：只许 <code>type/count/delay_sec</code>；怪种必须在现有白名单内； <code>count</code> 为有限正整数或只有 <code>min/max</code> 两键的有限正整数区间，且 <code>min &lt;= max</code>；<code>delay_sec</code> 缺省为 0，必须是有限非负数。空数组、null、非数组、非法条目、未知键、伪造 <code>count_min/max</code> 一律拒绝，不能把非法覆盖解释为「没写」而回退共享盒。placement 的未知键亦须被 Validator 拒绝。</p>
+<p>该入口只解析清单，<strong>不抽随机数、不预乘倍率、不预加 bonus、不叠 placement 延迟</strong>。消费端先对 每条非 <code>elite</code>/<code>boss</code> 数量乘倍率，再对首条非身份条目加一次 bonus；身份条目保持原数量。 本关失效精英替换为已有强化怪时，覆盖清单先写普通 M，再写 SM，故原 bonus 落在 M 而非 SM。 Loader 与 Generator 应完整深拷贝 placement，包括覆盖原始格式，解析只在 Catalog 进行。</p>
+<h4 id="322-逐实例出怪增量-count_bonus--倍率-count_multiplier2026-09-29">3.2.2 逐实例出怪增量 <code>count_bonus</code> / 倍率 <code>count_multiplier</code>（2026-09-29）</h4>
+<p><strong>为什么把增量 / 倍率放在「实例」而不是「盒子资产」</strong>：同一个 <code>box_room_spread</code> 在 room_03 要出 4 只、 在 room_10 要出 3 只。盒子是<strong>共享资产</strong>（一盒一文件、被多房引用），改资产等于全关一起改， 无法表达「越往后越密」。增量 / 倍率是<strong>关卡节奏</strong>，属放置层，故落在 <code>spawn_placements[]</code>。</p>
+<p><strong>两个字段的分工 —— 别混用</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>语义</th>
+<th>用在哪</th>
+<th>远征01 现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>count_multiplier</code></td>
+<td><strong>整盒等比放大</strong>（× N）</td>
+<td>业主口径「<strong>每个盒子里数量翻倍</strong>」</td>
+<td><code>room_01</code> 全盒写 <code>2</code>（2026-09-29）；<code>room_02</code> 曾全盒写 <code>2</code>，<strong>2026-10-15 起该房不再用倍率</strong>（§3.2.4）</td>
+</tr>
+<tr class="even">
+<td><code>count_bonus</code></td>
+<td><strong>逐盒微调</strong>（+ N）</td>
+<td>刻画「越往后越密」的单调曲线</td>
+<td><code>room_03</code>…<code>room_10</code>（2026-09-29 第一轮）</td>
+</tr>
+</tbody>
+</table>
+<p>两者<strong>可同时写</strong>，语义固定为<strong>先乘后加</strong>，互不干扰。</p>
+<p><strong>运行时语义</strong>（读点：<code>Dungeon3D._collect_box_stage_entries</code>）：</p>
+<ol type="1">
+<li>逐条遍历盒资产 <code>spawns[]</code>，每条各自按 <code>count.min/max</code> <strong>抽签</strong>（随机性保留）；</li>
+<li><strong>先乘后加</strong>：<code>count = 抽签值 × count_multiplier + count_bonus</code> —— 倍率先乘、增量再加， 每条非 <code>elite</code>/<code>boss</code> 条目各乘一次倍率，只有首条非身份条目加一次增量；身份条目两者均不参与；</li>
+<li>处理完仍走 <code>spawn_points_in_box</code> 取落点 —— <strong>盒内排不下就少出</strong>（不锁房）。</li>
+</ol>
+<p><strong>为什么排除 <code>elite</code>/<code>boss</code></strong>：那两条是<strong>身份指派</strong>（内容），不是杂兵数量。 把 +6 加到「精英×1」上会变成「精英×7」、把 ×2 加到它上面会变成「精英×2」， 是阶跃式难度跳变，不是「多刷几只怪」。</p>
+<p><strong>字段名归一</strong>：数据键 <code>count_bonus</code> → 运行时 <code>box_count_bonus</code>；<code>count_multiplier</code> → <code>box_count_multiplier</code>（均在 <code>_box_placement_at</code> 一处转写），避免数据层与运行层各叫一个名字。</p>
+<p><strong>🔴 静默失效的形态（已落门禁判据 L，见 §7.1）</strong>：</p>
+<ul>
+<li><code>count_bonus</code> 写成 <code>0</code> 或负数 ⇒ 不生效（负数直接报错）；非整数（<code>2.5</code>）也报错；</li>
+<li><code>count_multiplier</code> 写成 <strong><code>0</code> 或负数</strong> ⇒ 该盒<strong>一只都不出</strong>（乘完归零），故判据要求<strong>整数 ≥ 1</strong>；</li>
+<li>任一字段需要生效（<code>bonus &gt; 0</code> / <code>multiplier &gt; 1</code>）而盒子里<strong>所有</strong>条目都是 <code>elite</code>/<code>boss</code> ⇒ 永远无条目可加/可乘（报 <code>..._never_applies</code>）。</li>
+</ul>
+<p><strong>已落地曲线（第一轮，2026-09-29 增量）</strong>：远征01 room_03…room_10 （⚠ 该轮<strong>没动 room_01 / room_02</strong> —— 它们的两倍量是<strong>第二轮用 <code>count_multiplier</code> 做的</strong>，见下）， 总出怪量 75 → <strong>125</strong>，逐房单调不降：</p>
+<table>
+<thead>
+<tr class="header">
+<th>房</th>
+<th>总</th>
+<th>W1 增量</th>
+<th>W2 增量</th>
+<th>W3 增量</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>room_03</td>
+<td>13</td>
+<td>+1 / 0</td>
+<td>+1 / +1</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>room_04</td>
+<td>14</td>
+<td>+2 / +1</td>
+<td>+1 / 0</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>room_05</td>
+<td>15</td>
+<td>+1 / 0</td>
+<td>+2 / +2</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>room_06</td>
+<td>16</td>
+<td>+1 / +2</td>
+<td>+3 / 0</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td>room_07</td>
+<td>16</td>
+<td>+6 / +2</td>
+<td>+2</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>room_08</td>
+<td>17</td>
+<td>+1 / +1</td>
+<td>+1 / +2</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>room_09</td>
+<td>17</td>
+<td>0 / 0</td>
+<td>+3</td>
+<td>+4</td>
+</tr>
+<tr class="even">
+<td>room_10</td>
+<td>17</td>
+<td>0 / +5</td>
+<td>+3 / 0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不是业主最初要的「W1 每盒 +2 / W2 每盒 +4」</strong>：该口径到 room_10 第二波要求 <strong>单盒出 10 只</strong>，而盒容量（盒面积 ∩ 可通行 ∩ 离墙净距，按怪体间距 1.7~2.0 m 首适配取点） 是<strong>物理硬上限</strong> —— 全关加量版需求 244 只 &gt; 实测容量 159 只。超容量的部分会被运行时 <strong>静默截断</strong>（表现为「改了没生效」）。业主 2026-09-29 选「折中：先做单调平滑曲线」， 故本轮<strong>不加盒</strong>、只把数量压在实测容量内，总 125 只。</p>
+<h4 id="323-第二轮整盒翻倍room_01--room_02-桥心压制盒room_052026-09-29">3.2.3 第二轮：<strong>整盒翻倍</strong>（room_01 / room_02）＋ <strong>桥心压制盒</strong>（room_05，2026-09-29）</h4>
+<p>业主口径两句话，落成两件事：</p>
+<blockquote>
+<p><em>「room1 改成只有 1 波，每个盒子里数量翻倍；room2 也是。」</em> <em>「room5 也改成一波，然后在桥中间加入刷怪盒子，总量要 16 只怪：4 只血厚的、8 只小僵尸、4 只警察僵尸。」</em></p>
+</blockquote>
+<p><strong>(1) 整盒翻倍 —— 用 <code>count_multiplier</code>，不是改盒资产。</strong> <code>room_01</code>（3 盒）与 <code>room_02</code>（当时 4 盒）的<strong>每个实例</strong>都写 <code>"count_multiplier": 2</code>， 并把 <code>encounter.stages</code> 收成<strong>单波</strong>（<code>{"boxes": [0, 1, 2]}</code> / <code>{"boxes": [0, 1, 2, 3]}</code>）。 实测实到数（种子 77001199）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>房</th>
+<th>盒数</th>
+<th>波</th>
+<th>逐盒实到</th>
+<th>房总</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>room_01</code></td>
+<td>3</td>
+<td><strong>1</strong></td>
+<td>散兵 6 / 伏击 4 / 弧墙 4</td>
+<td><strong>14</strong>（原 7）</td>
+</tr>
+<tr class="even">
+<td><code>room_02</code></td>
+<td><del>4 → 5</del> <strong>2</strong></td>
+<td><strong>1</strong></td>
+<td>散兵 3 / 散兵 3</td>
+<td><del>20 → 18</del> <strong>6</strong>（2026-10-15 改两群，见 §3.2.4）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠ <strong>翻倍靠乘率、不靠改 <code>data/spawn_boxes/*.json</code></strong>：盒资产是<strong>全关共享</strong>的（5 个小盒 ＋ Boss 台 被 11 间房反复引用），改资产会<strong>连带</strong>改动 room_03…room_10 与 Boss 房的同款盒（业主只要 room_01/02 翻倍）。这正是 §3.2.2 把量放在<strong>实例层</strong>的理由。 ⚠ <strong>单波是有代价的</strong>：<code>room_02</code> 的 4 盒 ×2 后<strong>同波同时 20 只</strong>，其中 3 个盒的落地漂移 ≠ 0（1.61 / 1.67 / 1.65 m，见 §4.1「容量不足则整体平移」）—— 盒位已被顶到邻近砖心。 20 只仍 ≤ 单波门限 <code>SPAWN_PLAN_MAX_PER_WAVE = 24</code>，但<strong>落点密度</strong>需在真机上看。 ⚠ <strong>本段是 2026-09-29 时点</strong>：<code>room_02</code> 其后两次重排（2026-10-14 改五群、2026-10-15 改两群） 已把上列三个非零漂移全部收口为 <code>0.00</code>，房总也由 20 → 18 → <strong>6</strong>。见 §3.2.4。</p>
+</blockquote>
+<p><strong>(2) 桥心压制盒 <code>box_bridge_center</code>（新盒，room_05 第 5 个实例）。</strong> <code>room_05</code>（通道桥 30×60 工字型）原本前后端各摆盒、桥心是空的。新增一盒压在<strong>桥心</strong>， 出 16 只 = <strong>小僵尸 <code>melee_chaser</code>×8</strong>（起手封路）→ 1.0s <strong>胖子僵尸 <code>fat_zombie03</code>×4</strong>（"血厚"） → 2.0s <strong>警察僵尸 <code>ranged_caster</code>×4</strong>（其 3D 模型即警察僵尸，远程压阵）。 <code>room_05</code> 的 <code>encounter.stages</code> 同轮收成<strong>单波</strong> <code>{"boxes": [0, 1, 2, 3, 4]}</code>。</p>
+<p>盒资产与两条硬约束见 §3.1.1 大盒②。实测：</p>
+<table>
+<thead>
+<tr class="header">
+<th>量</th>
+<th>值</th>
+<th>出处</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>落地盒尺寸</td>
+<td><code>(10.0, 14.0)</code></td>
+<td><code>probe_expedition01_box_capacity</code></td>
+</tr>
+<tr class="even">
+<td>落地盒容量</td>
+<td><strong>22</strong>（≥ 需求 16）</td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>盒心落地漂移</td>
+<td><strong>0.00 m</strong>（声明 <code>[2.5, 2.5]</code> 即真砖心）</td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td><strong>单盒实到</strong></td>
+<td><strong>16 / 16</strong>（无截断）</td>
+<td><code>probe_expedition01_wave_counts</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>room_05 单波实测编成（共 30 只）</strong>： <code>box_room_spread</code> 4 ＋ <code>box_corner_ambush</code> 2 ＋ <code>box_center_elite</code> 3（含精英 1，设计 4 被截 1） ＋ <code>box_room_spread</code> 5 ＋ <strong><code>box_bridge_center</code> 16</strong>。</p>
+<p><strong>(3) 全关口径（种子 77001199，<code>probe_expedition01_wave_counts</code>；2026-10-15 按现状重测）</strong>： <code>realized = 158</code>、<code>design_max = 172</code>、<code>trunc = 5</code>、盒实例 <strong>42</strong>。逐房实到： room_01 <strong>14</strong> / room_02 <strong>6</strong> / room_03 13 / room_04 14 / <strong>room_05 30</strong> / room_06 15 / room_07 15 / room_08 16 / room_09 17 / room_10 16 / boss 2。</p>
+<blockquote>
+<p>⚠ <strong><code>trunc = 5</code> 全在 Boss 房</strong>（<code>box_boss_arena</code> 截 3 ＋ <code>box_corner_ambush</code> 截 2）—— 该房 既有的容量不足，与 <code>room_02</code> 本轮改动无关。本行数字按<strong>当次实测</strong>刷新：2026-09-29 记的 <code>177 / 186 / trunc = 0</code> 是当时时点，正文叙述不回改。</p>
+</blockquote>
+<h4 id="324-第三轮room_02-减为两群2026-10-15-业主口径">3.2.4 第三轮：<code>room_02</code> 减为<strong>两群</strong>（2026-10-15 业主口径）</h4>
+<p>业主原话要点：<em>「远征01的关卡，第二个房间，5 个刷怪点改成 2 个刷怪点」</em>，并附落位示意图 （两个绿框分居房间中心线左右、纵向约在房间中线高度）。</p>
+<p><strong>布局</strong>（<code>floor_00.json</code> 的 <code>spawn_placements[]</code>，单波 <code>stages=[[0, 1]]</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>盒</th>
+<th><code>center_m</code></th>
+<th>定位</th>
+<th><code>count_multiplier</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td><code>box_room_spread</code></td>
+<td><code>[-12.5, -2.5]</code></td>
+<td>中线<strong>西侧</strong>（两门连线 <code>z = -2.5</code> 上）</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><code>box_room_spread</code></td>
+<td><code>[12.5, -2.5]</code></td>
+<td>中线<strong>东侧</strong>（同一条线上）</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>盒型由 4 种收敛为 1 种</strong>：<code>corridor_column</code> / <code>wall_arc</code> / <code>corner_ambush</code> 三个实例移出本房； ⚠ <strong>盒资产本身未动</strong>（仍被其它 9 间房与 Boss 房引用）。</li>
+<li><strong>不再用倍率</strong>：<code>count_multiplier</code> 全部去掉 ⇒ 每盒回到盒资产原始量 <strong>3 只</strong>，房总 <strong>18 → 6</strong>。</li>
+<li><strong><code>encounter.monster_ai.alert_share_radius_m = 60</code> 保留</strong>：两群相距 25 m，任一群点火另一群必在半径内 ⇒ 联动围上的效果不变（房内口径见 <code>远征关卡01设计.md</code> §4.5.2.1）。</li>
+</ul>
+<p><strong>实测</strong>（种子 77001199，<code>probe_expedition01_box_capacity</code> 与 <code>probe_expedition01_wave_counts</code> 双向吻合）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>盒</th>
+<th><code>center_m</code></th>
+<th style="text-align: right;"><code>cap_declared</code></th>
+<th style="text-align: right;">实到</th>
+<th style="text-align: right;">漂移</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>0</td>
+<td><code>room_spread</code></td>
+<td><code>[-12.5, -2.5]</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><strong>0.00</strong></td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td><code>room_spread</code></td>
+<td><code>[12.5, -2.5]</code></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><strong>0.00</strong></td>
+</tr>
+</tbody>
+</table>
+<p>房总 6 只、<code>short = 0</code>、<code>trunc = 0</code>；两盒相距 25 m、盒面各 4×4 ⇒ 不触判据 I（互叠）； 盒边在 <code>x = ±14.5</code>、两侧墙在 <code>±20</code> ⇒ 净距 5.5 m ≥ 判据 H 的 5 m（默认内缩 1 圈） ⇒ <strong>最外一圈仍无落点</strong>。</p>
+<h4 id="321-red_circle-盒心--绝对砖心业主-2026-09-26-裁定固定房型--绝对砖心">3.2.1 🔴 盒心 = <strong>绝对砖心</strong>（业主 2026-09-26 裁定「固定房型 + 绝对砖心」）</h4>
+<p>业主原话要点：</p>
+<blockquote>
+<p><em>「这些刷怪的盒子都<strong>以地砖（5×5 地砖）的中心位置为中心</strong>，我就可以说这个房间的 01 刷怪盒子应该怎么调整。」</em> <em>「我看刷怪点都是靠近墙边的地砖，<strong>最好往里挪一圈到 2 圈</strong>」</em>（1 圈 = 1 块地砖 = 5 m） <em>「最小是 2x2」</em>（= 2 米，见 §3.1 的 <code>size_m</code> 约束）</p>
+</blockquote>
+<p>⇒ 配套两条硬约束（都已落成门禁判据，见 §7-G/H）：</p>
+<ol type="1">
+<li><strong>盒心必落在砖心相位</strong>：全局 5m 砖格的格心恒在 <code>5k + 2.5</code> 两个轴上独立成立 （已用远征01 全部 13 房的实测 <code>tile_cells_local</code> 逐值验证）。非砖心的声明值会被运行时 <code>snap_box_center_to_tile</code> <strong>静默挪走</strong> ⇒「01 号盒我调了却没生效」的根因。</li>
+<li><strong>整盒（含边缘）离房墙净距 ≥ <code>5 × wall_recess_tiles</code></strong>：默认内缩 1 圈（盒边净距 ≥ 5 m）。 最外圈砖心净距恰为 2.5 m，故「1 圈」这个阈值能把最外圈干净地排除掉。 ⚠ <strong>2026-09-26 由「判盒心」收紧为「判盒边」</strong> —— 业主原话： <em>「这个房间的刷怪点都是在房间周边外圈的地砖，这样体验不好，<strong>最外一圈不要刷怪</strong>， 往里头布置刷怪盒子。」</em> 为什么必须判边：怪只在<strong>盒内</strong>取样，故「盒不压进最外一圈」 ⇔ 那圈必然无怪；只判盒心时（盒心 ≥5 m ＋ 盒半宽 2 m）盒边可以只离墙 3 m， 仍盖住最外一圈 ⇒ 怪照样出在贴墙第一排。<strong>收口证据见 §8 P3 第三轮</strong>。</li>
+</ol>
+<p><strong>「第几行第几列砖」的可读写法</strong>：房局部砖心集合 = <code>-size/2 + 2.5 + 5k</code>（两轴独立）。 故盒心也可以读作「沿 x 的第 i 列、沿 z 的第 j 行地砖中心」，逐盒精调时按此换算。</p>
+<p><strong>为什么能写绝对砖心</strong>：<code>mode = constrained</code> 的远征原本<strong>每局按种子重洗房型</strong>，房型一变砖格就变。 2026-09-26 已把主路房型<strong>钉死</strong>（<code>pin_content_templates</code>，见 §4.1），同一关卡每次生成 <strong>同一张图</strong>（三种子逐值实测：<code>origin</code> / <code>dimensions</code> / <code>doors</code> / <code>tile_cells_local</code> 全一致） ⇒ 绝对砖心才成立。<strong>代价</strong>：失去每局版图变化（业主已知并接受）。</p>
+<p>⚠ 门禁对<strong>砖心相位</strong>这条判据只在「本房真有授权地砖」时执行（<code>authored_layout_room_id</code> 非空）。 没有授权壳体的房（如远征入口）没有砖格，<code>snap_box_center_to_tile</code> 直接原样返回声明点， 此时砖心相位无意义。</p>
+<h3 id="33-调用机制-encounter">3.3 调用机制 <code>encounter</code></h3>
+<div class="sourceCode" id="cb7"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="er">"encounter":</span> <span class="fu">{</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"stages"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"boxes"</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">0</span><span class="ot">,</span> <span class="dv">1</span><span class="ot">]</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"boxes"</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">2</span><span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"intermission_sec"</span><span class="fu">:</span> <span class="fl">2.0</span></span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>stages</code></td>
+<td>➖</td>
+<td>波次表，每波引用一组<strong>盒子实例下标</strong>；省略＝全部实例一波出</td>
+</tr>
+<tr class="even">
+<td><code>stages[].boxes</code></td>
+<td>✅</td>
+<td>本波调用的实例下标数组（「第一波触发几个盒子」即此项长度）</td>
+</tr>
+<tr class="odd">
+<td><code>intermission_sec</code></td>
+<td>➖</td>
+<td>波间隙秒数，默认沿用 <code>ROOM_WAVE_INTERMISSION_SECONDS</code>（2.0）</td>
+</tr>
+<tr class="even">
+<td><code>monster_ai</code></td>
+<td>➖</td>
+<td><strong>房间级 AI 参数覆盖</strong>（2026-10-14）：与关卡级 <code>monster_rules.ai</code> <strong>同名键合并，房间级优先</strong>；两层都没有的键回退全局常量。用途＝「本房的怪手感与别处不同」。⚠ <strong>只认 <code>ai</code> 段的键</strong>（视野/警报半径/激活距离等），<strong>不放数值</strong> —— 数值走 <code>monster_rules.stats</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code>monster_ai</code> 的实例用法</strong>：<code>room_02</code> 写 <code>{"alert_share_radius_m": 60}</code> —— 本房对角 ≈ 50 m， 于是「任一群进入战斗，半径内同伴全部收到警报」⇒ 全房一起围上。 机制本身<strong>没有新增</strong>：仍走 <code>MonsterAIManager._share_ally_alert</code>，只是半径从 全局常量 <code>ALERT_SHARE_RADIUS = 10.0</code> 变成可配。见 <a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a> §4.5.2.1。</p>
+</blockquote>
+<p>推进规则（<strong>复用现有机制</strong>，<code>_schedule_room_wave_intermission</code> / <code>_spawn_next_room_wave</code>）： 本波敌人全灭 <strong>且</strong> 无预留召唤 <strong>且</strong> 本房无存活节点 → 等 <code>intermission_sec</code> → 下一波。 无合法落点 → <code>_room_spawn_blocked</code>，暂停并保房解锁。</p>
+<h4 id="331-调用机制之二踩点触发式遭遇2026-10-16-新增">3.3.1 调用机制之二：踩点触发式遭遇（2026-10-16 新增）</h4>
+<p>§3.3 那种「进房即出」是<strong>第一种</strong>调用机制。本小节加<strong>第二种</strong>：玩家走到房间里的某个点才开始。 二者共用 <code>encounter</code> 这一层，靠 <code>trigger</code> 键区分有无。</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="er">"encounter":</span> <span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"trigger"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"radius_m"</span><span class="fu">:</span> <span class="fl">6.0</span><span class="fu">,</span> <span class="dt">"offset_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">0</span><span class="er">.</span><span class="dv">0</span><span class="ot">,</span> <span class="dv">0</span><span class="er">.</span><span class="dv">0</span><span class="ot">]</span> <span class="fu">},</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"duration_sec"</span><span class="fu">:</span> <span class="fl">60.0</span><span class="fu">,</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"start_delay_sec"</span><span class="fu">:</span> <span class="fl">1.0</span><span class="fu">,</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"stage_advance"</span><span class="fu">:</span> <span class="st">"clear"</span><span class="fu">,</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"seal_room"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"light_on_finish"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"stages"</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">"monsters"</span><span class="fu">:</span> <span class="ot">[</span> <span class="fu">{</span> <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"fat_zombie03"</span><span class="fu">,</span> <span class="dt">"count"</span><span class="fu">:</span> <span class="dv">1</span> <span class="fu">}</span><span class="ot">,</span> <span class="fu">{</span> <span class="dt">"type"</span><span class="fu">:</span> <span class="st">"melee_chaser"</span><span class="fu">,</span> <span class="dt">"count"</span><span class="fu">:</span> <span class="dv">8</span> <span class="fu">}</span> <span class="ot">]</span> <span class="fu">}</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>缺省</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>trigger.radius_m</code></td>
+<td><code>6.0</code></td>
+<td>触发半径。<strong>必须 ≥1.0</strong> —— 判定是逐帧轮询，太小会被玩家单帧位移穿过（与剧情位置触发同一取舍）；上限 60 m，大到覆盖整房就退化成「进房即出」</td>
+</tr>
+<tr class="even">
+<td><code>trigger.offset_m</code></td>
+<td><code>[0,0]</code></td>
+<td>触发区中心相对<strong>房心</strong>的偏移（房间局部坐标，经 <code>to_global</code> 换算）。全零 = 正房心</td>
+</tr>
+<tr class="odd">
+<td><code>trigger.shape</code></td>
+<td><code>circle</code></td>
+<td>触发区形状：<code>circle</code> = 房心半径（<code>radius_m</code>）；<code>band</code> = <strong>满宽带</strong>（沿一根轴铺满房间、另一根轴只有厚度）。见 §3.3.4</td>
+</tr>
+<tr class="even">
+<td><code>trigger.axis</code></td>
+<td>—</td>
+<td>band 专用：带子<strong>铺满</strong>房间在该轴上的<strong>整个跨度</strong>（<code>x</code> / <code>z</code>）。⚠ 厚度所在的那根轴必须与<strong>入口门法线</strong>同轴，否则玩家贴墙就能绕过去</td>
+</tr>
+<tr class="odd">
+<td><code>trigger.thickness_m</code></td>
+<td>—</td>
+<td>band 专用：沿另一根轴的厚度，<code>1</code>~<code>20</code> m。过大（吃掉半间房）就退化成「进房即触发」</td>
+</tr>
+<tr class="even">
+<td><code>duration_sec</code></td>
+<td><code>60.0</code></td>
+<td>正数为总时间窗口；显式 <code>deadline_behavior="close_dispatch_and_clear"</code> 时，截止丢弃全部未实到（含active pending及本事件预约/延迟），保留已实到敌人，清零才完成；不是准备时长。有限无截止组合可写0，见 §10.5.1</td>
+</tr>
+<tr class="odd">
+<td><code>start_delay_sec</code></td>
+<td><code>1.0</code></td>
+<td>首批派发的时间门槛，不等于 <code>preparation_sec</code>；远征01五个限时房均为2秒，计入40秒battle窗口，触发独立冻结1秒不计入</td>
+</tr>
+<tr class="even">
+<td><code>stage_advance</code></td>
+<td><code>clear</code></td>
+<td><code>clear</code> = <strong>一波清完才出下一波</strong>；<code>time</code> = 只看时间（同 §10 的遭遇事件）。两值都由运行时的 <code>EncounterEventDirector3D</code> 消费</td>
+</tr>
+<tr class="odd">
+<td><code>deadline_behavior</code></td>
+<td><code>fail_if_uncleared</code></td>
+<td>显式选 <code>close_dispatch_and_clear</code> 才启用精确截止关闭，见 §10.5.2；不改旧调用方缺省行为</td>
+</tr>
+<tr class="even">
+<td><code>repeat_last_stage</code></td>
+<td><code>false</code></td>
+<td>必须为bool；true时截止前清批后重复最后一条stage模板，不增加固定波数，组合约束见 §10.5.2；远征01五个限时房均为true</td>
+</tr>
+<tr class="odd">
+<td><code>seal_room</code></td>
+<td><code>true</code></td>
+<td>激活时<strong>落下门扇把玩家关在房里</strong>，肃清后才解除。⚠ 共享边的门扇归对端所有，见 §3.3.6</td>
+</tr>
+<tr class="even">
+<td><code>light_on_finish</code></td>
+<td><code>false</code></td>
+<td>事件完成时开房间灯（走结果动作 <code>light</code>），不等于截止瞬间开灯；<code>room_03</code> 显式写 <code>true</code></td>
+</tr>
+<tr class="odd">
+<td><code>hunt_player</code></td>
+<td><code>false</code></td>
+<td><strong>事件怪主动围向玩家</strong>。见 §3.3.2</td>
+</tr>
+<tr class="even">
+<td><code>hud_countdown</code></td>
+<td><code>true</code></td>
+<td>遭遇倒计时环（2026-10-28 起在<strong>左下角</strong>）。见 §3.3.3</td>
+</tr>
+<tr class="odd">
+<td><code>stages[].monsters</code></td>
+<td>—</td>
+<td>每波<strong>显式编成</strong>，与盒子的 <code>stages[].boxes</code> 互斥</td>
+</tr>
+</tbody>
+</table>
+<h3 id="337-门入口条带准备期与远端涌入2026-11-11-批准">3.3.7 门入口条带、准备期与远端涌入（2026-11-11 批准）</h3>
+<p>以下均为通用能力，不按关卡 ID 分支，不新增或拆分 <code>RoomTrigger</code> Area。</p>
+<ul>
+<li><code>trigger.shape="door_entries"</code> 使用 <code>port_ids</code> 非空字符串数组（OR），运行时从房间 <code>connection_ports</code> 的 <code>port_id/position_m/outward/door_width_m</code> 推导门宽条带；旧方向建门的 <code>door_width_m=0</code> 沿用统一 <code>TowerGeometry3D.DOOR_CLEAR_WIDTH_M</code>（2.2m）真实净宽，不退化为零宽线。<code>inset_m</code> 为从门平面向内的起点（有限非负），<code>depth_m</code> 为继续向内的厚度（有限数值，1—20m）；权威几何还校验条带不穿出对侧房界。此形状拒绝 circle/band 的专用字段。返回命中的 <code>port_id</code>；房间先记一次性 fired，再冻结 <code>trigger_port_id</code> 到事件，另一入口以后不再触发。</li>
+<li>房间 <code>encounter.preparation_sec</code>（有限非负）是首波前准备倒计时；<code>freeze_player_sec</code> 是触发后的独立输入冻结时长：准备期大于0时不得超过准备时长，准备期为0的限时循环房允许独立冻结。必须先封门再启动冻结；冻结期间不推进battle总时钟、不派发怪物。冻结结束发出接敌警报，玩家恢复活动；随后battle总时钟启动，首波必须同时满足 <code>start_delay_sec</code> 门槛。远征01的room03/04/06/09/10现行均为 <code>preparation_sec=0</code>、<code>freeze_player_sec=1</code>、<code>start_delay_sec=2</code>、触发即封门并进入1秒冻结，第2秒首批；五房均启用 §10.5.2 的close/repeat组合，不再采用准备后有限批次。旧 circle/band、未声明新能力及正数 timer 语义不变。</li>
+<li>Director 是计时唯一 Owner，快照保存 <code>preparation_total_sec/preparation_remaining_sec/preparation_active</code>、<code>freeze_player_remaining_sec</code>、<code>stage_elapsed_sec</code> 和 <code>trigger_port_id</code>；只读投影另提供 <code>alert_port_id=trigger_port_id</code> 供已有HUD消费。未声明准备期的只读投影不带 <code>preparation_*</code>；未启用新告警能力时保留旧HUD模式，显式close告警则按下文投影battle/cleanup。战斗 <code>elapsed</code> 不计准备时长；无截止事件仍推进阶段时钟，不能把首波阈值改成0。旧事件缺准备字段视为无准备，不补演出、不补刷；恢复冻结编成和已派发计数。</li>
+<li><code>set_scripted_input_hold(held, force=false, source="legacy")</code> 按 source 幂等登记持有权，旧调用只释放 legacy；事件使用唯一 <code>encounter:&lt;instance_id&gt;</code> source，不能用全局 false 清除别人的锁。失败、取消、完成、死亡与卸载均释放本事件 source；读档按剩余冻结时间重新登记，不持久化临时输入锁对象。</li>
+<li>事件配置和房间 encounter 支持 <code>remote_spawn_policy="opposite_entry"</code>、<code>spawn_origin_port_id</code>。前者以冻结入口的反向半区为授权候选域，后者可将候选进一步限定到指定端口的内侧远端带；二者可同时使用。Host 把候选世界点传给 <code>choose_safe_spawn_position(..., candidate_world)</code>，保留真实地面、净空/房域、玩家最小距离和本批/旧怪占位校验；派发开放时无合法点保留pending，不扩大域或回退房心。按 <code>max_alive</code> 分批，批内排不满时允许合法子批先入场，余数继续pending；显式close截止时未实到余量全部丢弃，不能在截止后补发。</li>
+<li>警报四键属于 <code>encounter</code> / Director config（不是 <code>trigger</code> 几何子字典）：<code>alert_style</code> 必须为字符串枚举 <code>red_eva/subtle/none</code>（消费者缺省subtle）、<code>alert_text</code> 必须字符串且最多80字符（缺省空串）、<code>alert_beep_interval_sec</code> 必须有限数值且在0.25—2秒（缺省1）、<code>alert_pulse</code> 必须bool（缺省true）。Dungeon只在字段存在时原类型透传；不将字符串或bool强转成合法值，不给缺席style的旧事件补显式启用。HUD直接消费 <code>snapshot.config</code>，<code>red_eva</code> 由内容明确配置，不扩大为全部准备期默认红警。</li>
+<li>只有显式 <code>alert_style=red_eva/subtle</code> 的事件提供只读 <code>alert_phase</code>（<code>trigger_freeze/preparation/intermission/battle/cleanup</code>，终态为空串）、<code>alert_remaining_sec/alert_total_sec</code>。固定窗口close事件优先投影总窗口：截止前为 <code>battle</code>，总时长取 <code>duration_sec</code>，剩余取 <code>max(0,duration_sec-elapsed)</code>；截止后仍active时为 <code>cleanup</code>、剩余0，直至清场完成。其他事件准备投影读取准备字段，间歇投影读取原 <code>intermission_remaining_sec/config.intermission_sec</code>，不增加业务时钟、不改 <code>preparation_active</code>、不重新冻结输入。<code>none</code> 和缺席style不生成这组新投影，旧timerHUD保持原契约。</li>
+<li><code>world_state.encounter_events</code> 保存 Director 状态，<code>world_state.room_encounter_flow</code> 保存 fired/active/sealed，两者沿 Dungeon/Tower 已有正式路径一起导出恢复，边状态回灌后重新施封。HUD只消费快照的阶段、剩余/总时长和入口字段，不另建计时；冻结结束由Director发出一次警报事件并复用现有 <code>wave_start</code> 音效。</li>
+</ul>
+<h3 id="334-满宽带触发shape-band为什么圆不够">3.3.4 满宽带触发（<code>shape: "band"</code>）：为什么圆不够</h3>
+<p>业主原话：<em>「注意这些区域都要横向铺开，不要让玩家可以绕开」</em>。</p>
+<p>圆<strong>再大也绕得过去</strong>：玩家贴着墙走就能从半径外溜过、触发不了。所以触发区多了第二种形状：</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="er">"trigger":</span> <span class="fu">{</span> <span class="dt">"shape"</span><span class="fu">:</span> <span class="st">"band"</span><span class="fu">,</span> <span class="dt">"axis"</span><span class="fu">:</span> <span class="st">"z"</span><span class="fu">,</span> <span class="dt">"thickness_m"</span><span class="fu">:</span> <span class="fl">6.0</span><span class="fu">,</span> <span class="dt">"offset_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="dv">0</span><span class="er">.</span><span class="dv">0</span><span class="ot">,</span> <span class="dv">0</span><span class="er">.</span><span class="dv">0</span><span class="ot">]</span> <span class="fu">}</span></span></code></pre></div>
+<p><strong>轴约定</strong>与 <code>DungeonRoom3D</code> 的门位表同一套：<strong>北 = −z、南 = +z、东 = +x、西 = −x</strong>。</p>
+<p><strong>「不可绕过」的成立条件只有一条</strong>：<code>thickness_m</code> 所在的那根轴，必须与<strong>入口门的法线</strong>同轴。 入口在西/东墙 ⇒ 进门沿 x 走 ⇒ <code>axis</code> 取 <code>z</code>（薄在 x）；入口在南/北墙 ⇒ <code>axis</code> 取 <code>x</code>。 该条件成立时，从入口走进来的任何一条连续路径都必须穿过带子 —— 带子铺满了整根横轴， 不存在能钻的缝。（同理，带子也不能被内墙挡住：它只是几何判定，不认墙。）</p>
+<p>三条实现口径：</p>
+<ol type="1">
+<li><strong>跨度按运行时 <code>get_dimensions()</code> 现算，不写死数字。</strong> 房间被重新对接、尺寸变了，带子自动 跟着铺满；写死长度会在改布局时留下一条可绕的缝。</li>
+<li><strong>判定在房间局部坐标里做</strong>（<code>room.to_local</code>），不是把偏移当世界轴用。远征01 的 <code>room_04</code> / <code>room_06</code> / <code>room_10</code> 的几何是在<strong>旋转过的</strong>坐标系里建的（节点 <code>rotation.y</code> 仍报 0），按世界轴算会差 90° —— 那正好会让带子与通行方向平行、彻底失效。</li>
+<li><strong>两套形状各自只认自己的键</strong>：带子上写 <code>radius_m</code>、或圆上写 <code>axis</code>，校验器<strong>报错</strong>， 不静默取默认 —— 否则「配了没生效」会伪装成「这房触发不了」。</li>
+</ol>
+<p>⚠ 一个容易漏的连带项：<strong>EVENT 房</strong>。见 §3.3.5。</p>
+<h3 id="338-矩形触发盒shape-box2026-12-04-业主批准">3.3.8 矩形触发盒（<code>shape: "box"</code>，2026-12-04 业主批准）</h3>
+<p>业主原话：<em>「这个踩门触发没有触发盒子吗？无法让我控制到哪触发？」</em></p>
+<p><code>door_entries</code> 的位置由门决定，只能调内缩与深度；<code>circle</code> 的覆盖范围为圆形；<code>band</code> 表达整轴带。矩形盒补充独立中心及宽深的作者配置能力。<strong>矩形命中判据本身不保证无法绕行</strong>：是否覆盖全部合法通路应由正式场景走位验证，不能凭示意图判断。</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="er">"trigger":</span> <span class="fu">{</span> <span class="dt">"shape"</span><span class="fu">:</span> <span class="st">"box"</span><span class="fu">,</span> <span class="dt">"center_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-5.0</span><span class="ot">,</span> <span class="fl">8.0</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"size_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">12.0</span><span class="ot">,</span> <span class="fl">9.0</span><span class="ot">]</span> <span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>center_m</code></td>
+<td>触发盒中心，<strong>房间局部米</strong>（房心为原点，x 向东、z 向南），与 <code>spawn_placements[].center_m</code> 同一写法</td>
+</tr>
+<tr class="even">
+<td><code>size_m</code></td>
+<td><code>[宽(x), 深(z)]</code>，<strong>恰好两个</strong>有限正数，单边 1—60 m</td>
+</tr>
+</tbody>
+</table>
+<p>判定在房间局部坐标里做：<code>|local.x - cx| ≤ w/2 且 |local.z - cz| ≤ d/2</code>。 和 <code>band</code> 一样按运行时 <code>to_local()</code> 计算，房间被旋转、重新对接后仍然正确。</p>
+<p>三条约束，都是为了让「配了没生效」无法伪装成「这房触发不了」：</p>
+<ol type="1">
+<li><strong>拒绝别的形状的专用键</strong>：写上 <code>radius_m</code> / <code>axis</code> / <code>thickness_m</code> / <code>offset_m</code> / <code>port_ids</code> / <code>inset_m</code> / <code>depth_m</code> 一律报错。矩形盒的中心只认 <code>center_m</code> —— 同时收 <code>offset_m</code> 会变成两套中心、谁生效说不清。</li>
+<li><strong>盒必须整个落在房内</strong>（尺寸权威时校验），且单边 1—60 m。小于 1 m 会被玩家单帧位移 穿过（与 <code>radius_m</code> 同一条取舍）；大到覆盖整房就退化成「进房即出」。</li>
+<li><strong><code>remote_spawn_policy="opposite_entry"</code> 与 box 同用时，必须显式提供入口端口。</strong> 单区可以使用 <code>encounter.spawn_origin_port_id</code>，多区按 §3.3.9 优先读该区的 <code>origin_port_id</code>；矩形本身不含门信息。运行时沿既有端口/候选域规则计算对侧范围，示意图按同一声明标注。 ⚠ 这条是原「opposite_entry 必须配 door_entries」的<strong>放宽</strong>，不是取消 —— door_entries 仍按命中的门自动判入口，circle / band 仍然禁止用 <code>opposite_entry</code> （它们连门的声明都没有，配了就必然刷在玩家脚下）。</li>
+</ol>
+<p>选型口径（给数据作者的一句话）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>想要</th>
+<th>用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>进门走几步就开打</td>
+<td><code>door_entries</code>（<code>inset_m</code> 控距离）</td>
+</tr>
+<tr class="even">
+<td>走到房间中部某一小块才开打</td>
+<td><code>box</code></td>
+</tr>
+<tr class="odd">
+<td>不可绕过、但位置随便</td>
+<td><code>band</code>（记住厚度轴要与门法线同轴）</td>
+</tr>
+<tr class="even">
+<td>站到某点附近就开打、允许绕</td>
+<td><code>circle</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="339-多触发区trigger-写成数组2026-12-04-业主批示">3.3.9 多触发区（<code>trigger</code> 写成数组，2026-12-04 业主批示）</h3>
+<p>业主在 <code>room_03</code> / <code>room_04</code> 的批注图里把<strong>同一个房的两个触发区</strong>分别圈在不同位置。 这两间都是双入口房，玩家可能从任意一侧进来，而两侧需要的触发位置不同： <code>room_04</code> 是 U 形，两个触发区相距 28 m（上下两条臂各一段）——用一个盒盖住 等于「进房即触发」，那是改设计，不是实现设计。</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="er">"trigger":</span> <span class="ot">[</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">"shape"</span><span class="fu">:</span> <span class="st">"box"</span><span class="fu">,</span> <span class="dt">"center_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">-7.5</span><span class="ot">,</span> <span class="fl">-2.5</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"size_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">5.0</span><span class="ot">,</span> <span class="fl">15.0</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"origin_port_id"</span><span class="fu">:</span> <span class="st">"A"</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">"shape"</span><span class="fu">:</span> <span class="st">"box"</span><span class="fu">,</span> <span class="dt">"center_m"</span><span class="fu">:</span> <span class="ot">[</span> <span class="fl">7.5</span><span class="ot">,</span> <span class="fl">-2.5</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"size_m"</span><span class="fu">:</span> <span class="ot">[</span><span class="fl">5.0</span><span class="ot">,</span> <span class="fl">15.0</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">"origin_port_id"</span><span class="fu">:</span> <span class="st">"B"</span> <span class="fu">}</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
+<p>单个对象仍合法（既有 4 间房不动），数组是<strong>增量</strong>写法：</p>
+<table>
+<thead>
+<tr class="header">
+<th>规则</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>任一区命中即触发（<code>first hit wins</code>）</td>
+<td>玩家只会从一个方向进来，不需要"全部满足"</td>
+</tr>
+<tr class="even">
+<td>每区可带 <code>origin_port_id</code></td>
+<td><code>box</code> 不含门信息；两个区各对应一个入口时，<code>opposite_entry</code> 的反半区必须<strong>按命中的那个区</strong>算，否则两区都往同一边刷怪</td>
+</tr>
+<tr class="odd">
+<td><code>origin_port_id</code> 的优先序</td>
+<td>命中的门（<code>door_entries</code>）&gt; 区级 <code>origin_port_id</code> &gt; encounter 级 <code>spawn_origin_port_id</code></td>
+</tr>
+<tr class="even">
+<td><code>door_entries</code> 上禁用 <code>origin_port_id</code></td>
+<td>它的入口就是命中的那扇门，再写一个只会「配了不生效」</td>
+</tr>
+<tr class="odd">
+<td>空数组 = 缺触发区（报错）</td>
+<td>否则会静默变成「这房没有触发区、永不接敌」</td>
+</tr>
+</tbody>
+</table>
+<p>⚠ <strong>读 <code>trigger</code> 的唯一入口是 <code>EncounterTriggerSpec.normalize()</code>。</strong> 直接 <code>encounter.get("trigger", {}) as Dictionary</code> 遇到数组会<strong>静默得到空字典</strong> ⇒ 触发区消失、房间永不接敌、而且不报错。这是本次改动最危险的失败形态， <code>scripts/verify_encounter_trigger_multi.gd</code> 有一条专门的退化断言盯着它（D 组）。</p>
+<p><code>_room_encounter_trigger_center()</code> 在多区时只返回<strong>第一个区</strong>的中心 —— 它只服务 "警报朝哪边看"这类表现用途，不参与判定。判定统一走 <code>_encounter_trigger_hit()</code>， 返回 <code>{hit, index, port_id, origin_port_id}</code>，避免"判定"和"取入口"两处各判一遍分岔。</p>
+<h3 id="335-边界event-房的有编排战斗判据必须跟着承载方式走">3.3.5 边界：<code>EVENT</code> 房的「有编排战斗」判据必须跟着承载方式走</h3>
+<p><code>room_type == "EVENT"</code> 的房默认不带战斗，除非它<strong>有编排战斗</strong>（业主 2026-09-26 裁定）。 判据 <code>Dungeon3D._event_room_has_authored_combat()</code> 原本只看 <code>spawn_placements</code> 是否非空 —— 那是<strong>编排战斗只有触发盒一种承载</strong>时的写法。2026-10-16 <code>room_09</code> 改踩点遭遇、盒子清空后：</p>
+<pre class="text"><code>判据 false ⇒ _on_room_entered 的 EVENT 分支不调 _spawn_room_enemies()
+          ⇒ _event_combat_rooms 不登记
+          ⇒ 该房被当成「纯事件房」
+          ⇒ 事件终端一结算就 _mark_room_cleared()：敌群还在场上就把去路门放行</code></pre>
+<p><strong>表现是「门莫名开了」</strong>，而数据、日志都看不出异常 —— 踩点遭遇本身照常触发、照常刷怪、 照常封门。已把判据扩成「触发盒 <strong>或</strong> 踩点触发式遭遇」两条都认。</p>
+<p>推广：<strong>「这房有没有编排战斗」的答案会随「编排战斗由谁承载」变多而变多</strong> —— 下次再加第三种承载（例如设施触发的常驻事件），这条判据要<strong>同轮</strong>一起扩， 否则新承载的房都会静默退化成「没有战斗」。</p>
+<h3 id="332-事件猎杀hunt_player为什么关进房里还需要这个开关">3.3.2 事件猎杀（<code>hunt_player</code>）：为什么关进房里还需要这个开关</h3>
+<p>触发式遭遇是「把门落下来，在房里打完」——<strong>等同竞技场</strong>。但怪物 AI 的既有感知是给 <strong>野外潜行</strong>设计的（要有水平视锥 + 静态遮挡下的视线才追，见 <code>MonsterVisionSystem3D</code>）。 两条叠起来就会出现业主看到的现象：<strong>房里的怪站在原地不动</strong>。 封锁房通常还是关着灯的，<code>ranged_caster</code> 那类「黑暗追光者」更会主动往暗处躲。</p>
+<p><code>hunt_player: true</code> 解决的正是这一条：把「玩家就在那里」作为<strong>事件指令</strong>押给事件归属的怪。</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>受击仇恨 <code>notify_enemy_attacked</code></th>
+<th>事件猎杀 <code>set_hunt_target</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>性质</td>
+<td><strong>反馈</strong>：谁打了我，我记住谁</td>
+<td><strong>指令</strong>：机制要求这批怪围上去</td>
+</tr>
+<tr class="even">
+<td>触发</td>
+<td>真实受击</td>
+<td>事件每帧下发</td>
+</tr>
+<tr class="odd">
+<td>有效期</td>
+<td>8 s</td>
+<td>1.2 s，<strong>必须持续刷新</strong></td>
+</tr>
+<tr class="even">
+<td>决策 <code>awareness</code></td>
+<td><code>damage_contact</code></td>
+<td><code>hunt_contact</code></td>
+</tr>
+<tr class="odd">
+<td>优先级</td>
+<td>高于猎杀</td>
+<td>低于受击，高于视觉与光照策略</td>
+</tr>
+</tbody>
+</table>
+<p>三条实现口径（改了会出怪现象）：</p>
+<ol type="1">
+<li><strong>不依赖视锥、不依赖视线。</strong> 决策里如实报 <code>target_visible: false</code> / <code>line_of_sight: false</code> （它确实没看见你，只是知道你在哪），靠 <code>hunt_contact</code> 走 <code>stimulus_tracking</code> 这一档来行动。 若要求视线，关灯房里会有一半怪不动。</li>
+<li><strong>优先于光照策略。</strong> 否则「黑暗追光者」会先去找暗处，表现成"一半怪围上来、一半怪躲开"。</li>
+<li><strong>不写 <code>forced_target_*</code>。</strong> 那组字段的语义是「被打过」；借用它会让猎杀与受击两条刺激串账。 因此已受伤的怪仍按 <code>damage_contact</code> 处理，两条互不顶替。</li>
+</ol>
+<p><strong>刷新窗口</strong>：<code>MonsterAIManager.HUNT_REFRESH_MSEC = 1200</code>。事件每帧都下发，但管理器只在 「剩余有效期不足一半」时才真正改写记录 ⇒ 每只怪约 0.6 s 写一次。这也让猎杀<strong>自动熄火</strong>： 事件一终结就不再刷新，1.2 s 内自然过期，不需要反过来逐个解绑。</p>
+<p>只对<strong>已实例化</strong>的怪生效；预约 / 延迟队列里的条目没有 <code>Enemy3D</code> 节点可写，实到后下一帧被盖上。</p>
+<h3 id="333-遭遇倒计时环hud_countdown">3.3.3 遭遇倒计时环（<code>hud_countdown</code>）</h3>
+<blockquote>
+<p><strong>2026-10-28 位置变更</strong>：业主裁定挪到<strong>画面左下方</strong>（原为右上角）。 原因：右上角小地图改矩形拼图后面积变大，环与地图在 y 100..208 必叠。 本节其余机制（<code>hud_countdown</code> 开关、比例弧、10 秒变红）<strong>不受影响</strong>。</p>
+</blockquote>
+<p>显隐与读数全由事件本身决定（<code>get_room_countdown_snapshot(room_id)</code> 只读投影）， HUD 不另存一份倒计时。控件 <code>EncounterCountdownRing</code> 只画圈；中间的时间由 <code>Dungeon3D._make_hud_label()</code> 造好后注入，<strong>与右下角金币读数同一个字号与颜色常量</strong> （业主口径：「字体用下方的金币的字体」）。视觉与验收细节见 <a href="%E5%AF%B9%E8%AF%9D%E4%B8%8E%E6%88%98%E6%96%97%E4%BF%A1%E6%81%AF%E5%91%88%E7%8E%B0%E8%AE%BE%E8%AE%A1.html">对话与战斗信息呈现设计</a>「UI-HUD r5」。</p>
+<p><strong>三条必须知道的行为</strong>（都由 <code>verify_encounter_trigger_room_flow</code> 逐条钉住）：</p>
+<ol type="1">
+<li><strong>进房不刷怪、也不判清房。</strong> 否则去路门立刻解锁，玩家根本不会走到触发点。</li>
+<li><strong>波与波之间房间不判清。</strong> 两波之间场上会短暂空掉；没有这道门，第一波清完房间就被放行。</li>
+<li><strong>显式close事件到点停刷，但已实到的怪要打完。</strong> <code>elapsed &gt;= duration_sec</code> 先丢全部未实到pending（含active阶段余量）及本事件预约/延迟，再等待剩余归属存活清零；不能只丢未开始阶段。封门只在完成清场后解除，不自动推开门板。room03现为40秒窗口、独立冻结1秒后battle第2秒首批、5→7→9→12后循环12、cap12、0秒间歇；第三波SF1+F2+原其它小怪仅一次、第四无SF，不固定波数或总量。</li>
+</ol>
+<p><strong>固定窗口HUD</strong>：显式告警事件在截止前投影 <code>alert_phase="battle"</code>，包含首批2秒等待，显示“限时战斗”和总剩余；截止后投影 <code>cleanup</code>、剩余0，保留告警清场表现但不继续数字倒计时、蜂鸣或倒计时脉冲。完成后清除表现。无准备字段不等于无战斗倒计时；HUD不得把battle伪装成preparation，也不得因读数归零提前判完成。旧准备/间歇及未声明新告警的timer表现保持原契约。</p>
+<p><code>strong_random</code> 是这里专有的怪物条目写法：<code>{"type": "strong_random", "count": 2}</code> = 触发时从 <code>MonsterVariants</code> 的变种池里抽 2 只（抽成具体 <code>*_strong</code> 再交给遭遇事件）。 刻意在<strong>编译配置时</strong>抽，而不是让遭遇事件认识这个词 —— 它的怪物类型白名单只该认具体怪种。</p>
+<h3 id="336-封门到底关的是谁的那扇门2026-10-16-修">3.3.6 封门到底关的是「谁的」那扇门（2026-10-16 修）</h3>
+<p><code>seal_room</code> 看上去是「把本房的门都关上」，但<strong>本房的门有一半不归本房</strong> —— 共享边的门扇只由<strong>边的一端</strong>建出来并持有（<code>door_endpoint_owners</code>）。远征01 里 <code>room_03</code> 的入口（西墙，通向 <code>room_02</code>）就是这样：门扇 <code>Door_West</code> 挂在 <strong><code>room_02</code> 的名下</strong>， <code>room_03</code> 自己的 <code>_door_nodes</code> 里<strong>本来就没有这扇门</strong>。</p>
+<p>于是 <code>set_room_seal</code> 里那句「遍历本房 <code>door_targets</code>，逐个 <code>set_door_open(方向, false)</code>」 对入口门是<strong>静默空转</strong>：方向表里有 <code>west</code>，但 <code>get_door_node("west")</code> 返回 <code>null</code>， 循环体什么都没做、也不报错。结果是<strong>玩家激活后从进来那扇门大摇大摆走出去</strong>。</p>
+<p>修法与两条必须知道的实现约束：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>约束</th>
+<th>为什么不能更省事</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>本房取不到门扇时，<strong>按「这扇门通向哪一间」去对端取同一扇</strong>（<code>DungeonRoom3D.get_door_node_towards()</code>），拿到后调它的 <code>set_open(false)</code></td>
+<td>不能用「本房方向」去对端查 —— 共享门两端的方向标号是反的（本房 <code>west</code> ↔︎ 对端 <code>east</code>），而且一墙多门时会张冠李戴</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>共享门的<strong>绑定</strong>必须真的发生。绑定在 <code>TowerDescent3D._bind_shared_edge_doors()</code>，取门扇时<strong>按端口失败要回落按方向</strong></td>
+<td>原实现只认端口：<code>get_door_node_by_port(port_id)</code> 返回 <code>null</code> 就直接 <code>continue</code>。而远征01 的门是 <code>_build_door()</code> 的<strong>按方向</strong>路径建的，<code>_door_nodes_by_port</code> <strong>始终为空</strong> ⇒ 共享门从来没被绑过</td>
+</tr>
+</tbody>
+</table>
+<p><strong>同一个根因的第二个后果（比封门泄漏更隐蔽）</strong>：解封之后玩家<strong>从房里开不回去</strong>。 <code>get_nearest_door()</code> 只遍历本房 <code>_door_nodes</code> —— 绑定没发生，入口门就不在表里， 那扇门在本房一侧<strong>变成单向门</strong>。两个症状，一个原因。</p>
+<p><strong>为什么不能只靠绑定修</strong>：绑定发生在<strong>场景装配期</strong>，<code>set_room_seal</code> 发生在<strong>运行时</strong>；两者 之间隔着一条「绑定有没有成功」的隐式依赖。所以两处都做：绑定补回落（根因）， <code>set_room_seal</code> 自己按目标房找门（不依赖绑定成功）。任一环节将来再出问题， 封门都不会退化成静默空转。</p>
+<p><strong>绑定生效后顺带修好的</strong>：绑定没发生时，<strong>每间房都缺对端那一扇门</strong> （实测远征01 逐房 <code>live = 1 / plan = 2</code>）。<code>get_nearest_door()</code> 只遍历本房 <code>_door_nodes</code> ⇒ 那扇门在本房一侧<strong>开不了</strong>，即上一段说的单向门。修复后 12/13 间房达到 「计划门数 == 运行时门数」。</p>
+<p><strong>一处实现细节（别误判成 bug）</strong>：绑进来的门，其 <code>RoomDoor3D.direction</code> 记的仍是<strong>建门方</strong>的 方位标号，与本房登记的键<strong>不同名</strong> —— 共享边两端的方位是镜像的（本房 <code>west</code> ↔︎ 对端 <code>east</code>）。 这不影响功能：<code>direction</code> 只作诊断用，<strong>全仓没有任何生产代码读它</strong>；交互目标走的是本房 <code>door_targets[登记键]</code>（<code>DungeonRoom3D.get_nearest_door</code>），所以对端拿到的目标房是<strong>正确</strong>的。</p>
+<p><strong>验收</strong>：<code>verify_encounter_trigger_room_flow</code> 的 ②/⑦ 段（<strong>91 项</strong>）。三条防假绿的关键写法：</p>
+<ol type="1">
+<li><strong>先把入口边打开</strong>（玩家就是从那儿进来的）—— 否则门本来就是关的，断言会空过。</li>
+<li><strong>取不到门扇 = 失败</strong>，不再像旧写法那样 <code>if door != null and door.is_open</code> 让 <code>null</code> 静默通过。</li>
+<li><strong>必须沿门巷走位</strong>（端口 <code>position_m[1]</code>），不能沿房心直走 —— 后者撞的是实墙， 会把"墙挡住了"误读成"封门有效"（探针第一版就是这么错的红过）。</li>
+</ol>
+<p>复现、对照实验与连带发现（boss 有一扇来自空端口 <code>target: ""</code> 的计划外西门）见 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-16_encounter_seal_shared_door_fix.md">开发记录</span>。</p>
+<h3 id="34-登记点4-处必须同改">3.4 登记点（4 处必须同改）</h3>
+<p>房间级可选字段是<strong>白名单重建</strong>，漏登记会被<strong>静默丢弃</strong>（不报错、不红）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>文件</th>
+<th>位置</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>src/map/LevelPlanLoader.gd</code></td>
+<td><code>normalize_floor</code> 房间字典</td>
+<td>登记 <code>spawn_placements</code> / <code>encounter</code>；层字段 <code>spawn_boxes_only</code> <strong>逐房下发</strong></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>src/map/FloorPlanGenerator.gd</code></td>
+<td><code>_constrained_slot</code> / <code>_constrained_slot</code>→<code>_constrained_floor_from</code> / <code>attach_authored_layout_shell</code></td>
+<td>生成器透传（<code>spawn_placements</code> / <code>encounter</code> / <code>spawn_boxes_only</code>）</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>src/map/LevelPlanValidator.gd</code></td>
+<td><code>_validate_spawn_boxes</code></td>
+<td>A–L 判据（见 §7）</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>src/framework/GameDesignConfig.gd</code></td>
+<td><code>ROOM_TYPES_WITH_HOSTILES</code> / <code>room_type_uses_spawn_boxes</code> / <code>EVENT_ROOM_TYPE</code></td>
+<td>房型口径 —— ⚠ 「<strong>必须</strong>有盒」（<code>ROOM_TYPES_WITH_HOSTILES</code>）与「<strong>允许</strong>摆盒」（<code>room_type_uses_spawn_boxes</code>，<strong>已纳入 <code>EVENT</code></strong>，业主 2026-09-26，见 §3.5）是<strong>两件事</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>「只认盒子」标记为什么必须下发而不是运行时再查层</strong>：<code>Dungeon3D</code> 只拿得到<strong>房间记录</strong>， 拿不到层的规范化结构；不下发 ⇒「没盒子就不刷」在运行时无从判断、规则静默失效。</p>
+</blockquote>
+<h4 id="341-几何权威性标记-geometry_authoritativered_circle-判据门控的钥匙">3.4.1 几何权威性标记 <code>geometry_authoritative</code>（🔴 判据门控的钥匙）</h4>
+<p><code>mode = constrained</code> 的 L2 文件里 <code>center_m</code> / <code>size_m</code> 只是「拓扑蓝图 + 样例 / 兜底」， <strong>真几何由生成器按种子算</strong>（实测教训：远征 <code>room_05</code> 房表声明 <code>30×60</code>、运行时是 <code>60×30</code> —— 生成器按连接方向做了转置）。因此判据 B / G / H 被门控：</p>
+<table>
+<thead>
+<tr class="header">
+<th>结构来源</th>
+<th><code>geometry_authoritative</code></th>
+<th>依赖真实尺寸的判据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>LevelPlanLoader.normalize_floor</code>（读 L2 文件）</td>
+<td><code>mode != "constrained"</code> ⇒ authored 房 <code>true</code>、constrained 房 <strong><code>false</code></strong></td>
+<td>跳过（否则把合法盒位误报成「越出房间」）</td>
+</tr>
+<tr class="even">
+<td><code>FloorPlanGenerator._constrained_floor_from</code>（真几何）</td>
+<td>恒 <code>true</code></td>
+<td>全开</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 生成器把产出交给 <code>LevelPlanValidator.validate_normalized</code> 时，判据打的是<strong>真正会用到的几何</strong>。 缺任一侧，门禁就会「要么全盲（拿样例几何照样判、误报），要么全哑（真几何也不判、漏报）」。 判据 I / J / K / L 只用<strong>房内相对量</strong>（局部盒心、盒尺寸、旋转角、盒资产内容），与几何权威性无关，恒执行。</p>
+<h3 id="35-event-双职房event-房也可摆盒出波2026-09-26-业主裁定">3.5 <code>EVENT</code> 双职房：<code>EVENT</code> 房也可摆盒出波（2026-09-26 业主裁定）</h3>
+<p>业主原话要点：<em>「<code>room_09</code> 为什么不刷怪，帮我也刷 3 波」</em> —— <code>room_09</code> 的内容类型是 <code>EVENT</code> （异常信号终端），此前<strong>只出事件、不出怪</strong>。裁定后改为「<strong>事件 ＋ 战斗</strong>」双职房。</p>
+<p><strong>判据是「显式摆了盒」，不是「房型」：</strong></p>
+<ul>
+<li><code>EVENT</code> <strong>不在</strong>公式刷怪的入口门 <code>ROOM_TYPES_WITH_HOSTILES</code> 里 —— 这是刻意的： 塔楼 / 主题池里<strong>程序化生成的无盒 <code>EVENT</code> 房照样不刷怪</strong>（不因本条裁定被顺带刷上随机怪）。</li>
+<li>只有 <code>EVENT</code> 房<strong>显式写了 <code>spawn_placements</code></strong> 才按盒出波。运行时判据 = <code>Dungeon3D._event_room_has_authored_combat(room)</code>（只看设计源 <code>room.spawn_placements</code> 是否非空， 进房首帧即定、不看运行态）。</li>
+<li>「<strong>可否摆盒</strong>」的唯一口径 = <code>GameDesignConfig.room_type_uses_spawn_boxes(content_type)</code>， <strong>已纳入 <code>EVENT</code></strong>（与「<strong>必须</strong>有盒」的 <code>ROOM_TYPES_WITH_HOSTILES</code> 是<strong>两件事</strong>）； 静态判据见 §7.1-A 的「② 允许摆盒」侧。</li>
+</ul>
+<p><strong>放行条件</strong>：有编排战斗的 <code>EVENT</code> 房必须先清完战斗。缺省还需事件结算；<code>encounter.requires_event_resolution=false</code> 时不再等待事件。战斗侧由 <code>Dungeon3D._room_has_pending_combat()</code> 判定，仍有活怪、预约、待发波、间歇或进行中的遭遇都不能提前解封。</p>
+<p><strong>现状落地</strong>：远征01 <code>room_09</code> 已用入口触发的 40 秒战斗取代早期 4 盒 / 3 波，并显式配置 <code>requires_event_resolution=false</code>，频道管理者只提供可选交互。逐房编成见 <code>远征关卡01设计.md</code> §4.5 / §4.5.0。</p>
+<h2 id="4-运行时链路改造后">4. 运行时链路（改造后）</h2>
+<pre><code>进房（`room_type ∈ HOSTILE_ROOM_TYPES`，或 `EVENT` 房且**显式摆了盒** ⇒ 双职房，见 §3.5）
+  ↓ Dungeon3D._spawn_room_enemies(room)          ← 保留为唯一入口
+  ↓ 读 room.spawn_placements + room.encounter
+  ↓ 每实例解析盒心/尺寸 → 解析「落地盒」（容量不足则整体平移，见 §4.1）
+  ↓ 每实例：候选点 = 盒**自身**按 1.0 m 网格采样（盒局部系步进 → 转房间局部系）
+  ↓ 逐个过「地砖覆盖 + 离墙净距」与「实体障碍」两道闸
+  ↓ 盒内取点：**带种子随机序 + 首适配**，间距硬下限 = max(怪体直径 1.7 m, 盒 `min_spacing_m`)；
+     首轮取不满则**换种重洗**（有界，见 §9 缺口 c），宁少出不穿模
+  ↓ 组成本波「(config, position) 列表」→ _commit_room_waves
+  ↓ 复用 _room_wave_queues / _spawn_next_room_wave / 2s 间隙 / 全灭推进</code></pre>
+<p><strong>落点变化</strong>：由「房间级贪心最远点」改为「<strong>盒内</strong>取点」—— 候选池限定在本盒范围内。⚠ 盒是<strong>独立采样域</strong>（按 <code>SPAWN_BOX_SAMPLE_STEP_M = 1.0 m</code> 步进）， <strong>别复用房间级 5 m 砖子点池</strong>（窄盒会穿模）。 盒内取点 = <strong>带种子随机序 + 首适配</strong>（<code>_scatter_box_pick</code>），只保最小间距、排不下就少出； <code>prefer_edge</code> 贴边加权已废弃（§3.1）。 <code>spawns[].delay_sec</code> 由 <code>Enemy3D</code> 延迟激活（或波内二次调度）。</p>
+<a id="41-主路房型已钉死-盒位可写绝对砖心2026-09-26-裁定取代原意图锚点口径"></a><h3 id="41-主路房型已钉死--盒位可写绝对砖心2026-09-26-裁定取代原意图锚点口径">4.1 主路房型已<strong>钉死</strong> ⇒ 盒位可写绝对砖心（2026-09-26 裁定，取代原「意图锚点」口径）</h3>
+<p><strong>变更前的口径（已废止）</strong>：<code>mode = constrained</code> 每局按种子重洗房型，<code>content_template_pool</code> 里 5 类模板（<code>std_25x25</code> / <code>office_60x70</code> / <code>db_70x50</code> / <code>corridor_45x40</code> / <code>bridge_60x50</code>） 的可通行区逐块求交<strong>交集为空</strong> ⇒ 当时结论是「不存在任何固定局部坐标能让盒在全部房型下 都落在可通行区」，于是 <code>center_m</code> 只当<strong>意图锚点</strong>、运行时解析「落地盒」兜底。 该结论<strong>仍然成立</strong>（它只依赖各模板的可通行区形状），但<strong>已不再是本关的处境</strong>。</p>
+<p><strong>变更后（现行）</strong>：业主裁定「<strong>固定房型 + 绝对砖心</strong>」——主路房型不再洗牌， <code>floor_00.json</code> 的 <code>template_id</code> 变成<strong>硬约束</strong>（<code>pin_content_templates</code>），10 间房尺寸固定。 配套修掉一个确定性缺陷：<code>FloorPlanGenerator._anchored_direction_order</code> 的并列 tie-break 原先按<strong>数组下标</strong>（继承按种子打乱的 <code>rest</code> 序）⇒ 换种子会翻方向 ⇒ 换门位 ⇒ 换变体轮廓 ⇒ 换砖格。改为按<strong>固定方向优先级</strong>（<code>DIRECTION_PRIORITY = east &lt; north &lt; west &lt; south</code>）定序后：</p>
+<ul>
+<li>三种子（<code>77001199</code> / <code>12345</code> / <code>999999</code>）的 <code>origin</code> / <code>dimensions</code> / <code>doors</code> / <code>tile_cells_local</code> <strong>逐值一致</strong> ⇒ 同一关卡每局同一张图 ⇒ <strong>绝对砖心成立</strong>。</li>
+<li>代价（业主已知并接受）：<strong>失去每局版图变化</strong>。</li>
+</ul>
+<p><strong>因此现行口径</strong>：</p>
+<ul>
+<li><code>spawn_placements[].center_m</code> 是<strong>真砖心</strong>（不是意图锚点）。房局部砖心集合 = <code>-size/2 + 2.5 + 5k</code>，可读作「沿 x 第 i 列、沿 z 第 j 行的地砖中心」。</li>
+<li>声明值已含内缩 1 圈余量时，运行时 <code>snap_box_center_to_tile</code> 的漂移量 <strong>= 0</strong> （声明的是真砖心、且满足内缩 ⇒ 吸附到自身）。</li>
+<li>运行时仍保留「<strong>落地盒</strong>」兜底（容量不足才平移），但<strong>正常数据下恒不触发</strong>。 实测（2026-09-26，seed 77001199，钉死房型前）：4 种子 × 17 盒 = 68 盒次中 64 盒次零移动。</li>
+<li>⚠ <strong>容量判定与选点必须共用同一条规则</strong>（二者同调 <code>_scatter_box_pick</code> + 同一 <code>seed_value</code>）—— 曾经落地侧用「池点数 ≥ 需求」判够不够，而选点侧受 <code>min_spacing</code> 硬下限约束只取得到一半， 于是出现「25 个点的盒只排出 4 只怪」却<strong>始终不触发</strong>落地平移（实测 room_01 / room_04）。 2026-09-26 又修一版：原「随机序 + 首适配」在<strong>先抽到居中点</strong>时会一次吃光小盒余量 （3×3 盒 / 间距 1.7 m 时中心到任一点 ≤1.414 m）⇒ 误判容量不足、触发平移且<strong>随种子翻面</strong>。 改为<strong>有界重洗</strong>（首轮取不满则换种再试）后，12 种子 × 39 盒 = 468 盒次全部 <code>shift = 0</code>（§8 P3 第二轮）。</li>
+<li>⚠ 盒是<strong>独立采样域</strong>（<code>SPAWN_BOX_SAMPLE_STEP_M = 1.0</code>），怪间距硬下限用 <code>ENEMY_BODY_RADIUS_M = 0.8</code>（<strong>不是</strong>离墙净距 <code>SPAWN_CLEARANCE_M</code>）。</li>
+</ul>
+<h2 id="5-废弃清单业主裁定全废弃没盒就不刷">5. 废弃清单（业主裁定：全废弃，没盒就不刷）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>废弃对象</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>公式兜底 <code>desired = 4 + floor*2 + size_class 加成</code> + 填充循环</td>
+<td><code>Dungeon3D.gd:2190-2207</code></td>
+</tr>
+<tr class="even">
+<td>房型分支 <code>BOSS/ELITE/TRAP/BASEMENT</code> 刷怪</td>
+<td><code>Dungeon3D.gd:2168-2187</code></td>
+</tr>
+<tr class="odd">
+<td>设计源 <code>enemy_spawn_plan</code>（半钉死编成）</td>
+<td><code>MonsterInjector.build_waves_from_plan</code> + 校验器</td>
+</tr>
+<tr class="even">
+<td>精英/地下室降级兜底</td>
+<td><code>Dungeon3D.gd:2210-2213</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>Boss 身份解析（<code>BossContentCatalog.resolve_profile</code>）<strong>不属刷怪机制</strong>， 是"刷什么"的内容指派，保留；但 Boss 房也改用盒子出怪。</p>
+</blockquote>
+<blockquote>
+<p><strong>实施状态（2026-09-26）</strong>：代码删除属 <strong>P4，待办</strong>。远征01 已改走触发盒， 故上述路径在<strong>本关</strong>已不再被命中（层顶 <code>spawn_boxes_only: true</code> 且旧字段归零）； <strong>塔楼各层仍走旧路径</strong>，行为逐字不变。</p>
+</blockquote>
+<h2 id="6-迁移路径">6. 迁移路径</h2>
+<p><strong>试点：远征01</strong>（<code>art_source/design/whitebox/tower_zones/expedition_01/v001/</code>）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>步</th>
+<th>动作</th>
+<th>产出</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>建盒子资产库（6 类基础盒：角落包夹/精英点/窄长纵列/贴墙远程/混编主盒/Boss 台）</td>
+<td><code>data/spawn_boxes/*.json</code></td>
+<td>✅ 6 盒（2026-09-26 重定义为<strong>小盒</strong>，§3.1.1）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>13房按placement或trigger显式stages承载，替换 <code>enemy_spawn_plan</code></td>
+<td><code>floors/floor_00.json</code></td>
+<td>现行29普通盒＋Boss4=33，五trigger无placement；09仍EVENT双职房。历史42盒只对2026-10-15有效</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>运行时改造（盒内落点 + 波次按 stage 调用）</td>
+<td><code>Dungeon3D</code> / <code>DungeonRoom3D</code></td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>3b</td>
+<td><strong>钉死主路房型</strong>（<code>pin_content_templates</code>）＋ 方向 tie-break 确定性修复</td>
+<td><code>FloorPlanGenerator</code></td>
+<td>✅ 三种子逐值一致</td>
+</tr>
+<tr class="odd">
+<td>3c</td>
+<td><strong>绝对砖心</strong>落地：盒心吸附砖心 + 内缩 N 圈 + 逐实例尺寸/旋转约束</td>
+<td><code>DungeonRoom3D</code> / <code>SpawnBoxCatalog</code></td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>门禁：A 敌对房必有 ≥1 实例 / B 盒在房内 / C stage 下标 / D 盒已登记 / F 旧字段归零 / <strong>G 砖心相位 / H 整盒内缩（禁刷最外一圈）/ I 重合互叠 / J 尺寸 / K 旋转 / L 增量与倍率契约</strong></td>
+<td><code>LevelPlanValidator</code></td>
+<td>✅ <strong>A–D / F–L</strong>（E 见 §7.2）</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>真机 + headless 验收，出落点散点图与原图对比</td>
+<td><code>verify_*</code></td>
+<td>真机待做</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>旧路径删代码 + 塔楼各层迁移</td>
+<td>后续</td>
+<td>P4 待办</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-验收判据门禁">7. 验收判据（门禁）</h2>
+<blockquote>
+<p>字母表与 <code>LevelPlanValidator._validate_spawn_boxes</code> 的代码注释<strong>逐字对齐</strong>（一物一名）。 <strong>静态判据 A–D / F–L</strong>（校验器，<code>LEVEL_PLAN_*</code> 门禁）；<strong>E 是运行时探针判据</strong>； <strong>R1 / R2 是报告项</strong>，不影响 <code>PASS/FAIL</code>。</p>
+</blockquote>
+<h3 id="71-静态判据levelplanvalidator">7.1 静态判据（<code>LevelPlanValidator</code>）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>判据</th>
+<th>几何门控</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A</strong></td>
+<td>两侧表述（与 <code>LevelPlanValidator</code> 函数头注释逐字对齐）：<strong>①「必须有盒」</strong> —— <code>room_type ∈ ROOM_TYPES_WITH_HOSTILES</code> 且非 <code>authored_layout_peaceful</code> 的房间，<code>spawn_placements</code> <strong>非空</strong>（否则该房永远空房 → 报错；⚠ <strong><code>EVENT</code> 房例外</strong>：默认纯事件房、<strong>允许没有盒</strong>）；<strong>②「允许摆盒」</strong> —— 判据 = <code>GAME_DESIGN_CONFIG.room_type_uses_spawn_boxes</code>（真敌对房 <strong>＋ <code>EVENT</code></strong>，业主 2026-09-26，见 §3.5），<strong>不在此判据</strong>里的房型摆了盒 ⇒ <code>spawn_placement_on_non_hostile_room</code></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>B</strong></td>
+<td>每个实例的盒（旋转后 AABB）<strong>完全落在本房名义包围盒内</strong></td>
+<td>✅</td>
+</tr>
+<tr class="odd">
+<td><strong>C</strong></td>
+<td><code>encounter.stages[].boxes</code> 下标<strong>不越界</strong>、<strong>不重复</strong>，且<strong>每个实例至少被一波引用</strong>（摆了却永不排到 = 一个永远不出怪的盒）</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>D</strong></td>
+<td>盒子引用的 <code>box_id</code> 在资产库中<strong>存在</strong>且文件合法；<code>spawns[].type</code> 在可用类型内</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>F</strong></td>
+<td>旧字段 <code>enemy_spawn_plan</code> 在 <code>spawn_boxes_only</code> 层里<strong>归零</strong>（残留即报错）</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>G</strong></td>
+<td>盒心必须是<strong>砖心相位</strong>（全局 5m 格心恒 <code>5k + 2.5</code>）；否则运行时会被 <code>snap_box_center_to_tile</code> 静默挪走</td>
+<td>✅ ＋ 本房有授权砖</td>
+</tr>
+<tr class="odd">
+<td><strong>H</strong></td>
+<td><strong>整个盒（按旋转后的 AABB，含边缘）<strong>到房墙净距 ≥ <code>5 × wall_recess_tiles</code> ⇒ <strong>最外一圈地砖无任何刷怪点</strong>（业主 2026-09-26「最外一圈不要刷怪」）。⚠ 判</strong>盒边</strong>不是盒心 —— 详见 §3.2.1</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td><strong>I</strong></td>
+<td>同房内两个实例<strong>盒心不得重合</strong>、<strong>AABB 不得互叠</strong>（重复刷 = 必是笔误；互叠 ⇒ 两盒各自贪心、互不知情，落点会挤在一起）</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>J</strong></td>
+<td><strong>逐实例生效尺寸</strong>（资产缺省 or 实例覆盖）不得 &lt; <code>SpawnBoxCatalog.MIN_SIZE_M</code> = <strong>2×2 m</strong></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td><strong>K</strong></td>
+<td><code>rotation_deg</code> 只许 <strong>0 / 90 / 180 / 270</strong>（斜置盒的 AABB 与砖格对不上）</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><strong>L</strong></td>
+<td><strong>逐实例增量/倍率契约</strong>（两条同字母，均属「数据层写、运行层读」的隐形契约，见 §3.2.2）：<strong>① <code>count_bonus</code></strong> —— 须为<strong>非负整数</strong>，且 <code>&gt; 0</code> 时盒内<strong>至少有一条非 <code>elite</code>/<code>boss</code> 条目</strong>（否则永远加不上去 ⇒ <code>..._never_applies</code>）；<strong>② <code>count_multiplier</code></strong> —— 须为<strong>整数且 ≥ 1</strong>（写 <code>0</code>/负数会让该盒一只都不出），且 <code>&gt; 1</code> 时同样要求有非身份条目</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>几何门控</strong>（✅ 列）：依赖「房间真实尺寸 / 真实位置」的 B / G / H 只在 <code>geometry_authoritative == true</code> 时执行；读 L2 文件得 <code>false</code>、生成器算完覆写成 <code>true</code> （见 §3.4.1）。<strong>I / J / K / L 只用房内相对量</strong>（局部盒心、盒尺寸、旋转角、盒资产内容），恒执行。</p>
+<p><strong>门禁字母 E 为空号</strong>：E 属运行时探针判据（见下），静态校验器不含 —— 这是刻意的， 不靠改号来凑连续。</p>
+<h3 id="72-运行时探针判据e">7.2 运行时探针判据（E）</h3>
+<ul>
+<li><strong>E</strong> 盒内落点自检（判据取自<strong>落地盒</strong>）： ① 落点在<strong>落地盒</strong>内；② <strong>离墙净距 ≥ 1 圈（5 m）⇒ 不得落在最外一圈地砖上</strong>（业主口径； 与静态判据 H 成对 —— 静态判<strong>声明盒</strong>、运行时判<strong>真实落点</strong>，后者能看见家具/柱/凹口 把候选池挤向墙的情况）；③ 与实体碰撞体不相交；④ 两两间距 ≥ <code>max(怪体直径 1.7 m, 盒 min_spacing_m)</code>。 ⚠ 门禁用<strong>怪体直径</strong>（<code>ENEMY_BODY_RADIUS_M</code> = 0.8 m 半径），<strong>不可</strong>拿 <code>SPAWN_CLEARANCE_M</code>（离墙净距）当怪半径。 ⚠ ② 的实现：<code>room._spawn_floor_contains(point, 5.0)</code> —— 该函数判「以点为心的 10×10 方框 完整落在地砖并集内」⇔ 到墙 L∞ 净距 ≥ 5 m ⇔ 点不在最外一圈。 ⚠ 旧版 ② 用的是 <code>SPAWN_CLEARANCE_M = 1.15 m</code>，那只能保证「不贴墙」，<strong>管不住最外一圈</strong>。</li>
+</ul>
+<h3 id="73-报告项非门禁">7.3 报告项（非门禁）</h3>
+<ul>
+<li><strong>R1</strong> 每个盒的<strong>落地盒容量 ≥ 该盒一次可能出的最大只数</strong>（<code>spawns[].count.max</code> 之和）。 不达标 ⇒ 数据侧应缩盒 / 降 <code>count</code> / 移 <code>center_m</code>；运行时只会按有限点截断（不锁死房间）。</li>
+<li><strong>R2</strong> 盒心<strong>落地漂移量</strong>：声明位置与落地位置的位移。绝对砖心口径下<strong>应恒为 0</strong>（见 §4.1）， 非 0 即说明声明值不是本局真砖心 —— 是设计侧要看的数，不是运行时的错。</li>
+<li><strong>R3</strong> 盒内落点散布（体验项）：见 §7.4。</li>
+</ul>
+<h3 id="74-盒内落点散布体验判据报告项非门禁">7.4 盒内落点散布（体验判据，报告项，非门禁）</h3>
+<blockquote>
+<p><strong>不是门禁</strong>，不影响 <code>PASS/FAIL</code>；用于观察「盒的面积有没有被用上」。</p>
+</blockquote>
+<ul>
+<li>同一盒次内，怪物落点在盒内<strong>两轴跨度</strong>应铺开，不应退化成一条线。
+<ul>
+<li><strong>退化（一列 / 一行）</strong>：某一维跨度 = 0.0 m。</li>
+<li><strong>单侧堆积</strong>：某一维跨度 &lt; 盒宽的 25 %。</li>
+</ul></li>
+</ul>
+<p><strong>第一轮实测（2026-09-26，seed 77001199，旧大盒版）</strong>：17 盒 / 66 只落点。 退化 5 个盒次、单侧堆积 3 个盒次，合计 8 个盒次异常，<strong>全部 <code>prefer_edge = true</code></strong>。</p>
+<p>🔴 <strong>根因定性：8 / 8 为机制侧，不是数据侧。</strong> 证据：这些盒的<strong>候选点池铺满了整盒</strong> （12×8 的盒池跨 11.0×8.0、10×10 的盒池跨 10.0×10.0、14×8 的盒池跨 14.0×8.0）， 说明盒底下<strong>没有</strong>家具 / 柱 / 凹口挡着，点本来取得到 —— 是<strong>盒内选点规则</strong>把它们挑成了一条线。 ⇒ 该问题已由 <strong><code>prefer_edge</code> 废弃</strong>（§3.1）+ <strong>小盒重定义</strong>（§3.1.1）一并消解。</p>
+<p><strong>第二轮复验（2026-09-26，小盒新数据，3 种子）</strong>：<code>degenerate</code> 全部是 <strong>n = 2 的盒</strong> （盒里只有 2 只怪：两点构不成「面积用没用上」的判据，故本项<strong>统计口径收窄为 n ≥ 3</strong>）。 <strong>n ≥ 3 的盒次：退化 = 0、单侧堆积 = 0</strong>（3 种子逐种子复核）。</p>
+<p>⚠ 该判据须在<strong>建好家具碰撞之后</strong>取样（探针先 <code>ensure_shell_built()</code> + <code>ensure_detail_built()</code>）， 否则落点偏乐观、看不到遮挡。落点散点图：<code>outputs/expedition01_spawn_box_map.html</code>。</p>
+<h2 id="8-分期">8. 分期</h2>
+<table>
+<thead>
+<tr class="header">
+<th>期</th>
+<th>内容</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>P1</strong></td>
+<td>本契约 + 盒子资产库骨架 + 加载器</td>
+<td>✅ 完成</td>
+</tr>
+<tr class="even">
+<td><strong>P2</strong></td>
+<td>运行时改造（盒内落点 + stage 调度）</td>
+<td>✅ 完成</td>
+</tr>
+<tr class="odd">
+<td><strong>P3</strong></td>
+<td>远征01 13 房数据迁移 + 门禁</td>
+<td>✅ 完成</td>
+</tr>
+<tr class="even">
+<td><strong>P4</strong></td>
+<td>旧路径删代码 + 塔楼迁移</td>
+<td>待办</td>
+</tr>
+</tbody>
+</table>
+<h3 id="p3-完成证据">P3 完成证据</h3>
+<blockquote>
+<p>⚠ <strong>本节的落点 / 盒数证据跑于 2026-09-26 <code>room_09</code> 加入之前</strong> —— 当时全关 <strong>39 盒</strong> （9 间内容房 35 ＋ Boss 房 4），<code>room_09</code> 尚无盒。<code>room_09</code> 改为 <strong><code>EVENT</code> 双职房</strong>（§3.5） 后全关 <strong>43 盒</strong>（10 间内容房 39 ＋ Boss 房 4）。因 <code>room_09</code> 与同房型的 <code>room_03</code> <strong>盒位逐值相同、房间几何与砖格一致</strong>，本节各项结论（砖心零漂移 / 盒边净距 ≥ 5 m / 最外圈 0 落点 / 盒内散布）对新增 4 盒同样成立 —— 新增后已用 <code>probe_wave_chain_all</code>（<code>room_09</code>：摆盒 4 / 实出 3 波）与 <code>probe_room09_event</code> 逐条复验。</p>
+<p>⚠ <strong>再往后（2026-09-29）全关已是 44 盒</strong>：<code>room_05</code> 新增 <code>box_bridge_center</code>（§3.1.1 大盒② / §3.2.3），且该盒是<strong>全关唯一 <code>wall_recess_tiles = 0</code></strong> 的盒 —— 本节「盒边净距 ≥ 5 m」 这条<strong>对桥心盒不适用</strong>（桥只有 2 格宽，物理上做不到），须按<strong>个案</strong>读：桥心盒的合规 依据是「盒不越出桥面＋盒心是真砖心＋实到 16/16」，而非内缩圈数。上述 2026-09-26 的 结论数字（39 盒 / 117 盒心）<strong>保留为当时的实测存档，不回改</strong>。</p>
+<p>⚠ <strong>2026-10-15 全关为 42 盒</strong>：<code>room_02</code> 由 5 盒减为 2 盒（§3.2.4）。本节其余结论对新盒位 同样成立 —— 两盒声明盒心皆为真砖心、实测漂移 <code>0.00</code>，盒边离墙 5.5 m ≥ 5 m。</p>
+</blockquote>
+<h4 id="第一轮2026-09-26旧大盒--洗牌房型口径已被第二轮取代">第一轮（2026-09-26，<strong>旧大盒 + 洗牌房型</strong>口径，已被第二轮取代）</h4>
+<table>
+<thead>
+<tr class="header">
+<th>探针</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_scratch/expedition_spawn_boxes/probe_spawn_boxes</code>（静态，300 种子）</td>
+<td><code>有放置的房次=3000 盒次=5100</code>；<code>最紧余量=0.500 m</code>；<code>PROBE_SPAWN_BOXES_OK</code></td>
+</tr>
+<tr class="even">
+<td><code>_scratch/expedition_spawn_boxes/probe_spawn_boxes_runtime</code>（运行时，4 种子）</td>
+<td><code>rooms_with_boxes=40 boxes=68 shifted=4 failures=0</code>；<code>SPAWN_BOXES_RUNTIME_OK</code></td>
+</tr>
+<tr class="odd">
+<td><code>tests/verification/probe_expedition01_constrained</code>（300 种子）</td>
+<td><code>成功=300 回退=0 校验不通过=0</code>（含 A–G 判据）</td>
+</tr>
+</tbody>
+</table>
+<p>端到端：13 房逐房真调 <code>_spawn_room_enemies</code>，<code>spawned &gt; 0</code> 且首波怪<strong>全部落在落地盒内</strong>、 波次数 == <code>encounter.stages</code> 条数。</p>
+<h4 id="第二轮2026-09-26历史验收小盒--钉死房型--绝对砖心计数仅对当时有效">第二轮（2026-09-26历史验收，<strong>小盒 + 钉死房型 + 绝对砖心</strong>；计数仅对当时有效）</h4>
+<table>
+<thead>
+<tr class="header">
+<th>验证</th>
+<th>命令 / 探针</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>设计源门禁（静态 + 生成器真几何，全量三关）</td>
+<td><code>verify_level_plan_design_source</code></td>
+<td><code>LEVEL_PLAN_VALIDATE_OK levels=3 checks=234 rooms=33 templates=17</code>；<code>LEVEL_PLAN_RUNTIME_GUARD_OK levels=3 rooms=33 checks=3 plans=1</code></td>
+</tr>
+<tr class="even">
+<td><strong>判据会红</strong>（负向对照，<strong>8</strong> 项）</td>
+<td><code>_scratch/expedition_spawn_boxes/probe_validator_spawn_box_judgements</code></td>
+<td>基线 <code>errors=0</code>；G/H(盒心贴墙)/<strong>H(盒边压最外圈)</strong>/I(重合)/I(互叠)/J/K <strong>逐条注入逐条命中</strong>；门控对照（<code>geometry_authoritative=false</code>）G 静默；<code>PROBE_SPAWN_BOX_JUDGEMENTS_OK baseline=0 judges=8</code></td>
+</tr>
+<tr class="odd">
+<td>房型钉死确定性</td>
+<td>探针三种子（<code>77001199</code>/<code>12345</code>/<code>999999</code>）</td>
+<td><code>origin</code> / <code>dimensions</code> / <code>doors</code> / <code>tile_cells_local</code> 逐值一致</td>
+</tr>
+<tr class="even">
+<td>砖心相位前提</td>
+<td>13 房实测 <code>tile_cells_local</code></td>
+<td>全局砖心 X / Z 相位集合恒 <code>{2.5}</code></td>
+</tr>
+<tr class="odd">
+<td><strong>绝对砖心零漂移</strong>（多种子）</td>
+<td><code>_scratch/expedition_spawn_boxes/probe_box_map</code> <strong>12 种子</strong></td>
+<td>13 房 / <strong>39 盒</strong> / 每种子 <code>shifted = 0</code>；声明盒心 117/117 皆为真砖心、吸附位移 0</td>
+</tr>
+<tr class="even">
+<td>盒内散布（R3，n ≥ 3）</td>
+<td><code>probe_box_map</code> 落点 + <code>r3_check.py</code></td>
+<td>3 种子全部 <code>degenerate = 0</code>、<code>oneside = 0</code>（仅 n = 2 的盒按口径不计）</td>
+</tr>
+<tr class="odd">
+<td>运行时探针 E（间距/离墙/碰撞/漂移）</td>
+<td><code>_scratch/expedition_spawn_boxes/probe_spawn_boxes_runtime</code></td>
+<td><code>SPAWN_BOXES_RUNTIME_OK</code>（<code>boxes=156 shifted=0 failures=0</code>，<code>tightest_slack=1.0</code>）</td>
+</tr>
+<tr class="even">
+<td>旧落点回归（房型钉死后断言同步）</td>
+<td><code>tests/verification/probe_expedition_spawn_safety</code></td>
+<td><code>EXPEDITION_SPAWN_SAFETY_OK</code>（<code>failures=0</code>；<code>bridge_poses</code> 断言由 <code>== 2</code> 改为 <code>≥ 1</code>，见 §9 缺口 c）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="第三轮2026-09-26最外一圈禁刷口径业主当日提出">第三轮（2026-09-26，<strong>「最外一圈禁刷」口径</strong>，业主当日提出）</h4>
+<p>业主看到落点图后指出：<em>「这个房间的刷怪点都是在房间周边外圈的地砖，这样体验不好， 最外一圈不要刷怪，往里头布置刷怪盒子。」</em> 本轮把这句话落成<strong>可拦的硬约束</strong>， 并量化验证新机制已满足、旧机制不满足。</p>
+<table>
+<thead>
+<tr class="header">
+<th>验证</th>
+<th>手段</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>「最外一圈禁刷」<strong>机制侧</strong></td>
+<td>判据 H 由判<strong>盒心</strong>收紧为判<strong>盒边</strong>（<code>LevelPlanValidator</code>）</td>
+<td>静态可拦：写错当场红。收紧前「盒心够、盒边压最外圈」能通过</td>
+</tr>
+<tr class="even">
+<td>「最外一圈禁刷」<strong>运行时</strong></td>
+<td>运行时探针 E 新增判据：每个真实落点须 <code>_spawn_floor_contains(点, 5.0)</code></td>
+<td><code>SPAWN_BOXES_RUNTIME_OK</code>（<code>rooms_with_boxes=40 boxes=156 shifted=0 failures=0</code>）</td>
+</tr>
+<tr class="odd">
+<td>收紧<strong>真的改变判定</strong></td>
+<td>负向对照新增「盒心够但盒边压最外圈」注入（<code>_mutate_edge_recess</code>）</td>
+<td><code>PROBE_SPAWN_BOX_JUDGEMENTS_OK baseline=0 judges=8</code> —— 该注入在<strong>旧判据下不会红</strong></td>
+</tr>
+<tr class="even">
+<td>新机制落点<strong>实测圈号</strong></td>
+<td><code>_scratch/expedition_spawn_boxes/ring_analysis.py</code>（离墙 L∞ 净距 ÷ 5 m）</td>
+<td><strong>最外圈 0 / 86 只</strong>；最近落点离墙 <strong>5.55 m（第 1 圈）</strong>；盒边最近离墙 <strong>5.55 m</strong> ≥ 5</td>
+</tr>
+<tr class="odd">
+<td>旧机制落点<strong>实测圈号</strong>（同一种子、同一房间几何）</td>
+<td>同上，取 <code>legacy_points</code></td>
+<td><strong>最外圈 194 / 208 只（93.3%）</strong>；最近离墙 <strong>1.35 m</strong> —— 与业主截图现象一致</td>
+</tr>
+<tr class="even">
+<td>逐房可视化</td>
+<td><code>outputs/expedition01_spawn_box_map.html</code>（禁刷带红框）+ <code>preview_ring_band.py</code></td>
+<td>10 个敌对房<strong>逐房</strong> <code>new_in_band = 0</code>，而 <code>legacy_in_band = 14~16</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>🔴 <strong>「最外一圈」的可判定定义</strong>：以点为心的正方形最大能长到多大仍不碰墙，该半径 ÷ 5 m 即<strong>圈号</strong>；圈号 0 = 该点位于贴着墙的那一圈 5 m 地砖上 = 违规。 与运行时用的是同一条口径（<code>_spawn_floor_contains(p, 5.0)</code> 正是「半径 5 m 的方框仍在地砖内」）。</p>
+<p>⚠ <strong>本次收紧对既有数据零改动</strong>：39 盒的盒边最近净距本来就是 5.55 m ≥ 5， 故判据 H 收紧后门禁仍全绿、无需挪任何盒位 —— 收紧的价值在于<strong>把「碰巧合规」变成「写错即拦」</strong>。</p>
+</blockquote>
+<blockquote>
+<p>⚠ <strong>待复验（任务未完）</strong>：真机验收 —— 门禁绿 ≠ 真机对（§9 收尾清单 #5）。 其余项（多种子探针 / 落点散点图重渲 / 运行时探针 E / 塔楼回归 / 最外圈禁刷）已复验见上表。</p>
+</blockquote>
+<h2 id="9-待修缺口与本轮收尾清单2026-09-26">9. 待修缺口与本轮收尾清单（2026-09-26）</h2>
+<a id="缺口-a-同波多盒之间没有排斥仍未修"></a><h3 id="缺口-a--同波多盒之间没有排斥仍未修">缺口 a — 同波多盒之间没有排斥（<strong>仍未修</strong>）</h3>
+<ul>
+<li><strong>现象</strong>：同一波内若有多个盒，各盒<strong>各自</strong>贪心取点、<strong>互不知情</strong>；后一个盒不会避让 前一个盒已占的点。两盒挨得近时，可能出现跨盒的怪互相靠到怪体直径以下（穿模）。</li>
+<li><strong>本关实测</strong>：第一轮最小同波间距 <strong>2.83 m</strong> 达标（判据 ≥ 1.70 m），但这是<strong>数据凑巧、 不是机制保证</strong>。第一轮只有 <code>room_05</code> 第1波 <code>#0 #1</code> 属同波多盒。 第二轮改为「一房 3~5 盒」后，同波多盒的<strong>场合显著变多</strong>（如 <code>room_08</code> 第1波 <code>#0 #1</code>、 <code>room_05</code> 第1波 <code>#0 #1</code>），该缺口的影响面随之扩大。</li>
+<li><strong>已做的缓解（静态层）</strong>：判据 <strong>I</strong>（§7.1）拦住「盒心重合 / AABB 互叠」—— 最坏的那一类（两盒重叠 ⇒ 两组怪必然挤在一起）已在设计源层被拒。 但「盒挨得近但不重叠」仍可能在运行时出现跨盒穿模。</li>
+<li><strong>建议修法</strong>：给 <code>Dungeon3D._collect_box_stage_entries</code> 加一条「同波前序盒已占点」的排斥集； 并在校验器补判据「同波多盒 ⇒ 盒间距 ≥ 怪体直径」。</li>
+<li><strong>状态</strong>：<strong>等业主点头后再动代码。</strong></li>
+</ul>
+<a id="缺口-b-prefer_edge-把怪压到盒的同一条边已由废弃解决"></a><h3 id="缺口-b--prefer_edge-把怪压到盒的同一条边已由废弃解决">缺口 b — <code>prefer_edge</code> 把怪压到盒的同一条边（<strong>已由废弃解决</strong>）</h3>
+<ul>
+<li><strong>现象</strong>：<code>prefer_edge = true</code> 的实现（<code>DungeonRoom3D._box_edge_point</code>）是给 「距盒边 ≤ margin 的点」<strong>加一个 spacing 的分</strong> ⇒ <strong>所有贴边点同分</strong>；贪心每轮取 同一条边的下一个点 ⇒ 怪在盒里排成一条线，盒的面积等于没用上（见 §7.4）。</li>
+<li><strong>实测</strong>：第一轮 8 个异常盒次<strong>全部</strong> <code>prefer_edge = true</code>。</li>
+<li><strong>处置（2026-09-26 第二轮，业主口径「盒内一律随机撒点、不贴边」）</strong>： <strong><code>prefer_edge</code> 字段废弃</strong>（§3.1）—— 运行时不再读取，盒内选点只保最小间距。 6 盒资产全部改写为 <code>placement_policy: {min_spacing_m, wall_recess_tiles}</code>， 旧的 <code>prefer_edge: true</code> 已从数据里移除。</li>
+<li><strong>状态</strong>：✅ <strong>已解决</strong>（机制侧）。新数据的盒内散布待 <code>probe_box_map</code> 复验。</li>
+</ul>
+<h3 id="本轮收尾清单未完成项">本轮收尾清单（未完成项）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>事项</th>
+<th>为何必须</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>重跑 <code>probe_box_map</code> × 3 种子（39 盒新数据）</td>
+<td>钉死房型 + 绝对砖心的<strong>运行时</strong>结论需实测，静态门禁覆盖不到落点</td>
+<td>✅ 已完成（12 种子 <code>shifted = 0</code>）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>重渲染 <code>outputs/expedition01_spawn_box_map.html</code>（砖位台账 + 落点 + 禁刷带）</td>
+<td>交付物、人工核对盒位</td>
+<td>✅ 已完成（全部数字由数据现算）</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>运行时探针 E（间距 / 离墙 / 碰撞 / 落地漂移应恒 0）</td>
+<td>见 §7.2</td>
+<td>✅ 已完成（并新增「最外一圈禁刷」判据）</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>塔楼回归：<code>battle_level01</code> 设计源门禁 + <code>verify_level_plan_design_source</code> 全量</td>
+<td>确认 <code>geometry_authoritative</code> 改动<strong>没有</strong>影响 authored 关卡（应 <code>true</code>、行为逐字不变）</td>
+<td>✅ 已完成（<code>levels=3 checks=234</code>）</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>真机验收</td>
+<td>门禁绿 ≠ 真机对</td>
+<td>待做（含 <code>room_09</code> 双职房）</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>清理 <code>_scratch/</code> 临时产物</td>
+<td>卫生</td>
+<td>待做</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>room_09</code> <strong><code>EVENT</code> 双职房</strong>（4 盒 / 3 波，§3.5）headless 复验</td>
+<td>事件终端照常保留 ＋ 按盒出波；战斗清完 <strong>且</strong> 事件结算才放行</td>
+<td>✅ 已完成（<code>probe_wave_chain_all</code>：摆盒 4 / 实出 3 波；<code>probe_room09_event</code> 逐波）；真机并入 #5</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>缺口 a 目前<strong>只在远征01 已观察</strong>；塔楼各层未迁移、走旧路径，不受影响。</p>
+<p>⚠ <strong>缺口 c（新增记录）—— 静态判据 H 的「最外一圈」用的是房</strong>名义<strong>包围盒</strong>： 判据 H 的净距是「盒边到 <code>size_by_key</code> 给出的矩形边界」的距离，而运行时 <code>_spawn_floor_contains</code> 走的是<strong>授权地砖并集</strong>。凹字形房（如远征 <code>room_01</code>/<code>room_08</code>） 的名义包围盒会盖住凹口 ⇒ 静态口径可能<strong>高估</strong>净距。本关实测两者一致（盒边最近 5.55 m）， 因为所有盒都摆在远离凹口处；若将来把盒摆到凹口附近，须以运行时探针 E 为准。</p>
+</blockquote>
+<h2 id="10-运行时遭遇事件encounter-event2026-10-15">10. 运行时遭遇事件（Encounter Event，2026-10-15）</h2>
+<blockquote>
+<p>代码入口：<code>src/world3d/EncounterEventDirector3D.gd</code>（状态 Owner）、 <code>src/world3d/EncounterEventHost3D.gd</code>（Dungeon 窄适配）、<code>src/world3d/Dungeon3D.gd</code> 的四个公开方法。 实做与验收记录见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-15_encounter_event_mechanism.md">开发记录</span>； 存档字段见<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09 存档结算与复活</a>。</p>
+</blockquote>
+<h3 id="101-与刷怪盒的分工两者不是替代关系">10.1 与刷怪盒的分工（两者不是替代关系）</h3>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>刷怪盒（本文 §1—§9）</th>
+<th>运行时遭遇事件（本节）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>谁决定</td>
+<td><strong>关卡作者</strong>，写在 <code>level_plan</code> / <code>spawn_placements</code> 里</td>
+<td><strong>运行时调用方</strong>，任意时刻传一份配置</td>
+</tr>
+<tr class="even">
+<td>何时生效</td>
+<td>进房、开门时由房间波次链驱动</td>
+<td>调用即启动；也可由定时或外部进度推进</td>
+</tr>
+<tr class="odd">
+<td>落点</td>
+<td>盒内撒点（<code>spawn_point_for_index</code> / 盒内最小间距）</td>
+<td>房间的安全落点（与统一刷怪入口同一判据）</td>
+</tr>
+<tr class="even">
+<td>数量口径</td>
+<td>「至少 N 只」（公式/半钉死）</td>
+<td><strong>精确 N 只</strong>（超出会被截断）</td>
+</tr>
+<tr class="odd">
+<td>主要用途</td>
+<td>关卡节奏、清房推进</td>
+<td>临时增援、设施触发、剧情事件、撤离防守</td>
+</tr>
+</tbody>
+</table>
+<p>两者共用<strong>唯一</strong>的刷怪落点与实例化入口（<code>Dungeon3D._spawn_enemy_batch()</code>）， 因此怪物数值、AI、掉落、存活账、清房判定都只有一套真源 —— 遭遇事件<strong>不复制</strong>任何数值。</p>
+<h3 id="102-职责边界不许越界">10.2 职责边界（不许越界）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>件</th>
+<th>管什么</th>
+<th>明确不管什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EncounterEventDirector3D</code></td>
+<td>配置校验、实例 ID、阶段推进、完成/取消/失败、结果动作、快照导出恢复</td>
+<td><strong>不读</strong> Dungeon 私有成员；不实例化敌人；不做行动结算</td>
+</tr>
+<tr class="even">
+<td><code>EncounterEventHost3D</code></td>
+<td>查询房间/玩家/行动/flags 上下文、解析敌人编成、调统一刷怪入口、统计事件归属存活、清理事件敌人、执行白名单结果动作</td>
+<td>不做状态判断；不决定完成与取消</td>
+</tr>
+<tr class="odd">
+<td><code>Dungeon3D</code></td>
+<td>只暴露四个稳定方法</td>
+<td>不把私有状态交给 Director</td>
+</tr>
+</tbody>
+</table>
+<p>Host 契约（Director 只认这几个方法名）：</p>
+<pre class="text"><code>encounter_event_current_room_id() -&gt; String
+encounter_event_room_busy(room_id) -&gt; bool
+encounter_event_context(room_id, instance_id) -&gt; Dictionary
+encounter_event_spawn(instance_id, room_id, monster_spec, count) -&gt; Dictionary
+# 成功：{ok:true, spawned:N}; 临时无合法点：{ok:true, spawned:0, retryable:true}; 硬失败：{ok:false, reason:&lt;code&gt;}
+# monster_spec.min_player_distance_m 已由 Director 传入，Host 负责实际空间筛选
+encounter_event_live_count(instance_id) -&gt; int
+encounter_event_close_dispatch(instance_id) -&gt; Dictionary
+# 截止关闭适配：{ok:true, dropped:N}，只撤销本事件尚未实到的预约/延迟及存盘镜像，不撤实体或休眠敌人
+encounter_event_despawn(instance_id, reason) -&gt; Dictionary
+encounter_event_apply_result(action) -&gt; Dictionary</code></pre>
+<p><code>Dungeon3D</code> 公开入口（其它设施、房间、剧情只许走这四个）：</p>
+<pre class="gdscript"><code>func start_encounter_event(config: Dictionary) -&gt; Dictionary
+func cancel_encounter_event(instance_id: String, reason := "cancelled", despawn := false) -&gt; Dictionary
+func advance_encounter_event(instance_id: String, progress: float) -&gt; Dictionary
+func get_encounter_event_snapshot(instance_id: String) -&gt; Dictionary</code></pre>
+<p>另有三条信号供外部订阅：<code>encounter_event_started(snapshot)</code>、 <code>encounter_event_stage_started(snapshot, stage_index)</code>、<code>encounter_event_finished(snapshot)</code>。</p>
+<h3 id="103-配置契约">10.3 配置契约</h3>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>必填</th>
+<th>取值</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>schema_version</code></td>
+<td>✅</td>
+<td><code>1</code></td>
+<td>版本不符直接拒绝</td>
+</tr>
+<tr class="even">
+<td><code>event_id</code></td>
+<td>✅</td>
+<td>稳定字符串</td>
+<td>语义 ID，实例 ID 由它派生</td>
+</tr>
+<tr class="odd">
+<td><code>room_id</code></td>
+<td>—</td>
+<td>房间 id</td>
+<td>缺省取当前房；解析不到则拒绝</td>
+</tr>
+<tr class="even">
+<td><code>duration_sec</code></td>
+<td>✅</td>
+<td><code>&gt; 0</code>；仅在 <code>completion=clear</code>、<code>stage_advance=clear</code>、<code>progress_mode=tick</code> 且显式 <code>stages</code> 时允许为 <code>0</code></td>
+<td>正数时保留旧总时长截止语义；该新组合中表示「有限显式 stages、无截止」</td>
+</tr>
+<tr class="odd">
+<td><code>completion</code></td>
+<td>✅</td>
+<td><code>timer</code> / <code>clear</code> / <code>timer_and_clear</code></td>
+<td>完成条件，见 §10.5；无截止组合固定为 <code>clear</code></td>
+</tr>
+<tr class="even">
+<td><code>progress_mode</code></td>
+<td>—</td>
+<td><code>tick</code>（默认）/ <code>external</code></td>
+<td>谁推进时间，见 §10.5</td>
+</tr>
+<tr class="odd">
+<td><code>stage_advance</code></td>
+<td>—</td>
+<td><code>time</code>（默认）/ <code>clear</code></td>
+<td>阶段推进方式。<code>clear</code> = <strong>上一阶段派发完且场上清空</strong>才开始下一阶段（「一波打完才出下一波」）；见 §10.5</td>
+</tr>
+<tr class="even">
+<td><code>deadline_behavior</code></td>
+<td>—</td>
+<td><code>fail_if_uncleared</code>（默认）/ <code>close_dispatch_and_clear</code></td>
+<td>前者保持旧语义；后者在 <code>elapsed &gt;= duration_sec</code> 时先关闭全部未实到派发，包括active pending及本事件预约/延迟，保留实体/休眠敌人，清零才完成；适用组合见 §10.5.2，未知值拒绝，不按关卡ID分支</td>
+</tr>
+<tr class="odd">
+<td><code>repeat_last_stage</code></td>
+<td>—</td>
+<td><code>bool</code>，默认 <code>false</code></td>
+<td>true时前三等显式模板走完且清空后，在截止前按原末模板重复派发；不以模板条数限制波数，不重掷已冻结编成，适用组合见 §10.5.2</td>
+</tr>
+<tr class="even">
+<td><code>intermission_sec</code></td>
+<td>—</td>
+<td><code>&gt;= 0</code> 秒，默认 <code>0</code></td>
+<td><code>stage_advance=clear</code> 时相对上一波<strong>真实清空时间</strong>计时，0为无设计等待；重复末批也沿用该值，有限最终批不等待；剩余间歇时间进入快照</td>
+</tr>
+<tr class="odd">
+<td><code>leave_policy</code></td>
+<td>—</td>
+<td><code>pause</code>（默认）/ <code>cancel</code> / <code>follow_current_room</code></td>
+<td>玩家离房怎么办，见 §10.6</td>
+</tr>
+<tr class="even">
+<td><code>follow_current_room</code></td>
+<td>—</td>
+<td><code>bool</code></td>
+<td>与 <code>pause</code>/<code>follow_current_room</code> 配合的补充开关</td>
+</tr>
+<tr class="odd">
+<td><code>stages</code></td>
+<td>二选一</td>
+<td>数组，见 §10.4</td>
+<td>显式阶段编排</td>
+</tr>
+<tr class="even">
+<td><code>monsters</code> + <code>interval_sec</code></td>
+<td>二选一</td>
+<td>数组 + 秒</td>
+<td>便利写法，见 §10.4；无截止组合必须使用显式 <code>stages</code></td>
+</tr>
+<tr class="odd">
+<td><code>count</code> / <code>total_count</code></td>
+<td>—</td>
+<td><code>&gt; 0</code> 整数</td>
+<td>便利写法里的精确总量</td>
+</tr>
+<tr class="even">
+<td><code>max_alive</code></td>
+<td>—</td>
+<td><code>&gt; 0</code> 整数</td>
+<td>存活上限；派发开放时额度不足保留pending、不丢怪、不重掷；显式close截止后余量丢弃，见 §10.5.2 / §10.8</td>
+</tr>
+<tr class="odd">
+<td><code>min_player_distance_m</code></td>
+<td>—</td>
+<td><code>&gt;= 0</code> 有限数值</td>
+<td>本事件默认刷怪点到玩家的最小距离；Host 收到并执行空间筛选</td>
+</tr>
+<tr class="even">
+<td><code>stages[].monsters[].min_player_distance_m</code></td>
+<td>—</td>
+<td><code>&gt;= 0</code> 有限数值</td>
+<td>单条怪物覆盖事件默认值；随 monster 原样传给 Host</td>
+</tr>
+<tr class="odd">
+<td><code>prereqs</code></td>
+<td>—</td>
+<td>字典，见 §10.7</td>
+<td>启动前置条件</td>
+</tr>
+<tr class="even">
+<td><code>on_completed</code></td>
+<td>—</td>
+<td>动作数组，见 §10.10</td>
+<td>完成后的副作用</td>
+</tr>
+<tr class="odd">
+<td><code>on_cancelled</code></td>
+<td>—</td>
+<td>动作数组</td>
+<td>取消后的副作用</td>
+</tr>
+</tbody>
+</table>
+<p><strong>未知键一律拒绝</strong>（含阶段内、怪物条目内、前置内、动作内的未知字段）， 不做静默忽略 —— 拼错字段名必须当场报错，而不是「配置了但没生效」。</p>
+<h3 id="104-阶段与时间">10.4 阶段与时间</h3>
+<p>显式阶段的两条时间轴写法<strong>互斥</strong>，二选一：</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"at_sec"</span><span class="fu">:</span> <span class="fl">6.0</span><span class="fu">,</span>   <span class="dt">"monsters"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span> <span class="st">"melee_chaser"</span><span class="fu">,</span> <span class="dt">"count"</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"at_ratio"</span><span class="fu">:</span> <span class="dv">0</span><span class="er">.</span><span class="dv">36</span><span class="fu">,</span> <span class="dt">"monsters"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"type"</span><span class="fu">:</span> <span class="st">"ambusher"</span><span class="fu">,</span> <span class="dt">"count"</span><span class="fu">:</span> <span class="dv">6</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<p><code>at_ratio</code> 的换算是 <code>at_sec = at_ratio × duration_sec</code>。 启动时<strong>不要求</strong>相邻阶段有序，但阈值必须落在 <code>at_sec &gt;= 0</code> / <code>0 &lt;= at_ratio &lt;= 1</code>。</p>
+<p><strong>便利写法</strong>（只给 <code>monsters</code> 不给 <code>stages</code>）的编译规则：</p>
+<pre class="text"><code>总量 total = total_count（缺省取 count；两者都缺则取 monsters 里各条 count 之和）
+若 total &gt; 各条 count 之和           ⇒ 拒绝 convenience_total_count_invalid
+若 interval_sec 缺省或 &lt;= 0          ⇒ 编译成 1 个阶段，全部在 at_sec = 0 派发
+若 interval_sec &gt; 0                  ⇒ 按「每只一个阶段」拆开：
+                                        第 n 只（n 从 0 起）at_sec = n × interval_sec</code></pre>
+<p>「精确数量」由截断保证：按 <code>monsters</code> 顺序逐个满足，最后一个类型会被截到剩余所需数量。 所以 <code>count: 4</code> 就是 <strong>4 只</strong>，不是「至少 4 只」—— 这是与原撤离刷怪口径的<strong>有意差异</strong>。</p>
+<h3 id="105-完成模式与进度模式">10.5 完成模式与进度模式</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>completion</code></th>
+<th>时间到时</th>
+<th>事件归属敌人清空时</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>timer</code></td>
+<td>直接 <code>completed</code>（<strong>不要求清怪</strong>）</td>
+<td>不改状态（时间没到就是没到）</td>
+</tr>
+<tr class="even">
+<td><code>clear</code></td>
+<td>显式close时丢全部未实到并等待清场；默认旧模式未完成则失败，不因本次新能力改写</td>
+<td>有限非close事件：所有阶段派发完且存活0即完成；close事件须先到截止，repeat事件截止前继续重复</td>
+</tr>
+<tr class="odd">
+<td><code>timer_and_clear</code></td>
+<td>显式close时同上；默认旧模式到点仍未清则失败</td>
+<td>须时间已到且归属存活0；显式close先完成关闭派发</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th><code>progress_mode</code></th>
+<th>谁推进</th>
+<th>用法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>tick</code></td>
+<td><code>Dungeon3D._process(delta)</code> 自动推进</td>
+<td>定时增援、限时压制</td>
+</tr>
+<tr class="even">
+<td><code>external</code></td>
+<td>外部调 <code>advance_encounter_event(instance_id, progress)</code>，<code>progress ∈ [0,1]</code></td>
+<td>与外部进度条（撤离读条、设施充能）同源</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>stage_advance: "clear"</code>（清怪门控，2026-10-16）</strong>：在时间阈值<strong>之上</strong>再加一道清算门槛 —— 第 N 阶段要开始，必须「第 N-1 阶段已派发完」<strong>且</strong>「事件归属存活数归零」。 时间阈值仍然生效，语义变成「前一阶段刚清完也要等够这一刻」。</p>
+<p>⚠️ 存活数<strong>每次判门槛都要重新问</strong>，不能在同一帧内缓存：同一帧里前面刚派发完的阶段 已经把怪放进场，沿用上一阶段算出的 0 会让后面所有阶段连锁通过 —— 实测表现是 「一波出完就把六波全出完」，门控形同不存在。</p>
+<p>旧默认截止路径只作废未开始阶段，已开始阶段不动，并保留既有完成/失败判定；不能将它描述为显式close的“到点不再刷怪”。</p>
+<p>显式 <code>deadline_behavior="close_dispatch_and_clear"</code> 使用 §10.5.2 的精确关闭：<code>dispatch_closed=true</code>，未开始阶段与已开始阶段余量均丢弃，并撤销Host未实到队列，已实到敌人保留；之后只等事件归属存活归零才发出 <code>completed</code>。该能力按配置启用，不按关卡ID分支，不改变未声明它的旧事件语义。</p>
+<p><code>external</code> 的推进是<strong>幂等</strong>的：内部 <code>elapsed = progress × duration_sec</code>， 只补「目标值 − 当前值」的正向差，重复给同一个 <code>progress</code> 不会重复派发阶段。 对非 <code>external</code> 实例调用 <code>advance_external</code> 会被拒绝（<code>external_progress_not_enabled</code>）。</p>
+<h4 id="1051-无截止的有限显式阶段">10.5.1 无截止的有限显式阶段</h4>
+<p><code>completion: "clear"</code>、<code>duration_sec: 0</code>、<code>stage_advance: "clear"</code>、<code>progress_mode: "tick"</code> 是唯一的无截止组合。它仍然只有有限个显式 <code>stages</code>：首波在启动后派发，后续波必须满足 「上一波全部派发完、事件归属存活为 0、间歇计时结束」；全部阶段派发且事件归属清空后立即 <code>completed</code>，最后一波不等待 <code>intermission_sec</code>。该组合禁止 <code>at_ratio</code>，也不把 <code>duration_sec: 0</code> 扩展到旧的便利写法或其他完成模式；旧的正数 <code>duration_sec</code> 行为保持不变。</p>
+<p><code>intermission_sec</code> 从上一波<strong>真实清空</strong>的时刻开始计时，而不是从派发时刻或 tick 累加时刻 倒推。离房暂停时不推进该计时；恢复后继续。快照保存阶段的 <code>intermission_remaining_sec</code>， 恢复后继续剩余间歇，不重置、不跳过。若 Host 因临时无合法点返回 <code>{ok: true, spawned: 0, retryable: true}</code>，Director 保留当前 monster 的 pending 数量并停止本轮 派发循环；下一次 tick 重试，同一请求不重掷。硬失败则立即终止本轮派发循环并进入失败收口。</p>
+<h4 id="1052-固定窗口循环与精确关闭派发2026-11-12">10.5.2 固定窗口循环与精确关闭派发（2026-11-12）</h4>
+<p><code>repeat_last_stage</code>为可选bool，缺省false，非bool拒绝。启用repeat或 <code>close_dispatch_and_clear</code> 均要求：有限正数 <code>duration_sec</code>、<code>progress_mode="tick"</code>、<code>completion="clear"</code>或<code>timer_and_clear</code>、<code>stage_advance="clear"</code>、<code>preparation_sec=0</code>以及非空显式 <code>stages</code>；非法组合拒绝，不把无截止有限阶段或旧timer改成循环。</p>
+<ul>
+<li><strong>重复模板</strong>：最后模板派发完且事件归属存活清零，在 <code>elapsed &lt; duration_sec</code> 时才重建该模板的pending；按已冻结怪种/数量、原空间约束和 <code>max_alive</code> 派发，不重掷，不追加无限长stages。每次清批后沿用 <code>intermission_sec</code>，0表示无设计间歇；仍由后续正常调度推进，不在同一帧无界补刷。有限模板已清完不使close事件在截止前提前完成。</li>
+<li><strong>截止优先</strong>：每次推进先更新Owner时间；若 <code>elapsed &gt;= duration_sec</code>，先幂等关闭，再判清场，不能在等于截止或跨截止的大delta内抢发首批、下一批、重复批或补发active pending。</li>
+<li><strong>Director余量</strong>：所有阶段（包括已started/active阶段）的 <code>count-_spawned</code> 未派发余量转入 <code>dropped</code>，清空pending并清除重复待启动标记；不为尚未安排的假想重复批预造数量。</li>
+<li><strong>Host余量</strong>：调用 <code>encounter_event_close_dispatch(instance_id)</code>，只移除该实例 <code>_reserved_room_spawns</code> 与 <code>_pending_delayed_spawns</code> 中未实到配置，并同步 <code>_segment_runtime_state</code> 的队列镜像/存活账；镜像不是第二份预约，不重复计dropped。混合预约只按相同下标移除配置及对应position，其余事件的配置、坐标和延迟serial原样保留；被撤延迟的旧timeout找不到条目即返回。队列和计数同步后按既有接口释放未实到精英预约，不伪造击杀、不发奖励。</li>
+<li><strong>记账与防回流</strong>：Host返回撤销量计入 <code>dropped</code>，并从Director原 <code>spawned</code> 中扣回已接受但未实到的数量；<code>dispatch_closed</code>由Director唯一持有，Host查询同实例快照后拒绝再次spawn，不封禁同event_id的新实例。重复close不重复扣账，恢复已关闭状态不得重建pending或让镜像重新入队。</li>
+<li><strong>保留与完成</strong>：不撤已有实体，也不删休眠 <code>enemies</code> 快照；关闭后只等剩余事件归属存活清零才完成，时间到仍有怪不失败。远征01五个限时房完成后由既有清房链解除封锁，09 的频道管理者结算不作门禁。门板仍需玩家交互，普通箱独立按进房点位规则结算；这不是 <code>despawn</code> 或整房清空。</li>
+<li><strong>收尾判据（2026-11-17）</strong>：完成事实的唯一来源是 Director 快照；宿主收尾<strong>不得</strong>以易失索引（如踩点遭遇的 active 登记表，它会被清房、读档、流送改写）或增量存活账（漏一次击杀/撤销就永远清不掉）作为前置门禁。宿主必须按与 <code>encounter_event_live_count()</code> 相同的口径重算「已实例化节点 + 休眠快照 + 在途预约」，重算为 0 才走清房链；重算结果应写回该房存活账，避免两份账长期分叉。已完成但房间未肃清的旧存档，允许在读档后按同一判据补跑一次清房链（幂等，有活体则跳过）。</li>
+</ul>
+<p>远征01五房按2026-11-16冻结启用本组合，统一 <code>duration_sec=40/preparation_sec=0/freeze_player_sec=1/start_delay_sec=2/intermission_sec=0</code>、close_dispatch_and_clear、repeat_last_stage=true。先封门/独立冻结1秒，再警报/恢复活动计40秒，battle第2秒首批、清批0间歇。模板/cap为03 5/7/9/12 cap12、04 6/6/9/6 cap6、06 10/11/16/15 cap13、09 15/19/24/27 cap21、10 13/15/18/15 cap13，max_alive除 room03 于 2026-11-17 授权提到 12（= 最大模板，消除 cap 截断余量）外不提高。第三波各SF1+F2+原其它小怪仅一次，第四不含SF的普通末模板循环；suppressed阻止两只普通胖子随机变种。截止未进入第三波不补发；所有未实到pending/预约/延迟丢弃，实体/休眠残怪清零才解封，不自动推门；09 的频道管理者为可选交互，普通箱不等清房。HUD只读trigger_freeze/battle/cleanup；循环状态/已派发/关闭标记沿原快照恢复，不重放结果动作或入场VFX。普通非trigger房29盒、单stage0/preplaced/6m/0delay，Boss 房 1 盒单波护场独立，共 30 盒。room08仅两个沿路窄长实例域：横段center(0,-12.5)/35×5/M10+X2=12，纵段center(15,2.5)/5×25/M10+R2+X1=13；6m与1.7m不变。合法站位157/157、双seed各150点完整预选25，不代签任意路径连续接敌，安全圈下最坏空档17.5/14m，生产中庭足迹债保留。逐房现行规则见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html#111-%E5%88%B7%E6%80%AA%E4%B8%8E%E7%A9%BA%E9%97%B4">远征01§11.1</a>。</p>
+<h4 id="1053-可选出生表现与失败边界2026-11-16">10.5.3 可选出生表现与失败边界（2026-11-16）</h4>
+<p><code>stages[].monsters[].spawn_vfx_asset_id</code>是可选表现字段，当前白名单仅 <code>VFX-FAT-ENTRY-BREACH-3D</code>；缺省不播放，未知/非字符串拒绝。<code>LevelPlanValidator</code>与Director分别白名单校验，Dungeon编译透传到monster spec，Host在<strong>整批生成成功提交后</strong>逐指定实体通过VfxPool3D播放。临时无合法点返回retryable并保留pending，不空播；部分/硬失败按原生成事务回滚、不播；之后重试只有真正成功的新交付才播。恢复已有实体/快照不补播，VFX缺失或播放失败不回滚已交付怪物、不影响数量/阶段/奖励。Host默认radial；先在原候选检查整圆，再按0.5m细化原授权半区并规划safe_fan逐家具轨迹，必要采用每家具1.86m轨迹/0.16m推挤/1.7m爆后行程，家具包络1.35m。保持玩家6m及原空间/占位约束，不把候选扩到未授权半区；固定SF不能因表现净空不足卡死，全部表现规划失败仍交付合法怪物、warning并跳过特效。无特效fallback不是表演验收通过，必须分别记录怪物交付与radial/safe_fan实际运动/净空/截图。Director拥有计时/派发账，Host拥有交付与轨迹context，Prefab只拥有视觉，不加碰撞或操作原家具。死亡后清场仍由Enemy3D真实爆炸/一次击杀驱动：本关warning_sec=1，预警额外发光 <code>E_added=0.35*p²</code>、<code>p=clamp(t/1s,0,1)</code>、emission=<code>Color(0.32,0.55,0.10)</code>；预警剩余时间持久化，不提前减清房存活账。</p>
+<p>新增 <code>verify_spawn_vfx_clearance.gd/run_spawn_vfx_clearance.py</code>无scene、command/manual，持久Runner负责Autoload前隔离与wp包装，逻辑/Forward+实际轨迹分别验收；<code>verify_expedition01_room08_preplaced_positions.gd</code>按command/manual的requires声明四用户目录隔离、wp临时Node包装及EXP01_SEED/EXP01_REPORT，不依赖工程外临时Runner。safe_fan运动版10/10逻辑与Forward+70图证据在last_clearance/1794824967705607400及1794825253164102900；395项记录版集成曾过，但最新共享树初始化超时124/Forward+0xCFFFFFFF未形成最后完整通过，partial不提升。</p>
+<p>独立场景 <code>verify_fat_entry_breach_vfx</code> 与 <code>verify_fat_death_warning</code>归manual并从full/aggregate full裸扫排除，只能经持久专用隔离Runner。<code>verify_spawn_vfx_combat_integration.gd</code>及 <code>verify_expedition01_combat_geometry.gd</code>无独立场景，按command schema登记；分别经 <code>run_spawn_vfx_combat_integration.py</code>、<code>run_expedition01_combat_geometry.py</code>在Autoload前隔离并在work_path生成临时包装。路径后处理 <code>verify_expedition01_path_coverage.py --baseline &lt;报告&gt; --current &lt;报告&gt;</code>只读物理图，连通/生产足迹拒绝点分列，不代签AI/视听。开发与结果见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_expedition01_combat_feel.md">本轮记录</span>，登记不提升partial。</p>
+<h3 id="106-离房策略">10.6 离房策略</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>leave_policy</code></th>
+<th>玩家离开事件房时</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pause</code></td>
+<td>冻结计时（<code>elapsed</code> 不再涨），回房继续</td>
+</tr>
+<tr class="even">
+<td><code>cancel</code></td>
+<td>直接取消事件（<code>reason = "left_room"</code>，不撤怪）</td>
+</tr>
+<tr class="odd">
+<td><code>follow_current_room</code></td>
+<td>照常推进（跨房跟随）</td>
+</tr>
+</tbody>
+</table>
+<p><code>follow_current_room: true</code> 是给 <code>pause</code> 打法开的例外开关：设了它就等于「不暂停」。 撤离防守用 <code>leave_policy: follow_current_room</code> + <code>follow_current_room: true</code>， 以保持原行为 —— <strong>离开信标或撤离房不会停掉防守</strong>。</p>
+<h3 id="107-前置条件启动前校验失败零副作用">10.7 前置条件（启动前校验，失败零副作用）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>player_alive</code></td>
+<td>默认 <code>true</code>。玩家死亡时拒绝启动</td>
+</tr>
+<tr class="even">
+<td><code>run_active</code></td>
+<td>默认 <code>true</code>。行动已结束（<code>_completed</code>）时拒绝</td>
+</tr>
+<tr class="odd">
+<td><code>room_cleared</code></td>
+<td>要求目标房 <code>cleared</code> 与之相等</td>
+</tr>
+<tr class="even">
+<td><code>current_room</code></td>
+<td>要求目标房就是当前房</td>
+</tr>
+<tr class="odd">
+<td><code>flags</code></td>
+<td>字典，逐个键要求 <code>NarrativeDirector</code> 里的 flag 值相等</td>
+</tr>
+<tr class="even">
+<td><code>completed_events</code></td>
+<td>数组，要求这些 <code>event_id</code> 都已在本次行动完成过</td>
+</tr>
+</tbody>
+</table>
+<p>前置失败<strong>直接返回错误</strong>：不刷怪、不写 flag、不改任何状态。 另有一道并发闸 <code>encounter_event_room_busy</code>：同一个房间已有未终结事件时拒绝新事件（<code>room_busy</code>）。</p>
+<h3 id="108-存活上限与待生成">10.8 存活上限与待生成</h3>
+<p><code>max_alive</code> 管的是「<strong>事件归属的存活数</strong>」，不是房间总存活数；事件配置明确写入的 <code>max_alive</code> 由 Host 按现有实体、休眠快照、预约与延迟队列四类来源统计。派发时：</p>
+<pre class="text"><code>capacity = max(0, max_alive - 当前事件归属存活数)
+本次实到 = min(该条剩余待生成, capacity)</code></pre>
+<p>派发开放时，额度不足的部分留在「待生成」里，下一次推进（或下一帧）额度释放后<strong>继续补发</strong>，补发顺序与阶段内声明顺序一致。显式close事件在截止后不再补发，这些余量按 §10.5.2 丢弃。<code>max_alive</code> 缺省 = 无上限。</p>
+<p>存活数的统计口径（<code>encounter_event_live_count</code>）必须覆盖三类来源，缺一类就会判早：</p>
+<ol type="1">
+<li>已实例化的 <code>Enemy3D</code>；</li>
+<li><strong>休眠房间</strong>的快照 <code>_segment_runtime_state[room_id].enemies</code>（房间没人时没有实体节点）；</li>
+<li><strong>在途预约</strong> —— <code>_reserved_room_spawns</code> 与 <code>_pending_delayed_spawns</code>。</li>
+</ol>
+<a id="109-敌人归属事件-房间清房"></a><h3 id="109-敌人归属事件--房间清房">10.9 敌人归属：事件 ≠ 房间清房</h3>
+<p>事件敌人照常进 <code>_enemy_nodes_by_room</code> / <code>_alive_by_room</code>，并额外带两个字段：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>谁写</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>encounter_event_instance_id</code></td>
+<td>遭遇事件</td>
+<td>这一只属于哪个事件实例</td>
+</tr>
+<tr class="even">
+<td><code>encounter_instance_id</code></td>
+<td>精英名册（<code>EliteRosterService</code>）</td>
+<td>精英的预约号；遭遇事件<strong>不覆盖</strong>它</td>
+</tr>
+</tbody>
+</table>
+<p>取归属时先读事件字段、再退回精英字段（<code>_encounter_owner_id()</code>）。 因此这五条链各自独立、不串账：事件完成、房间清房、敌人击杀、敌人逃脱、精英结算。</p>
+<p><strong>事件完成不触发房间清房</strong>：事件只数自己归属的敌人；房间是否清空仍由原有 <code>_resolve_room_enemy_departure</code> 判。反过来，房间清空也不会顺手完成事件。</p>
+<h3 id="1010-结果动作白名单">10.10 结果动作（白名单）</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>type</code></th>
+<th>参数</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flag</code></td>
+<td><code>key</code> / <code>value</code></td>
+<td>✅ 调 <code>NarrativeDirector.set_flag()</code></td>
+</tr>
+<tr class="even">
+<td><code>hint</code></td>
+<td><code>text</code></td>
+<td>✅ 写状态栏文本</td>
+</tr>
+<tr class="odd">
+<td><code>light</code></td>
+<td><code>room_id</code> / <code>on</code></td>
+<td>✅ 转发 <code>DungeonRoom3D.set_room_light_on()</code>。房间不存在或没有可控灯开关时<strong>如实返回失败</strong>，不假装成功</td>
+</tr>
+</tbody>
+</table>
+<p>结果动作<strong>每个实例最多执行一次</strong>（<code>result_applied</code> 闸），重复完成/重复取消都不会重放。 <strong>动作失败不回滚事件状态</strong>：事件仍是 <code>completed</code> / <code>cancelled</code>，另记 <code>result_action_failed: true</code> 与 <code>result.result_action_error</code>， 因为「条件已满足」和「完成后的副作用没应用上」是两件事。</p>
+<p>门、道具发放、行动结算这类复杂结果<strong>不要</strong>塞进结果动作 —— 交给外部订阅 <code>encounter_event_finished</code> 自己处理，避免在这里复制第二套事务逻辑。</p>
+<h3 id="1011-状态与快照">10.11 状态与快照</h3>
+<p>状态取值：<code>active</code> → <code>completed</code> / <code>cancelled</code> / <code>failed</code>（三者都是终态，不可再推进）。 内部另有 <code>paused</code>、<code>terminal</code>、<code>partial_execution</code>、<code>result_applied</code>、<code>result_action_failed</code> 等标记。</p>
+<p>快照（<code>export_snapshot()</code> / <code>import_snapshot()</code>）写入存档的 <code>world_state.encounter_events</code>， 字段口径见<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09 存档结算与复活</a>。恢复时的两条硬约束：</p>
+<ul>
+<li><strong>只恢复计划数据</strong>，不凭空造实体；已在场的敌人由 Host 通过归属字段认领。</li>
+<li><strong>不重放结果动作</strong>：<code>result_applied</code> 与结果动作记录一并进快照，恢复后不再执行。</li>
+</ul>
+<p>事件的 <code>persistent_id</code> 由 <code>spawn_serial</code> 派生（<code>&lt;实例ID&gt;:&lt;序号&gt;</code>）， <code>spawn_serial</code> 进快照 ⇒ 续局不会与已派发的怪撞号。</p>
+<h3 id="1012-取消与清理的三条路径">10.12 取消与清理的三条路径</h3>
+<table>
+<thead>
+<tr class="header">
+<th>触发</th>
+<th>谁调</th>
+<th>传 <code>despawn</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>撤离被打断</td>
+<td>信标取消回调</td>
+<td><code>false</code>（拦截图留着，与原行为一致）</td>
+</tr>
+<tr class="even">
+<td>玩家阵亡</td>
+<td><code>_abort_extraction_on_death()</code></td>
+<td><code>true</code>（撤怪）</td>
+</tr>
+<tr class="odd">
+<td>场景卸载 / 行动结束</td>
+<td><code>_exit_tree()</code>、<code>_finish_run()</code></td>
+<td><code>true</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>encounter_event_despawn()</code> 要清干净四类东西，缺一类都会留下幽灵计数： 已实例化敌人、该事件的预约刷怪、该事件的延迟刷怪、精英预约； 并同步下调 <code>_alive_by_room</code>、注销 <code>MonsterAIManager</code>。 <strong>清理不得伪造击杀、不得发奖励</strong>。</p>
+<h3 id="1013-已知边界与未决项">10.13 已知边界与未决项</h3>
+<ul>
+<li><del><code>light</code> 结果动作</del>：<strong>已于 2026-10-16 接通</strong>（转发 <code>DungeonRoom3D.set_room_light_on()</code>）。</li>
+<li><code>on_cancelled</code> 是否长期留在公开契约、结果动作失败的持久化与重试语义，未决。</li>
+<li>休眠房间、预约、延迟三类来源同时存在时的去重，按 §10.8 口径访问，尚未有逐项反向对照。</li>
+<li>事件只负责「刷怪与条件」，<strong>不做</strong>行动结算；<code>boss</code> 明确拒绝走这条路径 （<code>boss_requires_dedicated_flow</code>），必须走专属 Boss 流程。</li>
+</ul>
+</main></body></html>

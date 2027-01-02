@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>基地经济与存档结算｜功能设计 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>基地经济与存档结算｜功能设计 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#基地经济与存档结算功能设计-v01">基地经济与存档结算｜功能设计 v0.1</a></li><li><a href="#玩家目标与范围">玩家目标与范围</a></li><li><a href="#所有者与衔接">所有者与衔接</a></li><li><a href="#命令查询与事件设计约束">命令、查询与事件（设计约束）</a></li><li><a href="#数据与生命周期">数据与生命周期</a></li><li><a href="#归航入账与数字滚动run-bank2026-12-10-用户设定-r3">归航入账与数字滚动（RUN-BANK，2026-12-10 用户设定 r3）</a></li><li><a href="#失败与验收">失败与验收</a></li><li><a href="#战败画面过渡run-settle--graphics-postfx-r2">战败画面过渡（RUN-SETTLE / GRAPHICS-POSTFX r2）</a></li><li><a href="#关联记录">关联记录</a></li></ul></details><p class="source">来源：docs/v0.1/design/基地经济与存档结算设计.md</p><h1 id="基地经济与存档结算功能设计-v01">基地经济与存档结算｜功能设计 v0.1</h1>
+<p>2026-12-07 起，死亡、主动退出和成功撤离均返还已装备的主、副枪原实例。命运卡与天赋进度随枪保留。死亡结算与保险、统计同批提交，主动退出先保存携带物再清理未保险物资。已返还的枪排除在救援箱之外。<a href="%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树</a></p>
+<p>功能ID：<code>BASE-SHOP</code>、<code>RUN-MERCHANT</code>、<code>SAVE-PROFILE</code>、<code>SAVE-RUN</code>、<code>RUN-SETTLE</code>、<code>RUN-BANK</code>。工程版本：<code>0.1.0</code>；设计修订：r3（2026-12-10 归航入账改为「惩罚先判、进基地即转」）。本页定义玩家可依赖的交易与恢复规则；<a href="../04.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%B1%80%E5%86%85%E5%95%86%E4%BA%BA.html">局内商人玩法</a>、<a href="../07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">基地设施施工</a>和<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档施工</a>保留具体接口/文件格式/当前差距。商品ID、价格、上架状态归内容数据库。</p>
+<h2 id="玩家目标与范围">玩家目标与范围</h2>
+<ul>
+<li><strong>[现行方向]</strong> 基地99F正式自动贩卖机是 <code>facility_id=base_vending</code> 对应的 SUPPLY24H 资产；旧 <code>BaseWorld3D</code> 长方体不是当前正式99F造型。商店消耗显示名“金币”，可购买当前正式七类无限库存商品，或出售随身背包/保险柜的物品。正式99F购买进入 I 键所见的同一背包；容量不足不能扣款或悄悄改投保险柜。模型不拥有交易规则。</li>
+<li><strong>[已确定的局内商人规则]</strong> 每个商人房间在本局首次打开时确定报价和实例，关窗重开、同局读档不重抽；成交后该报价消失。首笔成功交易可解锁交易条件撤离。当前正式链见<a href="../04.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%B1%80%E5%86%85%E5%95%86%E4%BA%BA.html">局内商人玩法</a>；它不是基地无限库存店。</li>
+<li><strong>[用户要求｜2026-11-03]</strong> 局内贩卖机复用99F同一页面与商品3D图标，提供明确购买按钮、当前背包、失败原因和关闭操作；两类商店各自的金币、库存与交易所有权沿用现行规则。交互与输入契约见<a href="../04.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%B1%80%E5%86%85%E5%95%86%E4%BA%BA.html">局内商人r4</a>。</li>
+<li><strong>[用户设计/现行方向]</strong> 玩家从战局撤离或死亡后得到一次明确结算。完整武器实例、保险物、金币和长期进度应按结果一次交接；死亡保险物按原格位返还。普通死亡返回99F，不冒充复活。复活次数和代价另行设计。</li>
+</ul>
+<h2 id="所有者与衔接">所有者与衔接</h2>
+<p><code>GameManager</code> 拥有局内金币，<code>InventoryModule/InsuranceModule</code> 拥有格位；<code>RunMerchantService</code> 协调房间报价交易；<code>BaseShopService</code> 提供基地商品/价格/实例规则，<code>BaseManager</code> 是长期金币、档案与磁盘提交的唯一写者；<code>RunPersistenceService</code> 管行动快照。UI只提交命令并显示确认结果。<code>行动快照 → 结算ID → BaseManager一次提交 → 基地背包/保险/余额 → 下局</code>；不能让场景或菜单各写一份长期档。</p>
+<p>局内金币进入长期余额有且只有两条路，都写在 <code>BaseManager</code> 上、都由它一次落盘： ① 结算事务 <code>commit_run_settlement</code>（成功撤离，与战利品/保险/统计同批）； ② 归航横扫 <code>sweep_run_coins_into_bank</code>（玩家进入 99F 基地时把身上剩余金币整笔转入）。 两者互斥：① 提交后会把局内账户清 0，② 只会看到余额为 0 而 no-op。</p>
+<h2 id="命令查询与事件设计约束">命令、查询与事件（设计约束）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>操作</th>
+<th>必备身份与结果</th>
+<th>失败结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基地购买/出售/转移</td>
+<td>商品ID、目标实例ID、事务ID、目标集合、当前修订 → 完整提交结果</td>
+<td>余额/容量/旧修订/写盘失败时资源与集合不出现半笔变化</td>
+</tr>
+<tr class="even">
+<td>局内商人首开/成交</td>
+<td>稳定房间ID、报价ID、临时会话ID、完整物品实例 → 行动快照</td>
+<td>首开写盘失败不展示可交易货架；成交失败恢复金币、背包、报价、撤离条件</td>
+</tr>
+<tr class="odd">
+<td>行动保存与结算</td>
+<td>行动ID、结算ID、validated快照 → 可重载的同一结果</td>
+<td>重复结算不能复制物品；保存失败允许安全重试，未验证半成品不得落档</td>
+</tr>
+</tbody>
+</table>
+<p>玩家提示必须区分“请求发出”与“已写盘成交”。稳定事务ID服务于重复请求/读档幂等，临时商人会话ID不当作长期货架身份。基地货架无限、局内货架有限，不能共享一个库存语义。</p>
+<h2 id="数据与生命周期">数据与生命周期</h2>
+<p>当前长期档是单封套，行动快照单独记录运行态；<code>extraction_points</code> 是旧档兼容字段名，UI显示“金币”。旧档迁移不可丢原档。多领域根清单/分文件提交是**[工程提案，未冻结为玩家规则且未实现]**，不能据此否定当前单封套。局内商人库存 <code>merchant_stock</code> 只属于行动，旧档缺字段按首次未访问处理，字段损坏不能静默重抽。基地商品表不复制进存档，只保存交易结果及独立实物。</p>
+<h2 id="归航入账与数字滚动run-bank2026-12-10-用户设定-r3">归航入账与数字滚动（<code>RUN-BANK</code>，2026-12-10 用户设定 r3）</h2>
+<p><strong>一句话规则</strong>：<strong>惩罚先判，入账后判。</strong> 死亡与中途退出在战局内先按原规则把局内金币清空； 此后<strong>玩家无论以什么方式进入 99F 基地，只要身上还有局内金币，就整笔转进全局账户</strong> —— 不加任何其它条件（不看是撤离成功、爬楼梯回来还是别的路）。</p>
+<h3 id="两个账户">两个账户</h3>
+<table>
+<thead>
+<tr class="header">
+<th>账户</th>
+<th>字段 / 读数</th>
+<th>作用域</th>
+<th>何时归零</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>局内金币</td>
+<td><code>GameManager.currency</code> → 右下 <code>RunLootReadout</code></td>
+<td>单次行动</td>
+<td>死亡、中途退出时按惩罚清空；入账后清 0</td>
+</tr>
+<tr class="even">
+<td>基地金币</td>
+<td><code>BaseData.extraction_points</code> → 左上 <code>TowerBaseCurrencyHUD</code></td>
+<td>跨局持久</td>
+<td>不归零，只被交易扣减</td>
+</tr>
+</tbody>
+</table>
+<p>基地商店、工坊只扣基地金币，不回写局内账户。<strong>改造台目前仍只读局内金币</strong>，与本规则冲突， 属未决项（见下文「未决：99F 改造台的付款账户」）。</p>
+<h3 id="前半段惩罚在战局内判且必须先于入账">前半段：惩罚（在战局内判，且必须先于入账）</h3>
+<p><code>V</code> = 当时的局内金币。</p>
+<table>
+<thead>
+<tr class="header">
+<th>结果</th>
+<th>处理</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>死亡</td>
+<td><code>V</code> 当场作废（<code>_forfeit_run_coins("death")</code>），随后结算请求里 <code>extraction_points = 0</code>，场景重建时局内账户再被 <code>_setup_run_modules()</code> 清一次</td>
+<td><code>Dungeon3D._finish_run</code></td>
+</tr>
+<tr class="even">
+<td>98F「撤退」（<code>abandon</code>）</td>
+<td><code>V</code> 当场作废</td>
+<td><code>TowerDescent3D._confirm_initial_loop_retreat</code></td>
+</tr>
+<tr class="odd">
+<td>远征「退出战局」（<code>abandon</code>）</td>
+<td><code>V</code> 当场作废</td>
+<td><code>TowerDescent3D._confirm_expedition_exit</code></td>
+</tr>
+<tr class="even">
+<td>成功撤离</td>
+<td><strong>不作废</strong>，留给入账</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>顺序不可换</strong>：入账是无条件的，惩罚晚一步执行就等于"中途退出也全额入账"。</p>
+<h3 id="后半段入账人进基地就转唯一判定">后半段：入账（人进基地就转，唯一判定）</h3>
+<p><code>_maybe_sweep_run_coins_into_base()</code> 在 <code>_refresh_tower_hud()</code> 里执行，判据只有两条：</p>
+<ol type="1">
+<li>玩家现在<strong>在 99F 基地壳体内</strong>（<code>is_player_inside_facility()</code>，非远征场景）；</li>
+<li>局内金币 <code>&gt; 0</code>。</li>
+</ol>
+<p>满足就调 <code>BaseManager.sweep_run_coins_into_bank(amount)</code>：<strong>先写盘成功，再把局内账户清 0</strong>。 写盘失败则钱留在身上，下次进基地再转 —— 绝不"先清后写"。</p>
+<p>2026-12-12 起，入账前从当前场景采集行动快照，核对金额，将副本中的 <code>run_currency</code> 和 <code>run_value</code> 同时归零，与基地余额通过 <code>set_active_run_checkpoint</code> 一次写盘。写入成功后再清运行中的局内账户并发出通知。这样读档不会在两次保存之间重复入账。快照不可用或写入失败时保留局内金币，在基地内间隔 2 秒重试。</p>
+<p><strong>为什么不会和结算重复入账</strong>：成功撤离的金币仍在结算事务里原子入库（保证"枪进包、钱也进账"）， 随后 <code>_return_successful_extraction_to_facility()</code> 把局内账户清 0，横扫拿到的是 0，直接 no-op。 两条路互斥：一条走结算事务，一条走横扫，同一笔钱只可能被其中一条处理。</p>
+<h3 id="已知后果楼梯成了第二条入账通道">已知后果：楼梯成了第二条入账通道</h3>
+<p>规则是"进基地即转"，所以<strong>从 98F 爬回 99F 也算归航</strong> —— 撤离信标不再是金币入账的必要条件。</p>
+<ul>
+<li>金币：走楼梯就能保。下去打几只再上来，钱已经是自己的。</li>
+<li>物资：仍然必须撤离（背包、保险、战利品仍走结算事务），这条没变。</li>
+</ul>
+<p>按 <code>level_plan.monster_rules.currency</code>（普通怪 4–12、精英 50+、Boss 200+）， 98F 与 99F 只隔一段楼梯且往返无成本，于是"下 98F 清一遍再爬上来"变成零风险的刷钱回路。 这是本条规则的直接推论，不是实现偏差。若将来要收，只能加条件（例如"仅在本局已结束/已结算时才能入账"）， 而那与本条"没有其它条件"的设定相冲 —— 取舍由业主定，实现侧当前按无条件执行。</p>
+<h3 id="未决99f-改造台的付款账户2026-12-10-标出">未决：99F 改造台的付款账户（2026-12-10 标出）</h3>
+<p><a href="../07.2_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%AD%A6%E5%99%A8%E6%94%B9%E9%80%A0%E5%8F%B0.html">武器改造台</a> §1 把熔炼费钉在<strong>局内金币</strong>（<code>GameManager.currency</code>）， 而本规则保证"玩家站在 99F 基地时局内金币恒为 0"（进基地即转走，死亡与中途退出先清空）。 两者相加的直接后果：<strong>基地入口的改造台永远显示买不起。</strong></p>
+<p>这不是本轮引入的新错误 —— 成功撤离与死亡本来也会把局内金币清零，基地改造台一直只靠 "撤退不清钱"这条漏法才付得起；本轮封掉漏口后它彻底不可用。</p>
+<table>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>改动面</th>
+<th>代价</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A 基地入口改付基地金币</td>
+<td><code>WorkbenchPanel</code> 增加"钱包模式"，由宿主（<code>WorkbenchMenu</code> 基地 / <code>Dungeon3D</code> 局内）指定</td>
+<td>需改 07.2 §1 的付款账户契约；基地与局内的经济压力从此不同（基地金币存量通常更大，熔炼变便宜）</td>
+</tr>
+<tr class="even">
+<td>B 改造台整体只留局内入口</td>
+<td>撤掉 99F 基地设施入口</td>
+<td>与 2026-10-19「基地设施常驻入口」的裁决冲突</td>
+</tr>
+<tr class="odd">
+<td>C 维持现状</td>
+<td>不改</td>
+<td>99F 改造台永久不可用，等于把 A/B 的选择权留成事实上的 B</td>
+</tr>
+</tbody>
+</table>
+<p><strong>裁决前不擅改实现</strong>；当前代码为"维持现状"，已实装但不可用，记录在 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-12-10_coin_bank_sweep.md">2026-12-10 归航入账 r3</span>。</p>
+<h3 id="入账时刻与表现时刻">入账时刻与表现时刻</h3>
+<p>写盘时刻取决于路径：成功撤离在结算事务提交那一刻；其它归航路径在<strong>踏进基地那一帧</strong>。 两者都在玩家还看不见基地 HUD 之前或刚到时完成，所以<strong>看见入账的时刻统一是"落到 99F 之后"</strong>： <code>BaseManager</code> 在写盘成功时盖一份<strong>回执</strong>（<code>before</code> / <code>delta</code>）， 由 99F 的 <code>TowerBaseCurrencyHUD</code> 取走并播放一次滚动。</p>
+<ul>
+<li>回执<strong>只在内存</strong>，不进 <code>BaseData</code>、不进存档。落盘的后果是读档重播一次入账动画， 并且回执会被误当成第二份余额。</li>
+<li>回执<strong>读即消费</strong>：同一笔只滚一次。</li>
+<li>写盘失败 → 不盖回执（钱没进账，不能先播）。</li>
+<li>重复结算（<code>duplicate</code>）→ 不盖回执。</li>
+<li>远征场景不取用回执（那不是基地）：回执留着，等真正回到 99F 再播。</li>
+</ul>
+<h3 id="滚动规格">滚动规格</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>触发门槛</td>
+<td><code>delta ≥ 1</code></td>
+<td>0 与负数不播</td>
+</tr>
+<tr class="even">
+<td>时长</td>
+<td><code>clamp(0.75 + 0.0006 × delta, 0.75, 1.80)</code> s</td>
+<td>402 → 0.99s；小额不低于 0.75s，否则读成瞬间跳变；大额封顶 1.80s，否则归航要干等</td>
+</tr>
+<tr class="odd">
+<td>曲线</td>
+<td>ease-out cubic <code>e = 1-(1-t)³</code></td>
+<td>前段快、末段收，读起来是"数钱"而不是"进度条"</td>
+</tr>
+<tr class="even">
+<td>取值</td>
+<td><code>before + round(delta × e)</code>，逐帧取整</td>
+<td>必须满足 <code>t=1 ⇒ before+delta</code>，末帧定格到权威值</td>
+</tr>
+<tr class="odd">
+<td>浮字</td>
+<td>数值右侧 <code>＋N</code>，琥珀 <code>warn</code>：<code>0.18s</code> 后起，<code>0.12s</code> 淡入，<code>1.10s</code> 内上升 <code>22</code> px，再 <code>0.18s</code> 淡出（合计约 1.46s）</td>
+<td>滚动只改同一个数字，玩家视线不在左上时看不出发生过入账</td>
+</tr>
+</tbody>
+</table>
+<p>滚动期间 <code>_refresh_tower_hud()</code> <strong>不得写标签</strong>：它写的是权威终值， 每帧覆盖会把滚动一帧一帧地拽到终点，看起来就是没有动画。 规格（时长/曲线/浮字）唯一真源是 <code>src/base/CoinBankRoll.gd</code>，HUD 不复制常量。 <code>CoinBankLabel</code> 负责显示和动画，结束时通过 <code>roll_finished</code> 通知塔楼刷新最新余额。显示组件不访问存档。</p>
+<h2 id="失败与验收">失败与验收</h2>
+<p>应分别验证买、卖、保险转移、首开、成交、撤离、死亡结算的正常/容量不足/资源不足/旧修订/写盘失败/重试/跨重启；断言实例仅一份、余额准确、报价不重抽、保险格恢复。归航入账另见 <code>verify_coin_bank_roll</code>（滚动数值/时长/浮字指纹，回执不落盘与只播一次的源码门禁）。当前商店各入口旧修订冲突、文件底层故障与完整结算通知仍有技术缺口，见施工文档；逻辑绿灯不等于界面与资产表现合格。入口：<code>verify_base_shop_save_flow</code>、<code>verify_run_merchant_transaction</code>、<code>verify_run_merchant_integration</code>、<code>verify_runtime_autosave_flow</code>、<code>verify_run_settlement_transaction</code>、<code>verify_coin_bank_roll</code>。</p>
+<a id="战败画面过渡run-settle-graphics-postfx-r2"></a><h2 id="战败画面过渡run-settle--graphics-postfx-r2">战败画面过渡（RUN-SETTLE / GRAPHICS-POSTFX r2）</h2>
+<p><strong>[用户设计｜2026-11-02]</strong> 致命受击后先保留2秒无滤镜的倒地动画时间，再播放约2秒蓝白信号干扰，渐变为饱和度系数0.50、对比度系数1.20的战败画面；完成滤镜过渡且倒地动作结束后才出现原结算UI与返回按钮。从死亡开始计时：0～2秒播放倒地；2～4秒播放蓝白干扰及调色；约4秒且倒地动作完成后显示结算。低血量红色晕影在死亡时退场；蓝白扫描带、短促水平撕裂及细噪点逐渐消退，最终只保留调色；UI与按钮在滤镜之上保持原色清晰。</p>
+<p><code>Dungeon3D</code>拥有死亡流程门闩（倒地完成、滤镜完成、行动代际）；场景内<code>DefeatTransition</code>唯一拥有2秒延迟及2秒过渡时钟与Shader参数，输出一次<code>finished()</code>。<code>PostfxOverlay</code>仍只拥有既有调参效果，不修改玩家持久画质。过渡期间返回命令拒绝；重复死亡通知不重播、不重复开框。旧行动已被成功撤离覆盖时不得弹阵亡结算；新行动复位或场景卸载清除滤镜与回调。最终色彩相对当前渲染图做亮度混合与围绕0.5的对比变换，不更改存档、保险、奖励、死亡规则和事务幂等。</p>
+<p>正式入口覆盖塔楼与继承<code>Dungeon3D</code>的远征场景；独立入口<code>verify_player_camera_defeat_feedback</code>，结算回归<code>verify_death_during_extraction_flow</code>、<code>verify_run_settlement_transaction</code>；需真实渲染验证0/1/2.5/3/4秒画面、滤镜最终像素、HUD分层与按钮延迟。</p>
+<h2 id="关联记录">关联记录</h2>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-24_combat_economy_handoff.md">战斗与经济交接</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-24_design_contract_backfill.md">第五项技术契约对齐</span>。</p>
+</main></body></html>

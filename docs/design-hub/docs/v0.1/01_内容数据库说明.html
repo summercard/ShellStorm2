@@ -1,0 +1,222 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>游戏内容数据库说明 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>游戏内容数据库说明 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#游戏内容数据库说明-v01">游戏内容数据库说明 v0.1</a></li><li><a href="#1-文档职责">1. 文档职责</a></li><li><a href="#2-三色状态">2. 三色状态</a></li><li><a href="#3-工作表结构">3. 工作表结构</a></li><li><a href="#4-稳定-id-规则">4. 稳定 ID 规则</a></li><li><a href="#5-各表维护规则">5. 各表维护规则</a></li><li><a href="#6-数据变更流程">6. 数据变更流程</a></li><li><a href="#7-本版已导入范围">7. 本版已导入范围</a></li><li><a href="#8-数据验收标准">8. 数据验收标准</a></li></ul></details><p class="source">来源：docs/v0.1/01_内容数据库说明.md</p><h1 id="游戏内容数据库说明-v01">游戏内容数据库说明 v0.1</h1>
+<p>上级文档：<a href="README.html">游戏设计文档</a><br>
+数据库文件：<span class="local-ref" title="原工程路径（本次未同步）：data/ShellStorm2_游戏内容数据库_v010.xlsx">ShellStorm2_游戏内容数据库_v010.xlsx</span></p>
+<h2 id="1-文档职责">1. 文档职责</h2>
+<p>游戏设计文档定义规则，技术施工文档定义实现方式，本数据库定义可批量编辑的具体内容。名称、数值、价格、稀有度、掉落位置、技能参数和背景说明不得长期散落在设计段落、场景备注或临时代码字典中。</p>
+<p>本版数据库先导入当前工程能够确认的内容，并为主设计者的新设定建立稳定条目。它不是自动覆盖代码的配置源；在数据管线完成前，代码与表格之间的差异必须进入 <a href="12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">全游戏完成度清单</a>。</p>
+<p>2026-09-12核对：当前表格与运行时仍有ID、弹药堆叠及近战成交字段差异，详见<span class="local-ref" title="原工程路径（本次未同步）：audits/2026-09-12_engineering_audit.md">审计A08</span>与<span class="local-ref" title="原工程路径（本次未同步）：audits/evidence/content_parity.json">逐字段证据</span>。下文旧日期的数量和导入说明是原批次范围，当前表格数量为武器24、命运78、怪物/Boss10、精英12、掉落45、商店7；运行物品44。未确认差异前，不能按旧“已导入”声明推断当前完全一致。</p>
+<h2 id="2-三色状态">2. 三色状态</h2>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 当前正式代码或正式 3D 场景中存在的内容。</span></li>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 主设计者已冻结、尚未在游戏中呈现的条目或规则。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 为补齐名册、背景、字段、体验或施工闭环而新增的内容。</span></li>
+</ul>
+<p>Excel 内的“状态来源”和“背景来源”使用同样的字体颜色。一个功能已实装但背景由 Codex 补充时，两个单元格分别标色，不用一种颜色覆盖整行事实。</p>
+<h2 id="3-工作表结构">3. 工作表结构</h2>
+<table>
+<thead>
+<tr class="header">
+<th>工作表</th>
+<th>管理内容</th>
+<th>对应核心系统</th>
+<th>主要施工文档</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>总览</code></td>
+<td>数量、状态、维护规则和跨表导航</td>
+<td>全部</td>
+<td><a href="02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">技术架构总则</a></td>
+</tr>
+<tr class="even">
+<td><code>武器</code></td>
+<td>远程枪身、近战武器、子弹、配件、数值、价格、掉落、连段与功能</td>
+<td>系统 2、5</td>
+<td><a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a></td>
+</tr>
+<tr class="odd">
+<td><code>命运卡</code></td>
+<td>卡名、类型、品质、效果、背景、目标与来源</td>
+<td>系统 2、6</td>
+<td><a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a></td>
+</tr>
+<tr class="even">
+<td><code>怪物与Boss</code></td>
+<td>基础模板、正式 3D 数值、技能、刷新范围与掉落</td>
+<td>系统 3、4</td>
+<td><a href="06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物、精英与 Boss</a>；<a href="06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html">怪物 AI 完整设计与验收</a></td>
+</tr>
+<tr class="odd">
+<td><code>精英怪</code></td>
+<td>全游戏 12 只唯一精英名册、成长、夺械与刷新约束</td>
+<td>系统 4、7</td>
+<td><a href="06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物、精英与 Boss</a></td>
+</tr>
+<tr class="even">
+<td><code>掉落物品</code></td>
+<td>合法物品、消耗品、非普通钥匙权限物、价格、稀有度和产出</td>
+<td>系统 2、3、5、7</td>
+<td><a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a></td>
+</tr>
+<tr class="odd">
+<td><code>掉落池</code></td>
+<td>掉落池的存在性、用途、适用层级、Roll 模式与抽次上限（<strong>2026-09-22 设计冻结，工作表待建</strong>）</td>
+<td>系统 3、5</td>
+<td><a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a> §22</td>
+</tr>
+<tr class="even">
+<td><code>基地商店</code></td>
+<td>自动贩卖机货架ID、物品引用、买卖价格、库存、顺序、实例规则和购买去向</td>
+<td>系统 5、7</td>
+<td><a href="07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">基地设施</a></td>
+</tr>
+<tr class="odd">
+<td><code>字段字典</code></td>
+<td>字段定义、格式、必填规则和事实来源</td>
+<td>全部</td>
+<td>本文档</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-稳定-id-规则">4. 稳定 ID 规则</h2>
+<ol type="1">
+<li>ID 使用小写蛇形英文，发布后不因中文名称调整而改变。</li>
+<li>内容定义 ID 与运行时实例 ID 分离。例如 <code>fate_overclock</code> 是内容 ID，某局抽到的卡片实例另有运行时 ID。</li>
+<li><code>weapon_content_id</code> 表示枪型定义；每一把实际生成的枪另有永久唯一 <code>weapon_instance_id</code>。同型枪不能共享实例 ID，也不能只靠背包格或显示名区分。</li>
+<li>精英 ID 永久绑定同一个体；同名显示文本不是唯一性判断依据。</li>
+<li>Boss 下行权限固定使用 <code>item_boss_descent_key</code> 的历史稳定引用与 <code>boss_descent_gate</code> 门用途；它不是普通随机物品。普通房间钥匙 <code>item_room_key</code> 已退役，不得重新加入掉落、搜索、商店、开局或清房返还。</li>
+<li>关卡设施用途使用稳定规则ID：到达生成门为 <code>floor_seed_gate</code>，隔离后门为 <code>isolation_entry_gate</code>，隔离前门为 <code>isolation_exit_gate</code>，95→94唯一电梯为 <code>elevator_95_94</code>；这些是关卡规则ID，不作为随机掉落内容行。</li>
+<li>删除条目时先标记 <code>deprecated</code> 并保留迁移目标，不能直接让旧存档失去引用。</li>
+<li>近战内容 ID 仍使用 <code>weapon_*</code>，装配根使用 <code>bp_*</code>；单次挥砍另有攻击实例 ID。连段阶段不得另造可持久化物品 ID；VFX与音频通过武器行的反馈字段引用资产台账中的 <code>VFX-COMBAT-KIT-3D / AUD-SFX-MELEE-*</code>，不复制为新武器内容。</li>
+</ol>
+<h2 id="5-各表维护规则">5. 各表维护规则</h2>
+<h3 id="51-武器">5.1 武器</h3>
+<ul>
+<li>枪身保存伤害、射速、弹丸数、扩散、换弹、弹匣和可选蓄力参数。</li>
+<li>子弹保存附加伤害、速度倍率和行为标签。</li>
+<li>配件只保存自己提供的修饰，最终武器数值由装配系统计算。</li>
+<li>“产出与掉落”来自物品注册表的权重键；表格不把权重解释为百分比。</li>
+<li>枪身的可拾取成品继续使用稳定装配 ID；蓝图碎片已退役，不再作为物品行、产出成员或装配材料。原 <code>bp_</code> ID 在枪械装配与已解锁档案语境中保持稳定，不等同于可拾取碎片。</li>
+<li>枪型表保存 <code>fate_slot_base</code> 与类型/稀有度覆盖规则；普通枪械基础值为 8，未冻结的容量修正不得写死在代码中。</li>
+<li>内容表不保存玩家拥有的枪械实例；运行时和存档中的 <code>WeaponInstance</code> 必须引用枪型内容 ID，并携带自己的永久命运槽、子弹模块与配件快照。</li>
+</ul>
+<h3 id="52-命运卡">5.2 命运卡</h3>
+<ul>
+<li>每张卡必须有稳定 ID、类型、品质、目标规则、效果参数、UI 描述和验收说明。</li>
+<li>每张卡必须同时声明 <code>scope=WEAPON / CHARACTER / WORLD</code>。效果类型说明怎么执行，作用域决定由谁持有，两者不能互相替代。</li>
+<li><code>WEAPON</code> 卡占用目标枪械的下一个永久命运槽；<code>CHARACTER</code> 与 <code>WORLD</code> 卡不占武器槽。</li>
+<li>背景介绍是内容层文本，不得承担未实现效果的说明责任。</li>
+<li>原 48 张运行预设已迁移为塔罗名称；普通钥匙退役后，可玩预设为 47 张，教皇 <code>fate_sun_key</code> 仅保留历史稳定 ID。<code>命运卡</code>表仍保留 78 张设计记录，未施工的 30 张不进入可玩池。各关卡的白名单与方位限制以投放主设计为准。</li>
+<li>环境触发卡与可直接选择卡必须在“获得方式”中明确区分。</li>
+</ul>
+<h3 id="53-怪物与-boss">5.3 怪物与 Boss</h3>
+<ul>
+<li>当前正式数值以 <code>Enemy3D.PROFILES</code> 为基线；旧 2D 的 10–40 HP 基线只用于换算楼层/主题倍率，不再写入玩家可见数值。</li>
+<li><strong>「正式3D数值」列恒写 PROFILES 基线</strong>（上一条的必然结果）。关卡若要不同的数值，走<strong>关卡级覆盖</strong> <code>level_plan.json</code> 的 <code>monster_rules.stats.per_kind</code>（2026-10-14 新增，见 <a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a> §4.5.3），<strong>并只在本表「备注」列注明覆盖值与关卡名</strong> —— 覆盖写的是<strong>绝对最终值</strong>（不是倍率：<code>Enemy3D</code> 实际值为 <code>PROFILES × 3.0/10.0 × (data ÷ SOURCE_HP_BASE)</code> 且中间有 <code>int()</code> 截断，写倍率会算不准）。<strong>基线列与覆盖是「基线 ↔︎ 覆盖」关系，不是两套真源</strong>；改基线会连带全楼层，改覆盖只影响该关。</li>
+<li>「技能/战术」列写<strong>该怪自身的机制</strong>；关卡专属的附加机制（如远征01 胖子僵尸的<strong>死亡自爆</strong>）写在这里并注明关卡，实现规格落在该关的 <code>monster_rules</code> 段。</li>
+<li><strong>货币（金币）自 2026-10-14 起走独立通道，不再属于物品掉落</strong>（业主口径「所有击败的怪物都会掉落货币，这个不算在物品掉落里头」）。口径三条：① <strong>100% 必掉</strong>，不受关卡空掉落率影响；② <strong>不占物品件数</strong>（与「每次最多 1 件」等物品规则无关）；③ 数量按<strong>怪种 + 楼层</strong>分档，写在该关 <code>monster_rules.currency</code>（优先级 <code>per_tier</code> &gt; <code>per_kind</code> &gt; <code>default</code>，值 = <code>round(base + per_floor × floor)</code>）。<strong>因此本表不再为货币单独登记物品行</strong>；<code>掉落/进度</code> 列里的 <code>currency=&lt;公式&gt;</code> 是 2026-09-22 的过渡写法，远征01 已改走独立通道。地面货币模型尺寸随数量分档放大（<code>GroundLootPickup3D.CURRENCY_SCALE_TIERS</code>）。</li>
+<li><strong>关卡空掉落率（<code>monster_drop_table.empty_chance</code>）只作用于装备类</strong>（武器 / 模块 / 配件）。<strong>2026-12-03 起不再有弹药条目</strong>：<code>item_ammo_pack</code> 退役，备弹改为枪械自带（6 匣、回基地补满），<code>ammo</code> 字段与「备弹豁免」一并作废。</li>
+<li>“刷新位置”同时写房间类型和楼层深度，不能只写“随机”。</li>
+<li><code>掉落/进度</code> 列自 2026-09-22 起改为<strong>结构化规格</strong>（等价于一个内嵌 <code>RewardSpec</code>），不再写自然语言：<code>loot_pool=&lt;池ID&gt;; item_chance=&lt;0~1&gt;; currency=&lt;公式&gt;; tier=normal|elite|boss</code>。<strong><code>ammo=&lt;概率&gt;:&lt;区间&gt;</code> 已于 2026-12-03 退役</strong>，新表不得再写。旧自然语言值在过渡期<strong>双写保留</strong>，逐字段对照通过后才删。</li>
+<li>该列只写「抽哪个池、掉不掉、附加什么」，<strong>不写具体物品 ID</strong> —— 物品成员归 <code>掉落物品</code> 表。精英/Boss 的专属产出用 <code>pool</code> + <code>item</code> 条目追加，只允许引用已登记的 <code>item_id</code>，不许内联数值。口径见 <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a> §22.3。</li>
+<li>Boss 的阶段技能、专用钥匙和下行门解锁属于同一验收链，但数值与门逻辑分属不同系统。</li>
+</ul>
+<h3 id="54-精英怪">5.4 精英怪</h3>
+<ul>
+<li>名册固定 12 行，不能通过复制行扩充为第 13 只而不修改主设计。</li>
+<li>“当前档案状态”是运行时存档值，不回写内容定义表。</li>
+<li>每只精英必须有一个核心战术、一个成长方向、一个夺械转译规则和一个辨识特征。</li>
+<li>当前已有两只兼容原型；其余 10 只名称与玩法是 Codex 补充，后续主设计者可以在不改变 12 只唯一规则的前提下调整。</li>
+<li><strong>体型不是本表的独立列，而是等级派生值</strong>：<code>M(L) = body_scale_base + (L - 1) × body_scale_per_level</code>，世界身高 <code>H(L) = 模型 bind 身高 × 全局表现倍率 0.70 × M(L)</code>。真源在 <code>src/enemy3d/EliteContentCatalog.gd</code> 的 <code>growth_profile</code>，本表《精英怪》的说明列只登记结果。当前收租人 <code>base = 1.5</code>、<code>per_level = (3.0 - 1.5) / 11</code>、<code>cap = 12</code> ⇒ 1 级 3.675 米、12 级 7.350 米。改这两个系数必须同时核算移动圆柱世界半径 <code>R(L) = 局部半径 × 0.70 × M(L)</code> 是否仍小于门洞可通上限 <code>Enemy3D.MAX_COLLISION_RADIUS_M = 0.935</code> 米（12 级原始值 1.714 米已超线 83%，现由 <code>Enemy3D._apply_presentation_scale()</code> 对收租人钳回 0.935 米；钳的只是移动柱，子弹判定走独立受击盒代理）。</li>
+</ul>
+<h3 id="55-掉落物品">5.5 掉落物品</h3>
+<ul>
+<li>价格 <code>0</code> 表示不可出售或未定价，不能自动解释为免费商品。</li>
+<li>通用 <code>价格</code> 只作为基础价值；基地实际成交必须读取 <code>基地购买价 / 基地出售价</code>。当前两个字段由通用价格公式生成，卖价按50%四舍五入；后续可逐条覆盖，但不允许商店代码自己再计算另一套价格。</li>
+<li><code>基地商店上架=true</code> 只控制是否能购买，不限制回收。未上架物品只要 <code>基地出售价&gt;0</code>，自动贩卖机仍可从保险柜收购；任务/进度物必须将出售价保持为0。</li>
+<li><code>基地库存规则=unlimited</code> 表示常备无限库存；<code>not_listed</code> 表示不进入购买货架。<code>基地货架顺序&gt;0</code> 是稳定展示顺序，不能依赖数组下标或中文名。</li>
+<li>产出位置使用注册表权重键，权重之间只在同一个掉落池内比较。</li>
+<li><strong>产出位置写出的每个池键必须在 <code>掉落池</code> 表登记</strong>；未登记即门禁红，不允许“拼错一个池名没人发现”。池成员仍定义在本表（物品表是物品的权威），<code>掉落池</code> 表只管“这个池是否存在、给谁用”。口径见 <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a> §22.5。</li>
+<li>池的 Roll 模式由 <code>掉落池</code> 表声明，<strong>同一池内的成员字段必须同名同义</strong>：<code>weighted</code> 池写 <code>weight</code>，<code>independent</code> 池写 <code>chance</code>，混用整池拒绝。</li>
+<li>新增两列<strong>只读折算值</strong>：<code>折算概率</code> 与 <code>折算空手率</code>，由公式生成、<strong>编辑者不得手填</strong>。<code>independent</code> 池的「至少掉一件」= <code>1 − Π(1−p_i)</code>，<strong>不等于</strong> <code>Σp_i</code>（<code>p1=0.2, p2=0.5</code> 时为 60%，不是 70%）；两件都掉 = 10%；空手 = 40%。作者按加法心算会系统性高估掉率，故折算值一律由表算好直接读。</li>
+<li>规模纪律：20 项以上的大池与「必须有产出」的场合用 <code>weighted</code>（件数恒等于 <code>draws</code>）；8 项以内的小清单、允许空手、允许叠加掉落的场合用 <code>independent</code>（件数无上界，<strong>必须声明 <code>max_drops</code></strong>）。<code>max_drops</code> 默认 1，与 <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04</a> §21 单件规则一致；显式提高才生效。</li>
+<li>任务钥匙、Boss 专用钥匙等非物品门闸/剧情进度引用不进入普通商店，不允许被随机消耗逻辑选中。普通房间钥匙已退役；剧情稀土钥匙按剧情专属契约保留，不转成普通掉落物。</li>
+<li>区段隔离提交后，旧区段地面物、玩家主动丢弃物、已生成未拾取容器物和未领取奖励永久销毁；数据库掉落权重不能覆盖该生命周期规则。</li>
+<li>武器成品 <code>stack_max=1</code>；物品记录必须携带 <code>weapon_instance_id</code> 与完整构筑快照，交易和集合转移按实例 ID 去重。</li>
+<li>可装备背包 <code>stack_max=1</code>，使用 <code>type=equipment / subtype=backpack / extra_slots=2|4|8</code>；必须同时进入搜索房与怪物掉落使用的权重池。装备后物品离开普通格并扩容，卸下/替换时由容量事务返回确定性溢出清单。</li>
+<li>9 远程枪身、3 近战武器、8 子弹模块、6 配件逐条填写 <code>功能UI提示 / 武器或战斗表现 / 表现状态</code>；不能用一条通用说明代替。远程枪统一维护六公共配件位置和枪型兼容子集，近战六格均禁用。</li>
+<li>78张塔罗命运卡逐条填写 <code>阿尔卡那 / 花色 / 天体作用域 / 正逆位概率 / 正位功能 / 逆位功能 / 翻转UI</code>；不得把逆位拆成第二个收藏ID。</li>
+</ul>
+<h3 id="56-基地商店">5.6 基地商店</h3>
+<ul>
+<li><code>基地商店</code> 是货物清单视图，不重复维护价格；名称、类型、买价、卖价、库存、顺序和上架状态均通过公式回查 <code>掉落物品</code>。</li>
+<li>唯一映射为 <code>shop_entry_id → item_id → ItemRegistry → item_instance_id → BaseData所有权集合</code>。枪械另外生成 <code>weapon_instance_id</code>，两种实例ID都随存档保留。</li>
+<li>当前固定货架按顺序严格为 <code>weapon_baseball_bat / weapon_pistol / weapon_shotgun / weapon_rifle / equipment_backpack_2 / item_health_potion / item_battery_s</code>，库存规则均为 <code>unlimited</code>；<code>special_grenade / special_molotov / special_gasoline</code> 的旧实体不再上架，仅保留回收和既有实体来源，<a href="design/%E7%89%B9%E6%AE%8A%E9%81%93%E5%85%B7%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html">特殊技能</a>通过基地角色页装配；棒球棍是45金币初级近战。购买货币字段为 <code>extraction_points</code>（玩家显示名“金币”）。99层购买去向是当前 I 键 <code>InventoryModule</code>，独立主基地才回退到 <code>pending_loadout</code>；药水与电池优先按各自 <code>stack_max</code> 合并，不因连续购买减少商店库存。</li>
+<li>内容 ID、价格或实例规则缺失时该货架条目不得显示；购买、出售和存档验收由同一个事务用例覆盖。</li>
+</ul>
+<h3 id="57-掉落池">5.7 掉落池</h3>
+<ul>
+<li>一行 = 一个池。列：<code>池ID / 名称 / 用途 / 适用层级 / Roll 模式 / 抽次上限 / 状态</code>。用途取 <code>monster|search|reward|boss|elite</code>，适用层级取 <code>shallow|medium|deep|abyss|any</code>，Roll 模式取 <code>weighted|independent|all</code>。</li>
+<li><code>池ID</code> 是稳定键，发布后不因中文名调整而改变；<code>deprecated</code> 必须写迁移目标，不能留下引不到目标的空壳行。</li>
+<li><strong>本表不是第二份物品清单</strong>：池里有哪些物品由 <code>掉落物品</code> 表的产出位置决定。本表只登记存在性与元数据，禁止在本表重复罗列成员。</li>
+<li>门禁三条：① <code>掉落物品</code> 表出现的每个池键都能在本表找到 <code>active</code> 行；② 本表 <code>active</code> 的每个池至少有一个物品声明它（<strong>死池即红</strong>）；③ <code>independent</code> 池的 <code>抽次上限</code> 不得为空。</li>
+<li>已知历史欠账：<code>combat_floor_1..5</code> 被 11~23 件物品声明权重但无任何消费点，登记时<strong>逐条裁决</strong>——要么接线，要么从物品表删除；不允许保留为“登记了但没人用”的静默死池。逐条结论写进开发记录。</li>
+</ul>
+<h2 id="6-数据变更流程">6. 数据变更流程</h2>
+<pre class="text"><code>设计者修改数据库条目
+→ 标记来源、版本与变更原因
+→ 内容校验：ID唯一、字段完整、引用存在
+→ 技术实现或导入
+→ 对应系统自动化测试
+→ 游戏内验证数值、表现、掉落与存档
+→ 将实现状态改为“正式3D已验证”
+→ 更新完成度清单与变更记录</code></pre>
+<h2 id="7-本版已导入范围">7. 本版已导入范围</h2>
+<blockquote>
+<p><strong>2026-11-24 退役覆盖</strong>：九种蓝图碎片与普通房间钥匙从当前物品/掉落/搜索/商店/保底契约中移除；本页历史数量与导入记录不代表这些退役条目仍可投放。<code>bp_</code> 装配 ID、Boss/剧情专属权限引用和已解锁档案保持稳定。池余项按原权重归一；内容数据库的旧 ID 仅供历史追溯，不计入有效掉落。</p>
+</blockquote>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 运行侧共 9 远程枪身、3 近战武器、8 子弹模块、6 配件；内容表已登记 25 条（花洒机枪 <code>weapon_sprinkler</code> 仅有运行注册，内容表未登记行）。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 现有48张塔罗：22星星、12月亮、14太阳；同名同ID的正/逆位数据、抽取、翻牌、存档快照与卡面显示已接入。</span> <span style="color:#1565C0"><strong>[设计完成/待施工]</strong> 目标78张中的新增30张执行器仍未进入可玩池。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 6 种普通怪物模板与 1 个 Boss 基础模板。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 32个原有物品之外新增3个可装备背包：轻型腰包（+2格）、战术背包（+4格）、远征背包（+8格）；均为不可堆叠的独立装备物品，并已进入搜索、精英及Boss掉落权重。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> <code>武器</code>与<code>掉落物品</code>新增基地买价、卖价、上架、库存规则、货架顺序字段；<code>基地商店</code>新增5个公式回查货架条目，运行时 <code>ItemRegistry/BaseShopService</code> 已按同一值接入。</span></li>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 12 只唯一精英的固定名册规则与 Boss 专用下行钥匙。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 10 只新精英的初始名字/玩法、48 张卡片的背景短文、字段字典与稳定 ID。</span></li>
+</ul>
+<h2 id="8-数据验收标准">8. 数据验收标准</h2>
+<p><span style="color:#2E7D32"><strong>[2026-08-06数据更新]</strong> <code>命运卡</code>表共78张；48张现有卡已同步为“塔罗名称、正/逆位运行时及代码翻牌已接入”，30张新增卡继续标记待施工；公式错误扫描和工作表渲染复核通过。</span></p>
+<p><span style="color:#2E7D32"><strong>[2026-08-06背包数据更新]</strong> <code>掉落物品</code>表已由32项扩为35项正式物品，并保留1项Boss专用钥匙；3个背包的稳定ID、稀有度、容量、价格、产出来源、装备槽和背部表现均已同步。六张工作表完成公式错误扫描和渲染复核。</span></p>
+<p><span style="color:#2E7D32"><strong>[2026-08-06基地商店数据更新]</strong> 货物清单、武器和掉落物品表已补齐独立基地买卖字段；5类初始商品的公式结果为70/35、110/55、150/75、55/28、40/20。全表公式错误扫描和修改后渲染复核通过。</span></p>
+<ul>
+<li>所有内容 ID 唯一且非空。</li>
+<li>所有枪械实例 ID 唯一；同一实例不能同时位于装备、背包、地面、商店或保险柜。</li>
+<li>命运卡作用域非空；武器卡具有槽规则，角色卡和世界卡明确不占槽。</li>
+<li>所有武器与命运卡条目具有非空 UI 和表现定义；页面、HUD、模型、弹道、命中或世界反馈至少覆盖规则所需层面。</li>
+<li>五张内容表均能从主设计和对应施工文档定位。</li>
+<li>当前代码已注册内容无遗漏；新增设计不伪装成已实装。</li>
+<li>数值字段为数值，列表和字典以可读文本保存，不混入公式错误。</li>
+<li>来源、实现状态、事实源和备注齐全。</li>
+<li>数据库没有 <code>#REF! / #DIV/0! / #VALUE! / #NAME? / #N/A</code>。</li>
+<li>新内容进入游戏前具有最少一个可复现验收用例。</li>
+<li><code>掉落物品</code> 表出现的池键全部能在 <code>掉落池</code> 表找到 <code>active</code> 行；<code>掉落池</code> 表的 <code>active</code> 池无一是死池（至少一件物品声明）；<code>independent</code> 池的抽次上限非空。</li>
+<li><code>折算概率</code> / <code>折算空手率</code> 为公式生成，与 <code>weight</code> / <code>chance</code> 逐行一致；手工覆盖即视为数据缺陷。</li>
+<li><code>怪物与Boss</code> 表 <code>掉落/进度</code> 列为结构化规格，且列内引用的 <code>loot_pool</code> 已登记；过渡期与旧自然语言值逐字段对照通过。</li>
+</ul>
+</main></body></html>

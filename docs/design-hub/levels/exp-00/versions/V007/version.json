@@ -1,0 +1,17 @@
+{
+  "version": "V007",
+  "title": "对称阵列及中台外圈坍塌",
+  "status": "historical_preview",
+  "source_html_sha256": "19c54bb3ec0aec0312d08686a8984a8fe524eb95a0542018ed2f8d1002b601fc",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

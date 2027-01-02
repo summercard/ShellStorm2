@@ -1,0 +1,383 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>弹壳风暴2 · 全息世界沙盘 W008</title><style>
+*{box-sizing:border-box}body{margin:0;background:#040d19;color:#dcf9ff;font:14px "Microsoft YaHei",system-ui,sans-serif;overflow:hidden}button,a,input{font:inherit}button,a.btn{cursor:pointer;color:#c9f6fd;background:#092336;border:1px solid #2d6178;border-radius:5px;padding:8px 11px;text-decoration:none}button:hover,a.btn:hover,button.active{background:#124354;border-color:#4de9dc;color:white}header{position:absolute;inset:0 0 auto;z-index:5;background:#061725ed;border-bottom:1px solid #2d8197;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;gap:12px}h1{font-size:21px;margin:1px 0;letter-spacing:.035em}.eyebrow{font-size:10px;letter-spacing:.22em;color:#71dded;font-weight:bold}.tools{display:flex;gap:5px;flex-wrap:wrap;justify-content:end}#stage{position:absolute;inset:65px 0 92px}#stage canvas{display:block;width:100%;height:100%;touch-action:none}#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}#labels button{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:auto;line-height:1.3;font-size:12px;background:#061725dc;box-shadow:0 0 12px #061321;border:1px solid #287c9c;text-align:left;font-weight:bold;letter-spacing:.01em}#labels button small{display:block;color:#91b9cb;font-size:10px;font-weight:400}#labels button.draft{border-style:dashed;border-color:#75899c;color:#bbc7d1}#labels button.active{border-color:#36e9cc;color:#fff;background:#0a423eeb}#hint{position:absolute;top:82px;left:17px;color:#86b5c8;font-size:12px;line-height:1.5;pointer-events:none}#hint strong{color:#51deef}#panel{position:absolute;z-index:4;right:14px;top:83px;width:245px;border:1px solid #2c6b83;border-radius:8px;background:#081b2beb;box-shadow:0 8px 35px #0006;padding:14px;max-height:calc(100vh - 178px);overflow:auto}#panel h2{font-size:19px;line-height:1.3;margin:7px 0}#panel .sub{font-size:11px;color:#70c3d7;letter-spacing:.12em}#panel p{color:#a2c0d0;font-size:12px;line-height:1.6;margin:9px 0}#panel .badge{font-size:11px;color:#42ebc7;border:1px solid #246d64;background:#0a302e;padding:5px 9px;border-radius:4px;display:inline-block}#panel .badge.draft{color:#b4bdc6;border-color:#657b8d;background:#26313c}.row{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}.row button{flex:1;font-size:12px}.roomlist{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:7px}.roomlist button{padding:6px 3px;font-size:10px;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}.roomlist button.active{background:#154c4a}.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}.stats span{background:#0c2637;padding:7px;border:1px solid #204b5d;border-radius:4px;color:#9bc1d1;font-size:10px}.stats b{display:block;color:#e6fbff;font-size:17px}.legend{position:absolute;bottom:102px;left:14px;padding:7px 10px;color:#8fbdcd;display:flex;gap:10px;background:#061825e8;border:1px solid #204c62;border-radius:5px;pointer-events:none;font-size:11px;flex-wrap:wrap}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px}footer{position:absolute;bottom:0;left:0;right:0;background:#061725f2;border-top:1px solid #22536e;padding:8px 13px 10px;z-index:5}.timeline{display:flex;gap:8px;align-items:center;margin-bottom:8px}.timeline input{flex:1;accent-color:#38e5d5;min-width:80px}#clock{font:12px monospace;min-width:102px;color:#bfe8ff}#segments{display:flex;gap:5px;overflow:auto}#segments button{flex:1;min-width:85px;padding:7px;font-size:11px;text-align:left;white-space:nowrap}#segments button strong{display:block;font-size:12px;margin-top:2px}#segments button.draft{border-style:dashed;color:#a8b6c2}#segments button.current{outline:1px solid #41f6d9;background:#0f4849;color:#eaffff}#ref{position:absolute;inset:65px 260px 100px 0;background:#04101cef;display:none;z-index:6;align-items:center;justify-content:center}#ref img{max-height:100%;max-width:100%;object-fit:contain}#ref button{position:absolute;top:8px;right:8px}#phase{margin:8px 0;color:#ffce70;font-weight:bold}#help{color:#6b9bb3;font-size:10px;margin-top:9px}@media(max-width:800px){header{padding:8px}h1{font-size:15px}header .tools button,header .tools a{padding:5px;font-size:11px}#panel{width:185px;padding:9px}#panel h2{font-size:15px}#hint{max-width:190px}.legend{max-width:55vw}}
+</style></head><body><header><div><div class="eyebrow">SHELLSTORM 2 / HOLOGRAPHIC WORLD / W008</div><h1>弹壳风暴2 · 从99层到地底深渊</h1></div><div class="tools"><button id="overview">全世界</button><button id="view">顶视</button><button id="profile">剖面</button><button id="follow">跟随玩家</button><button id="shell">建筑外壳</button><button id="cloud" class="active">云海</button><button id="refbtn">原构图</button><a class="btn" href="./world-data.json" target="_blank">改版数据</a><a class="btn" href="/world-hologram/versions/index.html">版本存档</a><a class="btn" href="/index.html">设计中枢</a></div></header><div id="stage"><div id="labels"></div></div><div id="hint"><strong>◈ 一体化立体世界沙盘</strong><br>拖拽旋转 · 滚轮缩放 · 右键平移<br>点击建筑进入局部 · 只显示当前区域<br>建筑模型 · 云海 · 局部尺寸按工程</div><aside id="panel"></aside><div class="legend"><span><i class="dot" style="background:#38a7ff"></i>玩家</span><span><i class="dot" style="background:#6c829b"></i>未激活</span><span><i class="dot" style="background:#ffb848"></i>警觉</span><span><i class="dot" style="background:#ff3c59"></i>战斗</span><span><i class="dot" style="background:#45c8ec"></i>真实布局</span><span><i class="dot" style="background:#19e0b5"></i>改版</span><span><i class="dot" style="background:#82919d"></i>示意/旧区</span></div><div id="ref"><img src="/assets/world-map-hd.webp" alt="原始纵向大楼剖面图"><button id="closeRef">关闭原图</button></div><footer><div class="timeline"><button id="play">▶ 播放</button><button id="restart">↺</button><button id="speed">1×</button><button id="scope">全程</button><span id="clock">00:00 / 00:00</span><input id="scrub" type="range" min="0" max="1000" value="0" aria-label="时间轴"><span id="phase"></span></div><div id="segments"></div></footer>
+<script type="importmap">{"imports":{"three":"/levels/exp-00/three.module.js"}}</script>
+<script type="module">
+import * as T from 'three';import {OrbitControls} from '/levels/exp-00/OrbitControls.js';
+const [W,E]=await Promise.all([fetch('./world-data.json',{cache:'no-store'}).then(r=>r.json()),fetch('./exp00-revision-data.json',{cache:'no-store'}).then(r=>r.json())]);
+const $=id=>document.getElementById(id), V=(x,y,z)=>new T.Vector3(x,y,z), C={cyan:0x42c6e9,teal:0x1ce2b5,gray:0x8294a3,blue:0x32aaff,red:0xff3657,amber:0xffba48,dormant:0x627c97,door:0xf1bd52};const K=W.local_scale;
+const stage=$('stage'),renderer=new T.WebGLRenderer({antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setClearColor(0x040d19);stage.prepend(renderer.domElement);const scene=new T.Scene();scene.fog=new T.FogExp2(0x040d19,.00048);const camera=new T.OrthographicCamera(-300,300,300,-300,.1,4000);const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.dampingFactor=.12;controls.maxPolarAngle=Math.PI*.93;controls.minDistance=15;controls.maxDistance=2000;controls.minZoom=.35;controls.maxZoom=30;const globalTarget=V(15,58,-65);camera.position.copy(globalTarget.clone().add(V(565,245,850)));controls.target.copy(globalTarget);camera.lookAt(globalTarget);let aspect=1;function resize(){aspect=stage.clientWidth/stage.clientHeight;let span=840;camera.left=-span*aspect/2;camera.right=span*aspect/2;camera.top=span/2;camera.bottom=-span/2;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)}resize();window.addEventListener('resize',resize);
+const shell=new T.Group();scene.add(shell);const routeVisual=new T.Group();scene.add(routeVisual);const stages=new Map(), labels=[],hits=[],roomNames=['安全屋','数据连廊','数据库Ⅰ','办公室','U形走廊','通道桥','数据库Ⅱ','标准房','双封舱走廊','事件房','终端前厅','主控深井','楼外出口'];
+function mat(c,a=.18){return new T.MeshBasicMaterial({color:c,transparent:a<1,opacity:a,depthWrite:a===1,side:T.DoubleSide})}
+function line(g,pts,c=C.cyan,a=.8,loop=false){let geo=new T.BufferGeometry().setFromPoints(pts);let o=new (loop?T.LineLoop:T.Line)(geo,new T.LineBasicMaterial({color:c,transparent:a<1,opacity:a,depthWrite:false}));g.add(o);return o}
+function box(g,x,y,z,w,h,d,c=C.cyan,a=.16,edge=.75){let geo=new T.BoxGeometry(w,h,d),o=new T.Mesh(geo,mat(c,a));o.position.set(x,y,z);g.add(o);if(edge){let e=new T.LineSegments(new T.EdgesGeometry(geo),new T.LineBasicMaterial({color:c,transparent:true,opacity:edge,depthWrite:false}));o.add(e)}return o}
+function polygon(g,poly,y,c=C.cyan,opacity=.13){let sh=new T.Shape();poly.forEach((p,i)=>i?sh.lineTo(p[0],-p[1]):sh.moveTo(p[0],-p[1]));sh.closePath();let o=new T.Mesh(new T.ShapeGeometry(sh),mat(c,opacity));o.rotation.x=-Math.PI/2;o.position.y=y;g.add(o);line(g,poly.map(p=>V(p[0],y+.015,p[1])),c,.75,true);return o}
+function wall(g,a,b,h,c=C.cyan,alpha=.10){let dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);if(len<.01)return;const o=box(g,(a[0]+b[0])/2,h/2,(a[1]+b[1])/2,len,h,.35,c,alpha,.50);o.rotation.y=-Math.atan2(dz,dx);return o}
+function mark(g,p,r,c){let m=new T.Mesh(new T.SphereGeometry(r,10,8),mat(c,1));m.position.copy(p);g.add(m);return m}
+function pointsPath(g,arr,c=C.teal,a=.55){if(arr.length>1)line(g,arr,c,a)}
+function distancePath(p,t){if(!p.length)return V(0,0,0);if(p.length===1)return p[0].clone();let lengths=[0];for(let i=1;i<p.length;i++)lengths.push(lengths[i-1]+p[i].distanceTo(p[i-1]));let d=Math.max(0,Math.min(1,t))*lengths.at(-1);let i=1;while(i<lengths.length-1&&lengths[i]<d)i++;return p[i-1].clone().lerp(p[i],(d-lengths[i-1])/Math.max(.0001,lengths[i]-lengths[i-1]))}
+function create(id,name,pos,scale,rot,kind,subtitle,duration){let g=new T.Group();g.position.set(...pos);g.scale.setScalar(scale);g.rotation.y=rot;scene.add(g);const s={id,name,g,kind,subtitle,duration,rooms:[],segments:[],route:[],mobs:[],labels:[],details:new T.Group(),dynamic:new T.Group(),shell:new T.Group()};g.add(s.details,s.dynamic,s.shell);stages.set(id,s);return s}
+function world(s,p){return s.g.localToWorld(p.clone())}
+function label(s,text,sub,p,draft=false,room=null){let b=document.createElement('button');b.type='button';b.innerHTML=text+'<small>'+sub+'</small>';b.classList.toggle('draft',draft);$('labels').append(b);let o={s,b,p,room};labels.push(o);b.onclick=()=>room?focusRoom(s,room):focus(s.id);return o}
+function roomShape(s,r,floor=0,known=true){let g=new T.Group();g.position.set(r.center[0],floor,r.center[1]);s.g.add(g);let color=known?C.cyan:C.gray,p=r.poly||[[-r.size[0]/2,-r.size[1]/2],[r.size[0]/2,-r.size[1]/2],[r.size[0]/2,r.size[1]/2],[-r.size[0]/2,r.size[1]/2]];let o=polygon(g,p,0,color,.24);o.userData.stage=s.id;hits.push(o);let gs=new T.Group();s.details.add(gs);gs.position.copy(g.position);let grid=new T.GridHelper(Math.max(...r.size),Math.max(1,Math.round(Math.max(...r.size)/5)),color,0x245773);grid.material.transparent=true;grid.material.opacity=.14;grid.position.y=.015;gs.add(grid);for(let i=0;i<p.length;i++)wall(g,p[i],p[(i+1)%p.length],3.25,color);
+ let d=new T.Group();g.add(d);s.details.add(d);d.position.copy(g.position);let seals=[r.revisionSeal,...(r.revisionExtraSeals||[]),...(r.sealedZones||[])].filter(Boolean);for(let q of seals){let a=[q.minx,q.minz],b=[q.maxx,q.minz],c=[q.maxx,q.maxz],e=[q.minx,q.maxz];polygon(d,[a,b,c,e],.05,C.gray,.48);if(!q.tile||!r.revisionExtraSeals)for(let [u,v] of [[a,b],[b,c],[c,e],[e,a]])wall(d,u,v,2.75,C.teal,.08)}
+ if(r.revisionExtraSeals){const closed=(x,z)=>seals.some(q=>x>q.minx&&x<q.maxx&&z>q.minz&&z<q.maxz);for(let x=-r.size[0]/2;x<r.size[0]/2;x+=5)for(let z=-r.size[1]/2;z<r.size[1]/2;z+=5){if(!closed(x+2.5,z+2.5))continue;for(let [dx,dz,a,b] of [[-5,0,[x,z],[x,z+5]],[5,0,[x+5,z],[x+5,z+5]],[0,-5,[x,z],[x+5,z]],[0,5,[x,z+5],[x+5,z+5]]])if(!closed(x+2.5+dx,z+2.5+dz)&&Math.abs(x+2.5+dx)<r.size[0]/2&&Math.abs(z+2.5+dz)<r.size[1]/2)wall(d,a,b,3,C.teal,.14)}}
+ for(let q of r.obstacles||[]){let h=Math.min(2.4,Math.max(.35,q.h));let b=box(d,q.pos[0],h/2,q.pos[1],q.w,h,q.d,q.revised?C.teal:C.cyan,.14,.52);b.rotation.y=(q.yaw||0)*Math.PI/180}
+ for(let q of r.chests||[]){box(d,q.pos[0],.7,q.pos[1],1.25,1.15,1.25,C.door,.52,.85)}
+ for(let q of r.ports||[]){if(q.target)box(d,q.position_m[0],1.4,q.position_m[1],Math.abs(q.outward?.[0]||0)>.5?.4:2.4,2.5,Math.abs(q.outward?.[0]||0)>.5?2.4:.4,C.door,.6,.8)}
+ let rr={...r,g,grid:gs,local:V(r.center[0],floor,r.center[1]),index:s.rooms.length,detail:d};s.rooms.push(rr);return rr}
+function boundStage(s){s.g.updateMatrixWorld(true);let b=new T.Box3().setFromObject(s.g);s.bound=b;s.center=b.getCenter(V(0,0,0));s.span=Math.max(18,b.getSize(V(0,0,0)).length());}
+function addTower(x,z,w,d,h){let base=box(shell,x,h/2,z,w,h,d,0x316d91,.018,.38);for(let y=10;y<h;y+=10){let pts=[V(x-w/2,y,z+d/2),V(x-w/2,y,z-d/2),V(x+w/2,y,z-d/2),V(x+w/2,y,z+d/2)];line(shell,pts,0x397a9c,.19)}for(let i=0;i<=6;i++){let x1=x-w/2+i*w/6;line(shell,[V(x1,0,z-d/2),V(x1,h,z-d/2)],0x3e86a8,.25)}for(let i=0;i<=7;i++){let z1=z-d/2+i*d/7;for(let x1 of [x-w/2,x+w/2])line(shell,[V(x1,0,z1),V(x1,h,z1)],0x3e86a8,.22)}}
+function platform(s,p,y=0,c=C.gray){const o=polygon(s.g,p,y,c,.17);o.userData.stage=s.id;hits.push(o);return o}
+function route(s,arr){s.route=arr;pointsPath(s.g,arr,C.teal,.55)}
+function setSegments(s,arr){let t=0;s.segments=arr.map((q,i)=>{let a={...q,start:t,index:i};t+=q.duration;return a});s.duration=t}
+function draftMobs(s,seg,n){let p=seg.path;if(!p?.length||n===0)return;let m0=distancePath(p,.64);seg.mobs=[];for(let j=0;j<n;j++){const angle=j*2.399, r=3+(j%3)*2;let v=m0.clone().add(V(Math.cos(angle)*r,0,Math.sin(angle)*r));v.y+=1.2;let mesh=mark(s.dynamic,v,j===n-1&&n>5?1.35:.85,C.dormant);seg.mobs.push({mesh,start:v,offset:j*.09});s.mobs.push(mesh)}}
+const p00=create('P00','99层 · 序章',[0,326,-35],K,0,'planned','开场演出框架，非实装',22);
+roomShape(p00,{key:'P00',name:'高科技办公室',center:[0,0],size:[70,30]},0,false);for(let x of [-25,-12,12,25])box(p00.g,x,1.3,-8,7,2.6,5,C.gray,.16,.5);platform(p00,[[-8,15],[8,15],[8,26],[-8,26]],-1);route(p00,[V(-28,1,0),V(12,1,0),V(0,1,18),V(0,-8,24)]);setSegments(p00,[{name:'主人奔跑 · 坠入安全房',duration:22,path:p00.route}]);
+const exp=create('EXP-00','CloseAI 数据库',[0,254,-35],K,Math.PI,'exact','V'+String(E.archive_version||'').replace('V','')+' · 实际固定种子布局',E.total);const ec=[70,-165];
+for(let [i,r] of E.rooms.entries()){let q={...r,center:[r.center[0]-ec[0],r.center[1]-ec[1]],name:roomNames[i]};let rr=roomShape(exp,q,r.floor||0);if(i===11){const y=r.floor||0;let slab=rr.g.children.find(o=>o.isMesh);if(slab){slab.position.y=-36;slab.material.opacity=.08}if(rr.grid)rr.grid.position.y-=36;box(rr.g,0,-18,0,80,36,100,C.cyan,.015,.30);}}
+let expSeg=[];for(let [i,q] of E.ordinaryTimeline.entries()){const r=exp.rooms[i],local=p=>V(r.local.x+p[0],r.local.y+1,r.local.z+p[1]),arr=q.player_path.map(local);let seg={name:roomNames[i],room:r,path:arr,duration:q.duration,source:q,mobs:[]};if(i!==11){for(let e of q.enemy_events){let pos=local(e.start),m=mark(exp.dynamic,pos,e.type.includes('fat')||e.type.includes('strong')?1.6:.9,C.dormant);seg.mobs.push({mesh:m,e,path:e.path.map(local),start:pos});exp.mobs.push(m)}}else{seg.boss=E.boss;seg.bossPath=[local([0,48]),local([0,-22.5]),...E.boss.route.map(local),local([0,-22.5]),local([40,-22.5])];seg.tiles=E.boss.tiles.map(o=>({...o,mesh:box(exp.dynamic,r.local.x+o.x,r.local.y-.6,r.local.z+o.z,4.95,.8,4.95,C.teal,.27,.85)}));seg.arms=E.boss.final_arm_anchors.map(([x,z])=>box(exp.dynamic,r.local.x+x,r.local.y+4,r.local.z+z,4,7,3,C.red,.45,.9));seg.towers=E.boss.final_turret_groups.map(([x,z,n])=>Array.from({length:n},(_,j)=>box(exp.dynamic,r.local.x+x+(j-(n-1)/2)*1.1,r.local.y+1.8,r.local.z+z,1.1,3,1.1,C.blue,.52,.9))).flat();seg.core=box(exp.dynamic,r.local.x,r.local.y+4,r.local.z-22.5,16,7,2,C.red,.38,.9);seg.deck=[];for(let ix=-2;ix<=2;ix++)for(let iz=-2;iz<=2;iz++){let wing=Math.max(Math.abs(ix),Math.abs(iz))===2,wave=ix===-2?0:iz===-2?1:ix===2?2:3;seg.deck.push({mesh:box(exp.dynamic,r.local.x+ix*5,r.local.y-.2,r.local.z-22.5+iz*5,4.95,.5,4.95,C.cyan,.28,.85),wing,wave});}seg.claws=Array.from({length:2},()=>box(exp.dynamic,0,0,0,4,3,4,C.red,.5,.9));seg.devices=E.boss.device_anchors.map(o=>({...o,mesh:box(exp.dynamic,r.local.x+o.pos[0],r.local.y-4,r.local.z+o.pos[1],2.2,3,2.2,C.red,.32,.85)}));seg.sideBridges=[-1,1].map(k=>box(exp.dynamic,r.local.x+k*26,r.local.y-.4,r.local.z-22.5,27,.8,5,C.cyan,.25,.76));seg.stairs=box(exp.dynamic,r.local.x,r.local.y-.5,r.local.z+14,5,.8,48,C.cyan,.28,.75);seg.blast=new T.Mesh(new T.RingGeometry(1.1,1.4,32),mat(0xffa64f,.8));seg.blast.rotation.x=-Math.PI/2;exp.dynamic.add(seg.blast);seg.blast.visible=false;}expSeg.push(seg)}setSegments(exp,expSeg);route(exp,expSeg.flatMap(q=>q.boss?q.bossPath:q.path));exp.g.updateMatrixWorld(true);
+const exitRoom=exp.rooms.at(-1),exit=world(exp,exitRoom.local.clone().add(V(0,1,0)));
+const bridgeRot=W.urban_context.bridge_world_placement.rotation_y_rad,bridgeAnchor=exit.clone().sub(V(7,1,139).multiplyScalar(K).applyAxisAngle(V(0,1,0),bridgeRot)); const br=create('OUT-00','断空之桥',bridgeAnchor.toArray(),K,bridgeRot,'plan','V0.6 · 64m / 96m · 中转塔楼',0);let bs=[];
+for(let z of W.bridge.zones){let poly=z.poly.split(' ').filter(Boolean).map(p=>p.split(',').map(Number));let y=z.h;const pl=platform(br,poly,y,z.ramp?C.amber:C.cyan);let pa=W.bridge.paths[z.id].map((p,i,a)=>V(p[0],y+1+(z.ramp?(z.end-y)*i/Math.max(1,a.length-1):0),p[1]));let r={key:z.id,name:z.name,local:pa[Math.floor(pa.length/2)],size:z.dim,detail:z};br.rooms.push(r);const seg={name:z.name,room:r,path:pa,duration:z.sec/10};bs.push(seg);if(!z.ramp&&!z.safe)draftMobs(br,seg,z.bridge?4:6);
+ if(z.bridge){let a=pa[0],b=pa.at(-1),len=a.distanceTo(b);for(let k=0;k<=len;k+=16){const v=a.clone().lerp(b,k/len);box(br.g,v.x,v.y-1.7,v.z,2,1,7,C.cyan,.15,.45)}line(br.g,[a.clone().add(V(0,13,0)),a.clone(),b.clone(),b.clone().add(V(0,13,0))],C.cyan,.68);line(br.g,[a.clone().add(V(0,13,0)),a.clone().lerp(b,.5).add(V(0,4,0)),b.clone().add(V(0,13,0))],C.cyan,.8)}}
+setSegments(br,bs);route(br,bs.flatMap(s=>s.path));br.g.updateMatrixWorld(true);let bridgeEnd=world(br,br.route.at(-1));
+function mansionMobs(s,seg){
+ let r=seg.room;if(!r||!r.spawn_preview)return;
+ seg.mobs=[]; r.spawn_preview.forEach((b,bi)=>{
+  let [x,z]=b.center_m,[bw,bd]=b.size_m;let root=r.local.clone().add(V(x,.10,z));let area=box(s.details,root.x,root.y,root.z,bw,.12,bd,0x8d90ac,.18,.40);
+  let count=b.spawns.reduce((n,q)=>n+q.count,0),i=0;
+  for(let def of b.spawns)for(let j=0;j<def.count;j++){
+   let cols=Math.max(1,Math.ceil(Math.sqrt(count*bw/bd))),rows=Math.ceil(count/cols),px=((i%cols+.5)/cols-.5)*bw*.80,pz=((Math.floor(i/cols)+.5)/rows-.5)*bd*.80;
+   let v=r.local.clone().add(V(x+px,1.2,z+pz)),spec=W.mansion_roster_source.stats[def.type]||{},hp=spec.hp||150;
+   let m=mark(s.dynamic,v,Math.min(1.8,.72+Math.sqrt(hp/150)*.22),C.dormant);
+   let beacon=mark(s.details,v.clone().add(V(0,-.9,0)),.32,0x798c9b); beacon.userData.roster=def.type;
+   seg.mobs.push({mesh:m,start:v,offset:i*.025,delay:def.delay_sec||0,type:def.type,speed:spec.speed||2.5,box:b.box});s.mobs.push(m);i++;
+  }
+ });seg.duration=Math.max(seg.duration,seg.mobs.length?8+seg.mobs.length*1.18:4);
+}
+function planStage(id,name,pos,pack,subtitle,scale=K){const s=create(id,name,pos,scale,0,'layout',subtitle,0);let segs=[];let layout=pack.flatMap(f=>f.rooms);let minX=Math.min(...layout.map(r=>r.center_m[0]-r.size_m[0]/2)),maxX=Math.max(...layout.map(r=>r.center_m[0]+r.size_m[0]/2)),minZ=Math.min(...layout.map(r=>r.center_m[1]-r.size_m[1]/2)),maxZ=Math.max(...layout.map(r=>r.center_m[1]+r.size_m[1]/2)),cx=(minX+maxX)/2,cz=(minZ+maxZ)/2;
+ for(let [fi,f] of pack.entries()){let y=(pack.length-1-fi)*12;let rm=new Map();for(let r of f.rooms){let room=roomShape(s,{...r,key:r.key,center:[r.center_m[0]-cx,r.center_m[1]-cz],size:r.size_m,name:r.room_name_zh||r.room_id||r.key,ports:r.connection_ports||[]},y);room.floorNo=f.floor_number;rm.set(r.key,room)}
+ let order=(f.main_path||[]).map(x=>typeof x==='string'?x:x.key).map(k=>k==='n01'&&!rm.has(k)&&rm.has('room_01')?'room_01':k).filter(k=>rm.has(k));if(!order.length)order=[...rm.keys()];if(rm.has('entry')&&order[0]!=='entry')order.unshift('entry');let endKey=[...rm.values()].find(r=>r.role==='stair_exit'||r.role==='extraction')?.key;if(endKey&&!order.includes(endKey))order.push(endKey);if(segs.length){let a=segs.at(-1).path.at(-1),b=rm.get(order[0]).local.clone().add(V(0,1,0));if(a.distanceTo(b)>1)segs.push({name:'楼层衔接 · 无怪下行',duration:4,path:[a,b]});}for(let [i,k] of order.entries()){let r=rm.get(k),q=rm.get(order[i+1])||r,prev=rm.get(order[i-1])||r,a=r.local.clone().lerp(prev.local,.5).add(V(0,1,0)),b=r.local.clone().add(V(0,1,0)),c=r.local.clone().lerp(q.local,.5).add(V(0,1,0));let seg={name:r.name+' · '+f.floor_number+'F',room:r,path:[a,b,c],duration:r.room_type==='SAFE_ROOM'?4:r.room_type?.includes('BOSS')?20:7};segs.push(seg);if(s.id==='EXP-03')mansionMobs(s,seg);else if(!r.room_type?.includes('SAFE')&&!r.room_type?.includes('EXTRACT'))draftMobs(s,seg,r.room_type?.includes('BOSS')?8:5)}
+ }setSegments(s,segs);route(s,segs.flatMap(q=>q.path));s.extraSegments=[];for(let r of s.rooms){if(segs.some(q=>q.room===r))continue;let a=r.local.clone().add(V(-r.size[0]*.25,1,0)),b=r.local.clone().add(V(0,1,0)),c=r.local.clone().add(V(r.size[0]*.25,1,0));let q={name:r.name+' · 支线示意',room:r,path:[a,b,c],duration:r.room_type==='SAFE_ROOM'?4:9,start:0,index:-1};s.extraSegments.push(q);if(s.id==='EXP-03')mansionMobs(s,q);else if(!r.room_type?.includes('SAFE')&&!r.room_type?.includes('EXTRACT')&&!r.key.includes('reward')&&!r.key.includes('shop'))draftMobs(s,q,5)}return s}
+const mansion=planStage('EXP-03','无限公馆',[bridgeEnd.x-45,bridgeEnd.y-10,bridgeEnd.z+10],W.mansion,'工程布怪 · flow_01 样例 · 新Boss待设计');mansion.g.updateMatrixWorld(true);let mansionEntry=world(mansion,mansion.route[0]);mansion.g.position.add(bridgeEnd.clone().sub(mansionEntry).add(V(0,-7,0)));mansion.g.updateMatrixWorld(true);
+const hosp=planStage('EXP-02','废弃医院',W.urban_context.world_reposition.hospital_origin,W.hospital,'三层工程布局 · 蛇Boss方向',K);
+let hospitalEnd=hosp.route.at(-1).clone();let snakeGroup=new T.Group();hosp.dynamic.add(snakeGroup);let snakeSeg={name:'巨蛇Boss · 概念预演（房间待定）',duration:22,path:[hospitalEnd.clone(),hospitalEnd.clone().add(V(-7,0,3)),hospitalEnd.clone().add(V(6,0,-4)),hospitalEnd.clone().add(V(2,0,0))],snake:snakeGroup,mobs:[]};for(let i=0;i<14;i++){let m=mark(snakeGroup,V(0,0,0),i===0?3.0:2.0-i*.05,C.red);m.userData.segment=i}draftMobs(hosp,snakeSeg,4);setSegments(hosp,[...hosp.segments,snakeSeg]);hosp.route.push(...snakeSeg.path);hosp.g.updateMatrixWorld(true);
+const slideFrom=world(mansion,mansion.route.at(-1)),slideTo=world(hosp,hosp.route[0]),slide=create('OUT-01','坠楼 · 楼体滑坡',[0,0,0],1,0,'draft','剧情衔接已确认 · 具体落点未定',24);let v0=slideFrom.clone(),v1=v0.clone().lerp(slideTo,.28).add(V(8,0,8)),v2=v0.clone().lerp(slideTo,.58).add(V(-6,0,8)),v3=slideTo.clone();
+for(let [i,v] of [v0,v1,v2,v3].entries()){let b=box(slide.g,v.x,v.y-1.8,v.z,18,2.5,12,C.gray,.25,.8);b.rotation.z=-.26; b.rotation.x=i%2?.14:-.15}
+// Macro continuity for revised slope: a sequence of leaning debris and exposed structural ramps.
+for(let [a,b] of [[v0,v1],[v1,v2],[v2,v3]]){let dir=b.clone().sub(a),len=dir.length(),n=Math.ceil(len/20);for(let i=0;i<n;i++){let t=(i+.5)/n,mid=a.clone().lerp(b,t),w=9+(i%3)*2,slab=box(slide.g,mid.x,mid.y-1.1,mid.z,w,1.6,len/n*.91,0x547b8e,.30,.65);slab.quaternion.setFromUnitVectors(V(0,0,1),dir.clone().normalize());slab.rotateZ(Math.sin(i*2.1)*.16)}}let safe=box(slide.dynamic,0,0,0,7,7,7,C.gray,.24,.85);slide.safe=safe;route(slide,[v0,v1,v2,v3]);setSegments(slide,[{name:'残骸滑落 · 第一落脚',duration:8,path:[v0,v1]},{name:'楼板破碎 · 第二落脚',duration:8,path:[v1,v2]},{name:'钻入保险柜 · 撞进医院',duration:8,path:[v2,v3]}]);draftMobs(slide,slide.segments[0],3);draftMobs(slide,slide.segments[1],5);
+const mall=create('EXP-04','老百货大楼',W.urban_context.world_reposition.mall_origin,K,0,'draft','中庭 / 扶梯 / 后场 · 灰盒待设计',0);let ms=[];
+for(let f=2;f>=0;f--){const y=f*15;for(let [n,x,z,w,d] of [['左室',-39,0,24,70],['右室',39,0,24,70],['后场',0,-25,54,20],['中庭前廊',0,25,54,20]]){let r=roomShape(mall,{key:'M'+f+n,name:(f+1)+'F '+n,center:[x,z],size:[w,d]},y,false);let path=[V(x-w*.25,y+1,z),V(x,y+1,z),V(x+w*.25,y+1,z)];let ss={name:r.name,room:r,path,duration:8};ms.push(ss);draftMobs(mall,ss,4)}if(f){let a=V(14,y+1,25),b=V(-13,y-14,25);let beam=box(mall.g,(a.x+b.x)/2,(a.y+b.y)/2,25,a.distanceTo(b),1,6,C.gray,.35,.7);beam.rotation.z=Math.atan2(b.y-a.y,b.x-a.x);ms.push({name:'扶梯下降',duration:4,path:[a,b]})}}let mallBoss={name:'百货Boss · 概念预留',duration:18,path:[V(-30,1,25),V(0,1,25),V(20,1,25)],mobs:[]};draftMobs(mall,mallBoss,8);ms.push(mallBoss);setSegments(mall,ms);route(mall,ms.flatMap(q=>q.path));
+
+// Street now runs from the far mall down to the separately designated red-frame sinkhole.
+const pitOrigin=W.urban_context.world_reposition.pit_origin;
+const mallExit=world(mall,mall.route.at(-1)),street=create('OUT-03','死寂街区',[0,0,0],1,0,'draft','商城出口 → 路面 → 巨坑边缘',0);
+const streetStart=V(mallExit.x,1,mallExit.z),pitRim=V(pitOrigin[0]+76,1,pitOrigin[2]),roadBend=V(streetStart.x-20,1,pitOrigin[2]),roadMid=roadBend.clone().lerp(pitRim,.54);
+const streetPts=[streetStart,roadBend,roadMid,pitRim],ss=[];
+for(let i=0;i<3;i++){let a=streetPts[i],b=streetPts[i+1],v=b.clone().sub(a),len=v.length(),mid=a.clone().lerp(b,.5),dir=v.clone().normalize(),right=V(-dir.z,0,dir.x).multiplyScalar(10);
+ let poly=[a.clone().add(right),b.clone().add(right),b.clone().sub(right),a.clone().sub(right)].map(q=>[q.x,q.z]);platform(street,poly,0,0x466f80);
+ let seg={name:['商城出口','街巷推进','巨坑边缘'][i],duration:[14,21,14][i],path:[a,mid,b]};ss.push(seg);draftMobs(street,seg,6);
+ for(let k=0;k<Math.floor(len/12);k++){let p=a.clone().lerp(b,(k+.4)/(Math.floor(len/12)||1));let stripe=box(street.g,p.x,.06,p.z,4,.10,.7,0xb9d4d8,.6,.12);stripe.quaternion.setFromUnitVectors(V(1,0,0),dir);if(k%3===1){let side=right.clone().multiplyScalar(k%2?.66:-.66),p2=p.clone().add(side);box(street.g,p2.x,1.2,p2.z,3,2.4,2,C.gray,.23,.52)}}}
+setSegments(street,ss);route(street,ss.flatMap(q=>q.path));
+// The shaft is only the descent. The real finale is a cavern below the inverted city ceiling.
+const pit=create('EXP-05','地底深渊',pitOrigin,1,0,'draft','坍塌楼群 → 倒悬城市 → 巨兽 · 设计预演',0);
+function ring(g,r,y,c,a=.55){let pts=Array.from({length:64},(_,i)=>V(Math.cos(i/64*Math.PI*2)*r,y,Math.sin(i/64*Math.PI*2)*r));return line(g,pts,c,a,true)}
+const shaftH=180,shaftN=9;
+for(let i=0;i<=shaftN;i++){let y=shaftH-i*20,r=76-i*2.8;ring(pit.g,r,y,0x6a8899,i===0?.85:.40);if(i<shaftN)for(let j=0;j<20;j++){let a=j/20*Math.PI*2;line(pit.g,[V(Math.cos(a)*r,y,Math.sin(a)*r),V(Math.cos(a+.035)*(r-2.8),y-20,Math.sin(a+.035)*(r-2.8))],0x627f90,.28)}}
+pit.collapse=[];let downPts=[];
+for(let i=0;i<10;i++){
+ let a=i*2.15,r=62-i*2.55,y=173-i*18.5,p=V(Math.cos(a)*r,y,Math.sin(a)*r);downPts.push(p.clone().add(V(0,1.5,0)));
+ let group=new T.Group();group.position.copy(p);group.rotation.y=-a;pit.g.add(group);
+ let angle=.08+i*.115;let b=box(group,0,-1,0,22,3,16,0x809fae,.40,.83);b.rotation.z=angle*.24;
+ let ruin=new T.Group();group.add(ruin);ruin.position.set(-4,0,-5);ruin.rotation.z=angle;ruin.rotation.x=.08+i*.049;
+ // facade chunks have visible roof edges and floors, rather than simple abstract platforms.
+ let h2=14+i*1.3;box(ruin,0,-h2/2,0,12,h2,9,0x537587,.32,.72);
+ for(let j=0;j<Math.floor(h2/3.7);j++){let yy=-1.4-j*3.7;box(ruin,0,yy,0,12.3,.6,9.3,0x8ba8b4,.32,.65);for(let k=0;k<3;k++)box(ruin,-4+k*4,yy-1.7,4.58,2.5,2.3,.2,0x94b9c3,.34,.42)}
+ box(ruin,0,.8,0,13,1.1,10,0x839fae,.42,.67);pit.collapse.push({group,ruin,base:p.clone(),angle,trigger:i*7,sign:i%2?1:-1});
+ // Opposing wall fragments also project into the hole and grow increasingly tilted.
+ let a2=a+Math.PI*.94,r2=r+4,o=new T.Group();o.position.set(Math.cos(a2)*r2,y-3,Math.sin(a2)*r2);o.rotation.y=-a2;o.rotation.z=-angle*.85;o.rotation.x=.12+i*.065;pit.g.add(o);box(o,0,-3,0,16,8,13,0x4a6e80,.30,.74);for(let k=0;k<3;k++)box(o,0,-1-k*3,0,17,1,14,0x7d9eac,.28,.52);
+}
+let ps=[];for(let i=0;i<downPts.length-1;i++)ps.push({name:'下潜 · 坍塌残楼 '+(i+1),duration:7,path:[downPts[i],downPts[i+1]]});
+const cavern=new T.Group();pit.g.add(cavern);
+// Inverted solid city: the lower ceiling is an unbroken horizontal stratum around the entrance.
+let ceiling=new T.Mesh(new T.RingGeometry(48,149,72),mat(0x36576c,.25));ceiling.rotation.x=-Math.PI/2;ceiling.position.y=-2;cavern.add(ceiling);ring(cavern,48,-2,0x8aaaba,.75);ring(cavern,149,-2,0x7695a6,.5);
+for(let a=0;a<Math.PI*2;a+=Math.PI/12)line(cavern,[V(Math.cos(a)*48,-2,Math.sin(a)*48),V(Math.cos(a)*149,-2,Math.sin(a)*149)],0x658b9e,.28);
+for(let [i,x,z,w,dep,h2] of [[0,-94,-19,28,24,35],[1,-66,-62,24,30,57],[2,-29,-98,25,24,42],[3,20,-96,18,24,32],[4,65,-67,31,27,65],[5,102,-22,25,20,45],[6,91,45,24,25,51],[7,53,82,31,28,65],[8,8,96,18,22,28],[9,-43,89,25,25,49],[10,-92,51,29,27,62],[11,-120,3,21,26,41]]){
+ let upside=new T.Group();upside.position.set(x,-3,z);upside.rotation.x=Math.PI;upside.rotation.y=.1*Math.sin(i);cavern.add(upside);
+ box(upside,0,h2/2,0,w,h2,dep,0x42657a,.48,.74);for(let y=5;y<h2;y+=6){box(upside,0,y,0,w+.7,.65,dep+.7,0x7a9eaf,.37,.65);for(let j=0;j<3;j++)box(upside,-w*.32+j*w*.32,y+2,dep/2+.15,w*.22,3.0,.28,0xa2bfcb,.39,.46)}box(upside,0,h2+.7,0,w+1.5,1.4,dep+1.5,0x9bb6bc,.51,.74);box(upside,w*.15,h2+3,dep*.13,w*.37,4,dep*.40,0x577c90,.42,.65);
+}
+const turnPt=V(11,-1,1),landing=V(18,-31,12),beastY=-67;ps.push({name:'穿过井底 · 倒悬城市揭示',duration:12,path:[downPts.at(-1),turnPt,landing]});
+let revealRamp=box(cavern,14,-15,7,15,2,34,0x7ca2ad,.29,.68);revealRamp.rotation.x=.85;
+// Deep boss body enlarged; abstract red hologram intentionally not final creature art.
+const beastGroup=new T.Group();pit.g.add(beastGroup);let body=new T.Mesh(new T.IcosahedronGeometry(32,1),mat(C.red,.15));body.scale.set(1.4,.72,1.6);body.position.set(0,beastY,4);beastGroup.add(body);body.add(new T.LineSegments(new T.WireframeGeometry(body.geometry),new T.LineBasicMaterial({color:0xff5672,transparent:true,opacity:.76})));
+let head=new T.Mesh(new T.IcosahedronGeometry(17,1),mat(C.red,.25));head.position.set(0,beastY+21,31);head.scale.set(.95,.86,1.15);beastGroup.add(head);head.add(new T.LineSegments(new T.WireframeGeometry(head.geometry),new T.LineBasicMaterial({color:0xff5672,transparent:true,opacity:.90})));
+for(let side of [-1,1])for(let j=0;j<4;j++){let a=V(side*(16+j*2.7),beastY+10-j*2,-j*9),b=V(side*(30+j*4),beastY+4,14-j*9),c=V(side*(44+j*3),beastY-7,29-j*7);line(beastGroup,[a,b,c],C.red,.82);mark(beastGroup,b,2.5,C.red)}
+let finalPath=[landing,V(-22,beastY+14,17),V(0,beastY+23,4),V(26,beastY+16,-14),V(4,beastY+23,-2)];ps.push({name:'巨兽背部 · 最深处终局示意',duration:32,path:finalPath});draftMobs(pit,ps.at(-1),6);setSegments(pit,ps);route(pit,ps.flatMap(q=>q.path));
+// Hospital -> elevated train -> mall is now main line. Track is yellow in the map.
+const rp=W.urban_context.world_reposition,railA=V(...rp.rail_station_hospital),railB=V(...rp.rail_station_mall),train=create('OUT-02','空中末班车',[0,0,0],1,0,'draft','医院 → 空中电车 → 商城 · 站点高度待定',0);
+const hExit=world(hosp,hosp.route.at(-1)),mallEntry=world(mall,mall.route[0]),railV=railB.clone().sub(railA),railLen=railV.length(),railDir=railV.clone().normalize(),railCross=V(-railDir.z,0,railDir.x);
+for(let i=0;i<2;i++){let shift=railCross.clone().multiplyScalar(i?1.65:-1.65);let l=line(train.g,[railA.clone().add(shift),railB.clone().add(shift)],0xffcc49,.98);l.material.depthTest=false}
+let beam=box(train.g,...railA.clone().lerp(railB,.5).add(V(0,-1,0)).toArray(),7,1.9,railLen,0x778890,.48,.7);beam.quaternion.setFromUnitVectors(V(0,0,1),railDir);for(let f=0;f<=1.001;f+=1/16){let q=railA.clone().lerp(railB,Math.min(1,f));box(train.g,q.x,q.y/2-1,q.z,4,q.y-2,4,0x4b7080,.35,.52);box(train.g,q.x,q.y-.7,q.z,9,1.7,9,0x8fa6a6,.35,.58)}
+for(let q of [railA,railB])box(train.g,q.x,q.y-.4,q.z,19,1.3,24,0xf6be49,.43,.85);
+// Separate station transfer, shown as diagonal walk/lift rather than pretending station elevations are approved.
+for(let [a,b] of [[hExit,railA],[railB,mallEntry]])line(train.g,[a,a.clone().lerp(b,.6),b],0xebb65c,.76);
+let car=new T.Group();train.g.add(car);car.position.copy(railA.clone().lerp(railB,.5));car.quaternion.setFromUnitVectors(V(0,0,1),railDir);train.car=car;
+for(let i=-1;i<=1;i++){box(car,0,2.1,i*11,5.1,4.7,10.4,0xf4c969,.46,.88);box(car,0,4.65,i*11,5.3,.6,10.8,0xffd86a,.48,.72);for(let j=-1;j<=1;j++)for(let side of [-1,1])box(car,side*2.6,2.9,i*11+j*2.9,.15,1.8,2.2,0x9be3ed,.62,.75)}
+let board={name:'医院出站 · 接入高架站台',duration:6,path:[hExit,railA]},ride={name:'电车行驶 · 高空线',duration:28,path:[railA.clone(),railB.clone()]},arrival={name:'商场站 · 下行进入商城',duration:7,path:[railB,mallEntry]};setSegments(train,[board,ride,arrival]);route(train,[hExit,railA,railB,mallEntry]);train.ride=ride;train.railA=railA;train.railB=railB;
+
+// Architecture: central damaged skyscraper, connected mansion and hospital, mall and ground. Not a row of level cards.
+
+// W008: model-like, layered ruined city context. Geometry here is only macro presentation.
+const context=W.urban_context, city=new T.Group(), cloudSea=new T.Group();shell.add(city);scene.add(cloudSea);
+let seed=1933;const rng=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
+const shade=(c,f)=>new T.Color(c).multiplyScalar(f);
+const solidMaterials=new Map();
+function mass(g,x,y,z,w,h,d,c,alpha=1){
+ const key=c+':'+alpha;
+ let mats=solidMaterials.get(key);if(!mats){mats=[.68,.88,1.18,.50,.98,.56].map(f=>new T.MeshBasicMaterial({color:shade(c,f),transparent:alpha<1,opacity:alpha,depthWrite:alpha===1}));solidMaterials.set(key,mats)}
+ const o=new T.Mesh(new T.BoxGeometry(w,h,d),mats);o.position.set(x,y,z);g.add(o);return o;
+}
+const paneGeo=new T.BoxGeometry(1,1,1),paneSpecs=[];
+function pane(x,y,z,w,h,d,c){paneSpecs.push([x,y,z,w,h,d,c])}
+function facade(g,x,z,w,d,h,primary=false){
+ let base=primary?0x24445b:0x142c3c,trim=primary?0x4d8297:0x284a5f,glass=primary?0x386079:0x244354;
+ const step=primary?8.3:9.6, cols=Math.max(3,Math.round(w/(primary?7.4:6.7))),sideCols=Math.max(3,Math.round(d/8.5));
+ // Several clearly legible shell breaches, roughly from the original cutaway silhouette.
+ function missing(xx,yy,side=false){if(!primary)return yy>h-32&&yy<h-8&&xx>0&&((Math.floor(xx/8)+Math.floor(yy/9))%4!==0);
+  return (yy>303&&yy<337&&xx> -22&&xx<48)||(yy>233&&yy<282&&xx> -36&&xx<51)||(yy>174&&yy<221&&xx> -17&&xx<46)||(yy>104&&yy<145&&xx>4&&xx<55);
+ }
+ if(!primary){mass(g,x,h/2,z,w,h,d,base,.95)}
+ else{
+  mass(g,x,175.5,z-d/2+4,w,351,8,0x244159,.94);
+  mass(g,x-w/2+3.3,175.5,z,6.6,351,d,0x23465d,.92);
+  mass(g,x+w/2-3.3,175.5,z-20,6.6,351,d-40,0x29485f,.82);
+ }
+ for(let y=step*.6;y<h-2;y+=step){
+  let cell=w/cols;
+  if(primary){
+   // Exposed structural slabs rather than visible interior rooms.
+   mass(g,x,y-step*.40,z, w-4, .85,d-4,trim,.29);
+   for(let xx of [-w*.47,w*.47])mass(g,x+xx,y-step*.4,z,3,1.5,d,trim,.55);
+  }
+  for(let i=0;i<cols;i++){let px=-w/2+cell*(i+.5);
+   if(missing(px,y)){if(primary&&rng()<.37){let b=mass(g,x+px,y-2,z+d/2+1,cell*.72,3,1.4,0x577b88,.82);b.rotation.z=(rng()-.5)*.9} continue}
+   let c=rng()<.09?(primary?0x80b6c1:0x4c6673):shade(glass,.58+rng()*.6);
+   pane(x+px,y,z+d/2+.12,cell*.81,step*.68,.48,c);
+   if(primary)pane(x+px,y,z-d/2-.12,cell*.84,step*.69,.48,shade(glass,.65));
+  }
+  for(let j=0;j<sideCols;j++){let zz=-d/2+d/sideCols*(j+.5);
+   if(primary&&missing(zz*.72,y,true)&&zz>-8)continue;
+   pane(x+w/2+.14,y,z+zz,.48,step*.68,d/sideCols*.80,shade(glass,.65+rng()*.45));
+   if(primary)pane(x-w/2-.14,y,z+zz,.48,step*.68,d/sideCols*.80,shade(glass,.65));
+  }
+  if(primary&&Math.round(y/step)%4===0){mass(g,x,y,z+d/2+.5,w,1.1,1.2,trim,.64)}
+  else if(!primary&&Math.round(y/step)%5===0)mass(g,x,y,z,w+.6,1,d+.6,trim,.8)
+ }
+ mass(g,x,h+.4,z,w+2,2,d+2,trim,.92);mass(g,x,h+2,z,w*.91,1,d*.91,base);
+ let inset=primary?17:w*.27;mass(g,x-w*.18,h+4,z-d*.1,inset,7,d*.23,trim);
+ mass(g,x+w*.18,h+3,z+d*.19,w*.2,4,d*.18,base);
+ if(primary){mass(g,x-15,h+8,z-10,33,15,28,0x2b5270);mass(g,x-15,h+16,z-10,36,2,30,0x6694a3);mass(g,x+18,h+3,z+23,29,4,28,0x31536a);line(g,[V(x-15,h+16,z-10),V(x-15,h+37,z-10)],0x83c7d4,.88);mark(g,V(x-15,h+37,z-10),1.1,0xff6c58)}
+ else if(h>115){line(g,[V(x,h+5,z),V(x,h+14,z)],trim,.7)}
+ // Building corners read as solid miniature structural columns.
+ for(let dx of [-1,1])for(let dz of [-1,1])mass(g,x+dx*w/2,h/2,z+dz*d/2,primary?1.7:1.0,h,primary?1.7:1,trim,primary?.82:.92);
+}
+facade(city,0,-35,118,172,351,true);
+for(let [i,b] of context.surrounding_buildings.entries()){
+ let [x,z,w,d,h]=b, r=context.ruin_specs[i], mode=r.mode;
+ if(mode==='intact'){facade(city,x,z,w,d,h*r.height_factor);continue}
+ let group=new T.Group();city.add(group);group.position.set(x,0,z);group.rotation.y=r.yaw_rad;
+ let full=h*r.height_factor, baseH=mode==='collapse'?Math.max(9,full*.43):mode==='sheared'?full*.80:full*.86;
+ if(mode==='lean'){group.rotation.z=r.lean_rad;baseH=full*.89}
+ let c=0x284656,edge=0x4c6975;
+ mass(group,0,baseH/2,0,w,baseH,d,c,.92);
+ // fractured crowns: variable-height exposed cores, cantilevered floor remnants and snapped columns.
+ const floors=Math.max(2,Math.floor((full-baseH)/9.4));
+ for(let j=0;j<floors;j++){
+  let f=j/floors, yy=baseH+j*9.4;
+  if(mode==='collapse'&&j>1)break;
+  let ww=w*(.85-.50*f),dd=d*(.92-.57*f),off=(j%2?1:-1)*w*.14*f;
+  const slab=mass(group,off,yy,0,ww,1.5,dd,edge,.79);slab.rotation.z=(mode==='collapse'?.14:Math.sin(i+j)*.04);
+  for(let k=0;k<3;k++){if((j+k+i)%4===0)continue;let xx=(k-1)*ww*.42;mass(group,off+xx,yy+3.7,-dd*.38,1.8,7.4,2,c,.88);}
+  if(j%2===0)mass(group,-ww*.42,yy+3,dd*.08,2,6,dd*.58,c,.85);
+ }
+ for(let y=5;y<baseH-2;y+=9.4){
+  for(let k=0;k<Math.max(3,Math.floor(w/7));k++){if((k*7+Math.floor(y/9)+i)%5===0)continue;let xx=(k+.5)*w/Math.max(3,Math.floor(w/7))-w/2;mass(group,xx,y,d/2+.2,w/Math.max(3,Math.floor(w/7))*.68,5.8,.55,0x39596c,.92)}
+  if(Math.floor(y/9)%3===0)mass(group,0,y-3,0,w+.6,.8,d+.6,edge,.78);
+ }
+ if(mode==='collapse'){
+  let fallen=new T.Group();group.add(fallen);fallen.position.set(0,5,0);fallen.rotation.z=(i%2?1:-1)*1.23;
+  let len=Math.min(full-baseH,Math.min(w,d)*1.35);mass(fallen,0,len*.43,0,w*.65,len,d*.56,c,.9);
+  for(let u=4;u<len;u+=8){mass(fallen,0,u,0,w*.68,1.1,d*.59,edge,.8);}
+ }
+ for(let j=0;j<(mode==='collapse'?5:2);j++){let a=j*2.39+i,rad=(.31+(j%4)*.08)*Math.min(w,d);let rubble=mass(group,Math.cos(a)*rad,1.6+j%3,Math.sin(a)*rad,3+j%4,2+j%3,3+(j*3)%5,edge,.86);rubble.rotation.set(.16*j,.33*j,.11*j);}
+}
+// One draw call for all window panels; their colours are individual.
+
+// The intermediate ruin is a dedicated tower, not one of the generic skyline buildings.
+// Its crown follows D3 / D2 / D1 and the two original 64/96m bridge connection points.
+const relayTower=new T.Group();relayTower.position.copy(br.g.position);relayTower.rotation.copy(br.g.rotation);relayTower.scale.copy(br.g.scale);shell.add(relayTower);
+const groundLocal=-br.g.position.y/K,lowTop=-16,bodyH=lowTop-groundLocal,centerX=231,centerZ=100;
+mass(relayTower,centerX,groundLocal+bodyH/2,centerZ,102,bodyH,130,0x294a5c,.85);
+for(let y=groundLocal+11;y<lowTop-7;y+=17){
+ mass(relayTower,centerX,y,centerZ,103,.9,131,0x567b8c,.7);
+ for(let j=0;j<9;j++){let x=183+(j+.5)*96/9; mass(relayTower,x,y+5,165.4,7.4,8,.8,0x42697d,.92);mass(relayTower,x,y+5,34.6,7.4,8,.8,0x34556a,.88)}
+ for(let j=0;j<10;j++){let z=40+(j+.5)*120/10;mass(relayTower,282.45,y+5,z,.8,8,8,0x3b6276,.92);mass(relayTower,179.55,y+5,z,.8,8,8,0x38586c,.9)}
+}
+for(let x of [181,281])for(let z of [36,164])mass(relayTower,x,groundLocal+bodyH/2,z,2.5,bodyH,2.5,0x6b93a2,.9);
+// Three distinct exposed decks; only vertical edge supports, no ceiling that hides the lower floors.
+for(let [id,y] of [['D1',-15],['D2',-10],['D3',-5]]){
+ const zone=W.bridge.zones.find(z=>z.id===id),poly=zone.poly.split(' ').map(p=>p.split(',').map(Number));
+ polygon(relayTower,poly,y-.5,0x3b6e80,.58);
+ for(let k=0;k<poly.length;k++){let a=poly[k],b=poly[(k+1)%poly.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<6)continue;
+ let o=mass(relayTower,(a[0]+b[0])/2,y-.8,(a[1]+b[1])/2,len,1.5,1.6,0x72adbd,.8);o.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);
+ }
+}
+for(let [x,z,h] of [[184,38,9],[278,39,11],[279,160,7],[183,161,5]]){mass(relayTower,x,-15+h/2,z,3,h,3,0x7299a5,.86);mass(relayTower,x,-15+h,z,4,1.5,4,0x526e80,.92)}
+// Roof tower support for the relocated mansion, its actual local layout is unchanged.
+const mansionBase=new T.Box3().setFromObject(mansion.g),mc=mansionBase.getCenter(V(0,0,0)),msz=mansionBase.getSize(V(0,0,0)),mh=mansionBase.min.y-3;
+if(mh>0){let mw=Math.max(27,msz.x*.78),md=Math.max(27,msz.z*.77);mass(city,mc.x,mh/2,mc.z,mw,mh,md,0x233f51,.88);for(let y=12;y<mh;y+=13){mass(city,mc.x,y,mc.z,mw+.6,1.1,md+.6,0x3d6477,.74);for(let i=0;i<5;i++)mass(city,mc.x-mw*.4+i*mw*.2,y+4,mc.z+md/2+.1,mw*.12,6,.4,0x32566a,.88)}mass(city,mc.x,mh,mc.z,mw+5,2,md+5,0x7398a9,.78)}
+
+const panes=new T.InstancedMesh(paneGeo,new T.MeshBasicMaterial({color:0xffffff}),paneSpecs.length);
+const dummy=new T.Object3D();for(let i=0;i<paneSpecs.length;i++){let [x,y,z,w,h,d,c]=paneSpecs[i];dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.updateMatrix();panes.setMatrixAt(i,dummy.matrix);panes.setColorAt(i,new T.Color(c))}city.add(panes);
+// Jagged edge slabs, hanging fragments and rooftop details: macro-only, no collision or room changes.
+for(let [cy,cz,cx] of [[321,52,10],[262,52,17],[208,52,20],[130,52,29]]){
+ for(let i=0;i<9;i++){let xx=cx+(rng()-.65)*48,yy=cy+(rng()-.5)*19;
+  let b=mass(city,xx,yy,cz+rng()*9,2+rng()*9,1+rng()*4,2+rng()*6,0x53717d,.82);b.rotation.set((rng()-.5)*.7,(rng()-.5)*.6,(rng()-.5)*.9)}
+ line(city,[V(cx-25,cy+18,cz+1),V(cx-18,cy+5,cz+2),V(cx-25,cy-3,cz+2),V(cx-9,cy-20,cz+4)],0x76a6b4,.64);
+ line(city,[V(cx+32,cy+18,cz+1),V(cx+17,cy+8,cz+2),V(cx+25,cy-10,cz+3)],0x76a6b4,.64)
+}
+// At street level show sidewalks and low city blocks; pit remains unobstructed.
+for(let [x,z,w,d] of [[-103,74,18,206],[96,89,17,201],[-94,171,65,14],[102,171,53,14],[-119,-151,226,14],[165,-32,16,229]]){
+ mass(city,x,-1.2,z,w,1,d,0x1b3a49,.85);
+ for(let t=-Math.max(w,d)/2+8;t<Math.max(w,d)/2-4;t+=12){if(w>d)mass(city,x+t,-.62,z,5,.1,.7,0x61828b,.75);else mass(city,x,-.62,z+t,.7,.1,5,0x61828b,.75)}
+}
+// Actual cloud-sea design relative to 99F: source -105..-15, source 99F -12,
+// translated to overview 326 and scaled .43. Raised cloud bank, not ground fog.
+const cloudTop=context.cloud.world_envelope_y[1],cloudBottom=context.cloud.world_envelope_y[0];
+const cv=document.createElement('canvas');cv.width=cv.height=128;const cx2=cv.getContext('2d');
+// Multiple soft lobes, no hard sprite border, generated as native procedural map art.
+for(let i=0;i<11;i++){let a=i*2.399,rr=i===0?0:8+rng()*25,x=64+Math.cos(a)*rr,y=64+Math.sin(a)*rr*.65,r=24+rng()*18;
+ let grad=cx2.createRadialGradient(x,y,0,x,y,r);grad.addColorStop(0,'rgba(226,244,252,.72)');grad.addColorStop(.45,'rgba(157,196,214,.34)');grad.addColorStop(1,'rgba(100,145,169,0)');cx2.fillStyle=grad;cx2.fillRect(0,0,128,128)}
+const cloudTex=new T.CanvasTexture(cv);cloudTex.colorSpace=T.SRGBColorSpace;
+const cloudPuffs=[];let relayWorld=world(br,V(231,0,100));let exclusion=[[0,-35,118,172,351],[relayWorld.x,relayWorld.z,70,70,relayWorld.y],[mc.x,mc.z,msz.x+12,msz.z+12,mansionBase.max.y+36],...context.surrounding_buildings];
+function safeCloud(x,y,z,r){return !exclusion.some(([bx,bz,bw,bd,bh])=>y-r*.35<bh&&Math.abs(x-bx)<bw/2+r*.47+4&&Math.abs(z-bz)<bd/2+r*.26+4)}
+for(let i=0;i<440;i++){
+ let x=(rng()-.5)*context.cloud.source_footprint[0]*K*context.cloud.overview_footprint_multiplier,z=context.cloud.overview_center_z+(rng()-.5)*context.cloud.source_footprint[1]*K*context.cloud.overview_footprint_multiplier;
+ let sz=17+rng()*24,y=cloudBottom+7+rng()*(cloudTop-cloudBottom-16);
+ if(!safeCloud(x,y,z,sz))continue;
+ let a=.23+rng()*.24,m=new T.SpriteMaterial({map:cloudTex,color:0xc2e0ee,transparent:true,opacity:a,depthWrite:false});
+ let spr=new T.Sprite(m);spr.position.set(x,y,z);spr.scale.set(sz,sz*.45,1);cloudSea.add(spr);cloudPuffs.push({spr,x,y,z,ph:rng()*6.28,a})
+}
+for(let i=0;i<24;i++){let x=(rng()-.5)*370,z=-35+(rng()-.5)*320,y=cloudBottom-10-rng()*38,sz=17+rng()*25;if(safeCloud(x,y,z,sz)){let spr=new T.Sprite(new T.SpriteMaterial({map:cloudTex,color:0x95bed1,transparent:true,opacity:.18,depthWrite:false}));spr.position.set(x,y,z);spr.scale.set(sz,sz*.39,1);cloudSea.add(spr);cloudPuffs.push({spr,x,y,z,ph:rng()*6.28,a:.18})}}
+const cloudLabel=document.createElement('div');cloudLabel.id='cloudLabel';cloudLabel.innerHTML='云海层 <small>高空桥下方 · 室外环境</small>';Object.assign(cloudLabel.style,{position:'absolute',pointerEvents:'none',fontSize:'12px',color:'#c5e2ec',padding:'5px 9px',borderLeft:'2px solid #89c8db',background:'#112c3b99',transform:'translate(-50%,-50%)'});$('labels').append(cloudLabel);
+const relayLabel=document.createElement('div');relayLabel.innerHTML='中转塔楼 <small>3F → 2F → 1F</small>';Object.assign(relayLabel.style,{position:'absolute',pointerEvents:'none',fontSize:'12px',color:'#c3eaf3',padding:'5px 8px',borderLeft:'2px solid #55c9df',background:'#102b3bdd',transform:'translate(-50%,-50%)'});$('labels').append(relayLabel);
+function animateCity(now,visible){relayLabel.style.display=visible&&showShell?'block':'none';if(visible&&showShell){let rp=world(br,V(231,11,100)).project(camera);relayLabel.style.left=((rp.x+1)*stage.clientWidth/2)+'px';relayLabel.style.top=((-rp.y+1)*stage.clientHeight/2)+'px'}cloudSea.visible=visible&&showClouds;cloudLabel.style.display=cloudSea.visible?'block':'none';if(!cloudSea.visible)return;let p=V(-97,cloudTop+2,30).project(camera);cloudLabel.style.left=((p.x+1)*stage.clientWidth/2)+'px';cloudLabel.style.top=((-p.y+1)*stage.clientHeight/2)+'px';for(let q of cloudPuffs){q.spr.position.x=q.x+Math.sin(now*.00012+q.ph)*2.0;q.spr.position.z=q.z+Math.cos(now*.00009+q.ph)*2.0;q.spr.material.opacity=q.a*(.92+.08*Math.sin(now*.0003+q.ph))}}
+const depthLabels=[['地表巨坑 · 入口',V(0,181,0)],['下沉残楼 · 逐层坍塌',V(-25,96,0)],['倒悬城市 · 地层下方',V(-130,-3,0)],['最深处 · 巨兽',V(0,-91,0)]].map(([title,pos])=>{let e=document.createElement('div');e.textContent=title;Object.assign(e.style,{position:'absolute',pointerEvents:'none',fontSize:'12px',color:'#b9dfec',padding:'4px 8px',borderLeft:'2px solid #6fa8be',background:'#102736d9',transform:'translate(-50%,-50%)'});$('labels').append(e);return{e,pos}});
+function drawDepthLabels(shown){for(let l of depthLabels){let visible=shown===pit||(!shown&&!focusTop&&Math.abs(camera.position.y-controls.target.y)<150);l.e.style.display=visible?'block':'none';if(!visible)continue;let v=world(pit,l.pos).project(camera);l.e.style.left=((v.x+1)*stage.clientWidth/2)+'px';l.e.style.top=((-v.y+1)*stage.clientHeight/2)+'px'}}
+let showClouds=true;
+
+function shellBuilding(s,col){s.g.updateMatrixWorld(true);let bb=new T.Box3().setFromObject(s.g);let sz=bb.getSize(V(0,0,0)),c=bb.getCenter(V(0,0,0));let w=Math.max(20,sz.x+6),d=Math.max(20,sz.z+6),height=s===mansion?36:s===hosp?24:30,lo=bb.min.y-3,top=lo+height;
+ box(shell,c.x,lo+height/2,c.z,w,height,d,col,.055,.42);box(shell,c.x,lo-1,c.z,w,2,d,col,.18,.60);
+ for(let y=lo+7;y<top;y+=6){box(shell,c.x,y,c.z-d/2+2,w,1.1,4,col,.18,.52);for(let x of [-w/2,w/2])box(shell,c.x+x,y,c.z,.9,1.2,d,col,.12,.50)}
+ for(let x of [-w/2,w/2])for(let z of [-d/2,d/2])box(shell,c.x+x,lo+height/2,c.z+z,1.5,height,1.5,col,.15,.65);
+ if(s===mansion){let y=top;line(shell,[V(c.x-w/2,y,c.z-d/2),V(c.x,y+12,c.z-d/2),V(c.x+w/2,y,c.z-d/2),V(c.x+w/2,y,c.z+d/2),V(c.x,y+12,c.z+d/2),V(c.x-w/2,y,c.z+d/2),V(c.x-w/2,y,c.z-d/2)],C.cyan,.6);line(shell,[V(c.x,y+12,c.z-d/2),V(c.x,y+12,c.z+d/2)],C.cyan,.7);for(let k of [-1,1]){box(shell,c.x+k*w*.31,y+9,c.z,3,9,3,col,.18,.55)}}
+}
+for(let s of [mansion,hosp,mall])shellBuilding(s,0x4d86a0);
+const streetY=0;
+const groundPoints=[];for(let x=-295;x<=355;x+=10)for(let z=-475;z<315;z+=10){if(Math.hypot(x-pitOrigin[0],z-pitOrigin[2])<80||Math.hypot(x-pitOrigin[0],z+10-pitOrigin[2])<80)continue;groundPoints.push(V(x,-.8,z),V(x,-.8,z+10))}for(let z=-475;z<=315;z+=10)for(let x=-295;x<355;x+=10){if(Math.hypot(x-pitOrigin[0],z-pitOrigin[2])<80||Math.hypot(x+10-pitOrigin[0],z-pitOrigin[2])<80)continue;groundPoints.push(V(x,-.8,z),V(x+10,-.8,z))}const groundGrid=new T.LineSegments(new T.BufferGeometry().setFromPoints(groundPoints),new T.LineBasicMaterial({color:0x2c5269,transparent:true,opacity:.27}));scene.add(groundGrid);
+for(let s of stages.values()){boundStage(s);let offset=s.g.worldToLocal(s.center.clone());offset.y+=(s.id==='EXP-05'?14:8)/s.g.scale.x;let lbl=label(s,s.id+' · '+s.name,s.subtitle,offset,s.kind==='draft');if(s.id==='OUT-01')lbl.p=slide.route[1].clone().add(V(0,12,0));if(s.id==='EXP-05')lbl.p=V(0,-32,0);if(s.id==='OUT-03')lbl.p=roadMid.clone().add(V(0,12,0));if(s.id==='OUT-02')lbl.p=railA.clone().lerp(railB,.5).add(V(0,12,0));
+ for(let r of s.rooms){let title=(s.id==='EXP-00'?(r.index===11?'B':r.index===12?'EX':String(r.index).padStart(2,'0'))+' · ':'')+(r.name||r.key);label(s,title,Array.isArray(r.size)?(r.displaySize||r.size).join(' × ')+'m':String(r.size||''),r.local.clone().add(V(0,4,0)),s.kind==='draft',r)}
+}
+const indoorIds=new Set(['P00','EXP-00','EXP-03','EXP-02','EXP-04']);
+const overviewGeo=new T.Group();scene.add(overviewGeo);const overviewOutside=new T.Group();scene.add(overviewOutside);
+function zoning(s){let b=s.bound,c=b.getCenter(V(0,0,0)),size=b.getSize(V(0,0,0)),col=s.kind==='draft'?0x7f98aa:0x42d8e8;
+ let block=box(overviewGeo,c.x,c.y,c.z,Math.max(7,size.x),Math.max(8,size.y+6),Math.max(7,size.z),col,s.id==='EXP-00'?.13:.09,.9);block.userData.stage=s.id;hits.push(block);
+ let y=c.y+Math.max(8,size.y+6)/2;
+ line(overviewGeo,[V(b.min.x,y,b.min.z),V(b.max.x,y,b.min.z),V(b.max.x,y,b.max.z),V(b.min.x,y,b.max.z)],col,.94,true);
+ // Entry and exit stand on the edge of the simplified envelope, no room-level labels.
+ for(let ep of [s.route[0],s.route.at(-1)]){let pos=world(s,ep);mark(overviewGeo,pos,1.15,0xf5d05e)}
+}
+for(let id of indoorIds)zoning(stages.get(id));
+function exteriorDeck(s){let group=new T.Group();overviewOutside.add(group);let col=s.kind==='draft'?0x819bb0:0x42d6e6;
+ for(let seg of s.segments){let pts=seg.path.map(v=>world(s,v));if(pts.length<2)continue;line(group,pts,0x5fe7ef,.9);for(let j=1;j<pts.length;j++){let a=pts[j-1],b=pts[j],d=b.clone().sub(a),len=d.length();if(len<.1)continue;let bar=box(group,(a.x+b.x)/2,(a.y+b.y)/2-.9,(a.z+b.z)/2,Math.max(.25,Math.min(7,3.1*s.g.scale.x)),.8,len,col,.20,.38);bar.quaternion.setFromUnitVectors(V(0,0,1),d.normalize())}}
+}
+for(let id of ['OUT-00','OUT-01','OUT-03','OUT-02'])if(id!=='OUT-02')exteriorDeck(stages.get(id));
+// The full street itself carries ground markings. A yellow elevated track makes train connection distinct.
+const railHighlight=line(overviewOutside,[railA.clone().add(V(0,1,0)),railB.clone().add(V(0,1,0))],0xffc343,1);railHighlight.material.depthTest=false;
+const seq=W.route.map(id=>stages.get(id));let total=0;for(let [i,s] of seq.entries()){s.start=total;s.travel=0;if(i<seq.length-1){let n=seq[i+1];let a=world(s,s.route.at(-1)),b=world(n,n.route[0]);s.transit=[a,a.clone().lerp(b,.5),b];s.travel=Math.max(.8,Math.min(6,a.distanceTo(b)/25));}total+=s.duration+s.travel;}
+for(let i=1;i<seq.length;i++){let a=seq[i-1],b=seq[i];let p=world(a,a.route.at(-1)),q=world(b,b.route[0]);let mid=p.clone().lerp(q,.5);const l=line(routeVisual,[p,mid,q],0x39d6b9,.65);let cone=new T.Mesh(new T.ConeGeometry(1.7,4,8),mat(C.teal,.9));cone.position.copy(mid);cone.quaternion.setFromUnitVectors(V(0,1,0),q.clone().sub(p).normalize());routeVisual.add(cone);}
+
+const portGroup=new T.Group(),portLabels=[];scene.add(portGroup);
+for(let [i,s] of seq.entries()){
+ s.ports={};
+ for(let [kind,idx,color] of [['entry',0,0x63ef9c],['exit',-1,0xffd16e]]){
+  let point=s.route.at(idx).clone(),p=world(s,point),name=W.stage_ports.stage_names[s.id][idx===0?0:1];
+  s.ports[kind]={local:point.toArray(),world:p.toArray(),name,status:s.kind==='exact'?'设计预演路线端点':'预演端点，具体门洞待核'};
+  let marker=mark(portGroup,p,1.9,color),stem=line(portGroup,[p,p.clone().add(V(0,5,0))],color,.9);marker.material.depthTest=false;stem.material.depthTest=false;
+  let el=document.createElement('button');el.type='button';el.textContent=String(i+1).padStart(2,'0')+' '+(kind==='entry'?'入口':'出口');
+  el.title=s.name+' · '+name;Object.assign(el.style,{position:'absolute',pointerEvents:'auto',fontSize:'10px',whiteSpace:'nowrap',background:'#091726ee',color:kind==='entry'?'#8effbd':'#ffdb84',border:'1px solid '+(kind==='entry'?'#53ac7d':'#b88e45'),padding:'2px 5px',borderRadius:'3px',transform:'translate(-50%,-50%)',zIndex:'4'});
+  el.onclick=()=>{focus(s.id);camMove(p,Math.min(14,Math.max(2,640/s.span)),false)};
+  $('labels').append(el);portLabels.push({s,kind,p,el,marker,stem,name});
+ }
+}
+function drawPorts(shown){
+ for(let l of portLabels){
+  let v=l.p.clone().add(V(0,5,0)).project(camera),ok=(!shown||shown===l.s)&&v.z>-1&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1;
+  l.marker.visible=l.stem.visible=ok;l.el.style.display=ok?'block':'none';if(!ok)continue;
+  l.el.textContent=(shown?(l.kind==='entry'?'入口 · ':'出口 · ')+l.name:String(seq.indexOf(l.s)+1).padStart(2,'0')+' '+(l.kind==='entry'?'入口':'出口'));
+  let x=(v.x+1)*stage.clientWidth/2,y=(-v.y+1)*stage.clientHeight/2;
+  l.el.style.left=(x+(l.kind==='entry'?-25:25))+'px';l.el.style.top=(y+(l.kind==='entry'?-12:12))+'px';
+ }
+}
+
+const player=mark(scene,V(0,0,0),1.35,C.blue);let halo=new T.Mesh(new T.RingGeometry(1.6,2.4,32),mat(C.blue,.5));halo.rotation.x=-Math.PI/2;player.add(halo);
+const shotGroup=new T.Group();scene.add(shotGroup);const shot=mark(shotGroup,V(0,0,0),.42,C.amber);const impact=new T.Mesh(new T.RingGeometry(1,1.35,24),mat(C.amber,.7));impact.rotation.x=-Math.PI/2;shotGroup.add(impact);const radar=new T.Mesh(new T.RingGeometry(.95,1,40),mat(C.amber,.5));radar.rotation.x=-Math.PI/2;scene.add(radar);
+let active=null,roomSel=null,localExtra=null,floorFilter=null,globalTime=0,playing=false,speed=1,local=false,follow=false,focusTop=false,showShell=true,anim=null,last=performance.now(),lastStage='',lastSeg=-1;const speeds=[1,2,4,8,16];
+function camMove(target,zoom,top=false){let rot=active?.g.rotation.y||0,off=top?active?V(Math.sin(rot)*.01,800,Math.cos(rot)*.01):V(-.01,800,0):active?V(275,700,410).applyAxisAngle(V(0,1,0),rot):V(565,245,850);anim={from:controls.target.clone(),to:target.clone(),camFrom:camera.position.clone(),camTo:target.clone().add(off),z0:camera.zoom,z1:zoom,start:performance.now(),dur:720};}
+function overview(){focusTop=false;$('view').textContent='顶视';active=null;roomSel=null;localExtra=null;floorFilter=null;local=false;follow=false;$('follow').classList.remove('active');$('scope').textContent='全程';camMove(globalTarget,1,false);renderPanel();}
+function focus(id,seek=true){focusTop=false;$('view').textContent='顶视';let s=stages.get(id);if(!s)return;active=s;roomSel=null;localExtra=null;floorFilter=null;local=true;follow=false;$('follow').classList.remove('active');if(seek)globalTime=s.start;camMove(s.center,Math.min(15,Math.max(1.4,690/s.span)),false);$('scope').textContent='本段';renderPanel();}
+function focusRoom(s,r){if(active!==s){focus(s.id,false)}roomSel=r;floorFilter=r.floorNo??null;let q=s.segments.find(t=>t.room===r);localExtra=q?null:s.extraSegments?.find(t=>t.room===r)||null;if(q)globalTime=s.start+q.start;else if(localExtra)globalTime=s.start;let pt=world(s,r.local);camMove(pt,Math.min(18,Math.max(4,220/(s.g.scale.x*(Array.isArray(r.size)?Math.hypot(...r.size):45)))),true);renderPanel()}
+function fmt(t){let ss=Math.max(0,Math.floor(t));return String(Math.floor(ss/60)).padStart(2,'0')+':'+String(ss%60).padStart(2,'0')}
+function renderPanel(){let s=active;for(let l of labels)l.b.classList.toggle('active',l.s===s&&(!l.room||l.room===roomSel));if(!s){$('panel').innerHTML='<div class="sub">WORLD OVERVIEW / W008</div><h2>高层 → 地底</h2><span class="badge">末世城市 · 云海 · 局部隔离</span><div class="stats"><span><b>10</b>主线阶段</span><span><b>'+String(E.rooms.length+W.mansion.reduce((n,f)=>n+f.rooms.length,0)+W.hospital.reduce((n,f)=>n+f.rooms.length,0))+'</b>有来源房间</span><span><b>3F</b>医院楼层</span><span><b>160m</b>双桥总长</span></div><p>外部楼群轻度破损示意、少量坍塌与错落天际线；绿色入口、金色出口按主线编号。室内仅保留轮廓。点击建筑后在同一场景展开当前区域，隐藏其他区域；全程播放可跟随玩家。</p><div class="row"><button id="playall">从开场播放</button></div><p id="help">99层开场、桥、公馆、医院、电车、商城、路面、倒悬城市及巨坑共享同一坐标空间。世界外壳、连接高差不是最终施工尺寸。</p>';$('playall').onclick=()=>{globalTime=0;playing=true;local=false;follow=true;updateButtons()};return}
+ let kind=s.kind==='exact'?'V022设计数据 · 统合预演':s.kind==='layout'?'工程平面 · 战斗示意':s.kind==='plan'?'已定图纸 · 战斗示意':s.kind==='planned'?'剧情框架 · 示意':'概念预留 · 战斗示意';
+ $('panel').innerHTML='<div class="sub">LOCAL CONTROL / '+s.id+'</div><h2>'+s.name+'</h2><span class="badge '+(s.kind==='draft'?'draft':'')+'">'+kind+'</span><p>'+s.subtitle+'</p><p style="color:#8effbd">入口：'+s.ports.entry.name+'</p><p style="color:#ffdb84">出口：'+s.ports.exit.name+'</p><div class="stats"><span><b>'+s.rooms.length+'</b>区域</span><span><b>'+fmt(localExtra?localExtra.duration:s.duration)+'</b>预演时长</span></div><div class="row"><button id="localPlay">播放本段</button><button id="localTop">局部顶视</button></div><div class="row"><button id="localPrev">上一节</button><button id="localNext">下一节</button></div><div id="floorButtons" class="row"></div><div id="localPhase"></div><input id="localScrub" type="range" min="0" max="1000" value="0" style="width:100%;accent-color:#38e5d5" aria-label="本段时间轴"><div id="rooms" class="roomlist"></div>'+(s.id==='EXP-00'?'<p>使用当前修订版 '+E.archive_version+'；完整逐房Boss细节仍保存在原设计沙盘中。</p>':'<p>示意版尚未确定最终刷怪、实际玩法及节奏。可在同一场景中持续校正。</p>');
+ $('localPlay').onclick=()=>{globalTime=localExtra?s.start:roomSel?s.start+(s.segments.find(q=>q.room===roomSel)?.start||0):s.start;playing=true;local=true;follow=true;updateButtons()};$('localTop').onclick=()=>camMove(roomSel?world(s,roomSel.local):s.center,Math.min(15,Math.max(1.4,620/s.span)),true);$('localPrev').onclick=()=>jumpSeg(-1);$('localNext').onclick=()=>jumpSeg(1);$('localScrub').oninput=e=>{globalTime=s.start+(localExtra?localExtra.duration:s.duration)*Number(e.target.value)/1000;playing=false;updateButtons()};
+ let floors=[...new Set(s.rooms.map(r=>r.floorNo).filter(n=>n!=null))];if(floors.length>1){for(let fl of [null,...floors]){let b=document.createElement('button');b.textContent=fl==null?'全部':fl+'F';b.classList.toggle('active',floorFilter===fl);b.onclick=()=>{floorFilter=fl;roomSel=null;localExtra=null;if(fl!=null){let q=s.segments.find(q=>q.room?.floorNo===fl);if(q)globalTime=s.start+q.start;}let rs=s.rooms.filter(r=>fl==null||r.floorNo===fl),target=rs.reduce((sum,r)=>sum.add(world(s,r.local)),V(0,0,0)).multiplyScalar(1/rs.length);camMove(target,Math.min(7,Math.max(2,500/s.span)),fl!=null);renderPanel()};$('floorButtons').append(b)}}for(let [i,q] of s.segments.entries()){let b=document.createElement('button');b.textContent=(s.id==='EXP-00'?(i===11?'B':i===12?'EX':String(i).padStart(2,'0')):String(i+1).padStart(2,'0'))+' '+q.name;b.title=q.name;b.onclick=()=>{localExtra=null;globalTime=s.start+q.start;playing=false;if(q.room)focusRoom(s,q.room);else camMove(world(s,distancePath(q.path,.5)),Math.min(15,Math.max(3,620/s.span)),false);updateButtons()};$('rooms').append(b)}if(s.extraSegments?.length){let title=document.createElement('p');title.style.gridColumn='1 / -1';title.textContent='支线房间 · 独立战斗示意';$('rooms').append(title);for(let q of s.extraSegments){let b=document.createElement('button');b.textContent=q.room.name;b.title=q.name;b.onclick=()=>{playing=false;focusRoom(s,q.room);updateButtons()};$('rooms').append(b)}}
+}
+function jumpSeg(d){if(!active)return;localExtra=null;let idx=active.segments.findIndex(q=>globalTime-active.start<q.start+q.duration);idx=Math.max(0,Math.min(active.segments.length-1,idx+d));let q=active.segments[idx];globalTime=active.start+q.start;if(q.room)focusRoom(active,q.room)}
+function updateButtons(){$('play').textContent=playing?'Ⅱ 暂停':'▶ 播放';$('follow').classList.toggle('active',follow);$('scope').textContent=local?'本段':'全程';$('speed').textContent=speed+'×'}
+$('overview').onclick=overview;$('view').onclick=()=>{focusTop=!focusTop;camMove(controls.target,camera.zoom,focusTop);$('view').textContent=focusTop?'立体':'顶视'};$('profile').onclick=()=>{focusTop=false;$('view').textContent='顶视';let target=active?active.center:globalTarget;let zoom=active?Math.min(15,Math.max(1.6,690/active.span)):1;anim={from:controls.target.clone(),to:target.clone(),camFrom:camera.position.clone(),camTo:target.clone().add(V(-950,20,0)),z0:camera.zoom,z1:zoom,start:performance.now(),dur:720};};$('follow').onclick=()=>{follow=!follow;updateButtons()};$('shell').onclick=()=>{showShell=!showShell;shell.visible=showShell;$('shell').classList.toggle('active',showShell)};$('cloud').onclick=()=>{showClouds=!showClouds;$('cloud').classList.toggle('active',showClouds)};$('refbtn').onclick=()=>{$('ref').style.display='flex'};$('closeRef').onclick=()=>{$('ref').style.display='none'};
+$('play').onclick=()=>{playing=!playing;updateButtons()};$('restart').onclick=()=>{globalTime=local&&active?active.start:0;playing=false;updateButtons()};$('speed').onclick=()=>{speed=speeds[(speeds.indexOf(speed)+1)%speeds.length];updateButtons()};$('scope').onclick=()=>{local=!local&&!!active;if(!local)localExtra=null;updateButtons()};$('scrub').oninput=e=>{globalTime=local&&active?active.start+(localExtra?localExtra.duration:active.duration)*Number(e.target.value)/1000:total*Number(e.target.value)/1000;playing=false;updateButtons()};
+for(let s of seq){let b=document.createElement('button');b.dataset.stage=s.id;b.className=s.kind==='draft'?'draft':'';b.innerHTML=s.id+'<strong>'+s.name+'</strong>';b.onclick=()=>focus(s.id);$('segments').append(b)}
+let press=[0,0];renderer.domElement.addEventListener('pointerdown',e=>press=[e.clientX,e.clientY]);renderer.domElement.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-press[0],e.clientY-press[1])>5)return;let rect=renderer.domElement.getBoundingClientRect(),ray=new T.Raycaster();ray.setFromCamera(new T.Vector2((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1),camera);let h=ray.intersectObjects(hits.filter(o=>{for(let a=o;a;a=a.parent)if(!a.visible)return false;return true}),false)[0];if(h&&h.object.userData.stage!==active?.id)focus(h.object.userData.stage)});
+controls.addEventListener('end',()=>{if(anim||playing)return;if(camera.zoom<1.65&&active){active=null;roomSel=null;localExtra=null;local=false;renderPanel();updateButtons();return}if(camera.zoom>2.7&&!active){let best=[...stages.values()].sort((a,b)=>a.bound.distanceToPoint(controls.target)-b.bound.distanceToPoint(controls.target))[0];if(best&&best.bound.distanceToPoint(controls.target)<32){active=best;local=true;globalTime=best.start;roomSel=null;renderPanel();updateButtons()}}});
+function stageAt(t){return local&&active?active:seq.find(s=>t<s.start+s.duration+(s.travel||0))||seq.at(-1)}
+function segAt(s,t){return s.segments.find(q=>t<q.start+q.duration)||s.segments.at(-1)}
+function updateActors(s,q,t){for(let a of stages.values()){a.dynamic.visible=a===s||a===active;for(let z of a.segments.filter(x=>x.snake))z.snake.visible=z===q;for(let m of a.mobs){m.visible=a===active&&a.id==='EXP-03';if(m.visible)m.material.color.setHex(C.dormant);}for(let b of a.segments.filter(z=>z.boss)){let on=a===s&&b===q;for(let x of [...b.tiles.map(t=>t.mesh),...b.arms,...b.towers,b.core,...b.deck.map(t=>t.mesh),...b.claws,...b.devices.map(t=>t.mesh),...b.sideBridges,b.stairs,b.blast])x.visible=on;}}
+ let lt=t-q.start,f=Math.max(0,Math.min(1,lt/q.duration)),pos=distancePath(q.path,f);let target=null,warning=null;shotGroup.visible=false;radar.visible=false;
+ if(q.source&&!q.boss){let a=q.source.approach,b=q.source.combat,walkLen=q.source.player_path_length,journey=walkLen/4.845;let d=lt<a?lt/Math.max(.01,journey):lt<a+b?a/Math.max(.01,journey):Math.min(1,(lt-b)/Math.max(.01,journey));pos=distancePath(q.path,d);for(let m of q.mobs){const e=m.e;let alive=lt<e.defeat_at; m.mesh.visible=alive;if(!alive)continue;let c=lt<e.warning_at?C.dormant:lt<e.active_at?C.amber:C.red;let mp=lt<e.active_at?m.start:distancePath(m.path,Math.min(1,(lt-e.active_at)/Math.max(.5,e.hit_start-e.active_at)));m.mesh.position.copy(mp);m.mesh.material.color.setHex(c);if(lt>=e.hit_start&&lt<e.defeat_at){target=world(s,mp);m.mesh.material.color.setHex(Math.floor(lt*18)%2?0xffffff:C.red)}if(c===C.amber)warning=world(s,mp)}}
+ else if(q.boss){let b=q.boss.phases,r=q.room.local,pp=x=>V(r.x+x[0],r.y+1,r.z+x[1]);if(lt<b.first)pos=distancePath([pp([0,48]),pp([0,-22.5])],lt/b.first);else if(lt<b.loop)pos=pp([0,-22.5]);else if(lt<b.loopEnd){let route=q.boss.route.map(pp),section=q.boss.beat_sections.find(v=>lt>=v.t0&&lt<v.t1)||q.boss.beat_sections.at(-1),d=section.a+(section.b-section.a)*Math.min(1,Math.max(0,(lt-section.t0)/Math.max(.001,section.t1-section.t0)));pos=distancePath(route,d/q.boss.route_length)}else if(lt<b.finish)pos=pp([0,-22.5]);else pos=distancePath([pp([0,-22.5]),pp([40,-22.5])],(lt-b.finish)/(b.duration-b.finish));for(let tile of q.tiles){let dt=lt-tile.riseAt,ft=lt-tile.fallAt;tile.mesh.visible=dt>=0&&ft<2;tile.mesh.position.y=r.y-.6-(dt<.42?14*(1-dt/.42):ft>0?18*Math.pow(ft/2,2):0);tile.mesh.rotation.z=ft>0?Math.min(.75,ft*.36):0}for(let [i,a] of q.arms.entries()){a.visible=lt>=b.loopEnd&&lt<b.riseEnd+3+i*2}for(let a of q.towers)a.visible=lt>=b.armEnd&&lt<b.finish;q.core.visible=lt>=b.first&&lt<b.finish-1;q.core.position.z=r.z-22.5-22.5*Math.max(0,Math.min(1,(lt-b.loop)/5));for(let o of q.deck){let fall=o.wing?lt-q.boss.deck_wave_times[o.wave]:-99;o.mesh.visible=fall<2;o.mesh.position.y=r.y-.2-(fall>0?18*(fall/2)**2:0);o.mesh.rotation.z=fall>0?Math.min(.7,fall*.4):0}for(let x of q.sideBridges)x.visible=lt<b.first||lt>b.finish; q.stairs.visible=lt<b.loop;for(let [i,a] of q.claws.entries()){a.visible=lt>=b.loop&&lt<b.loopEnd&&((Math.floor(lt/7)+i)%3!==0);a.position.copy(pos.clone().add(V(i?5:-5,Math.max(1,6+Math.sin(lt*2+i)*5),i?3:-3)))}for(let [i,o] of q.devices.entries()){let u=(lt-b.loop)/(b.loopEnd-b.loop),rise=(o.d/q.boss.route_length)-.12;o.mesh.visible=u>=rise&&u<rise+.20;o.mesh.position.y=r.y+1.5-12*Math.max(0,1-(u-rise)*25);o.mesh.material.color.setHex(i<2&&u>rise+.09?C.blue:C.red)}let ev=q.boss.collapse_events.findLast(e=>lt>=e.t&&lt-e.t<.85);q.blast.visible=!!ev;if(ev){let k=(lt-ev.t)/.85;q.blast.position.copy(pp(ev.p));q.blast.scale.setScalar(2+k*9);q.blast.material.opacity=1-k;}if(lt>=b.riseEnd&&lt<b.finish){target=world(s,q.core.position);q.core.material.color.setHex(Math.floor(lt*12)%2?C.red:0xffd080)}}
+ else{let move=f<.22?f/.22*.4:f<.72?.4+(f-.22)*.25:f<1?.525+(f-.72)/.28*.475:1;pos=distancePath(q.path,move);for(let m of q.mobs||[]){let wake=.16+m.offset*.5,dead=.62+m.offset*.32;let visible=f<dead;m.mesh.visible=visible;if(!visible)continue;let mf=Math.max(0,Math.min(1,(f-wake)*2));m.mesh.position.copy(m.start.clone().lerp(pos.clone().add(V(2,0,2)),mf*.78));m.mesh.material.color.setHex(f<wake-.08?C.dormant:f<wake?C.amber:C.red);if(f>wake&&f<dead&&Math.floor((f-wake)*24)%3===0)target=world(s,m.mesh.position);if(f>=wake-.08&&f<wake)warning=world(s,m.mesh.position)}if(q.snake){for(let m of q.snake.children){let j=m.userData.segment,a=f*7-j*.32;m.position.copy(pos.clone().add(V(Math.sin(a)*8,1.6,Math.cos(a)*7+j*.7)));m.material.color.setHex(f>.72&&Math.floor(lt*12)%2?0xffb075:C.red)}}if(s.safe){s.safe.visible=q===s.segments.at(-1);s.safe.position.copy(pos.clone().add(V(0,1,0)))}}
+ if(s===train&&q===train.segments[1])pos=railA.clone().lerp(railB,f);
+ const wp=world(s,pos);player.position.copy(wp);player.scale.setScalar(camera.zoom>2.7?Math.max(.45,s.g.scale.x):1);let pulse=Math.sin(performance.now()/150)*.2+1;halo.scale.setScalar(pulse);if(target){shotGroup.visible=true;let k=(lt*8)%1;shot.position.copy(wp.clone().lerp(target,k));impact.position.copy(target);impact.scale.setScalar(.5+k*1.2);impact.material.opacity=1-k}if(warning){radar.visible=true;radar.position.copy(warning);let k=(lt*1.3)%1;radar.scale.setScalar(1+k*5);radar.material.opacity=.7*(1-k)}
+ if(follow&&playing&&!anim){let desire=wp.clone(),delta=desire.sub(controls.target).multiplyScalar(.045);controls.target.add(delta);camera.position.add(delta)}
+}
+function phaseName(s,q,t){if(q.boss){let b=q.boss.phases,lt=t-q.start;if(lt<b.first)return '入口 · 下坡';if(lt<b.loop)return '显示器首战';if(lt<b.loopEnd)return '动态平台 · 夺权';if(lt<b.armEnd)return '中央台坍塌 · 四臂';if(lt<b.riseEnd)return '蓝色火力升起';if(lt<b.finish)return '反转齐射';return '出口'}if(q.source){let lt=t-q.start;return lt<q.source.approach?'探索 / 警觉':lt<q.source.approach+q.source.combat?'交战 / 命中':'清场 / 通门'}let f=(t-q.start)/q.duration;return f<.22?'进入':f<.72?'战斗 / 演出':'离开'}
+function drawLabels(s){let shown=active||(!active&&playing&&follow?s:null);for(let l of labels){let p=world(l.s,l.p).project(camera),x=(p.x+1)*stage.clientWidth/2,y=(-p.y+1)*stage.clientHeight/2;let show=p.z>-1&&p.z<1&&Math.abs(p.x)<1.12&&Math.abs(p.y)<1.1&&(!l.room||l.s===shown)&&(!shown||l.s===shown);if(shown&&!l.room&&l.s===shown&&camera.zoom>2)show=false;if(l.room&&shown&&camera.zoom<2.5)show=false;if(l.room&&active&&active.rooms.length>40&&camera.zoom<4&&l.room!==roomSel)show=false;if(l.room&&roomSel&&l.room!==roomSel&&camera.zoom>5.8)show=false;if(l.room&&floorFilter!=null&&l.s===active&&l.room.floorNo!=null&&l.room.floorNo!==floorFilter)show=false;l.b.style.display=show?'block':'none';if(show){l.b.style.left=x+'px';l.b.style.top=y+'px';l.b.style.opacity=l.room?.8:1}}}
+function frame(now){requestAnimationFrame(frame);let dt=Math.min(.1,(now-last)/1000);last=now;if(playing){globalTime+=dt*speed;let stop=local&&active?active.start+(localExtra?localExtra.duration:active.duration):total;if(globalTime>=stop){globalTime=stop-.001;playing=false;updateButtons()}}
+ let s=stageAt(globalTime),t=Math.max(0,globalTime-s.start),q=(local&&localExtra)||segAt(s,t);if(s.id!==lastStage||q.index!==lastSeg){lastStage=s.id;lastSeg=q.index;for(let b of $('segments').children)b.classList.toggle('current',b.dataset.stage===s.id);if(active&&follow&&playing&&q.room?.floorNo!=null)floorFilter=q.room.floorNo;if(follow&&playing&&!local){camMove(s.center,Math.min(4,Math.max(1.3,400/s.span)),false)}if(active){for(let [i,b] of Array.from($('rooms')?.children||[]).entries())b.classList.toggle('active',i===q.index)}}
+ if(anim){let f=Math.min(1,(now-anim.start)/anim.dur),e=f*f*(3-2*f);controls.target.copy(anim.from.clone().lerp(anim.to,e));camera.position.copy(anim.camFrom.clone().lerp(anim.camTo,e));camera.zoom=anim.z0+(anim.z1-anim.z0)*e;camera.updateProjectionMatrix();if(f===1)anim=null}
+ const shown=active||(!active&&playing&&follow?s:null);
+ for(let a of stages.values()){a.g.visible=shown?a===shown:!indoorIds.has(a.id);a.details.visible=a===shown;}
+ cavern.visible=beastGroup.visible=!(focusTop&&!shown);shell.visible=showShell&&!shown;animateCity(now,!shown);overviewGeo.visible=!shown;overviewOutside.visible=!shown;groundGrid.visible=!shown;routeVisual.visible=!shown;for(let a of stages.values())for(let r of a.rooms){let show=!(a===active&&floorFilter!=null&&r.floorNo!=null&&r.floorNo!==floorFilter);if(r.g)r.g.visible=show;if(r.detail?.isGroup)r.detail.visible=show;if(r.grid)r.grid.visible=show;}
+ let trainF=s===train?Math.max(0,Math.min(1,(t-train.segments[1].start)/train.segments[1].duration)):(globalTime<train.start?0:1);
+ train.car.position.copy(railA.clone().lerp(railB,trainF));
+ for(let c of pit.collapse){let k=s===pit?Math.max(0,Math.min(1,(t-c.trigger)/4)):globalTime>pit.start?1:0;c.group.position.copy(c.base);c.ruin.rotation.z=c.angle+c.sign*k*.35;c.ruin.rotation.x=.12+k*.68;c.ruin.position.y=-k*6;}
+ updateActors(s,q,Math.min(t,s.duration-.001));if((shown&&s!==shown)||(!shown&&indoorIds.has(s.id))){shotGroup.visible=false;radar.visible=false;}player.visible=!shown||s===shown;if(!local&&t>s.duration&&s.transit){const wp=distancePath(s.transit,(t-s.duration)/s.travel);player.position.copy(wp);shotGroup.visible=false;radar.visible=false;if(follow&&playing&&!anim){let delta=wp.clone().sub(controls.target).multiplyScalar(.075);controls.target.add(delta);camera.position.add(delta)}}controls.update();renderer.render(scene,camera);drawLabels(s);drawDepthLabels(shown);drawPorts(shown);
+ let lim=local&&active?(localExtra?localExtra.duration:active.duration):total,elapsed=local&&active?globalTime-active.start:globalTime;$('clock').textContent=fmt(elapsed)+' / '+fmt(lim);$('scrub').value=Math.max(0,Math.min(1000,elapsed/lim*1000));$('phase').textContent=s.id+' · '+(!local&&t>s.duration?'区域连接 · 连续转场':phaseName(s,q,t));if(active&&$('localScrub')){$('localScrub').value=Math.max(0,Math.min(1000,(globalTime-active.start)/(localExtra?localExtra.duration:active.duration)*1000));$('localPhase').textContent=q.name+' · '+phaseName(s,q,t)}
+}
+scene.updateMatrixWorld(true);renderPanel();updateButtons();requestAnimationFrame(frame);window.holoWorldReady={stages:stages.size,roomCount:E.rooms.length+W.mansion.reduce((n,f)=>n+f.rooms.length,0)+W.hospital.reduce((n,f)=>n+f.rooms.length,0),total};
+const computed={version:W.version,world_units:'concept_w',source_versions:{EXP00:E.archive_version,OUT00:'V0.6'},duration_seconds:total,stages:[...stages.values()].map(s=>({id:s.id,title:s.name,status:s.kind,ports:s.ports,world_origin:s.g.position.toArray(),scale:s.g.scale.x,y_rotation_rad:s.g.rotation.y,start_sec:s.start,duration_sec:s.duration,transit_sec:s.travel||0,transit_path:s.transit?.map(p=>p.toArray()),rooms:s.rooms.map(r=>({key:r.key,name:r.name,local_center:r.local.toArray(),size:r.displaySize||r.size,floor:r.floorNo,original_size:r.size})),segments:s.segments.map(q=>({name:q.name,start_sec:q.start,duration_sec:q.duration,room:q.room?.key,local_path:q.path.map(p=>p.toArray())})),branch_previews:s.extraSegments?.map(q=>({name:q.name,room:q.room?.key,duration_sec:q.duration,local_path:q.path.map(p=>p.toArray())}))}))};
+const fileLink=document.createElement('a');fileLink.className='btn';fileLink.textContent='演示坐标';fileLink.download='world-preview-W008.json';fileLink.href=URL.createObjectURL(new Blob([JSON.stringify(computed,null,2)],{type:'application/json'}));document.querySelector('.tools').append(fileLink);
+</script></body></html>

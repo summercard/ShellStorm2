@@ -4967,6 +4967,7 @@ func _prepare_layout_rooms() -> void:
 			"whitebox_furnishings": record.get("whitebox_furnishings", []),
 			# 程序化随机家具总开关：记录里没有这个键 ⇒ true（未声明关卡行为逐字不变）。
 			"procedural_furniture_enabled": bool(record.get("procedural_furniture_enabled", true)),
+			"reactive_vault": record.get("reactive_vault", {}),
 			# 入口安全房中央五件固定易碎陈设：与上一条同一口径，记录里没有这个键 ⇒ true。
 			"fixed_lobby_clutter_enabled": bool(record.get("fixed_lobby_clutter_enabled", true)),
 			"authored_room_light_on": bool(record.get("authored_room_light_on", false)),
@@ -5135,7 +5136,7 @@ func _build_secret_branch_corridor(
 
 
 # ============================================================================
-# 子图战斗（业主 2026-10-18：每间固定 5 只强化怪 + 2 只普通怪，不加掉落加成）
+# 子图战斗（业主 2026-10-18：基础 5 强化 + 2 普通，关卡可按房型增派守卫，不加掉落加成）
 # ----------------------------------------------------------------------------
 # 子图房间**不在** `_records` / `_room_by_id` / 流送图里（设计 §1：物理与拓扑都
 # 刻意隔离）。所以这里既不调 `_on_room_entered`，也不调 `_mark_room_cleared`，
@@ -5170,15 +5171,15 @@ func _on_secret_branch_room_entered(room: DungeonRoom3D, with_encounter: bool) -
 	_spawn_secret_branch_room_enemies(room)
 
 
-## 子图一间房的固定编成：**5 只强化怪 + 2 只普通怪**。
+## 子图沿用轮转基础组，按房型配置普通守卫及整队锚点。
 ##
-## 编成由 `MonsterInjector.build_secret_branch_encounter` 出（数量与档位的唯一真源），
+## 基础组由 `MonsterInjector.build_secret_branch_encounter` 出，
 ## 实例化/掉落/击杀账全部复用 `_spawn_enemy_batch` —— 不给子图另开一套刷怪链，
 ## 否则「召唤、延迟出怪、掉落、清房判定」会出现两份实现并且迟早分叉。
 ##
 ## 与主路的四处差别（都是有意的）：
 ##   · 不消费命运卡给的「下一房加成」（不调 `_note_room_enemy_modifiers`）；
-##   · 不吃「已清房数」难度曲线：7 只是固定承诺，不随进度漂移；
+##   · 不吃「已清房数」难度曲线；
 ##   · 不产房间钥匙（子图的门不消耗钥匙，见 `SecretBranch3D` 的 `door_policies`）；
 ##   · 不加掉落加成（业主 2026-10-18：收益就走常规击杀掉落）。
 func _spawn_secret_branch_room_enemies(room: DungeonRoom3D) -> int:
@@ -5189,6 +5190,20 @@ func _spawn_secret_branch_room_enemies(room: DungeonRoom3D) -> int:
 	var configs := _monster_injector.build_secret_branch_encounter(
 		floor_number, floor_level, run_seed ^ room.room_id.hash()
 	)
+	var layout: Dictionary = _monster_rules.get("secret_guards", {}).get(room.get_meta("secret_template", ""), {})
+	var points: Array[Vector3] = []
+	if not layout.is_empty():
+		var anchors: Array = layout.get("anchors_m", [])
+		for kind: String in layout.get("guards", []):
+			var guard := _monster_injector.generate_explicit_enemy(kind, floor_number, floor_level)
+			if guard.is_empty():
+				configs.clear()
+				break
+			configs.append(guard)
+		if not configs.is_empty() and configs.size() == anchors.size():
+			points = room.secret_guard_positions(anchors, player.global_position)
+		if points.size() != configs.size():
+			configs.clear()
 	if configs.is_empty():
 		push_error("[Dungeon3D] 子图房间 %s 编成为空，本间保持空置" % room.room_id)
 		room.cleared = true
@@ -5198,7 +5213,7 @@ func _spawn_secret_branch_room_enemies(room: DungeonRoom3D) -> int:
 	_room_wave_numbers[room.room_id] = 1
 	_room_wave_totals[room.room_id] = 1
 	_enemy_nodes_by_room[room.room_id] = []
-	var spawned := _spawn_enemy_batch(room, configs, false)
+	var spawned := _spawn_enemy_batch(room, configs, false, false, points, not points.is_empty())
 	if spawned <= 0:
 		push_error("[Dungeon3D] 子图房间 %s 刷怪失败，本间放行" % room.room_id)
 		_room_wave_queues[room.room_id] = []
@@ -5208,14 +5223,15 @@ func _spawn_secret_branch_room_enemies(room: DungeonRoom3D) -> int:
 		_update_wave_hud(room.room_id, "刷怪失败 · 已放行")
 		return 0
 	_update_wave_hud(room.room_id, "暗室清剿")
+	room.set_meta("secret_guard_total", spawned)
 	status_label.text = "暗室警戒 · %d 只强化怪 + %d 只普通怪" % [
 		MonsterInjector.SECRET_BRANCH_STRONG_COUNT,
-		MonsterInjector.SECRET_BRANCH_NORMAL_COUNT,
+		spawned - MonsterInjector.SECRET_BRANCH_STRONG_COUNT,
 	]
 	return spawned
 
 
-## 子图房间肃清（7 只全死）。
+## 子图房间肃清（本间全部击杀）。
 ##
 ## **不走 `_mark_room_cleared`**：那条链会发房间钥匙、走奖励协调器结算、推进命运卡、
 ## 刷新撤离信标锁 —— 全是主图语义，用在子图上会凭空多出钥匙与结算。
@@ -5226,9 +5242,7 @@ func _on_secret_branch_room_cleared(room_id: String) -> void:
 	room.cleared = true
 	if AudioManager != null:
 		AudioManager.play_sfx("wave_clear", -3.0)
-	var total := (
-		MonsterInjector.SECRET_BRANCH_STRONG_COUNT + MonsterInjector.SECRET_BRANCH_NORMAL_COUNT
-	)
+	var total := int(room.get_meta("secret_guard_total", MonsterInjector.SECRET_BRANCH_STRONG_COUNT + MonsterInjector.SECRET_BRANCH_NORMAL_COUNT))
 	status_label.text = "暗室肃清 · 本间 %d 个敌对信号已清除" % total
 	_update_wave_hud(room_id, "房间肃清")
 
@@ -9367,7 +9381,7 @@ func _on_enemy_killed(enemy: Enemy3D, enemy_data: Dictionary) -> void:
 	kill_recorded.emit()
 	var loot_room := _room_by_id.get(enemy.room_id) as DungeonRoom3D
 	# 子图房间不在 `_room_by_id` 里；不补这一句，`_spawn_loot_items(null, ...)`
-	# 会**静默返回 0** —— 表现是「7 只怪打死了，地上什么也没有」。
+	# 会**静默返回 0** —— 表现是「怪物打完了，地上什么也没有」。
 	# 这里只是借用子图房自己的包围盒做散布与贴地，掉落表仍来自敌人数据。
 	if loot_room == null:
 		loot_room = _secret_branch_room_ids.get(enemy.room_id) as DungeonRoom3D
@@ -11052,7 +11066,7 @@ func _drop_inventory_item_to_world(item: Dictionary, count: int) -> bool:
 
 func _get_minimap_enemy_positions() -> Array[Vector3]:
 	var result: Array[Vector3] = []
-	var live_enemies: Array = []
+	# 小地图只读。零血自爆预警仍须留在成员账，直到 killed 信号完成离场。
 	for value in _enemy_nodes_by_room.get(_current_room_id, []):
 		# 已释放对象不能先做类型转换；先验证实例，避免 Godot 的 freed-object cast 报错。
 		if value == null or not is_instance_valid(value):
@@ -11062,9 +11076,7 @@ func _get_minimap_enemy_positions() -> Array[Vector3]:
 			continue
 		if enemy.current_hp <= 0:
 			continue
-		live_enemies.append(enemy)
 		result.append(enemy.global_position)
-	_enemy_nodes_by_room[_current_room_id] = live_enemies
 	return result
 
 
@@ -14328,6 +14340,7 @@ func _capture_loaded_runtime_rooms() -> void:
 			room.room_id == _current_room_id
 			or _spawned_rooms.has(room.room_id)
 			or _segment_runtime_state.has(room.room_id)
+			or room.has_changed_shell_props()
 		):
 			_capture_room_runtime_state(room.room_id)
 

@@ -1,0 +1,83 @@
+{
+  "version": "V001",
+  "status": "historical_preview",
+  "source_hash": "41492fe5b8990a3cc0989f4a335242920221efef400a674173fb93d557b506f1",
+  "baseline_file": "baseline-layout.json",
+  "room_revisions": {},
+  "boss": {
+    "route_local_xz": [
+      [
+        0,
+        -22.5
+      ],
+      [
+        -20,
+        -22.5
+      ],
+      [
+        -25,
+        -22.5
+      ],
+      [
+        -25,
+        -10
+      ],
+      [
+        -25,
+        0
+      ],
+      [
+        -25,
+        10
+      ],
+      [
+        -10,
+        10
+      ],
+      [
+        0,
+        10
+      ],
+      [
+        10,
+        10
+      ],
+      [
+        25,
+        10
+      ],
+      [
+        25,
+        0
+      ],
+      [
+        25,
+        -10
+      ],
+      [
+        25,
+        -22.5
+      ],
+      [
+        12.5,
+        -22.5
+      ],
+      [
+        2,
+        -20
+      ]
+    ],
+    "route_length_m": 163.2935,
+    "preview_phase_times": {
+      "first": 15,
+      "loop": 29,
+      "loopEnd": 75,
+      "armEnd": 90,
+      "riseEnd": 94,
+      "finish": 104,
+      "duration": 113
+    }
+  },
+  "visual_features": [],
+  "source": "Historical runnable HTML + preserved baseline; reconstructed design summary."
+}

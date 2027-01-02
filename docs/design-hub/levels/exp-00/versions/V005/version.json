@@ -1,0 +1,17 @@
+{
+  "version": "V005",
+  "title": "显示器后撤",
+  "status": "historical_preview",
+  "source_html_sha256": "f2595d1d3be02bdff92cee4035f64608799c196aa9a7f62d223a770049e43363",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

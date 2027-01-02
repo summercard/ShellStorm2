@@ -27,7 +27,7 @@ func configure(rooms: Dictionary, floor_number: int) -> void:
 	_wall = rooms.get(_lane[3])
 	_view.nurse_only = true
 	add_child(_view)
-	_active = _view.get_node("Skeleton3D/Nurse") as MeshInstance3D
+	_active = _view._nurse
 	_active.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	hide()
 

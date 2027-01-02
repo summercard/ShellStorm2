@@ -18,7 +18,7 @@ extends Node
 ##   A16 子图内部靠门与门对接走通（真房型 + 门互指 + 走廊，不许再传送串联）
 ##   A17 子图撤离房内含 STANDARD 非锁定撤离信标（复用主撤离房同一套）
 ##   A18 子图每一间都加载了正式美术（共享房壳），不许退回程序化灰盒
-##   A19 子图每间固定 5 只强化怪 + 2 只普通怪，首次进房才刷，全灭即标清
+##   A19 子图每间固定 5 只强化怪 + 16 只普通怪，首次进房才刷，全灭即标清
 ##   A20 暗门位点不得压在任何主路门洞上（运行时实测中心距 ≥ 2.3m）
 ##   A21 从房间内 4m 朝门中心的射线不应命中墙或家具；无板门不挡射线
 ##   A22 门前 2.4m 不得被工作台/货架等家具挡住（否则看得见也走不到）
@@ -587,14 +587,33 @@ func _check_runtime(failures: Array[String], notes: Array[String]) -> void:
 						% [room.room_id, str(room.get_meta("static_layout_scene_path", "<无路径>"))]
 					)
 
-		# A19：子图每一间固定刷 **5 只强化怪 + 2 只普通怪**（业主 2026-10-18 定）。
+		# A19：子图每一间固定刷 **5 只强化怪 + 16 只普通怪**。
 		# 三个口径一起验，缺一条都会让这条承诺变成空话：
-		#   ① 没进房之前不刷 —— 否则 42 只怪在空房里干等，且「进房才戒备」的节奏没了；
-		#   ② 进房之后恰好 5 强化 + 2 普通 —— 强化怪的默认 15% 升级概率必须被关掉，
-		#      不然那 2 只普通怪会随机变成强化怪（数出来就是 6+1）；
-		#   ③ 7 只全灭之后房间必须被标清 —— 否则 HUD 永远停在「暗室清剿」，
+		#   ① 没进房之前不刷 —— 否则整批怪在空房里干等，且「进房才戒备」的节奏没了；
+		#   ② 进房之后恰好 5 强化 + 16 普通 —— 强化怪的默认 15% 升级概率必须被关掉，
+		#      否则普通怪也会随机升级；
+		#   ③ 21 只全灭之后房间必须被标清 —— 否则 HUD 永远停在「暗室清剿」，
 		#      玩家不知道这间打没打完。
 		var encounter_rows: Array = branch.call("room_encounter_snapshot") as Array
+		var templates := {}
+		for candidate in encounter_rows:
+			if not candidate.get("combat", false):
+				continue
+			var id := str(candidate["room_id"])
+			var shell := branch.find_child("SecretRoom_%s" % id, true, false) as DungeonRoom3D
+			if shell == null:
+				failures.append("A19 缺房间 " + id)
+				continue
+			var template := str(shell.get_meta("secret_template", ""))
+			templates[template] = true
+			var layout: Dictionary = tower.get("_monster_rules").get("secret_guards", {}).get(template, {})
+			var points := shell.secret_guard_positions(layout.get("anchors_m", []), shell.global_position)
+			if points.size() != 21:
+				failures.append("A19 %s 实景候选点不足" % id)
+			for point in points:
+				if not shell._safe_spawn_geometry_valid(point):
+					failures.append("A19 %s 落点不合法 %s" % [id, point])
+		notes.append("A19 实景布点模板 %s" % [templates.keys()])
 		var combat_row: Dictionary = {}
 		for row_value in encounter_rows:
 			var row := row_value as Dictionary
@@ -618,6 +637,8 @@ func _check_runtime(failures: Array[String], notes: Array[String]) -> void:
 			if room == null:
 				failures.append("A19 找不到子图房节点 %s" % target_room_id)
 			else:
+				# A15 先实走未清的中间房并原路回退，随后 A19 重入并击杀。
+				await _check_middle_room_retreat(tower, branch, player, failures, notes)
 				player.set("global_position", room.global_position)
 				for _frame in range(8):
 					await get_tree().physics_frame
@@ -633,9 +654,9 @@ func _check_runtime(failures: Array[String], notes: Array[String]) -> void:
 							"A19 强化怪 %d 只，应为 5 只（kinds=%s）"
 							% [int(row.get("strong_alive", -1)), kinds]
 						)
-					if int(row.get("plain_alive", -1)) != 2:
+					if int(row.get("plain_alive", -1)) != 16:
 						failures.append(
-							"A19 普通怪 %d 只，应为 2 只（kinds=%s）"
+							"A19 普通怪 %d 只，应为 16 只（kinds=%s）"
 							% [int(row.get("plain_alive", -1)), kinds]
 						)
 					# 全灭 → 清房。`take_damage` 走真实击杀信号，与战斗中同一条链。
@@ -648,7 +669,9 @@ func _check_runtime(failures: Array[String], notes: Array[String]) -> void:
 					for value in nodes:
 						if is_instance_valid(value) and value is Enemy3D:
 							(value as Enemy3D).take_damage(999999)
-					for _frame in range(12):
+					for _frame in range(120): # 胖子死亡预警完成后才结算
+						if room.cleared:
+							break
 						await get_tree().physics_frame
 					var after := _find_encounter_row(
 						tower.call("secret_branch_encounter_snapshot") as Array, target_room_id
@@ -660,7 +683,7 @@ func _check_runtime(failures: Array[String], notes: Array[String]) -> void:
 								% [int(after.get("strong_alive", 0)), int(after.get("plain_alive", 0))]
 							)
 						if not bool(after.get("cleared", false)):
-							failures.append("A19 7 只全灭后房间没有被标清")
+							failures.append("A19 21 只全灭后房间没有被标清")
 
 		# A7：存档往返逐字段相等。
 		var state := branch.call("export_state") as Dictionary
@@ -681,8 +704,6 @@ func _check_runtime(failures: Array[String], notes: Array[String]) -> void:
 				"A7 存档重放后状态漂移：%s -> %s"
 				% [JSON.stringify(door_rows), JSON.stringify(again.get("doors", []))]
 			)
-
-		await _check_middle_room_retreat(tower, branch, player, failures, notes)
 
 		# A20：暗门安装位点不得压在**任何**主路门洞上。
 		# 静态断言只看得见设计源；运行时房位由生成器重排（远征01 整层转 180°），
@@ -1571,7 +1592,7 @@ func _room_local_visual_box(room: DungeonRoom3D) -> AABB:
 			continue
 		if _under_preview_only(mesh, room):
 			continue
-		var part := to_local * (mesh.global_transform * mesh.mesh.get_aabb())
+		var part := (to_local * mesh.global_transform) * mesh.mesh.get_aabb()
 		if not started:
 			box = part
 			started = true
@@ -1583,6 +1604,9 @@ func _room_local_visual_box(room: DungeonRoom3D) -> AABB:
 func _under_preview_only(node: Node, stop: Node) -> bool:
 	var probe: Node = node
 	while probe != null and probe != stop:
+		# 外挑吊顶不定义可行走层的墙、门足迹。
+		if str(probe.name).begins_with("ceiling_deck_"):
+			return true
 		if bool(probe.get_meta("editor_preview_only", false)):
 			return true
 		probe = probe.get_parent()
@@ -1674,7 +1698,7 @@ func _report(failures: Array[String], notes: Array[String]) -> void:
 	print("[UNIMPLEMENTED] A12/B1-B3 跳跃边界运行时断言（当前只有静态数据核对）")
 	print("[UNIMPLEMENTED] A13 子图击杀与主图合计的独立账（当前只并入全局击杀数）")
 	if failures.is_empty():
-		print("SECRET_BRANCH_FLOW_OK 位点=4 槽位固定 门洞不重合 门板可见 落点在房内 门副本=已清 脚下实心 壳已摆正 承重不出界 门在可走面 生成规则=确定 传送=可达 隔离=通过 编成=5强化+2普通 存档=往返一致")
+		print("SECRET_BRANCH_FLOW_OK 位点=4 槽位固定 门洞不重合 门板可见 落点在房内 门副本=已清 脚下实心 壳已摆正 承重不出界 门在可走面 生成规则=确定 传送=可达 隔离=通过 编成=5强化+16普通 存档=往返一致")
 		print("VERIFICATION_SEGMENT_OK")
 		get_tree().quit(0)
 		return

@@ -121,18 +121,18 @@ func _ready() -> void:
 	check(tower._restore_runtime_world_save_snapshot(before_first), "03首批前正式恢复失败")
 	check(enemies(room03).is_empty() and is_equal_approx(float(tower.get_encounter_event_snapshot(id).get("elapsed", -1.0)), 1.99), "03首批前恢复重刷或重置时钟")
 	tower._encounter_event_director.tick(0.01)
-	check(enemies(room03).size() == 5, "03第2秒真实首批必须5只")
+	check(enemies(room03).size() == 15, "03第2秒真实首批必须15只")
 	var total := 0
 	var peak := 0
 	var persistent_ids := {}
 	var kills_before := tower._kills
-	# 40秒窗口按「清批推进」模拟。2026-11-17 起 cap 抬到 12（= 最大模板），
-	# 五个模板 5/7/9/12 都 ≤ cap ⇒ 每一批都是完整一批，不再出现「模板9被cap8截成8+1」的孤儿尾巴。
-	for wave in 5:
+	# 40秒窗口按「清批推进」模拟。本轮 cap 为 30，末模板分两批。
+	# 36 只模板按 30、6 发出，完整重复一次。
+	for wave in 7:
 		var batch := enemies(room03)
-		var expected: int = [5, 7, 9, 12, 12][wave]
+		var expected: int = [15, 21, 27, 30, 6, 30, 6][wave]
 		check(batch.size() == expected, "03真实第%d批应%d只，实际%d" % [wave + 1, expected, batch.size()])
-		check(batch.size() <= 12, "03真实第%d批超过存活上限12：%d" % [wave + 1, batch.size()])
+		check(batch.size() <= 30, "03真实第%d批超过存活上限30：%d" % [wave + 1, batch.size()])
 		total += batch.size()
 		peak = maxi(peak, batch.size())
 		for actor: Enemy3D in batch:
@@ -162,7 +162,7 @@ func _ready() -> void:
 			check(restored_ids == identities and int(tower.get_encounter_event_snapshot(id).get("spawned", -1)) == spawned, "03恢复在场批次重发/换身份")
 			check(is_equal_approx(float(tower.get_encounter_event_snapshot(id).get("elapsed", -1.0)), elapsed) and tower._room_encounter_active.get(room03.room_id) == id and tower._room_is_sealed(room03.room_id), "03恢复丢时钟/active/封门")
 		print("FLOW_INTEGRATION_ROOM03_BATCH wave=%d live=%d total=%d" % [wave + 1, enemies(room03).size(), total])
-		if wave == 4:
+		if wave == 6:
 			break
 		# clear_live只释放节点、不通知生产；此处每实体走一次正式击杀，不能再手动notify。
 		var killed := enemies(room03)
@@ -174,8 +174,8 @@ func _ready() -> void:
 		check(not room03.cleared and tower._room_is_sealed(room03.room_id), "03截止前清空不得清房解封")
 		tower._encounter_event_director.tick(6.0)
 	var kept_alive := enemies(room03).size()
-	# 5 批 = 5 / 7 / 9 / 12（末模板首次）/ 12（末模板循环）；最后一批留在场上交给截止。
-	check(total == 45 and peak == 12 and kept_alive == 12, "03五批累计/峰值/截止前残怪应为45/12/12：%d/%d/%d" % [total, peak, kept_alive])
+	# 7 批 = 15 / 21 / 27 / 30+6（末模板首次）/ 30+6（末模板循环）；最后一批留在场上交给截止。
+	check(total == 135 and peak == 30 and kept_alive == 6, "03七批累计/峰值/截止前残怪应为135/30/6：%d/%d/%d" % [total, peak, kept_alive])
 	var pre_deadline := tower.get_encounter_event_snapshot(id)
 	tower._encounter_event_director.tick(39.99 - float(pre_deadline.get("elapsed", 0.0)))
 	check(not bool(tower.get_encounter_event_snapshot(id).get("dispatch_closed", true)), "03截止前不应关派发")
@@ -252,10 +252,10 @@ func _ready() -> void:
 ## 截止关派发并保留残怪 → 残怪清零收口；另验点位箱的唯一实例和读档恢复。
 ## 09 只需清完实体/休眠残怪即可解封，频道管理者交互为可选内容。
 const COUNTDOWN_EXPECT := {
-	"room_04": {"cap": 6, "stages": [6, 6, 9, 6]},
-	"room_06": {"cap": 13, "stages": [10, 11, 16, 15]},
-	"room_09": {"cap": 21, "stages": [15, 19, 24, 27]},
-	"room_10": {"cap": 13, "stages": [13, 15, 18, 15]},
+	"room_04": {"cap": 18, "stages": [18, 18, 27, 18]},
+	"room_06": {"cap": 33, "stages": [30, 33, 48, 45]},
+	"room_09": {"cap": 39, "stages": [45, 57, 72, 81]},
+	"room_10": {"cap": 39, "stages": [39, 45, 54, 45]},
 }
 
 func verify_countdown_rooms() -> void:
@@ -617,11 +617,15 @@ func _move_player_to_encounter_trigger(room: DungeonRoom3D, port_id: String) -> 
 	push_error("FLOW_INTEGRATION_TRIGGER_MOVE_FAILED room=%s port=%s" % [room.room_id, port_id])
 
 
-func enter(room: DungeonRoom3D) -> void:
+func enter(room: DungeonRoom3D, port_id := "") -> void:
 	tower.player.current_hp = tower.player.max_hp
 	room.ensure_shell_built()
 	room.ensure_detail_built()
-	tower.player.global_position = room.to_global(Vector3(0, 0.5, 0))
+	var pos := Vector2.ZERO
+	if not port_id.is_empty():
+		var port := room.get_connection_port_by_id(port_id)
+		pos = room._placement_vec2(port.position_m) - room._placement_vec2(port.outward) * 3.5
+	tower.player.global_position = room.to_global(Vector3(pos.x, 0.5, pos.y))
 	tower.force_enter_room_for_test(room.room_id)
 	await get_tree().physics_frame
 
@@ -717,7 +721,14 @@ func verify_rewards() -> void:
 	# 否则进房那次会按 33% 掷成 `none`，或者先结算一次、下面再手动补一次就变成双发
 	# （实测 400 弹药 / 2 血包 / 2 把枪，正是这条顺序踩出来的）。
 	_force_spot_chest_for(room)
-	await enter(room)
+	# 从 06 侧进房，避免传送到阵地中央占掉整片合法候选。
+	await enter(room, "A")
+	for frame in range(60):
+		if not tower._has_budgeted_preplaced(room.room_id):
+			break
+		tower._tick_preplaced_spawn_budget()
+		await get_tree().process_frame
+	check(enemies(room).size() == 60, "07 从入口进房未到齐 60 只，实际 %d" % enemies(room).size())
 	clear_live(room)
 	room.cleared = true
 	tower._ensure_room_spot_chest(room)

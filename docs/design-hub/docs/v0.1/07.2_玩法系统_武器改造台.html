@@ -1,0 +1,978 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玩法系统｜武器改造台（炼金抽卡）v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>玩法系统｜武器改造台（炼金抽卡）v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#玩法系统武器改造台炼金抽卡v01">玩法系统｜武器改造台（炼金抽卡）v0.1</a></li><li><a href="#1-物理形态">1. 物理形态</a></li><li><a href="#2-三条配方">2. 三条配方</a></li><li><a href="#3-熔炼值">3. 熔炼值</a></li><li><a href="#4-品质概率">4. 品质概率</a></li><li><a href="#5-产出实例规格">5. 产出实例规格</a></li><li><a href="#6-事务与失败语义">6. 事务与失败语义</a></li><li><a href="#7-界面">7. 界面</a></li><li><a href="#8-与旧战场换装的关系本次移除的行为">8. 与旧「战场换装」的关系（本次移除的行为）</a></li><li><a href="#9-参数表可调全部集中在此">9. 参数表（可调，全部集中在此）</a></li><li><a href="#10-验收断言verify_weapon_forge">10. 验收断言（verify_weapon_forge）</a></li><li><a href="#11-待裁决">11. 待裁决</a></li></ul></details><p class="source">来源：docs/v0.1/07.2_玩法系统_武器改造台.md</p><h1 id="玩法系统武器改造台炼金抽卡v01">玩法系统｜武器改造台（炼金抽卡）v0.1</h1>
+<p>功能ID：<code>RUN-FORGE</code>。状态：<strong>[核心已实装]</strong>。适用游戏工程：<code>0.1.0</code>。更新日期：2026-10-19。</p>
+<p>武器改造台是一张 <strong>5×5 炼金盘</strong>（正方形）。玩家把武器和弹药模块投进盘里、付一笔金币，换出一把<strong>蓝本、品质与弹种全部重新掷骰</strong>的新枪。它不提供"强化 +1"式的线性成长，只做一件事：<strong>把确定的东西变成不确定的东西</strong>。</p>
+<p><strong>两个入口，同一套本体</strong>（2026-10-19）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>入口</th>
+<th>形态</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>99F 基地</strong>（左下角、西侧门下方）</td>
+<td><code>BaseFacility3D</code> → <code>scenes/WorkbenchMenu.tscn</code>（<code>CanvasLayer</code> 包装）</td>
+<td>常驻设施，<code>facility_id = "weapon_forge"</code>。这个位点原本是「怪物档案室」，业主 2026-10-19 裁定"同样的设置换一个功能"：位置、<code>49_武器工作台与弹药附件</code> 模型、E 键交互都不动</td>
+</tr>
+<tr class="even">
+<td><strong>战局内</strong></td>
+<td><code>ServiceStation3D</code>（<code>station_type = "upgrade"</code>）→ <code>Dungeon3D._open_workbench()</code></td>
+<td>原有入口，行为不变</td>
+</tr>
+</tbody>
+</table>
+<p>两处打开的是同一个 <code>WorkbenchPanel</code>，规则、事务、表现完全同源 —— 基地入口只多一层包装，不做任何功能分支。</p>
+<p>与<a href="07.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%9E%AA%E6%A2%B0%E5%B7%A5%E5%9D%8A.html">枪械工坊</a>的分工必须分清：</p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>枪械工坊（<code>BASE-WORKSHOP</code>）</th>
+<th>武器改造台（<code>RUN-FORGE</code>）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>位置</td>
+<td>99F 基地设施</td>
+<td>99F 基地设施 + 战局内服务台</td>
+</tr>
+<tr class="even">
+<td>时间尺度</td>
+<td>永久（跨局）</td>
+<td>单次熔炼（产出实例跨局随背包走）</td>
+</tr>
+<tr class="odd">
+<td>作用对象</td>
+<td><strong>长期许可</strong>：哪些枪/弹/配件允许出现</td>
+<td><strong>具体实例</strong>：把手上这把变成另一把</td>
+</tr>
+<tr class="even">
+<td>资源</td>
+<td>金币</td>
+<td>投入物 + 金币（<code>max(min, ceil(估值×rate))</code>）</td>
+</tr>
+<tr class="odd">
+<td>结果</td>
+<td>确定性（付钱即解锁）</td>
+<td>随机（掷蓝本 + 掷品质 + 掷弹种）</td>
+</tr>
+</tbody>
+</table>
+<p>改造台<strong>不允许新增内容许可</strong>：它只能在工坊已解锁的池子里取东西，不能解锁新枪型。</p>
+<h2 id="1-物理形态">1. 物理形态</h2>
+<ul>
+<li>基地入口：设施标题「武器改造台」，按 <code>E</code> 打开。<strong>打开期间基地 HUD 必须让位</strong> —— 面板遮罩是 0.58 的 <code>PRISM_DIM</code>（刻意让 3D 实景可见），而 HUD 是另一个 <code>CanvasLayer</code>、层号与菜单相同，不让位就会与炼炉叠成一团。</li>
+<li>局内入口：服务台 <code>station_type = "upgrade"</code>，交互标题「武器改造台」，按 <code>E</code> 打开。</li>
+<li>盘面 <strong>5 列 × 5 行 = 25 格</strong>（正方形），存放口径与 I 键背包完全一致：按 <code>ItemRegistry.grid_size_of(item)</code> 占格，可旋转 90°，同槽不可重叠。</li>
+<li><strong>所有物品都能当材料</strong>（2026-10-18 业主裁决）。盘内物品分两类角色：
+<ul>
+<li><strong>蓝本</strong>：<code>type = "weapon"</code>（整把枪，含独立实例 ID）。只有武器能当蓝本，决定产出的枪身。</li>
+<li><strong>材料</strong>：其余一切合法存量物品 —— 弹药模块、配件、消耗品、装备等按 <code>rarity</code> 折算熔炼值与稀有度分；已退役蓝图碎片和普通房间钥匙不属于材料。</li>
+</ul></li>
+<li>判据只有一条：<strong>空字典不是材料</strong>（那是"这一格没东西"）。<code>WeaponForge.accepts()</code> 对任何非空物品返回 true。</li>
+<li><strong>材料的稀有度直接提升产出品质</strong> —— 这是本系统 2026-10-18 起的核心规则，见 §4。</li>
+<li>熔炼还要<strong>付一笔金币</strong>（<code>GameManager.currency</code>）。公式与费率见 §4.5。 ⚠️ <strong>付款账户与 99F 入口冲突（2026-12-10 标出，待业主裁决，未改代码）</strong>： <code>RUN-BANK</code> 规则规定"人站在 99F 基地里时局内金币恒为 0"（进基地即整笔转入 <code>extraction_points</code>， 死亡与中途退出先清空）。而 <code>WorkbenchPanel._coins()</code> 只读 <code>GameManager.currency</code>， 于是<strong>99F 基地的改造台永远显示买不起</strong>。这不是本轮引入的错误，是两套契约相撞： 本页 §1 原本把付款账户钉在局内金币上（当时基地改造台只在"撤退不清钱"的漏法下付得起）。 待选方案：基地入口改付 <code>BaseData.extraction_points</code>（<code>WorkbenchPanel</code> 增加由宿主指定的钱包模式， 局内仍付局内金币），或改造台整体迁到局内入口。<strong>裁决前不擅自改规则</strong>；现状记录在 <span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-10_coin_bank_sweep.md">2026-12-10 归航入账 r3 开发记录</span> 遗留项。</li>
+</ul>
+<h2 id="2-三条配方">2. 三条配方</h2>
+<p>判定自上而下，命中即停。<code>n</code> = 投入武器数，<code>V</code> = <strong>全部材料</strong>的熔炼值之和，<code>R</code> = <strong>全部材料</strong>的稀有度分之和。</p>
+<table>
+<thead>
+<tr class="header">
+<th>配方</th>
+<th>触发条件</th>
+<th>产出</th>
+<th>蓝本</th>
+<th>弹种</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>R1 重铸</strong></td>
+<td><code>n = 1</code> 且 <code>V ≥ 3</code></td>
+<td>1 把</td>
+<td>该武器枪身</td>
+<td>投入弹种材料 ∪ 该枪自带弹种，加权随机</td>
+</tr>
+<tr class="even">
+<td><strong>R2 融合</strong></td>
+<td><code>n ≥ 2</code></td>
+<td>1 把</td>
+<td><strong>投入武器中等概率随机</strong></td>
+<td>投入弹种材料 ∪ 各枪自带弹种，加权随机</td>
+</tr>
+<tr class="odd">
+<td><strong>R3 合成</strong></td>
+<td><code>n = 0</code> 且 <code>V ≥ 6</code></td>
+<td><code>floor(V / 6)</code> 把（上限 3）</td>
+<td>从当前工坊 tier 的枪身池随机</td>
+<td>投入弹种材料，加权随机</td>
+</tr>
+</tbody>
+</table>
+<p>未命中的拒绝原因：</p>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>拒绝码</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>盘面为空</td>
+<td><code>empty_tray</code></td>
+</tr>
+<tr class="even">
+<td>只有 1 把武器、没有任何材料</td>
+<td><code>single_weapon_without_fuel</code></td>
+</tr>
+<tr class="odd">
+<td>有材料但熔炼值不足 3 点</td>
+<td><code>insufficient_fuel</code></td>
+</tr>
+<tr class="even">
+<td>只有材料、<code>V &lt; 6</code></td>
+<td><code>insufficient_melt</code></td>
+</tr>
+<tr class="odd">
+<td>产出放不进背包</td>
+<td><code>backpack_full</code></td>
+</tr>
+<tr class="even">
+<td>金币不够付熔炼费</td>
+<td><code>insufficient_currency</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>R1 为什么必须有燃料门槛。</strong> 若允许「1 把枪单独重铸」，玩家就能拿同一把枪反复掷品质而只承担"枪还是枪"的风险 —— 品质池里没有下降档，这是纯套利。门槛定 <strong>3 点熔炼值</strong>：3 件白装，或 1 件 rare 材料，或 1 件 uncommon + 1 件白装。门槛不高，但足以让每次重铸真的付出东西。</p>
+<p><strong>"所有物品都能当材料"为什么不会变成免费抽卡。</strong> 白装（<code>common</code>）的稀有度分是 0，且熔炼值只有 1 —— 它能凑数量，但拉不动品质（§4.2）。要提品质就必须真的把稀有物品烧掉。</p>
+<blockquote>
+<p><strong>合成目录（<code>RUN-SYNTHESIS</code>）</strong>：旧版九条定向配方中，七条依赖蓝图碎片的配方已退役。当前只保留两条以实际近战武器为输入的定向升级，并继续保留随机 R1/R2/R3；现行边界见<a href="07.3_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%90%88%E6%88%90%E7%9B%AE%E5%BD%95%E4%B8%8E%E5%85%B4%E8%B6%A3%E6%9B%B2%E7%BA%BF.html">合成目录与兴趣曲线</a>。不投定向近战输入时，本章三条随机配方行为逐值不变。</p>
+</blockquote>
+<p><strong>R2 的蓝本为什么必须随机（2026-10-18 业主裁决）。</strong> 旧稿按 <code>damage</code> 最高取蓝本，可解释但不符合设计意图：投两把枪就该真的不知道出来的是哪把。改为在投入武器中等概率掷骰（<code>WeaponForge.pick_blueprint(weapons, rng)</code>），两把时各 50%。代价是"我投了把好枪当底子"这种预期落空 —— 这正是抽卡要的。解析阶段（<code>classify</code>）<strong>不预设</strong>蓝本，返回 <code>blueprint_candidates</code>，蓝本在掷骰那一刻才定，否则 UI 会显示一个还没掷的假结论。</p>
+<h2 id="3-熔炼值">3. 熔炼值</h2>
+<table>
+<thead>
+<tr class="header">
+<th><code>rarity</code></th>
+<th>熔炼值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>common</code></td>
+<td>1</td>
+</tr>
+<tr class="even">
+<td><code>uncommon</code></td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><code>rare</code></td>
+<td>3</td>
+</tr>
+<tr class="even">
+<td><code>epic</code></td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td><code>legendary</code></td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<p>熔炼值用于两处：<strong>R1 的燃料门槛</strong>（≥3 点）与 <strong>R3 的产出数量</strong>（每 6 点 1 把）。</p>
+<p>⚠️ <strong>不要把熔炼值和稀有度分混成一件事。</strong> 两张表分开维护：</p>
+<table>
+<thead>
+<tr class="header">
+<th>rarity</th>
+<th>熔炼值 <code>MELT_VALUES</code></th>
+<th>稀有度分 <code>RARITY_POINTS</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>common</td>
+<td>1</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>uncommon</td>
+<td>2</td>
+<td>1</td>
+</tr>
+<tr class="odd">
+<td>rare</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>epic</td>
+<td>4</td>
+<td>4</td>
+</tr>
+<tr class="odd">
+<td>legendary</td>
+<td>6</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>熔炼值 <strong>平滑</strong>（1/2/3/4/6）—— 它回答"够不够数"，所以白装也必须算 1。</li>
+<li>稀有度分 <strong>陡峭且 common 为 0</strong>（0/1/2/4/7）—— 它回答"值不值钱"，白装不能有任何分量。</li>
+</ul>
+<p>合成一张表会让两件事互相污染：要么白装能刷金，要么白装凑不了数量。</p>
+<p>按当前物品表，8 个弹药模块的实际熔炼值：</p>
+<table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>rarity</th>
+<th>熔炼值</th>
+<th><code>V=6</code> 需要几个</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>标准子弹模块</td>
+<td>common</td>
+<td>1</td>
+<td>6</td>
+</tr>
+<tr class="even">
+<td>黏黏弹 / 回旋镖弹</td>
+<td>uncommon</td>
+<td>2</td>
+<td>3</td>
+</tr>
+<tr class="odd">
+<td>穿透 / 爆炸 / 气球</td>
+<td>rare</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="even">
+<td>追踪 / 黑洞</td>
+<td>epic</td>
+<td>4</td>
+<td>1.5（需配 1 个 2 点）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-品质概率">4. 品质概率</h2>
+<p>品质规格（伤害倍率、命运槽加成、颜色）的唯一真源是 <code>WeaponDropGrade</code>，本系统<strong>不复制任何常量</strong>。蓝/紫/金 = ×1.00 / ×1.10 / ×1.15，命运槽 +0 / +2 / +4。</p>
+<h3 id="41-公式三条配方通用">4.1 公式（三条配方通用）</h3>
+<p>以野生掉落池 <code>0.70 / 0.25 / 0.05</code> 为基线，两个变量：</p>
+<ul>
+<li><code>n</code> = <strong>蓝本数</strong>（投入武器数）—— 武器越多，基线越偏离蓝</li>
+<li><code>R</code> = <strong>稀有度分之和</strong>（全部材料）—— <strong>材料的稀有度提升品质</strong></li>
+</ul>
+<pre><code>m_blue   = 0.70 × 0.55^(n-1)      n=0 幂取 0 ⇒ 停在基础池
+m_purple = 0.25 × 1.35^(n-1)
+m_gold   = 0.05 × 1.75^(n-1)
+
+w_blue   = max(0.05, m_blue - 0.015 × R)
+w_purple = m_purple + 0.011 × R
+w_gold   = m_gold   + 0.007 × R
+
+P(grade) = w_grade / (w_blue + w_purple + w_gold)</code></pre>
+<p><code>n</code> 硬上限 6（<code>MAX_BLUEPRINT_WEAPONS</code>）：25 格理论上能塞 12 把手枪，但超过 6 把后加成已无意义，且会让"投越多越赚"变成唯一解。</p>
+<h3 id="42-稀有度分怎么算">4.2 稀有度分怎么算</h3>
+<pre><code>R = Σ( 单件稀有度分 × 堆叠数量 )
+单件稀有度分 = RARITY_POINTS[rarity] + GRADE_RARITY_BONUS[drop_grade]</code></pre>
+<ul>
+<li>未知 rarity 回落 0（宁可少算，不让新物品凭空顶高金概率）。</li>
+<li><code>drop_grade</code> 加成：紫 +1 / 金 +2 —— 一把金品质步枪当材料，显然比同名蓝品质的更值钱。</li>
+<li><strong>common 恒为 0</strong>：这是整套系统的堵口。白装是战局里最不缺的东西，若它有任何稀有度分，玩家就能堆满 25 格白装把金概率顶上去。</li>
+</ul>
+<a id="43-实算分布n-蓝本数r-稀有度分"></a><h3 id="43-实算分布n--蓝本数r--稀有度分">4.3 实算分布（n = 蓝本数，R = 稀有度分）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>n</th>
+<th>R</th>
+<th>蓝</th>
+<th>紫</th>
+<th>金</th>
+<th>典型投入</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>70.0%</td>
+<td>25.0%</td>
+<td>5.0%</td>
+<td>步枪 + 3 件白装</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>3</td>
+<td>64.9%</td>
+<td>28.0%</td>
+<td>7.0%</td>
+<td>步枪 + 1 件 rare</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>6</td>
+<td>59.9%</td>
+<td>31.0%</td>
+<td>9.0%</td>
+<td>步枪 + 1 件 epic + 1 件 rare</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>10</td>
+<td>53.4%</td>
+<td>35.0%</td>
+<td>11.7%</td>
+<td>步枪 + 2 件 epic + 1 件 rare</td>
+</tr>
+<tr class="odd">
+<td>1</td>
+<td>20</td>
+<td>37.7%</td>
+<td>44.3%</td>
+<td>17.9%</td>
+<td>步枪 + 约 5 件 epic</td>
+</tr>
+<tr class="even">
+<td>1</td>
+<td>40</td>
+<td>8.9%</td>
+<td>61.6%</td>
+<td>29.5%</td>
+<td>步枪 + 大量稀有材料</td>
+</tr>
+<tr class="odd">
+<td>2</td>
+<td>0</td>
+<td>47.5%</td>
+<td>41.7%</td>
+<td>10.8%</td>
+<td>两把枪</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>6</td>
+<td>35.6%</td>
+<td>48.7%</td>
+<td>15.6%</td>
+<td>两把枪 + 稀有材料</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>0</td>
+<td>25.8%</td>
+<td>55.5%</td>
+<td>18.7%</td>
+<td>三把枪</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>0</td>
+<td>11.7%</td>
+<td>61.5%</td>
+<td>26.8%</td>
+<td>四把枪</td>
+</tr>
+<tr class="odd">
+<td>R3</td>
+<td>0</td>
+<td>70.0%</td>
+<td>25.0%</td>
+<td>5.0%</td>
+<td>6 件白装</td>
+</tr>
+<tr class="even">
+<td>R3</td>
+<td>6</td>
+<td>59.9%</td>
+<td>31.0%</td>
+<td>9.0%</td>
+<td>6 点稀有材料</td>
+</tr>
+<tr class="odd">
+<td>R3</td>
+<td>24</td>
+<td>31.7%</td>
+<td>47.9%</td>
+<td>20.3%</td>
+<td>6 件 epic</td>
+</tr>
+</tbody>
+</table>
+<p><strong>R3 也吃稀有度分</strong>（旧稿曾规定"R3 不搏金"，已废）。那条在材料只有弹药模块时成立；现在所有物品都能当材料，若 R3 不吃稀有度，"投 6 件白装"和"投 6 件传说"会得到同样的概率，玩家没有任何理由投好东西。现状是<strong>数量看熔炼值、品质看稀有度分</strong>，两条轴各管一件事。</p>
+<h3 id="44-为什么材料能提品质却不会崩">4.4 为什么材料能提品质却不会崩</h3>
+<p>三条互相独立的堵口：</p>
+<ol type="1">
+<li><strong>common 稀有度分 = 0</strong> ⇒ 堆白装只能凑数量，拉不动品质。</li>
+<li><strong>品质权重有蓝地板 0.05</strong> ⇒ 再多的稀有材料也留 5% 基础池，金概率上行但不会 100%。</li>
+<li><strong>金币费用按投入估值计</strong> ⇒ 烧稀有材料本身就贵（估值高 ⇒ 费用高），搏金不是免费的。</li>
+</ol>
+<p>对照：把 1 件 epic（R=4）加进重铸，金概率 5.0% → 8.0%，费用同时从 72 涨到 90+。收益和成本同向上升。</p>
+<h3 id="45-金币费用2026-10-18-业主裁决">4.5 金币费用（2026-10-18 业主裁决）</h3>
+<p>熔炼不是免费的。<strong>公式</strong>：</p>
+<pre><code>cost = max(min_cost, ceil(投入估值 × rate))
+
+投入估值 = Σ(物品表 price × 堆叠数量)</code></pre>
+<blockquote>
+<p><strong>付款账户待定（2026-12-10）</strong>：下列费率与公式不变，但"扣哪个钱包"在 99F 基地入口存在冲突 —— 见 §1 的 ✚ 说明。局内入口（<code>ServiceStation3D</code>，<code>station_type = "upgrade"</code>）不受影响。</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>配方</th>
+<th><code>rate</code></th>
+<th><code>min_cost</code></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R1 重铸</td>
+<td>0.30</td>
+<td>20</td>
+</tr>
+<tr class="even">
+<td>R2 融合</td>
+<td>0.40</td>
+<td>40</td>
+</tr>
+<tr class="odd">
+<td>R3 合成</td>
+<td>0.50</td>
+<td>40</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么按投入估值而不是固定价。</strong> 固定价会让"拿 350 的蓄力炮"和"拿 45 的球棒"付一样的钱，等于鼓励拿最便宜的垃圾反复熔。按估值计费，贵的东西熔炼也贵，玩家不会因为"熔一把贵枪才花 20"而把它当消耗品刷。</p>
+<p><strong>为什么 R3 费率最高。</strong> R2 本身要牺牲一把枪（实物成本已经很重），R3 只烧弹药模块，不加价的话「捡 6 个标准弹 → 换一把枪」会变成比 R1/R2 更划算的稳定套利。</p>
+<p>实算（物品表 price）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>投入</th>
+<th>估值</th>
+<th>配方</th>
+<th>费用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>步枪 150 + 标准弹 ×3</td>
+<td>240</td>
+<td>R1</td>
+<td><code>ceil(240×0.30)</code> = <strong>72</strong></td>
+</tr>
+<tr class="even">
+<td>步枪 150 + 手枪 70</td>
+<td>220</td>
+<td>R2</td>
+<td><code>ceil(220×0.40)</code> = <strong>88</strong></td>
+</tr>
+<tr class="odd">
+<td>标准弹 ×6</td>
+<td>180</td>
+<td>R3</td>
+<td><code>ceil(180×0.50)</code> = <strong>90</strong></td>
+</tr>
+<tr class="even">
+<td>球棒 45 ×2</td>
+<td>90</td>
+<td>R2</td>
+<td><code>max(40, 36)</code> = <strong>40</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>注意材料的估值也进费用基数</strong> —— 这是"稀有材料提品质但不划算"的第二道保险：烧的东西越贵，费用越高。</p>
+<h3 id="46-经济校验">4.6 经济校验</h3>
+<p>以「投入 1 把 rare 步枪（价 150）+ 3 个标准弹（3×30=90）」为例：</p>
+<ul>
+<li>成本：90（材料）+ 72（熔炼费）= <strong>162</strong>；枪不增不减（投 1 出 1）</li>
+<li>稀有度分 R = 0 ⇒ 品质池停在基础池</li>
+<li>期望数值倍率 <code>E = 0.70×1.00 + 0.25×1.10 + 0.05×1.15 = 1.0325</code></li>
+<li>折合价值增益 <code>150 × 0.0325 ≈ 4.9</code> ⇒ 净亏约 <strong>157</strong></li>
+<li>博金：<code>P(金) = 5%</code> ⇒ 期望 20 次 × 162 = <strong>3240 金币换一把金枪</strong></li>
+</ul>
+<p><strong>用稀有材料搏金更贵也更快</strong>：「步枪 + 1 件 epic（价 150）」，R = 4，<code>P(金) = 8.0%</code>，费用 <code>ceil(300×0.30) = 90</code>。期望 12.5 次 ×（150 材料 + 90 费）= <strong>3000 金币</strong>换一把金枪，且省 7.5 次操作。<strong>稀有材料是"花更多钱买更高概率"，不是"更划算"</strong> —— 成本随概率同步上升，这才是它不会崩的原因。</p>
+<p>对照单局金币产出：普通怪 4–12、精英 50+、Boss 200+（<code>level_plan.monster_rules.currency</code>）。搏一把金枪 ≈ 清 15 个精英，不是随手能刷的量级。</p>
+<p>R2 投 2 把步枪：成本 = 少 1 把枪 + 88 金币，<code>P(紫+金) ≈ 52.5%</code>。玩家赌的是"用两把平庸枪换一把可能出金的"，属于高风险高回报。三条配方都在负期望区间内，没有免费套利路径。</p>
+<p><strong>金币不足时的行为</strong>：直接拒绝（<code>insufficient_currency</code>），盘面与金币逐字节不变，熔炼按钮置灰、费用栏转危险红。</p>
+<p>⚠️ <strong>置灰必须同时给出理由（2026-11-10 修）。</strong> 只把按钮变灰、<code>FEE</code> 转红是不够的：玩家只能瞪着灰按钮猜原因，而 <code>_execute_forge</code> 里那句「金币不足：需要 X，持有 Y」他<strong>永远点不到</strong>（按钮已禁用）—— 那是不可达代码。禁用理由只能在<strong>禁用那一刻</strong>由读数刷新写进状态栏，且必须带<strong>差额</strong>：</p>
+<blockquote>
+<p>「金币不足：需要 432，持有 0，还差 432。投入物一件未动」</p>
+</blockquote>
+<p>玩家要的不是"你钱不够"，是"还差多少"。凑够钱后读数刷新必须<strong>回收</strong>这句话，否则回来还看到"金币不足"。</p>
+<p>同理，配方不成立时状态栏也要写出<strong>可操作的</strong>原因（<code>insufficient_fuel</code> → 「燃料熔炼值不足 3 点（3 件白装，或 1 件稀有材料）」），而不是只把按钮灰掉。</p>
+<p><strong>唯一的例外是空盘</strong>：那是 §7 规定的"空白态"，默认速记（三条配方速记）就是它的正式文案。状态栏被<strong>别人</strong>占用时（拖拽失败的即时反馈、熔炼结果文案、目录页汇总）读数刷新不得覆盖 —— 它只能覆盖自己写过的那两类（默认速记、"钥匙还差 N 个"软提示）。</p>
+<h2 id="5-产出实例规格">5. 产出实例规格</h2>
+<p>产出是一把<strong>全新的 <code>WeaponInstance</code></strong>，不是对投入物的就地修改：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>取值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>weapon_instance_id</code></td>
+<td>新生成</td>
+<td>投入物销毁，产出必须是新身份</td>
+</tr>
+<tr class="even">
+<td><code>weapon_content_id</code> / <code>assembly_id</code></td>
+<td>蓝本的枪身（R3 从池中随机）</td>
+<td>决定"是哪把枪"</td>
+</tr>
+<tr class="odd">
+<td><code>drop_grade</code></td>
+<td>掷出的品质</td>
+<td>走 <code>WeaponDropGrade.apply_to_item</code> 写顶层 + 嵌套层</td>
+</tr>
+<tr class="even">
+<td><code>fate_slot_capacity</code></td>
+<td>基线 + 品质加成</td>
+<td>同上，只加一次</td>
+</tr>
+<tr class="odd">
+<td><code>fate_upgrades</code></td>
+<td><strong>空</strong></td>
+<td>命运卡不继承。继承会让"把金枪的卡搬到新金枪"成为复制漏洞</td>
+</tr>
+<tr class="even">
+<td><code>bullet_module_id</code></td>
+<td>见 §5.1</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>bullet_module_locked</code></td>
+<td><strong>false</strong></td>
+<td>炼金产物不是野生掉落，不写身份锁。但 2026-10-19 起<strong>手动更换渠道已整体关闭</strong>，改造台与背包都不再能换弹；后续只走枪械工坊特殊流程</td>
+</tr>
+<tr class="even">
+<td><code>assembly_snapshot</code></td>
+<td>蓝本枪身 + 弹种 +（R2）随机配件</td>
+<td>快照里<strong>不写</strong>品质倍率，否则读档复利</td>
+</tr>
+</tbody>
+</table>
+<h3 id="51-弹药模块从枪的属性和子弹模块中随机">5.1 弹药模块（"从枪的属性和子弹模块中随机"）</h3>
+<p>候选人由<strong>两层叠加</strong>组成（2026-10-18 业主裁决，代码 <code>WeaponForge.roll_bullet</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>计票方式</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>投入的弹药模块</td>
+<td>按<strong>堆叠数量</strong>各计 1 票</td>
+<td>投 3 标准 + 1 黑洞 ⇒ 标准 3/4、黑洞 1/4</td>
+</tr>
+<tr class="even">
+<td>投入武器<strong>自带的绑定弹种</strong></td>
+<td>每把枪各计 1 票</td>
+<td>枪身上的 <code>bullet_module_id</code>（掉落时定死，<code>WeaponBulletDrop</code> 口径）</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>配方</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R1</td>
+<td>1 枪自带弹种（1 票）+ 投入模块（按数量）</td>
+</tr>
+<tr class="even">
+<td>R2</td>
+<td>各枪自带弹种（每把 1 票）+ 投入模块（按数量）；<strong>一个模块都不投也能从两把枪的弹道里随机</strong></td>
+</tr>
+<tr class="odd">
+<td>R3</td>
+<td>只有投入模块（没有枪，所以没有第二层）</td>
+</tr>
+<tr class="even">
+<td>候选全空</td>
+<td>回落 <code>WeaponBulletDrop.roll</code>（野生池），保证产出永远有弹可用</td>
+</tr>
+</tbody>
+</table>
+<p>例：投「步枪（自带穿透 1 票）+ 霰弹枪（自带爆炸 1 票）+ 标准弹 ×2（2 票）」⇒ 穿透 25% / 爆炸 25% / 标准 50%。</p>
+<p>同一把枪可以「金品质 + 标准弹」，也可以「蓝品质 + 黑洞弹」—— 品质定数值，弹种定弹道，两条独立掷骰。</p>
+<h3 id="52-r2-的更随机落在哪">5.2 R2 的"更随机"落在哪</h3>
+<p>主人原话是"2 把武器会产生更加随机的效果"。这句话必须落成一个可验证的东西，否则只是概率数字变大。落点有两个：</p>
+<ol type="1">
+<li><strong>蓝本随机</strong>（§5.3）</li>
+<li><strong>弹种随机</strong>，含各枪自带绑定弹种（§5.1）</li>
+<li><strong>品质池加权</strong>（§4.1，可量化）</li>
+<li><strong>随机附带配件</strong>：<code>n = 2</code> 附 1 个，<code>n ≥ 3</code> 附 2 个。从蓝本枪身实际支持的槽位（<code>BlueprintRegistry.ROOT_ATTACHMENT_SUPPORT</code>）与工坊已解锁配件池的交集中随机，不重复占槽。</li>
+</ol>
+<p>第 4 条是"更随机"的实体：R1 出来的枪永远是光板，R2 出来的枪可能自带瞄具或大弹匣。配件可拆卸，不破坏平衡。</p>
+<h3 id="53-蓝本选择r2-用哪把当蓝本">5.3 蓝本选择（R2 用哪把当蓝本）</h3>
+<p><strong>随机</strong>。<code>WeaponForge.pick_blueprint(weapons, rng)</code> 在投入武器中等概率掷骰，两把时各 50%（验收以 4000 次抽样钉住 ±3%）。</p>
+<p>旧版取 <code>damage</code> 最高那把，可解释但不符合"两把随机"的设计意图 —— 投两把枪就该真的不知道出来的是哪把。改成随机后，"我投了把好枪当底子"这种预期会落空，这正是抽卡要的张力。</p>
+<p>配套的 UI 责任：解析阶段（<code>classify</code>）返回 <code>blueprint_candidates</code> 而<strong>不预设</strong>蓝本，读数栏显示「随机（N 把之一）」。若这里先算一个"最高伤害"显示出来，玩家会以为结果已定，实际出来另一把时会被判定为 bug。</p>
+<h2 id="6-事务与失败语义">6. 事务与失败语义</h2>
+<p>一次熔炼 = 一个事务，要么全成，要么盘面和背包逐字节不变。</p>
+<pre><code>forge(tray, inventory, rng)
+→ 解析投入 → 判定配方（不可行直接拒绝，什么都不动）
+→ 掷蓝本(R2)、掷品质、掷弹种、（R2）掷配件 → 构造产出物品字典
+→ 产出数必须等于预演值 output_count，否则拒绝（不销毁任何投入）
+→ 校验并扣金币（不足则拒绝，盘面与余额都不动）
+→ 快照背包 + 快照盘面
+→ 销毁投入（清盘）→ 逐件写入背包
+→ 任一写入失败 ⇒ 恢复背包快照、恢复盘面、**退回金币**</code></pre>
+<ul>
+<li><strong>金币扣在写背包之前</strong>：后面的失败路径只需退钱，不必处理"钱扣了枪没进包"的中间态。</li>
+<li><strong>产出数 != 预演值就拒绝</strong>：否则「合成 3 把但只构建出 2 把」会让玩家白搭一批模块，而且看不出为什么。</li>
+<li>事务 ID：<code>forge:&lt;run_id&gt;:&lt;unix_ms&gt;:&lt;seq&gt;</code>，写进产出的 <code>created_transaction_id</code>。</li>
+<li>产出<strong>不进长期存档</strong>：它是局内背包物品，随结算走正常流程。</li>
+<li>关闭面板（<code>ESC</code>）时，盘内剩余物品<strong>必须原样退回背包</strong>；背包放不下则留在盘内并提示，不允许直接销毁。</li>
+</ul>
+<h2 id="7-界面">7. 界面</h2>
+<p>视觉语言遵循 <a href="design/UI%E9%A3%8E%E6%A0%BC%E8%A7%84%E8%8C%83_%E6%A3%B1%E9%95%9C%E7%BA%BF%E6%A1%86.html">UI 风格规范 · 棱镜线框</a>（<code>PRISM-WIREFRAME</code>）：不画实心卡片、1px 白线 + 四角括号界定区域、两级排印（宽字距大写弱标签 / 近白大字强数值）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>区域</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>页头</td>
+<td>左：<code>WEAPON FORGE · ALCHEMY</code> 弱标签 + 「武器改造台」强标题。右：<code>COINS</code> + 当前金币</td>
+</tr>
+<tr class="even">
+<td>主体</td>
+<td><strong>中间：炼炉（5×5 正方形盘面）</strong>，<code>ALCHEMY GRID 5 × 5</code> 弱标签 + ghost 括号框；<strong>右侧：玩家背包</strong>，<code>INVENTORY</code> + 已用/总格数；两块之间留 48px</td>
+</tr>
+<tr class="odd">
+<td>页脚第一行</td>
+<td><strong>一行 7 栏读数</strong>：<code>PAYLOAD</code> / <code>MELT</code> / <code>RARITY</code> / <code>RECIPE</code> / <code>BLUEPRINT</code> / <code>GRADE ODDS</code> / <code>FEE</code>，七栏等分铺满宽度</td>
+</tr>
+<tr class="even">
+<td>页脚第二行</td>
+<td>左侧状态栏（空白态为配方速记，熔炼后为结果文案）+ 右侧 <code>ESC 关闭</code> 与主按钮「熔 炼」</td>
+</tr>
+</tbody>
+</table>
+<h3 id="71-熔炼表现两段串行2026-11-10-补前半段">7.1 熔炼表现：两段串行（2026-11-10 补前半段）</h3>
+<p>点下熔炼后的完整流程是<strong>两段表现串行</strong>，中间不重叠：</p>
+<pre><code>_execute_forge（事务在这里全部落地：扣钱 → 销毁投入 → 写产出 → 清盘）
+  → ① ForgeMeltVeil      投料 + 炉心充能     1.45s   → _on_melt_finished
+  → ② SynthesisGateVeil  兔子闸门            5.00s   → _on_gate_finished
+  → _finish_forge（一次性刷新 + 写结果文案 + 发信号）</code></pre>
+<p>两段都是<strong>纯表现层</strong>：只读几何与产物字典，不碰事务。<code>_busy</code> 全程 true。</p>
+<p><strong>① 投料（<code>ForgeMeltVeil</code>，1.45s）</strong> —— 2026-10-19 只做了②，点下熔炼画面直接就被闸门盖住，玩家看不到"我放进去的东西被吃掉了"。这一段补的就是它：</p>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>时长</th>
+<th>做什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>intake</code></td>
+<td>0.75s</td>
+<td>盘面投入物（<code>ItemModelIcon3D</code> 替身，与格子逐像素重合）向盘心汇聚，缩到 0.18 并淡出；炉心同步吃到 45%</td>
+</tr>
+<tr class="even">
+<td><code>charge</code></td>
+<td>0.45s</td>
+<td>炉心充到满，亮核提亮到近白</td>
+</tr>
+<tr class="odd">
+<td><code>fade</code></td>
+<td>0.25s</td>
+<td>整层淡出，露出<strong>已被清空</strong>的盘面</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>不设不透明底板</strong>：盘面必须透过来可见 —— "东西从盘上被吸走"这个读法依赖玩家还能看见它们原来的格子。底板一盖就变成"东西凭空没了"。</li>
+<li><strong>为什么不能更长</strong>：这是"过渡"不是"演出"。业主为闸门定的节拍是闭合后 3 秒，那 3 秒才是等待主体。投料段超过 1.5s，一次熔炼要等 6.5s 以上，连续熔炼会变成负担。</li>
+<li><strong>配方配色</strong>（四色互不重复，全部落在既有调色板上，不新增常量）：重铸 <code>PRISM_ACCENT</code> 蓝 / 融合 <code>PRISM_EPIC</code> 紫 / 合成 <code>SOUL_GOLD</code> 金 / 定向 <code>NEON_MINT</code> 翠。依据：重铸枪身不变（低烈度，冷色）；融合介于冷与暖之间；合成凭空造枪（与产物贵重感一致）；定向是"已知目标"（复用成功色）。</li>
+<li><strong>投料铭牌</strong>（<code>合成 · 6 材料</code>）锚在<strong>盘面内部</strong>底边。不能锚在整层底部 —— 那里是盘面说明文字「拖回右侧＝取回…」所在行，会叠成一团（实测截图可见）。铭牌带一条窄幅暗底衬 + 上下 1px 亮线，因为盘面内部可能正有被吸走的图标经过。</li>
+<li>投料段的物品<strong>不是</strong>从盘面读的（事务已清盘），而是清盘前由 <code>_capture_melt_layout()</code> 存下的锚点 + <code>plan</code> 里的投入清单复原。</li>
+</ul>
+<p><strong>② 闸门</strong>（<code>SynthesisGateVeil</code>，5.00s）：关闸 0.60s → 保持 2.40s（0.12s 后兔子眼睛转红并脉动）→ 开闸 0.60s → 停留 1.40s 展示产物。详见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-10-19_synthesis_gate_veil.md">记录</span>。</p>
+<p><strong>三处防剧透（缺一不可）</strong>。事务先于表现，所以答案在闸门落下之前<strong>已经躺在背包里</strong>了：</p>
+<table>
+<thead>
+<tr class="header">
+<th>处</th>
+<th>手段</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>背包</td>
+<td><code>BagSeal</code> 不透明封条「INVENTORY SEALED / 仓门封闭中」</td>
+</tr>
+<tr class="even">
+<td>状态栏</td>
+<td>播放期不写结果，只写「内容置换中 · 闸门开启后揭晓」</td>
+</tr>
+<tr class="odd">
+<td><strong>台面</strong></td>
+<td><strong><code>_stage.modulate.a</code> 在 <code>play</code> 时置 0</strong>，到 <code>opening</code> 段 35% 之后才开始显形</td>
+</tr>
+</tbody>
+</table>
+<p>第三条是 <strong>2026-11-10 补的</strong>。之前只堵了前两处，漏了台面本身 —— 而它是最直接的一处：台面原本在 <code>play</code> 第一行就 <code>_fill_stage()</code> 且 <code>a = 1</code>，而闸门此刻 <code>progress = 0</code>（还在矩形上方）。<strong>点下熔炼的第一瞬间答案就已经亮着，先亮 0.60 秒，闸门才盖住它</strong>，之后 3 秒全是空转。这属于"做了动画但没做表现"的典型形态。</p>
+<p><strong>布局硬约束（业主 2026-10-18 第二轮口径）</strong>：</p>
+<ol type="1">
+<li><strong>按钮全在页脚最底</strong>，关闭按钮也挪到页脚 —— 页头不再挂任何按钮。</li>
+<li><strong>所有读数全在页脚</strong>，主体区不夹任何信息行，整块竖向空间只给盘面与背包。</li>
+<li>炼炉<strong>居中</strong>、背包<strong>贴右边缘</strong>。不能用 <code>HBoxContainer</code> 排版：HBox 只能让"炼炉+背包"这一组整体居中，炼炉必然偏左。实现是 <code>_layout_body()</code> 在 <code>resized</code> 时手算两个矩形 —— 炼炉水平居中，撞到背包时按 <code>TRAY_BAG_GAP</code> 往左夹。</li>
+<li>背包<strong>列数必须等于 <code>InventoryModule.GRID_COLUMNS</code>（8）</strong>。物品槽位索引是按这个列数算的，擅自改成 6 列会让 4×2 的枪画出棋盘右边界。想变窄只能改格边长。</li>
+<li>盘面保持正方形（<code>TRAY_COLUMNS == TRAY_ROWS</code>），行列不等会破坏"炼炉"的直觉形状。</li>
+<li>视口基准 1280×720：5 行盘面（格 80）+ 两行页脚必须全部落在 720 内。</li>
+</ol>
+<p><strong>读数行的具体判据</strong>：</p>
+<ul>
+<li><code>RARITY</code> 显示稀有度分总和 —— 这是"材料的稀有度提升品质"的唯一可见抓手，必须单列。塞进 <code>GRADE ODDS</code> 里玩家看不出是它把概率顶上去了。</li>
+<li><code>PAYLOAD</code> 显示「N 枪 · M 材料」。材料按<strong>个数</strong>（含堆叠）而不是条目数，否则投 1 组 ×3 只显示 1。</li>
+<li><code>BLUEPRINT</code> 在 R2 下显示「随机（N 把之一）」—— 不能显示某一把，那会让玩家以为结果已定。</li>
+<li><code>GRADE ODDS</code> 显示实时概率：<code>蓝 44% · 紫 44% · 金 12%</code>，随投入实时变化。</li>
+<li><code>FEE</code> 显示本次费用；<strong>买不起时转 <code>PRISM_DANGER</code> 红</strong>，同时主按钮置灰，且状态栏写出<strong>差额</strong>（见 §4.5 末）。</li>
+</ul>
+<p><strong>布局硬约束</strong>：视口基准 1280×720（<code>project.godot</code> 的 <code>window/size</code> + <code>stretch/mode=canvas_items</code>）。6 行盘面 + 单行读数 + 操作行必须全部落在 720 内；读数区两行会把操作钮顶出可视区。</p>
+<p>交互细则：</p>
+<ul>
+<li>从背包拖入：<strong>任何非空物品都可拖入</strong>；盘点锚点由 <code>GridInventoryBoard.get_anchor_from_local_position</code> 决定，落点非法则红框。</li>
+<li>物品块必须 <code>clip_contents = true</code>：1×1 格的标题比格宽长，不裁会压到相邻格，把两件物品的名字叠成一团。</li>
+<li>盘内拖出到背包：等价"取回"。</li>
+<li>盘内拖动：调整位置 / 旋转，不消耗。</li>
+<li><code>ESC</code>：先取消确认层，其次退物品，最后关面板。</li>
+<li>快捷键 <code>T</code>：不再切换命运卡模式（旧功能随本次改造移除）。</li>
+<li>金币变动经 <code>GameManager.currency_changed</code> 实时驱动费用栏刷新，不需要重开面板。</li>
+</ul>
+<h2 id="8-与旧战场换装的关系本次移除的行为">8. 与旧「战场换装」的关系（本次移除的行为）</h2>
+<p>旧 <code>WorkbenchPanel</code> 有三件事，本次改造的去留：</p>
+<table>
+<thead>
+<tr class="header">
+<th>旧行为</th>
+<th>处置</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>按蓝图 tier 免费更换枪身</td>
+<td><strong>移除</strong></td>
+<td>免费换枪旁路退役；枪械工坊解锁只保留长期许可，不生成蓝图碎片或免费整枪</td>
+</tr>
+<tr class="even">
+<td>按蓝图 tier 免费更换弹种</td>
+<td><strong>移除</strong></td>
+<td>同上，与"地上掉的模块"两套体系并存</td>
+</tr>
+<tr class="odd">
+<td>抽 3 张命运卡三选一</td>
+<td><strong>移除</strong></td>
+<td>命运卡入口收敛到占卜屋与命运卡专用掉落物主动交互；改造台与命运无关</td>
+</tr>
+<tr class="even">
+<td>子弹绑定锁校验</td>
+<td><strong>保留并加严</strong></td>
+<td><code>verify_weapon_drop_grade</code> 的源码门禁钉住 <code>bullet_module_locked</code> 与 <code>is_manual_swap_enabled</code> 两个字符串；入口仍在 <code>Dungeon3D._install_weapon_module_from_item</code> 与 <code>Player3D.install_bullet_module_to_weapon_slot</code>。2026-10-19 起非掉落枪也不能手动换弹</td>
+</tr>
+</tbody>
+</table>
+<p>换枪身/换弹的正式入口收敛为：<strong>I 键背包的配件槽</strong> 与 <strong>合法掉落 / 商人 / 炼金产出</strong>；旧蓝图碎片不再是产出或材料。<strong>子弹模块不在其中</strong> —— 2026-10-19 起手动更换整体关闭，子弹模块只读，后续仅枪械工坊特殊流程可换。局内不再有"免费换枪"的旁路。</p>
+<h2 id="9-参数表可调全部集中在此">9. 参数表（可调，全部集中在此）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>值</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>盘面尺寸</td>
+<td>5 × 5（正方形）</td>
+<td><code>WeaponForge.TRAY_COLUMNS / TRAY_ROWS</code></td>
+</tr>
+<tr class="even">
+<td>可投入类型</td>
+<td><strong>任意非空物品</strong>（武器当蓝本，其余当材料）</td>
+<td><code>WeaponForge.accepts</code></td>
+</tr>
+<tr class="odd">
+<td>武器数硬上限</td>
+<td>6</td>
+<td><code>WeaponForge.MAX_BLUEPRINT_WEAPONS</code></td>
+</tr>
+<tr class="even">
+<td>R1 燃料门槛</td>
+<td>3 点熔炼值</td>
+<td><code>WeaponForge.FUEL_THRESHOLD</code></td>
+</tr>
+<tr class="odd">
+<td>R3 熔炼门槛</td>
+<td>6 点熔炼值</td>
+<td><code>WeaponForge.MELT_THRESHOLD</code></td>
+</tr>
+<tr class="even">
+<td>R3 单次产出上限</td>
+<td>3</td>
+<td><code>WeaponForge.MAX_MELT_OUTPUT</code></td>
+</tr>
+<tr class="odd">
+<td>品质基线</td>
+<td>70 / 25 / 5</td>
+<td><code>WeaponDropGrade.ROLL_WEIGHTS</code>（复用）</td>
+</tr>
+<tr class="even">
+<td>武器加成</td>
+<td>蓝 ×0.55、紫 ×1.35、金 ×1.75</td>
+<td><code>WeaponForge.WEAPON_WEIGHT_STEP</code></td>
+</tr>
+<tr class="odd">
+<td>稀有度加权</td>
+<td>蓝 −0.015、紫 +0.011、金 +0.007 / 点</td>
+<td><code>WeaponForge.RARITY_WEIGHT_TILT</code></td>
+</tr>
+<tr class="even">
+<td>稀有度分</td>
+<td>0 / 1 / 2 / 4 / 7（common…legendary）</td>
+<td><code>WeaponForge.RARITY_POINTS</code></td>
+</tr>
+<tr class="odd">
+<td>品质折算稀有度</td>
+<td>紫 +1 / 金 +2</td>
+<td><code>WeaponForge.GRADE_RARITY_BONUS</code></td>
+</tr>
+<tr class="even">
+<td>蓝权重地板</td>
+<td>0.05</td>
+<td><code>WeaponForge.BLUE_WEIGHT_FLOOR</code></td>
+</tr>
+<tr class="odd">
+<td>R2 配件数</td>
+<td>n=2 → 1；n≥3 → 2</td>
+<td><code>WeaponForge.FUSION_ATTACHMENTS</code></td>
+</tr>
+<tr class="even">
+<td>金币费率</td>
+<td>R1 0.30 / R2 0.40 / R3 0.50</td>
+<td><code>WeaponForge.COIN_RATE</code></td>
+</tr>
+<tr class="odd">
+<td>金币最低价</td>
+<td>R1 20 / R2 40 / R3 40</td>
+<td><code>WeaponForge.COIN_MIN</code></td>
+</tr>
+<tr class="even">
+<td>盘面格边长</td>
+<td>70</td>
+<td><code>WorkbenchPanel.TRAY_CELL_SIZE</code></td>
+</tr>
+<tr class="odd">
+<td>背包格边长</td>
+<td>46</td>
+<td><code>WorkbenchPanel.BAG_CELL_SIZE</code></td>
+</tr>
+<tr class="even">
+<td>背包列数</td>
+<td>8（= <code>InventoryModule.GRID_COLUMNS</code>）</td>
+<td><code>WorkbenchPanel.BAG_COLUMNS</code></td>
+</tr>
+<tr class="odd">
+<td>炼炉/背包最小间距</td>
+<td>48</td>
+<td><code>WorkbenchPanel.TRAY_BAG_GAP</code></td>
+</tr>
+<tr class="even">
+<td>投料段总时长</td>
+<td>1.45s（0.75 + 0.45 + 0.25）</td>
+<td><code>ForgeMeltVeil.INTAKE_SECONDS / CHARGE_SECONDS / FADE_SECONDS</code></td>
+</tr>
+<tr class="odd">
+<td>投料末端尺度</td>
+<td>0.18（不收到 0）</td>
+<td><code>ForgeMeltVeil.INTAKE_END_SCALE</code></td>
+</tr>
+<tr class="even">
+<td>投料段吃掉的充能比例</td>
+<td>0.45（余下 0.55 在充能段）</td>
+<td><code>ForgeMeltVeil.INTAKE_CHARGE_SHARE</code></td>
+</tr>
+<tr class="odd">
+<td>吸入替身上限</td>
+<td>12</td>
+<td><code>ForgeMeltVeil.MAX_ACTORS</code></td>
+</tr>
+<tr class="even">
+<td>炉心半径系数</td>
+<td>0.16（相对矩形短边）</td>
+<td><code>ForgeMeltVeil.CORE_RADIUS_RATIO</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-验收断言verify_weapon_forge">10. 验收断言（<code>verify_weapon_forge</code>）</h2>
+<ol type="1">
+<li>熔炼值表与稀有度分表逐项一致；未知 rarity 分别回落 1 / 0；均按堆叠累加；<strong><code>common</code> 稀有度分必须为 0</strong>。</li>
+<li>R1 / R2 / R3 三条配方各出正确数量（6 点=1 把、12 点=2 把、40 点截断到 3）；未命中返回稳定拒绝码。</li>
+<li><strong>任意非空物品都能入场</strong>；<code>empty</code> 才是"不是材料"。混入消耗品不再整盘拒绝，而是真的参与凑门槛。</li>
+<li>品质分布收敛到 §4.1 公式值（容差 1.5 个百分点，20000 次 × 5 组参数）；蓝概率随武器数单调下降；<strong>R3 也吃稀有度分</strong>（稀有材料抬金压蓝）。 4½. <strong>材料的稀有度提升品质</strong>：同枪同熔炼值，稀有材料组金概率严格高于白装组；R 从 0 到 32 金单调不降、蓝单调不升；30 件白装 R 仍为 0 且金概率停在基础池；金品质枪当材料比蓝品质的稀有度分更高；融合累计两把枪的稀有度分。 4¾. <strong>R1 燃料门槛</strong>：1 件白装（1 点）拒绝、3 件白装（3 点）通过、1 件 rare 材料（3 点）通过。</li>
+<li><code>n</code> 超过上限时按 6 计；蓝权重地板不为 0。</li>
+<li>产出 <code>fate_upgrades</code> 为空；<code>bullet_module_locked = false</code>；金色落盘；近战不配弹；未知枪身返回空。</li>
+<li>产出三次读档往返，品质、命运槽、伤害逐值不变（不复利）。</li>
+<li>背包满时熔炼失败，盘面投入物<strong>一件不少</strong>；快照回滚一致；两次构建实例 ID 不撞。</li>
+<li>关面板时盘内物品退回背包；背包满则留在盘内。</li>
+<li>同 seed 同投入 ⇒ 同品质、同弹种（确定性）。</li>
+<li><strong>R2 蓝本随机</strong>：4000 次抽样两把各约 50%（±3%）；返回的下标与物品必须一致；单把退化取它；空列表返回 -1；<code>classify</code> 不预设蓝本。</li>
+<li><strong>金币费用</strong>：R1 240 估值 → 72、R2 220 → 88、R3 180 → 90、低价 90 → 抬到 40；未知配方 0；费用随估值单调上升；物品字典缺 <code>price</code> 时回查物品表。</li>
+<li><strong>面板事务</strong>：扣费精确（余额 −= 费用）；金币不足时拒绝且盘面/余额都不动、按钮置灰；熔炼后盘面清空、背包多一把；退物归还。</li>
+<li>界面构建：headless 下 25 格、盘面为正方形（行列相等）、空盘熔炼禁用、费用块是两级结构；<strong>RARITY 读数块存在且投 1 件 rare 材料显示 2</strong>。 14⅓. <strong>卖不出手时必须给理由（2026-11-10）</strong>：金币不足时状态栏必须写出「金币不足：「需要 X，持有 Y，还差 Z」」，含费用与差额两项；钱给够后必须回收该句。配方不成立时状态栏必须写出可操作的原因（如「燃料熔炼值不足 3 点…」），<strong>但空盘必须保持默认速记</strong>（那是 §7 规定的空白态文案）。 14¼. <strong>熔炼演出两段串行（2026-11-10）</strong>：投料段在闸门段<strong>之前</strong>播完（材料还没被吃掉就先落闸即失败）；<code>ForgeMeltVeil</code> 三段时间合计恰为 1.45s 且 <code>INTAKE_SECONDS &lt; 1.0</code>；四条配方配色互不重复；<code>abort</code> 不得发 <code>finished</code>。<strong>防剧透三处</strong>：闸门未开到底前 <code>stage_alpha</code> 必须为 0、背包封条可见、状态栏不含「熔炼完成」。 14½. <strong>版式门禁</strong>：主体区不得包含 <code>Readout</code> / <code>Actions</code> / <code>ForgeButton</code>（信息与按钮必须全在页脚）；页脚必须是「读数 + 操作」两行且为整页最后一个子节点；关闭按钮必须在页脚；炼炉必须排在背包左侧。</li>
+<li>源码门禁：<code>WeaponForge</code> 必须从 <code>WeaponDropGrade.ROLL_WEIGHTS</code> 取基线、不得自建 <code>ROLL_WEIGHTS</code>、不得复制弹种池；面板不得再 <code>tree.set_root</code>。</li>
+</ol>
+<h2 id="11-待裁决">11. 待裁决</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked><del>炼金产物是否要给"不可出售"标记</del> —— 2026-10-18 裁决见 <a href="07.3_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%90%88%E6%88%90%E7%9B%AE%E5%BD%95%E4%B8%8E%E5%85%B4%E8%B6%A3%E6%9B%B2%E7%BA%BF.html">07.3 §14.4</a>：<strong>全部炼金产物正常可售</strong>，不加任何禁售标记。依据：碎片本来就能按商价一半直接卖，"合成再卖"比"直接卖碎片"更亏（−38.9 ~ −472），所以 R0 不是印钞口；而三条随机配方每做一次都亏 44.8–391.3，锁死出售等于让玩家赌输后连残值都拿不回。<code>alchemy_born</code> 只作来源标记。</label></li>
+<li><label><input type="checkbox" checked><del>是否允许配件当燃料</del> —— 2026-10-18 裁决：<strong>所有物品都能当材料</strong>，配件、消耗品、装备一律可投；判据只剩"非空"。</label></li>
+<li><label><input type="checkbox" checked><del>R2 投入两把不同枪型时，产出枪身取最强还是随机</del> —— 2026-10-18 裁决：<strong>随机</strong>，且弹种也从两把枪的自带弹种里随机（§5.1 / §5.3）。</label></li>
+<li><label><input type="checkbox" checked><del>熔炼是否免费</del> —— 2026-10-18 裁决：<strong>收费</strong>，公式见 §4.5。</label></li>
+</ul>
+<p>关联：<a href="07.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%9E%AA%E6%A2%B0%E5%B7%A5%E5%9D%8A.html">枪械工坊</a>｜<a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a> §5.2 / §13.7｜<a href="design/UI%E4%B8%8EUX%E5%85%A8%E5%B1%80%E8%AE%BE%E8%AE%A1%E5%8F%8A%E5%85%A8%E7%95%8C%E9%9D%A2%E6%B8%85%E5%8D%95.html">UI 与 UX 全局设计</a> UI-21｜<a href="MODULE_INDEX.html">功能索引</a>。</p>
+</main></body></html>

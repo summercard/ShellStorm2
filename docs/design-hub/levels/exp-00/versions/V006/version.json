@@ -1,0 +1,17 @@
+{
+  "version": "V006",
+  "title": "36米深井与震动",
+  "status": "historical_preview",
+  "source_html_sha256": "36e7236f93223b3d1e91bce1fb3a22885351e49b3eb9231c8520e4c5c3b0f734",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

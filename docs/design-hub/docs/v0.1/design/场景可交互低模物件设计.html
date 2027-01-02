@@ -1,0 +1,826 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>场景可交互低模物件设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>场景可交互低模物件设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（14项）</summary><ul class="toc"><li><a href="#场景可交互低模物件设计">场景可交互低模物件设计</a></li><li><a href="#目标与范围">目标与范围</a></li><li><a href="#owner输入与状态">Owner、输入与状态</a></li><li><a href="#反馈与残留">反馈与残留</a></li><li><a href="#正式接入与验收">正式接入与验收</a></li><li><a href="#实现事实2026-10-29-验收后补齐">实现事实（2026-10-29 验收后补齐）</a></li><li><a href="#边界不变">边界（不变）</a></li><li><a href="#随机布置2026-10-29r3">随机布置（2026-10-29，r3）</a></li><li><a href="#r4-修订放大与破碎重做2026-10-29">r4 修订：放大与破碎重做（2026-10-29）</a></li><li><a href="#r5作为场景工坊组件手摆2026-10-30">r5：作为场景工坊组件手摆（2026-10-30）</a></li><li><a href="#r6远征03三房易碎设施">r6：远征03三房易碎设施</a></li><li><a href="#r7破碎掉币2026-11-02已实现--探针通过">r7：破碎掉币（2026-11-02，已实现 / 探针通过）</a></li><li><a href="#r8公馆书架与盆栽的受击状态">r8：公馆书架与盆栽的受击状态</a></li><li><a href="#r9台灯爆裂燃烧与家具震落桌面物件">r9：台灯爆裂燃烧与家具震落桌面物件</a></li></ul></details><p class="source">来源：docs/v0.1/design/场景可交互低模物件设计.md</p><h1 id="场景可交互低模物件设计">场景可交互低模物件设计</h1>
+<p>FeatureID：WORLD-INTERACTIVE-CLUTTER / ASSET-PIPELINE；工程版本：0.1.0；设计修订：<strong>r9</strong>（2026-11-02 破碎掉币 10%，已实现；r6=远征03三房设施、r5=场景工坊手摆、r4=放大与破碎重做）。来源：用户指定的五类新组件 + 2026-11-02 掉币指令；状态：<strong>几何/破碎/手摆/远征03布置已验收通过；r7 破碎掉币已实现，探针 <code>CLUTTER_COIN_DROP_PROBE_OK</code> 通过，真实渲染观感未验</strong>。</p>
+<h2 id="目标与范围">目标与范围</h2>
+<p>罐子、书本堆、花瓶、椅子、木箱各一个独立组件，归入场景交互物件，不属于可拾取道具或大型可破墙。每件导出后不超过 100 三角面、最大边不超过 1 米。完整或破碎状态均不阻挡角色或子弹移动；子弹或角色接触使物件破碎，碎片沿输入方向飞散，落地后保留。</p>
+<p>本批不改变枪械、敌人、掉落、房间生成、门、导航或存档规则。不替换既有书本、座椅、大型木箱等资产。（r7 起「破碎按 10% 掉 1 枚 1–10 金币」是有意变更的掉落，见文末 r7；除这一项外本句仍有效。）</p>
+<h2 id="owner输入与状态">Owner、输入与状态</h2>
+<ul>
+<li>几何、材质、米制尺寸、底部中心原点：Blender 原始源及独立优化源。</li>
+<li>完整模型、受击体、角色接触区、破碎反馈和落地碎片：各稳定 PackedScene；共用 <code>BreakableClutter3D.gd</code> 状态机。</li>
+<li>子弹沿现有 <code>Projectile3D</code> 命中 <code>StaticBody3D.take_damage()</code>，方向取子弹真实飞行向量。受击体只在层值 4；玩家移动只检测层值 1，因此完整物件不会造成移动阻挡。</li>
+<li>角色由 mask=1 的 Area3D 检测。方向优先取角色接触时的水平速度，静止或数据无效时取从角色指向物件的方向。</li>
+<li>物件只接受首次有效触发，重复受击与接触幂等。方向无效时使用局部 <code>-Z</code>，不得因此产生异常或第六块碎片。</li>
+<li>房间持有本次实例的细节运行时状态。流送卸载后重建，以稳定组件 ID 恢复为已落地破碎态，不重复播放动画。重新开局、重载场景、读档不扩展本批持久化语义。</li>
+</ul>
+<h2 id="反馈与残留">反馈与残留</h2>
+<ol type="1">
+<li>完整模型先进行短促缩放/倾斜脉冲，再在约 0.065 秒内退出。</li>
+<li>同一套方向破碎动画适用于五个组件：最多五块低模几何碎片沿触发水平方向散开，具有竖直初速度、重力、短促落地缓震及放平动作，约 0.65 秒后停止。</li>
+<li>五块是物件碎片，不额外创建粒子发射器、灯光或其他颗粒。碎片不带碰撞，不进入定时回收池。</li>
+<li>残留相对组件原点所在的走行面落地，不读取世界 <code>y=0</code>；离开房间后仍保持已破碎记录。</li>
+<li>缺少视觉资源时保留受击体但不伪造美术完成；无效实例ID不登记状态，正常资源加载失败须记录测试错误。</li>
+</ol>
+<h2 id="正式接入与验收">正式接入与验收</h2>
+<p>默认在 battle 区块入口安全房 <code>STAIR_LOBBY</code> 由 <code>DungeonRoom3D</code> 生成五个固定易碎组件实例，不重建整房美术。远征 01（<code>expedition_01</code>）与测试远征 99（<code>99</code>）的 <code>start</code> 安全屋通过各自关卡计划声明 <code>furnishing.fixed_lobby_clutter_enabled=false</code>，整批不生成这五件；不删除共享 Prefab，不改变静态布局、门、随机陈设、已摆放陈设或其它关卡的默认行为。远征 03 保持原有关闭配置。</p>
+<p>塔楼 98F 第四房门厅（<code>floor_01_entry</code>）由 <code>Block00MasterOfficeLayout3D</code> 在房间级关闭同一批固定陈设；不改变该房静态美术或其他房间。房间声明优先于楼层默认值，不写入存档字段。</p>
+<p>验收时在各自正式入口完成房间装配，核对实际没有 <code>InteractiveClutter_*</code> 固定实例，房间壳体和原有陈设仍在；默认开启场景仍验五件的实例和交互。</p>
+<p>验收包括：原始源不变及独立优化文件可重开；逐件尺寸/三角面/公共色盘；独立 PackedScene 加载；实际子弹和角色接触；水平飞散方向；玩家穿行无阻挡；五块以内、停止运动及持续残留；流送重建恢复；房间原有实例不变。另需真实渲染截图，不能以无头检查代替。</p>
+<p>资产完成后登记场景分账本《资产主表》和《3D-场景通用》，同步公式、下拉范围、变更日志、基线和门禁。跨局持久化、音效、拾取、奖励及可推动座椅均不在本批范围。</p>
+<h2 id="实现事实2026-10-29-验收后补齐">实现事实（2026-10-29 验收后补齐）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>事实</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>组件计划</td>
+<td><code>art_source/environments/tower_zones/battle/source/common_components/v001_interactive_clutter/component_plan.json</code>，5/50 预算</td>
+</tr>
+<tr class="even">
+<td>原始源 / 独立优化源</td>
+<td><code>battle_interactive_clutter_v001.blend</code> / <code>export/v001/battle_interactive_clutter_optimized_v001.blend</code></td>
+</tr>
+<tr class="odd">
+<td>三角面（导出实测）</td>
+<td>罐子 96、书本堆 84、花瓶 92、椅子 96、木箱 98</td>
+</tr>
+<tr class="even">
+<td>最大边（米）</td>
+<td>0.54 / 0.64 / 0.73 / 0.86 / 0.69（均 &lt; 1.0）</td>
+</tr>
+<tr class="odd">
+<td>稳定 GLB</td>
+<td><code>assets/art/environments/tower_zones/battle/components/common_components/&lt;slug&gt;/&lt;slug&gt;_visual_top3d.glb</code></td>
+</tr>
+<tr class="even">
+<td>稳定 Prefab</td>
+<td><code>assets/art/environments/tower_zones/battle/runtime/common_components/&lt;slug&gt;/&lt;slug&gt;_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>共享色盘</td>
+<td>GLB 不内嵌贴图，统一走 <code>scene_facility_shared_palette_post_import.gd</code> 绑定唯一公共色盘</td>
+</tr>
+<tr class="even">
+<td>受击转发</td>
+<td><code>BreakableClutterHitReceiver3D.gd</code> 挂在 <code>HitReceiver</code> 本身 —— 子弹拿到的是这个 collider，转发必须落在它身上</td>
+</tr>
+<tr class="odd">
+<td>碎片配色</td>
+<td>取本体各表面的实际色盘 UV 格心，不用随机格（随机格会得到与本体无关的红/蓝/黄碎纸）</td>
+</tr>
+<tr class="even">
+<td>碎片几何</td>
+<td>12 面凸块，尺寸随本体包络；落地按网格最低顶点贴地，不按中心点</td>
+</tr>
+<tr class="odd">
+<td>落地散布</td>
+<td>总半径 ≤ 本体对角线 ×0.9；越界即判「碎得太散」</td>
+</tr>
+<tr class="even">
+<td>验收</td>
+<td><code>tests/verification/verify_battle_breakable_clutter.tscn</code>（真子弹、真角色位移、流送重建、真实渲染截图）</td>
+</tr>
+<tr class="odd">
+<td>账本</td>
+<td>场景账本《资产主表》第 974–978 行、《3D-场景通用》第 801–805 行；变更日志 v0.1.52</td>
+</tr>
+</tbody>
+</table>
+<h3 id="验收发现的三个真实故障已修">验收发现的三个真实故障（已修）</h3>
+<ol type="1">
+<li><strong><code>process_mode</code> 未激活时受击体不进物理空间</strong>：<code>set_stream_state(ACTIVE)</code> 才会把房间从 <code>DISABLED</code> 恢复，直接 <code>new()</code> 出来的房间受击体 <code>body_space = RID(0)</code>，子弹穿身而过。测试必须走正式流送入口，不能自建捷径。</li>
+<li><strong>碎片初版是「刀片带」</strong>：横向散布 0.86m、厚度 1.8cm，五块连成一条比本体还宽的长条。现改为受包络约束的凸块。</li>
+<li><strong>房间截图曾全黑</strong>：验收场景没有 <code>WorldEnvironment</code>，房间顶灯在无环境光时不足以成像。补环境后同时断言亮度分桶，避免「存了一张全黑图」当通过。</li>
+</ol>
+<h2 id="边界不变">边界（不变）</h2>
+<p>跨局持久化、音效、拾取掉落、奖励结算、可推动座椅、大件可破坏掩体均不在本批范围。物件破碎记录只活在本局房间实例里；重新开局或读档按房间初始化恢复完整态。（r7 只解除「拾取掉落」一项，且仅限破碎金币；其余仍不在范围。）</p>
+<h2 id="随机布置2026-10-29r3">随机布置（2026-10-29，r3）</h2>
+<p>除了入口安全房那五件固定摆位，本批物件还能按<strong>能力段</strong>随机撒进任意关卡房间。</p>
+<p><strong>不是关卡分支</strong>：<code>level_plan.json</code> 顶层写 <code>interactive_clutter</code> 段，房间就撒点；代码里没有 <code>expedition_03</code> 这类字符串。 <code>check_level_decoupling.py</code> 巡检 7 个通用机制容器，<code>violations=0</code>。</p>
+<p>数据流三段，缺一段就静默失效（这是本项目踩过的老坑，所以每段都留了断言）：</p>
+<pre class="text"><code>level_plan.json  interactive_clutter
+  → FloorPlanGenerator  plan["interactive_clutter"]（顶层透传，不进 canonical，不影响 layout_id）
+  → TowerDescent3D._append_plan_room_record  record["interactive_clutter"]（按 exclude_room_types 过滤）
+  → DungeonRoom3D.configure  interactive_clutter_plan → _build_random_interactive_clutter()</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>语义</th>
+<th>远征03 取值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>enabled</code></td>
+<td>总开关</td>
+<td>true</td>
+</tr>
+<tr class="even">
+<td><code>per_room_min/max</code></td>
+<td>每房件数</td>
+<td>3 / 6</td>
+</tr>
+<tr class="odd">
+<td><code>exclude_room_types</code></td>
+<td>不撒的房间类型</td>
+<td><code>STAIR_LOBBY</code>、<code>BOSS</code></td>
+</tr>
+<tr class="even">
+<td><code>min_room_size_m</code></td>
+<td>短边小于此值直接跳过</td>
+<td>8.0</td>
+</tr>
+<tr class="odd">
+<td><code>wall_margin_m</code></td>
+<td>离墙留边</td>
+<td>0.9</td>
+</tr>
+<tr class="even">
+<td><code>door_clearance_m</code></td>
+<td>离门/端口净空</td>
+<td>2.4</td>
+</tr>
+<tr class="odd">
+<td><code>min_spacing_m</code></td>
+<td>彼此最小间距</td>
+<td>1.1</td>
+</tr>
+</tbody>
+</table>
+<p>三条实现口径值得记住：</p>
+<ol type="1">
+<li><strong>布置必须在 <code>_build_content()</code> 末尾执行</strong>（家具、服务点、危害区都落位之后），否则读不到障碍物，会把罐子塞进机柜里。</li>
+<li><strong>种子只用 <code>room_seed</code> 派生</strong>：<code>hash([room_seed, "interactive_clutter", room_id])</code>，不碰玩法随机流，也不受卸载重建影响。</li>
+<li><strong>太小的房显式跳过，不靠过滤碰巧归零</strong>：5×5 十字路口四面都是门，门净空会把候选点全清空 —— 那看起来和「没配置」一模一样，属于不可解释行为。</li>
+</ol>
+<h3 id="远征03-实测种子-100990">远征03 实测（种子 100990）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>撒点房间</td>
+<td>17 间（排除 2 间安全/Boss，显式跳过 10 间 5×5 走廊房）</td>
+</tr>
+<tr class="even">
+<td>物件总数</td>
+<td>75 件</td>
+</tr>
+<tr class="odd">
+<td>每房件数</td>
+<td>3~6，与配置一致</td>
+</tr>
+<tr class="even">
+<td>出房/穿墙</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>离门过近</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>互相重叠</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>流送重建后位置与朝向漂移</td>
+<td><strong>0 处</strong></td>
+</tr>
+<tr class="even">
+<td>真子弹击碎</td>
+<td>通过（5 块碎片，方向一致）</td>
+</tr>
+<tr class="odd">
+<td>门通行回归</td>
+<td>27 扇门 <code>blocked=0</code>、<code>reachable=27/27</code></td>
+</tr>
+</tbody>
+</table>
+<p>验收入口：<code>tests/verification/probe_expedition03_clutter.tscn</code>（数据）、<code>capture_expedition03_clutter.tscn</code>（实房截图，需真实渲染器）。</p>
+<h2 id="r4-修订放大与破碎重做2026-10-29">r4 修订：放大与破碎重做（2026-10-29）</h2>
+<p>业主反馈两件事：<strong>动画不够明显</strong>（散落范围小、不够高、力道不足），<strong>物件整体太小</strong>。</p>
+<a id="尺寸v001-v002"></a><h3 id="尺寸v001--v002">尺寸（v001 → v002）</h3>
+<p>按业主逐件指定比例整件放大，<strong>纯统一缩放，拓扑与三角面完全不变</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>组件</th>
+<th>比例</th>
+<th>v001 包络(m)</th>
+<th>v002 包络(m)</th>
+<th>三角面</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>罐子</td>
+<td><strong>+50%</strong></td>
+<td>0.44×0.43×0.54</td>
+<td>0.66×0.65×0.81</td>
+<td>96</td>
+</tr>
+<tr class="even">
+<td>书本堆</td>
+<td>不变</td>
+<td>0.64×0.50×0.31</td>
+<td>不变</td>
+<td>84</td>
+</tr>
+<tr class="odd">
+<td>花瓶</td>
+<td>不变（未提及）</td>
+<td>0.43×0.43×0.73</td>
+<td>不变</td>
+<td>92</td>
+</tr>
+<tr class="even">
+<td>椅子</td>
+<td><strong>+50%</strong></td>
+<td>0.50×0.50×0.86</td>
+<td>0.75×0.75×<strong>1.29</strong></td>
+<td>96</td>
+</tr>
+<tr class="odd">
+<td>木箱</td>
+<td><strong>+30%</strong></td>
+<td>0.65×0.69×0.68</td>
+<td>0.84×0.90×0.88</td>
+<td>98</td>
+</tr>
+</tbody>
+</table>
+<p>🔴 <strong>椅子 1.29m 已超过原「不超过 1 米」的约定</strong>。这是业主 2026-10-29 明确给出的比例（+50%）与旧约定冲突， 按<strong>最新指令优先</strong>处理：椅子单件上限放宽到 <strong>1.30m</strong> 并写进 <code>component_plan.json</code> 的 <code>max_dimension_m</code>，其余四件仍守 1.0m。验收里按件声明上限，不是全局放宽。</p>
+<a id="破碎动画065s-095s"></a><h3 id="破碎动画065s--095s">破碎动画（0.65s → 0.95s）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>v001</th>
+<th>v002</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>抬升弧高</td>
+<td>固定 0.28m 上限</td>
+<td>基础 0.42~0.60 + 最长边 ×0.34~0.52，逐块 ±15% 抖动</td>
+<td>业主嫌「不够高」；逐块抖动避免五块齐平飞</td>
+</tr>
+<tr class="even">
+<td>前抛距离</td>
+<td>0.10 + 跨度×0.30</td>
+<td>0.55 + 跨度×0.62~0.88</td>
+<td>业主嫌「范围小」</td>
+</tr>
+<tr class="odd">
+<td>横向散开</td>
+<td>跨度×0.40</td>
+<td>0.28 + 窄边×0.55~0.62</td>
+<td>同上</td>
+</tr>
+<tr class="even">
+<td>碎块间隙</td>
+<td>无（常落成一撮）</td>
+<td><code>MIN_REMNANT_GAP_M = 0.30</code>，落点做 6 轮松弛</td>
+<td>「黏在一起」看起来就是没散开</td>
+</tr>
+<tr class="odd">
+<td>时长</td>
+<td>0.65s</td>
+<td>0.95s</td>
+<td>0.65s 压不出 1m 级弧线，弧顶会被压成贴地一跳</td>
+</tr>
+<tr class="even">
+<td>落地</td>
+<td>一次缓震</td>
+<td>缓震 + 0.055m 小弹跳</td>
+<td>显得有重量而不是滑到位</td>
+</tr>
+</tbody>
+</table>
+<h3 id="碎片按材质分三类不是同一套白块换色">碎片按材质分三类（不是同一套白块换色）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>材质</th>
+<th>用于</th>
+<th>形态</th>
+<th>面数</th>
+<th>配色</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>陶瓷</td>
+<td>罐子、花瓶</td>
+<td>五边不规则片 + 正反各一鼓起中心点（像崩下来的弧面瓦）</td>
+<td>20</td>
+<td>本体陶色格（罐 6,3 / 瓶 2,6，共 8,4）</td>
+</tr>
+<tr class="even">
+<td>木质</td>
+<td>椅子、木箱</td>
+<td>一端收窄的长条木板，带真实厚度</td>
+<td>12</td>
+<td>木色格 (5,2)(6,2)(7,2)(4,2)</td>
+</tr>
+<tr class="odd">
+<td>纸张</td>
+<td>书本堆</td>
+<td>薄片 + 沿 X 单折卷边</td>
+<td>12</td>
+<td>色盘最亮格 (9,9)(9,8)(9,7)，另加书脊灰 (8,7)</td>
+</tr>
+</tbody>
+</table>
+<p>碎块尺寸随本体包络：陶片半径取 <code>clamp(最长边×0.13~0.18, 0.085, 0.20)</code>， 木板长 <code>clamp(最长边×0.30~0.42, 0.24, 0.54)</code>，书页 <code>0.055~0.17</code>。 验收断言「最大碎块最长边 ≥ 本体最长边 12%」，防止又退回小碎屑。</p>
+<h3 id="验收每件都跑">验收（每件都跑）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>判据</th>
+<th>阈值</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>破碎弧顶</td>
+<td>≥ 0.55m</td>
+<td>通过</td>
+</tr>
+<tr class="even">
+<td>散开半径</td>
+<td>≥ 0.75m 且 ≤ 2.80m</td>
+<td>通过</td>
+</tr>
+<tr class="odd">
+<td>碎块最小间隙</td>
+<td>≥ 0.26m</td>
+<td>通过</td>
+</tr>
+<tr class="even">
+<td>逐块最低顶点贴地</td>
+<td>±2cm</td>
+<td>通过</td>
+</tr>
+<tr class="odd">
+<td>三类材质三角面/配色格</td>
+<td>20/12/12、按类取格</td>
+<td>通过</td>
+</tr>
+<tr class="even">
+<td>最大碎块 ≥ 本体最长边 12%</td>
+<td>是</td>
+<td>通过</td>
+</tr>
+<tr class="odd">
+<td>三角面 ≤100、拓扑不变</td>
+<td>是</td>
+<td>96/84/92/96/98</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="r5作为场景工坊组件手摆2026-10-30">r5：作为场景工坊组件手摆（2026-10-30）</h2>
+<p>业主：「易碎物品是不是也能放进场景编辑器里面，作为那个组件去刷。」</p>
+<p><strong>能。</strong> 五件已注册进共享组件目录，在场景工坊的组件套件里是独立一组：</p>
+<pre class="text"><code>共享 / 易碎陈设  →  易碎罐子 / 散落书本堆 / 易碎花瓶 / 易碎椅子 / 易碎木箱</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>组件 ID</th>
+<th>slug</th>
+<th>包络（m）</th>
+<th>碎块材质</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ENV-SHARED-BREAKABLE-JAR</code></td>
+<td><code>breakable_jar</code></td>
+<td>0.66 × 0.81 × 0.645</td>
+<td>陶瓷</td>
+</tr>
+<tr class="even">
+<td><code>ENV-SHARED-BREAKABLE-BOOK-STACK</code></td>
+<td><code>breakable_book_stack</code></td>
+<td>0.64 × 0.31 × 0.50</td>
+<td>纸张</td>
+</tr>
+<tr class="odd">
+<td><code>ENV-SHARED-BREAKABLE-VASE</code></td>
+<td><code>breakable_vase</code></td>
+<td>0.43 × 0.73 × 0.43</td>
+<td>陶瓷</td>
+</tr>
+<tr class="even">
+<td><code>ENV-SHARED-BREAKABLE-CHAIR</code></td>
+<td><code>breakable_chair</code></td>
+<td>0.75 × 1.29 × 0.75</td>
+<td>木质</td>
+</tr>
+<tr class="odd">
+<td><code>ENV-SHARED-BREAKABLE-CRATE</code></td>
+<td><code>breakable_crate</code></td>
+<td>0.84 × 0.88 × 0.90</td>
+<td>木质</td>
+</tr>
+</tbody>
+</table>
+<p><code>slot_role = breakable_clutter</code>。<code>collision_policy</code> 仍是 <code>projectile_hit_only_no_player_blocking</code> —— 子弹可打、玩家可穿过，<strong>不挡路</strong>。</p>
+<h3 id="只注册进目录是不够的">只注册进目录是不够的</h3>
+<p>第一版只往 <code>shell_component_catalog.json</code> 加了 5 条，摆得出来、打得碎，但：</p>
+<table>
+<thead>
+<tr class="header">
+<th>缺陷</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>没有 <code>clutter_id</code></td>
+<td>房间账没有键可挂，存档里那笔"砸了"无处可写</td>
+</tr>
+<tr class="even">
+<td><code>broken</code> 信号没接到房间</td>
+<td>砸碎不进账 ⇒ 走远再回来 / 存档重进，罐子<strong>自己复原</strong></td>
+</tr>
+<tr class="odd">
+<td>不参与随机撒点避让</td>
+<td>手摆罐子上会再叠一件随机罐子，账上两条 id 抢同一落点</td>
+</tr>
+</tbody>
+</table>
+<p>三处都在 <code>DungeonRoom3D</code> 补齐：</p>
+<ol type="1">
+<li><strong><code>_adopt_authored_breakable_clutter(root)</code></strong> —— 在 <code>_build_shell()</code> 静态分支 （<code>AuthoredLayoutArtRoot</code> 装入之后）扫一遍 <code>BreakableClutter3D</code>， 给每件设 <code>clutter_id = "authored_" + 节点名</code>、打 <code>clutter_authored</code> 标记、 连 <code>broken</code> 信号。节点名由 Godot 保证同布局内唯一（同名自动加序号）， 因此同一份布局每次实例化的 id 逐字一致。</li>
+<li><strong><code>_restore_interactive_clutter()</code></strong> —— 归属判据从「在 <code>RuntimeDetail</code> 下」 放宽到「在本房间下」。手摆件挂在壳体里、随壳体常驻，原判据会把它们跳过。 恢复函数据 <code>is_broken()</code> 幂等，重复调用无副作用。</li>
+<li><strong><code>_interactive_clutter_candidates()</code></strong> —— 生成候选落点时就排掉贴着 手摆件（间距 &lt; <code>min_spacing_m</code>）的点。放在候选阶段而不是选点阶段， 因为选点阶段只取 3~6 个，抽样验证几乎恒绿（第一版就此踩坑： 把避让整段删掉，探针照样 PASS）。</li>
+</ol>
+<h3 id="编辑器侧的两个细节">编辑器侧的两个细节</h3>
+<ul>
+<li><strong>原点契约</strong>：<code>bottom_center</code>（底面中心），正面朝 <code>-Z</code>。场景工坊的标高 按本房实际走行面贴地；旧夹具为0，远征03公馆地砖顶面为0.10m。</li>
+<li><strong>卡片标题</strong>：<code>caption()</code> 取 <code>display_name</code>，取不到才落到 <code>category</code>。 五件的 <code>category</code> 同为「易碎陈设」，不补 <code>display_name</code> 会得到五张同名卡片。</li>
+</ul>
+<h3 id="验收">验收</h3>
+<p><code>tests/verification/probe_authored_breakable_clutter.tscn</code>，走<strong>真实接入点</strong> （自建 <code>DungeonRoom3D</code> + <code>static_layout_scene_path</code> 指向 <code>tests/fixtures/authored_clutter_room.tscn</code>， 调 <code>ensure_shell_built()</code> 而不是直接调私有函数）：</p>
+<pre class="text"><code>A1 2 件全部认领 / A2 id 带 authored_ 前缀 / A3 broken 已接线 / A4 id 互不相同
+B1 砸碎进房间账
+C1 detail 卸载重建后仍是已碎
+D0 候选落点非空 / D1 候选落点不贴手摆件 / D2 实际撒点不重叠
+E1 回灌存档后恰好 1 件已碎
+F1~F7 组件目录可加载、分组正确、5 张卡片标题互不相同
+AUTHORED_CLUTTER_PROBE OK</code></pre>
+<p>D1 做过<strong>反事实验证</strong>：把避让改成 <code>and true</code> 后立刻 <code>越界 11 / 共 1456 个候选</code> 变红。</p>
+<h3 id="边界不变-1">边界（不变）</h3>
+<ul>
+<li>手摆件与随机撒点是<strong>两批</strong>：手摆的随壳体常驻、不随 detail 卸载；随机的仍在 <code>RuntimeDetail</code> 下、进出房重建。两者共用同一本 <code>breakable_clutter</code> 房间账。</li>
+<li>手摆件不进 <code>_interactive_clutter_blocked_centers()</code> 的家具避让清单 —— 它们本身不占地面（玩家可穿过），只是打碎后短暂留碎片。</li>
+<li>远征03当前通过18份唯一正式房间TSCN承载固定陈设；工坊与游戏引用同一文件，手摆易碎设施直接保存其中。门墙和底层地砖沿现有运行配方装配，不另造种子专用文件。</li>
+</ul>
+<h2 id="r6远征03三房易碎设施">r6：远征03三房易碎设施</h2>
+<p>用户要求复用套件增加易碎设施，墙边与非通道角落多、中部少。布局数量和分布由<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征03设计§7.5.4</a>拥有：24/48/96件，其中22/44/88件在墙边角落带，中部2/4/8件。只改三份正式TSCN，保留现有设施灯光，沿用五种既有Prefab、layer4受击、PlayerContact与房间状态账，不改破碎脚本、伤害、掉落或存档规则（<strong>此句限于 r6 那个布局批次</strong>；r7 起破碎会按 10% 掉币，见本节之后的 r7）。</p>
+<p>逐件验证稳定节点名ID、broken接线、真实子弹、玩家武器与接触、碎片落定、破碎后碰撞关闭、流送及序列化回灌。QA中的已碎状态不保存进正式房间文件。结果见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_expedition03_destructible_facilities.md">三房易碎设施记录</span>。</p>
+<a id="r7破碎掉币2026-11-02已实现-探针通过"></a><h2 id="r7破碎掉币2026-11-02已实现--探针通过">r7：破碎掉币（2026-11-02，已实现 / 探针通过）</h2>
+<p>来源（同一天四条业主指令，概率改了三次）：</p>
+<ol type="1">
+<li>「我不是有5个易碎陈设吗？帮我增加一个设计，破碎后，原地回掉落一个金币，金币的数值1-10随机。破坏后掉落的概率是8%」</li>
+<li>追加「这个掉落的金币需要有个可拾取时间，不然角色碰到就立刻消失了，0.5 秒的可拾取时间或者 1 秒的」</li>
+<li>再追加「奇怪为什么我都没掉落金币？概率帮我调成60%」</li>
+<li>最后「可以了 调成10%把」→ <strong>当前生效值 10%</strong></li>
+</ol>
+<p>概率演进：<code>8% → 60%（因未实现被误判为概率太小）→ 10%（上手确认手感后收回）</code>。 60% 只存活了不到两小时：<strong>存档、资产行、SHA 一概没碰</strong>，仅在《场景账本》变更日志留过一行 v0.1.61， 随后由 v0.1.63 更正为 10% —— 日志允许保留这种「改了又改」的痕迹，不必抹掉。</p>
+<a id="-关于一枚都没掉"></a><h3 id="warning-关于一枚都没掉">⚠️ 关于「一枚都没掉」</h3>
+<p><strong>原因是当时一行代码都没写。</strong> 第一轮只产出了本文档的 r7 契约，按仓库约定 「没有完整契约时先补设计，再实施改变规则的代码」，代码留到下一轮； 运行期概率实际是 <strong>0</strong>，与 8% 无关。本节记录的就是补上的实现。</p>
+<p>教训（写给下一次）：<strong>设计写完不等于功能存在。</strong> 业主看到的是游戏里没反应， 不会去读文档。凡是「改一个数字就能看到结果」的需求，设计落地当轮就该把代码一起交。</p>
+<h3 id="一句话契约">一句话契约</h3>
+<p>五件易碎陈设任一件<strong>首次</strong>被打碎时，按 <strong>10%</strong> 概率在该件<strong>原地</strong>生成 <strong>1 枚</strong>金币， 金额取 <strong>[1, 10]</strong> 的均匀随机整数；金币落地稳定后再锁 <strong>0.5 秒</strong>才可拾取。 没命中就什么也不掉：不替换、不叠加、不延时补发、不换奖励类型。</p>
+<h3 id="状态所有者与事件">状态所有者与事件</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>归属</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>是否破碎 / 破碎方向</td>
+<td><code>DungeonRoom3D._pending_detail_runtime_state["breakable_clutter"][clutter_id]</code></td>
+</tr>
+<tr class="even">
+<td>是否掉过币</td>
+<td>同一字典的可选键 <code>coin_dropped: bool</code></td>
+</tr>
+<tr class="odd">
+<td>掉率 / 金额 / 掷骰</td>
+<td><code>Dungeon3D</code>（玩法层）</td>
+</tr>
+<tr class="even">
+<td>可拾取锁</td>
+<td><code>GroundLootPickup3D._post_spawn_lockout_s</code> + <code>_pickup_grace_until_msec</code></td>
+</tr>
+<tr class="odd">
+<td>金币实体与落点</td>
+<td><code>GroundLootPickup3D</code> + <code>segment_runtime_state[room].ground_items</code></td>
+</tr>
+</tbody>
+</table>
+<p>新增<strong>一条上行事件</strong>，与既有 <code>chest_open_requested</code> 同形：</p>
+<pre class="text"><code>DungeonRoom3D.clutter_broken(room, world_position, clutter_id)   # 只在 shatter() 成功那一次发
+  → Dungeon3D._on_clutter_broken(...)                            # 掷骰 + 发放 + 回写 coin_dropped</code></pre>
+<p><strong>掷骰不在 <code>BreakableClutter3D</code>。</strong> 它是「几何 + 受击 + 碎片」状态机，<code>_broken</code> 幂等是它唯一的 玩法约定；掉率是经济规则，而且只有玩法层拿得到 <code>run_seed</code>。房间也只记账与转发，不发钱。</p>
+<p>接线有两处，<strong>必须都在</strong>：<code>Dungeon3D</code> 房间创建处、<code>TowerDescent3D</code> 房间创建处（远征走后者）。 漏一处 = 那批房间里有罐子但永远不掉币，且不打任何日志。</p>
+<h3 id="数值一处真源">数值（一处真源）</h3>
+<pre class="text"><code>P(掉币)  = 0.10                        单件 · 单次 · 独立同分布
+金额     = randi_range(1, 10)          均匀整数，期望 5.5，无偏
+单件期望 = 0.10 × 5.5 = 0.55 枚
+可拾取锁 = 0.81 s（弹跳动画）+ 0.5 s（落地后）= 1.31 s 不可拾取</code></pre>
+<pre class="gdscript"><code>const CLUTTER_COIN_DROP_CHANCE := 0.1
+const CLUTTER_COIN_DROP_MIN := 1
+const CLUTTER_COIN_DROP_MAX := 10
+const CLUTTER_COIN_PICKUP_LOCKOUT_S := 0.5
+const CLUTTER_COIN_OFFSET_RADIUS_M := 0.30</code></pre>
+<p>能力段可覆盖：<code>interactive_clutter.coin_drop_chance</code> / <code>coin_drop_min</code> / <code>coin_drop_max</code> / <code>coin_pickup_lockout_s</code>，缺省即上面五值。这是<strong>能力级配置</strong>，不是关卡 ID 分支。</p>
+<p>⚠️ <strong>0.81 不许出现在 <code>Dungeon3D</code> 里。</strong> 锁的叠加只发生在 <code>GroundLootPickup3D._finish_spawn_animation()</code>；调用侧写 <code>0.81 + 0.5</code> 就是第二处真源， 动画常量一改锁就悄悄变形。</p>
+<h3 id="随机源决定性不是-randf">随机源（决定性，不是 <code>randf()</code>）</h3>
+<pre class="text"><code>seed = hash("%d|clutter_coin|%s" % [run_seed, clutter_id])</code></pre>
+<p>与 <code>RuntimeRewardCoordinator</code> 同一口径。三条理由，缺一条就是 bug：</p>
+<ol type="1">
+<li><strong>不消耗全局随机流。</strong> 用 <code>randi()</code> 会挤动怪物掉落、房间撒点等既有序列。</li>
+<li><strong>同一次远征内恒定。</strong> 房间重建后重算同结果，不必为「不重掷」另存掷骰快照。</li>
+<li><strong>可测。</strong> 给定 <code>run_seed + clutter_id</code> 期望值可复算，否则概率只能靠统计撞运气。</li>
+</ol>
+<p><code>clutter_id</code> 用既有稳定 id（手摆件 <code>authored_&lt;节点名&gt;</code>、随机撒点由生成器给），不新增 id 体系。</p>
+<a id="落点原地-破碎点不是散布"></a><h3 id="落点原地--破碎点不是散布">落点（原地 = 破碎点，不是散布）</h3>
+<ul>
+<li>原点取 <code>clutter.global_position</code>（Prefab 原点契约 <code>bottom_center</code>，天然是「原地」）。</li>
+<li>加一个 <strong>≤ 0.30 m</strong> 的确定性水平偏移，避免金币正压在碎片堆中心被遮住。不读件数、不按 index。</li>
+<li>仍走 <code>_resolve_loot_spawn_position()</code>：贴地 → 净空 → 收缩重试 → 回退到破碎点。</li>
+<li>生成后走既有 <code>begin_spawn_animation()</code>（抛高 1.65 m → 落地 → 弹两下 = <strong>0.81 s</strong>）。</li>
+</ul>
+<h3 id="可拾取延迟05-s从落地稳定起算">可拾取延迟（0.5 s，从落地稳定起算）</h3>
+<p>玩家走路撞碎罐子（<code>PlayerContact</code>）时<strong>人就站在金币正上方</strong>，若落地即解锁，眼睛刚捕捉到 金色就到背包了 —— 观感就是「碎了，什么都没有」。</p>
+<p><strong>0.5 秒不能从生成时刻起算</strong>：现成动画本身已锁 0.81 s，<code>0.5 &lt; 0.81</code> 会被完全吞掉，改了等于没改。</p>
+<table>
+<thead>
+<tr class="header">
+<th>口径</th>
+<th>不可拾取总时长</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>生成时刻起算，T = 0.5</td>
+<td>0.81 s</td>
+<td>❌ 与改前逐帧相同</td>
+</tr>
+<tr class="even">
+<td>生成时刻起算，T = 1.0</td>
+<td>1.00 s</td>
+<td>⚠️ 只多 0.19 s，感知不到</td>
+</tr>
+<tr class="odd">
+<td><strong>落地稳定起算，T = 0.5</strong></td>
+<td><strong>1.31 s</strong></td>
+<td>✅ 采用</td>
+</tr>
+<tr class="even">
+<td>落地稳定起算，T = 1.0</td>
+<td>1.81 s</td>
+<td>偏拖，连撞时原地等太久</td>
+</tr>
+</tbody>
+</table>
+<p>⛔ <strong>不能复用 <code>set_pickup_grace_seconds()</code></strong>：它把 <code>_pickup_requires_player_exit</code> 一起设成 true， 会变成「站在原地永远捡不到，必须先走开 2 m 再回来」。那是丢弃防回包语义。新增独立接口 <code>lock_pickup_after_spawn(seconds)</code>，只锁时间、不碰离场标志。</p>
+<h3 id="发放路径只走唯一出口">发放路径（只走唯一出口）</h3>
+<pre class="text"><code>命中 → _deliver_ground_rewards(room, [{kind:"currency", amount:n}], 破碎点, "clutter:&lt;id&gt;",
+                               spread=false, pickup_delay_after_spawn=0.5)
+     → RewardSink.apply_ground → _spawn_loot_items → GroundLootPickup3D</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>规则</th>
+<th>口径</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>零金币房 <code>_room_zero_currency</code></td>
+<td><strong>不产出</strong>（仍记 <code>coin_dropped=false</code>）</td>
+<td>诅咒写的是「这房间没有金币」，掉落口开例外会让诅咒不可信</td>
+</tr>
+<tr class="even">
+<td>房间货币倍率 <code>_room_currency_multipliers</code></td>
+<td><strong>生效</strong>，<code>amount = maxi(0, round(base × m))</code></td>
+<td>倍率描述房间，不是掉落来源</td>
+</tr>
+<tr class="odd">
+<td><code>_world_currency_multiplier</code></td>
+<td><strong>不乘</strong></td>
+<td>它只在入账 <code>_grant_run_currency()</code> 里乘一次，这里再乘就是双重计价</td>
+</tr>
+<tr class="even">
+<td>散布</td>
+<td><code>spread = false</code></td>
+<td>单件且「原地」是业主原话；散布会把币甩到 1 m 外</td>
+</tr>
+</tbody>
+</table>
+<p><code>spread</code> / <code>pickup_delay_after_spawn</code> 是 <code>_deliver_ground_rewards</code> 新增的两个可选参数； 既有调用方（剧情 / 宝箱 / 击杀）不传即默认 <code>true</code> / <code>0.0</code>，行为逐帧不变。</p>
+<h3 id="存档与重建">存档与重建</h3>
+<p>金币是<strong>地面实体</strong>，不是房间账里的数字：</p>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>读档 / 流送重建后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>碎了 · 出了币 · 没捡</td>
+<td>原位原值仍在地上（既有 <code>ground_items</code> 快照）</td>
+</tr>
+<tr class="even">
+<td>碎了 · 出了币 · 已捡</td>
+<td>不复原、不补发</td>
+</tr>
+<tr class="odd">
+<td>碎了 · 没出币</td>
+<td>永不再掷（<code>broken=true</code> + <code>coin_dropped=false</code>）</td>
+</tr>
+<tr class="even">
+<td>没碎</td>
+<td>照旧</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不新增存档顶层键、不升 schema。</strong> <code>coin_dropped</code> 是 <code>breakable_clutter</code> 字典里的可选键。 结构上不可能重掷：<code>restore_broken()</code> 只置 <code>_broken=true</code>、<strong>不发 <code>broken</code> 信号</strong> —— 但这条由 探针 B2 钉住，不靠读代码。</p>
+<h3 id="边界明确不做">边界（明确不做）</h3>
+<ul>
+<li>只掉金币，不掉武器 / 弹药 / 钥匙 / 零件。</li>
+<li>不改 layer4 受击、不改玩家阻挡、不改碎片数量与三类材质。</li>
+<li>不进房间清空判定、不影响敌人 AI、不进 <code>furnishing_conflicts()</code>。</li>
+<li>不加音效、不加粒子、不加倒计时条 / 「可拾取」提示。</li>
+<li>不做「连续打碎递增概率」「房间内保底」—— 10% 就是 10%，可复算。</li>
+<li>不给怪物掉落、宝箱产出、剧情掉落加这段锁：只加在破碎掉币上（延迟默认 0.0）。</li>
+</ul>
+<h3 id="平衡测算这条会改经济曲线必须看">平衡测算（这条会改经济曲线，必须看）</h3>
+<p>远征03 现有易碎件 <strong>535 件</strong>（《场景账本》域变更日志 v0.1.59 登记）。单件期望 0.55 枚：</p>
+<table>
+<thead>
+<tr class="header">
+<th>假设</th>
+<th>击碎次数</th>
+<th>期望金币</th>
+<th>相对怪物掉落（约 61 枚/层）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全清 535 件</td>
+<td>535</td>
+<td><strong>≈294 枚</strong></td>
+<td>×4.8</td>
+</tr>
+<tr class="even">
+<td>破击率 25%</td>
+<td>134</td>
+<td>≈74 枚</td>
+<td>×1.2</td>
+</tr>
+<tr class="odd">
+<td>破击率 15%</td>
+<td>80</td>
+<td>≈44 枚</td>
+<td>×0.72</td>
+</tr>
+</tbody>
+</table>
+<p>远征03 怪物掉落是校准过的（53 只 ≈61 枚/层，商店中位价 113 枚，「攒一层买最便宜一件」）。 <strong>10% 落在「瓦砾能补贴、但不抢主线」这条带里</strong>：破击率 15% 时约 44 枚 = 怪物掉落的 72%， 砸东西有明显回报，但不会比打怪更划算。业主已确认该值，按指令落地。</p>
+<p>同一天的概率演进，同一份 535 件模型只换概率：</p>
+<table>
+<thead>
+<tr class="header">
+<th>概率</th>
+<th>全清期望</th>
+<th>破击率 25%</th>
+<th>判断</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>8%（首次要求）</td>
+<td>235 枚</td>
+<td>59 枚</td>
+<td>与怪物掉落同量级，偏多</td>
+</tr>
+<tr class="even">
+<td>60%（未实现期误判为「概率太小」）</td>
+<td>1766 枚</td>
+<td>442 枚</td>
+<td>瓦砾变主收入，通胀</td>
+</tr>
+<tr class="odd">
+<td><strong>10%（当前）</strong></td>
+<td><strong>294 枚</strong></td>
+<td><strong>74 枚</strong></td>
+<td><strong>补贴而非主线，采用</strong></td>
+</tr>
+</tbody>
+</table>
+<p>结论：8% 与 10% 实际相差不大（235 vs 294 枚），真正越界的是 60%。当前值不需要再调； 若要微调，<code>interactive_clutter.coin_drop_chance</code> 一个字段即可，无需改逻辑。</p>
+<h3 id="实现事实与验收">实现事实与验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>事实</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>状态机</td>
+<td><code>BreakableClutter3D</code> 未改；只新增上行事件与房间账键</td>
+</tr>
+<tr class="even">
+<td>掷骰</td>
+<td><code>Dungeon3D.resolve_clutter_coin_drop()</code>（static，纯函数）</td>
+</tr>
+<tr class="odd">
+<td>种子</td>
+<td><code>Dungeon3D.clutter_coin_seed(clutter_id)</code></td>
+</tr>
+<tr class="even">
+<td>偏移</td>
+<td><code>Dungeon3D.clutter_coin_planar_offset(clutter_id)</code>（static，≤0.30 m）</td>
+</tr>
+<tr class="odd">
+<td>拾取锁</td>
+<td><code>GroundLootPickup3D.lock_pickup_after_spawn(seconds)</code></td>
+</tr>
+<tr class="even">
+<td>探针</td>
+<td><code>tests/verification/probe_clutter_coin_drop.tscn</code> → <code>CLUTTER_COIN_DROP_PROBE_OK</code>；概率/区间/锁时长<strong>全部读 <code>Dungeon3D</code> 常量</strong>，容差按二项 3σ 现算，调参不用改测试</td>
+</tr>
+<tr class="odd">
+<td>实测（10%）</td>
+<td>10000 次命中率 <strong>0.1002</strong>；金额 1–10 十档齐全；偏移最大 <strong>0.281 m</strong>；信号 1 次；端到端 5 件碎 → <strong>1 枚</strong>落地，与预算命中件数<strong>恰好相等</strong></td>
+</tr>
+<tr class="even">
+<td>未验</td>
+<td>真实渲染观感（金币躺在碎片旁的画面）、进游戏手打一轮的体感</td>
+</tr>
+</tbody>
+</table>
+<h3 id="与本文档既有边界条款的冲突r7-优先">与本文档既有「边界」条款的冲突（r7 优先）</h3>
+<p>§边界（不变）原写「拾取掉落、奖励结算不在本批范围」，r6 写「不改破碎脚本、伤害、掉落或存档规则」。 <strong>自 r7 起，这两句对「破碎掉币」失效，以本节为准。</strong> 其余条款不变。</p>
+<h2 id="r8公馆书架与盆栽的受击状态">r8：公馆书架与盆栽的受击状态</h2>
+<p>来源：用户2026-11-03指定开放式书架、大/小常绿盆栽及红花插花摆件。工程0.1.0；FeatureID沿用WORLD-INTERACTIVE-CLUTTER，独立状态能力不继承五件小物的接触破碎和金币掉落。</p>
+<p><code>ReactiveProp3D</code>拥有单件耐久/受击/倒塌状态；<code>DungeonRoom3D</code>拥有以正式布局相对节点路径为键的<code>reactive_props</code>房间账；<code>Dungeon3D</code>将该可选字段捕获/恢复到既有房间快照。缺字段旧档保持初始状态，不改layout_id。命令为<code>take_damage(amount, critical, direction, knockback)</code>（非正伤害、倒塌中、已倒塌/已碎拒绝）；事件<code>state_changed(prop)</code>在有效受击、落地发出，查询/恢复为<code>export_prop_state()</code>/<code>restore_prop_state(data)</code>。恢复不发事件、不重新伤害或掉落。中途倒塌存档恢复为落地态。</p>
+<p>书架受击呈阻尼弹性抖动；每两次有效命中掉两本书，最多八本，随后留在地面。累计耐久耗尽或1.25秒连击窗口内达到10次有效命中时倒塌，停止连击不恢复已扣耐久。落下方向取入射方向在书架前后轴的投影，侧向命中默认向背面；绕底边翻倒0.85秒。非均匀放大和房间旋转参与实际可视包络计算。落地结算一次与最终倒下模型同宽同长的定向矩形范围伤害，覆盖碰撞体与该范围重叠的玩家和敌人；存活者优先挤向最近可通行边，阻挡时尝试其他边；不可穿墙。致死由原角色伤害/死亡链路处理，不对死者做存活挤出。残骸阻挡同步到落地范围，原竖直阻挡及受击关闭。</p>
+<p>三种盆栽仅受伤害扣耐久并抖动；行走触碰不扣血、不碎裂。耐久耗尽后隐藏完整植株、留下五块陶片及泥土/倒伏叶片；解除本件全部阻挡与受击，无接触破碎Area。书本与陶片为有色几何残留，无拾取奖励、无碰撞。</p>
+<p>工程可调初值（用户未指定数值）：书架耐久300；大盆栽90、小盆栽60、红花摆件60；倒塌基础伤害50。全部为Prefab/脚本导出属性，不改武器/生物数值；伤害经过生物既有减伤、无敌和死亡规则。</p>
+<p>正式接入：四件稳定Prefab挂载该能力，工坊现有组件与正式远征03布局自动继承；不用重存25份房间。<code>LayoutCollision</code>退出碰撞层，由组件自管碰撞，因此流送重新启用shape也不会恢复幽灵阻挡。验收入口<code>verify_reactive_manor_props.tscn</code>覆盖真实子弹、耐久/连击、接触不碎、状态回灌、落地范围/仅一次伤害、存活挤出及原生死亡；真实渲染截图独立记录。</p>
+<h2 id="r9台灯爆裂燃烧与家具震落桌面物件">r9：台灯爆裂燃烧与家具震落桌面物件</h2>
+<p>来源：用户2026-11-03要求暖光黄铜台灯被子弹直接命中时爆开，或从家具上摔落后爆开；两条触发共用周围火焰与伤害，持续5秒后消失。同时要求承载家具连续受击后震落上面物件，且与r8成果一起同步设计/账本。</p>
+<p>能力接口：<code>ReactiveLamp3D</code>继承受击陈设基类，直接有效伤害调用爆裂；<code>ReactiveProp3D.begin_drop(support, direction)</code>启动离开桌沿的掉落，落地时台灯爆裂、盆栽碎裂，普通桌面纸张/烛台倒伏留存。家具和书架记录受击连段；初值为1.25秒间隔内3次命中，统一震落本件实际支撑的全部桌面物件，之后不重复震落。书架原有掉书/倒塌和三盆栽原有伤害碎裂按r8保留。</p>
+<p>支撑关系由正式布局的真实网格包络与完整变换识别：小物落点在家具顶面投影内且底面接近顶面时关联，重叠候选选择垂直误差最小者；地面、墙面和别桌物件不加入。成员保留原父节点与稳定路径ID，不靠节点名臆测、不重写正式摆位。退役旧LayoutCollision后由单个受击兼阻挡体管理家具，穿透弹只计伤一次。连击方向优先作为震落方向；被墙挡住时尝试另一桌沿。落点通过真实地面射线求高，不能把塔楼绝对Y写成0。</p>
+<p><code>LampFirePatch3D</code>独占燃烧区域伤害与寿命，火焰表现复用<code>VFX-FATE-FIRE-3D</code>，爆点复用<code>VFX-EXPLOSION-3D</code>，经注册池借出/归还，不新增裸几何特效。初值为半径1.25m、每0.5秒10点基础伤害；玩家及敌人均经过原伤害/无敌/死亡链路。爆裂本身不另加瞬时爆炸伤害。寿命为爆裂后5秒真实时间，暂停期间不造成伤害，离开房间或恢复旧快照也不重新获得5秒。火焰到点停止伤害并归还全部火焰视觉。破坏的原台灯灯光随之关闭，房间灯开关不得复亮该灯。</p>
+<p>状态所有权继续沿r8：单件拥有运行转换，DungeonRoom3D拥有<code>reactive_props</code>账本，Dungeon3D捕获/恢复可选字段。快照新增<code>contents_released</code>、掉落起终点/进度/世界姿态及台灯绝对燃烧截止时刻；捕获前从存活实例补充最新状态，实例卸载时仍保留房间账。恢复不重播爆点、不重复震落、不延长已开始的燃烧；旧档缺字段默认完整态。失败/拒绝：非正伤害不爆、已爆/已消耗台灯幂等；已掉落、已碎或已燃烧物不二次震落；支撑/独立灯不存在时安全跳过。无金币/拾取奖励，不修改生物与武器数值。</p>
+<p>正式接入覆盖稳定台灯Prefab、六类桌台/床头柜及实际桌面纸张/烛台；三盆栽和开放式书架复用r8包装。入口<code>verify_lamp_furniture_chain.tscn</code>覆盖两条真实子弹链、火焰内外/阵营/过期、连段拒绝/幂等、状态恢复、非零楼层、支撑误认对照及正式布局实例；原生截图和r8回归独立记录。</p>
+<p>台灯燃烧视觉补充：每火场一盏暖橙闪动Omni照亮周围，火焰间带上升火星，5秒到期灯能量归零且全部火星随特效回收。原非台灯火焰调用不自动启用新增照明。</p>
+<h3 id="家具受击传递晃动与桌面陈设变体">家具受击传递晃动与桌面陈设变体</h3>
+<p>用户2026-11-03追加：家具每次有效受击，实际支撑台灯/插花及其他小物同步弹性晃动。由<code>shake_from_support</code>仅施加阻尼弹簧冲量，不调用小物take_damage、不扣耐久、不计直接受击次数、不引爆。仍由原家具连段在3次时启动掉落，已掉落/已碎/燃烧/耗尽不再响应支撑晃动。无关桌面物不响应。正式TSCN按桌宽分别表达花灯并排、仅花、仅灯；并排按网格包络留至少0.18m间隔，独立光源随台灯同步平移，删台灯须同删对应光源。</p>
+<h3 id="书柜落地反馈与桌面盆栽尺寸">书柜落地反馈与桌面盆栽尺寸</h3>
+<p>用户2026-11-03要求：书柜落地瞬间仅2–3团烟尘，短暂出现消失，轻量震屏。实施采用3团0.7秒独立纯视觉Prefab，通过VfxPool3D借还；实际落地幂等门内触发，不增加伤害，已倒状态恢复不重播。14m内当前玩家镜头接环境轻震，振幅最高0.035、小于受伤震动，0.5秒衰减归零，不覆盖更强受伤震动。桌面盆栽不得沿用大型落地尺寸；实际支撑在桌上的实例XYZ统一为此次修改前1/2，原点/柜面高度不变，地面实例不缩小。</p>
+</main></body></html>

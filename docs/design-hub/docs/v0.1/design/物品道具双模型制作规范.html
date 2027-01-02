@@ -1,0 +1,44 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>物品道具双模型制作规范</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>物品道具双模型制作规范</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#物品道具双模型制作规范">物品道具双模型制作规范</a></li><li><a href="#用途与身份">用途与身份</a></li><li><a href="#尺寸与生产规则">尺寸与生产规则</a></li><li><a href="#图标暗部补光">图标暗部补光</a></li><li><a href="#文件与账本">文件与账本</a></li><li><a href="#验收与失败处理">验收与失败处理</a></li><li><a href="#地面先行接入契约">地面先行接入契约</a></li><li><a href="#剩余批次正式接入2026-10-14">剩余批次正式接入（2026-10-14）</a></li></ul></details><p class="source">来源：docs/v0.1/design/物品道具双模型制作规范.md</p><h1 id="物品道具双模型制作规范">物品道具双模型制作规范</h1>
+<p>FeatureID：<code>ASSET-PIPELINE</code>、<code>WORLD-LOOT</code>、<code>INVENTORY-SLOTS</code>。工程版本0.1.0；设计修订r5（2026-10-15）。来源：用户明确要求双模型及独立高亮高饱和物品色板。状态：首批8件地面已接入；剩余20件高低模已导入，覆盖28个内容ID；31个物品资产（含三款背包）使用专用色板。</p>
+<h2 id="用途与身份">用途与身份</h2>
+<p>每件物品道具保留两个当前模型：<code>preview</code> 用于近距离预览；<code>ground</code> 用于世界掉落、散布和拾取时的地面显示。两者共享内容ID和AssetID，玩法、库存与存档不产生第二份物品身份。子弹模块和独立配件同样遵循本规范；它们仍归武器分账本。</p>
+<p>模型源、材质与角色清单由资产契约持有；库存事实由InventoryModule持有；世界拾取行为由GroundLootPickup3D持有。模型工厂按调用用途显式选择角色，地面消费者选ground，预览消费者选preview。角色不存在时应报告缺失并保留原表现，不把未导入源标记为正式接入。枪上配件显示属于独立装配用途，不能未经核对直接套用地面包装的缩放。</p>
+<h2 id="尺寸与生产规则">尺寸与生产规则</h2>
+<p>制作前使用Godot实例化真实工厂/包装与配件装配，测量包围盒、原点、朝向、挂点和父级倍率，区分源空间与世界空间。旧占位外形仅提供基准；采用参考图比例时记录锁定主轴与最终宽深高。高低模使用一致尺寸、坐标和接口，不重复烘焙掉落倍率。</p>
+<p>高精度预览源保留完整可编辑结构。地面源从已有高模或其制作组件派生，去除微小紧固件、压线及内部结构，降低圆周与倒角采样并适量减面。必须保留主要轮廓、识别标志、可见开孔与装配结构。</p>
+<p>地面版每件<strong>100–200面</strong>，以输出集合内求值后三角面总数为严格预算，交付地面输出三角化；多输出网格合计计数。制作备份和展示环境不计入。高精度预览版不受此预算限制。面数与三角面数同时登记，不能用N-gon掩盖实际渲染数量。</p>
+<p>物品道具拥有四个独立材质球：<code>01_精工金属_道具骨架</code>、<code>02_细腻哑光_道具大面</code>、<code>03_清漆反光_道具点缀</code>、<code>04_柔和自发光_道具UI</code>。运行资源分别为 <code>assets/art/items_weapons/shared/materials/itm_{metal|matte|clearcoat|emissive}.tres</code>，禁止引用或修改场景材质球；Blender母版使用同名四角色。物品道具统一外链专用色板 <code>assets/art/shared/palette/item_high_visibility_palette_10x10_512.png</code>，包括背包、消耗品、蓝图、子弹模块、配件和已制作近战的预览/地面母版及运行材质。该色板保留场景色板的10×10色格布局，在sRGB HSV中令S、V分别乘1.40再乘1.15，即相对原始场景色板乘1.61并封顶1，H与Alpha不变；配方由 <code>tools/asset_pipeline/item_palette.py</code> 和 <code>art_source/shared/palette/item_palette_recipe_v001.json</code> 持有，不能对新色板重复增亮。中性灰保持中性，已达到上限的格子按上限输出。</p>
+<p>场景及固定设施继续使用原色板。物品GLB由 <code>tools/asset_pipeline/item_shared_palette_post_import.gd</code> 按01–04角色映射到四个独立的物品材质球并绑定底色与发光贴图，发光使用乘法避免白色冲淡；不修改场景导入脚本或场景材质。GLB不内嵌图片。PaletteUV为唯一活动编辑/渲染层，Closest采样，每面岛有面积且位于单格安全区；减面后重新核验。自发光若存在须与主体分离。根缩放为1，几何尺寸以米记录。</p>
+<h2 id="图标暗部补光">图标暗部补光</h2>
+<p><code>ItemModelIcon3D</code> 经 <code>ItemIconMaterialPreset.gd</code> 为四个物品材质创建图标专用副本，并设置surface override。使用同一色板作为本色发光贴图，乘法模式、白色因子，能量下限0.45；已有更强发光取最大值。保留金属、粗糙度、清漆和受光明暗，避免背光面出现无颜色的死黑。四角色不增加第五个角色；图标副本只属于该图标，不修改共享Mesh或世界材质。场景、角色及其他材质不进入该方案。</p>
+<p>验收使用同一色板、同一灯光，对比开启/关闭补光的实际图标像素，检查近黑像素比例下降、亮度提高与轮廓保持；再次读取四个原始材质资源，确认世界发光开关未被污染。图标更改后必须请求SubViewport重新渲染，避免把缓存帧误当作对比结果。</p>
+<h2 id="文件与账本">文件与账本</h2>
+<p>每个资产的 <code>source/</code> 同时保留 <code>&lt;逻辑名&gt;_source_v###.blend</code>（preview）与 <code>&lt;逻辑名&gt;_ground_source_v###.blend</code>（ground）。两者是不同用途的当前母版，不互相淘汰。<code>asset_contract.json</code> 与 <code>source_manifest.json</code> 记录角色路径、SHA-256、面数、尺寸、派生来源与制作状态；当前源索引同时收录。</p>
+<p>同一分账本资产行登记两个角色；物品调用账本同步引用与当前制作进度。源完成时记“Blender源已完成”，导出和运行时验收后才能转正。未产生独立PackedScene时不追加3D Prefab分页行。</p>
+<h2 id="验收与失败处理">验收与失败处理</h2>
+<p>重新打开磁盘源，检查高模未改、低模100–200三角、尺寸与原点一致、材质/外链/逐面UV合规。提供相同镜头高低模对比和游戏俯视预览。轮廓、十字标志、枪口开孔等损坏时返回减面步骤；面数达标不等于视觉通过。保存前备份契约与账本，失败时保留高模和原运行时映射。</p>
+<p>源专项通过后同步账本结构、无损基线、当前源索引与开发记录。真实游戏用途选择、拾取和预览验证属于后续正式导入验收，源阶段不宣称已通过。</p>
+<h2 id="地面先行接入契约">地面先行接入契约</h2>
+<p>地面表现倍率可按物品配置：大型电池与治疗药瓶额外1.30，叠加既有0.504后为0.6552；仅ground用途消费，不烘入母版，不影响图标。通用弹药弹壳按用户要求使用公共色盘黄色，preview与ground源同步颜色。</p>
+<p>2026-10-14用户更正：蓝金色弹头模型用于通用弹药 <code>item_ammo_pack</code>，归道具分账本（<strong>2026-12-03 通用弹药退役，该模型不再有掉落用途，文件保留作历史</strong>）；标准子弹模块 <code>mod_bullet_standard</code> 已在后续剩余批次制作独立胶囊模型。图标入口显式选择 <code>icon</code>，当前复用8件已导入的ground模型；高精度preview为后续独立用途。正式模型在内部表现支点倾斜45度，地面外层绕Y旋转，便于俯视观察轮廓。</p>
+<p><code>ItemModelFactory3D.create_model(item, tint, model_role)</code> 为唯一模型选择入口，默认 <code>preview</code> 保留当前预览表现；<code>GroundLootPickup3D</code> 显式传 <code>ground</code>。本批8个内容ID的ground角色引用独立稳定PackedScene，放在 <code>assets/art/items_weapons/&lt;props|weapons&gt;/&lt;slug&gt;/{components,runtime}/</code>，文件名包含ground用途且不含版本号。预览与枪上装配本批不切换。未登记地面角色的其他物品继续原工厂逻辑；已登记资源缺失由preload显式报告，不静默回退。</p>
+<p>包装根ItemRoot缩放1，Visual仅实例化纯视觉GLB；不添加拾取或实体碰撞，拾取碰撞、弹跳与收集仍由GroundLootPickup3D持有。保留既有0.504显示倍率、内容ID与存档字段。Blender +Z上/+Y后转Godot +Y上/-Z后，源底面原点不变。仅导出游戏输出集合，公共色盘由现有导入脚本绑定，禁止GLB嵌入图片。</p>
+<h2 id="剩余批次正式接入2026-10-14">剩余批次正式接入（2026-10-14）</h2>
+<p>新增20套双模型覆盖28个内容ID，详见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-14_remaining_item_models.md">制作接入记录</span>。造型以饱满主体和可辨轮廓为先，微小装饰不得挤占地面预算。9个蓝图统一复用一个卷轴AssetID；按type=blueprint优先于gun_body子类型选型。</p>
+<p>新道具/模块/配件的preview由PREVIEW_SCENES选择高模，ground/icon由GROUND_SCENES选择低模。近战经WeaponModel3D使用低模，保留原实例数据、握点和命中逻辑；高模作为独立预览包装交付。两件新增枪上配件另按装配尺寸缩放和居中，不直接套地面倍率。调用账本生成器读取实际映射与AssetID，禁止把已导入模型覆盖成程序化描述。</p>
+</main></body></html>

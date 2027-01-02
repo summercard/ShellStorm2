@@ -1,0 +1,228 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>v0.1 设计与工程契约</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>v0.1 设计与工程契约</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（4项）</summary><ul class="toc"><li><a href="#v01-设计与工程契约">v0.1 设计与工程契约</a></li><li><a href="#主线剧情内容">主线剧情内容</a></li><li><a href="#按关卡编号归类的关卡设计">按关卡编号归类的关卡设计</a></li><li><a href="#工具类设计">工具类设计</a></li></ul></details><p class="source">来源：docs/v0.1/design/README.md</p><h1 id="v01-设计与工程契约">v0.1 设计与工程契约</h1>
+<ul>
+<li><p><a href="%E7%BB%8F%E9%AA%8C%E4%B8%8E%E5%A4%A9%E8%B5%8B%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html">角色经验与天赋 r11</a>定义 156 格三主题角色成长、Lv.100/99点曲线、15 项主动技能设计及 r10/r7 旧档兼容。</p></li>
+<li><p><a href="%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树 r6</a>定义豌豆手枪标准弹开场、命运卡原效、第 5 张选形态、第 10～45 张选八层天赋，以及随枪存档和横向 K 页。</p></li>
+<li><p><a href="refs/weapon_talent_gdd/%E8%82%89%E9%B8%BD%E6%9E%AA%E6%A2%B0%E6%88%90%E9%95%BF%E7%B3%BB%E7%BB%9F_GDD_v1.html">肉鸽枪械成长 GDD 原稿与逐项进度</a></p></li>
+<li><p><a href="%E7%89%B9%E6%AE%8A%E9%81%93%E5%85%B7%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html">特殊技能系统设计 r13</a>：<code>SPECIAL-ITEMS</code>；99F 按 <code>I</code> 选装。战局六边形图腾冷却时由下至上填灰，耗尽整灰，不显示文字。默认手雷一发、99F 自动补满、右键施放不变；角色天赋三主题登记15项主动技能，当前14项接入，回声分身保持 design_only。</p></li>
+<li><p><a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E6%8A%80%E8%83%BD%E8%AE%BE%E8%AE%A1.html">Boss002显示器技能设计</a>、<a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E5%8A%A8%E7%94%BB%E8%AE%BE%E8%AE%A1.html">动画设计</a>：BOSS-STAGES / ENEMY-AI / ASSET-PIPELINE；四技能、三阶段、十二态与16剪辑，正式调用ID boss_monitor002；独立怪物表和敌人账本同步。</p></li>
+</ul>
+<p>独立怪物：<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计登记</a>、<a href="%E8%83%96%E5%AD%90%E5%83%B5%E5%B0%B803%E5%8A%A8%E4%BD%9C%E8%AE%BE%E8%AE%A1.html">03胖子僵尸动作设计</a>。13段动作和12态绑定已完成，参见<a href="%E8%83%96%E5%AD%90%E5%83%B5%E5%B0%B803%E8%BF%90%E8%A1%8C%E9%85%8D%E7%BD%AE.html">运行配置</a>；资产事实同步敌人账本。</p>
+<p>内容资产：<a href="tower04_mall_source.html">塔4曲线天台商场</a>，150×50m、约五层、参考轮廓优先的独立Blender源契约。</p>
+<p>内容资产：<a href="tower04_ground_court.html">塔4-2独立庭院与圆形屋面升层</a>，塔4 v010升层/旋梯、独立近景庭院与远景合景的组件和LOD契约。</p>
+<p>内容场景：<a href="outdoor_cloud_sea.html">室外连续云海与空中薄雾</a>，99F以下主云海、建筑遮罩、流动与画质开销契约。</p>
+<p>内容场景：<a href="rooftop_cross_tower_route.html">主塔100F跨塔天桥</a>，复用塔2/塔3独立资产，不改变房型或远征拓扑。</p>
+<p>工程版本：0.1.0。入口：<a href="../README.html">游戏设计</a>。开发规则：<a href="../../DOCUMENTATION_STANDARD.html">文档驱动开发</a>。</p>
+<p><strong>开发阅读顺序：本目录的玩法设计 → 对应技术施工 → 功能跟踪与开发记录。</strong> 设计正文决定未来应怎样工作；施工页记录当前怎样实现、接口、差距和验收。两者不一致时，先分清未实现目标与过期事实，不自动把代码现状升格为目标设计。完整功能定位见<a href="../MODULE_INDEX.html">功能索引</a>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>已建立的目标规则主设计</th>
+<th>覆盖功能</th>
+<th>施工对照</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="%E5%91%BD%E8%BF%90%E5%8D%A1%E5%85%AD%E5%85%B3%E6%8A%95%E6%94%BE%E8%AE%BE%E8%AE%A1.html">命运卡六关投放</a></td>
+<td>FATE-RULES 投放子契约：78身份分关、01/02仅正位、教学与兑现过滤；单卡契约仍见14</td>
+<td><a href="../14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html">14</a></td>
+</tr>
+<tr class="even">
+<td><a href="%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html">战斗奖励与物品流转</a></td>
+<td>战斗、武器实例、背包、奖励、地面物</td>
+<td><a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04</a></td>
+</tr>
+<tr class="odd">
+<td><a href="%E8%A3%85%E5%A4%87%E4%B8%8E%E6%A3%8B%E7%9B%98%E5%BC%8F%E5%8C%85%E8%A3%B9%E8%AE%BE%E8%AE%A1.html">装备与棋盘式包裹</a></td>
+<td>装备位可装备性、物品占格尺寸、棋盘式背包、旋转与存档迁移</td>
+<td><a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04</a>、<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09</a></td>
+</tr>
+<tr class="even">
+<td><a href="%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地经济与存档结算</a></td>
+<td>基地商店、局内商人、长期档、行动快照、结算</td>
+<td><a href="../04.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%B1%80%E5%86%85%E5%95%86%E4%BA%BA.html">04.1</a>、<a href="../07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">07</a>、<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09</a></td>
+</tr>
+<tr class="odd">
+<td><a href="%E5%AF%B9%E8%AF%9D%E4%B8%8E%E6%88%98%E6%96%97%E4%BF%A1%E6%81%AF%E5%91%88%E7%8E%B0%E8%AE%BE%E8%AE%A1.html">对话与战斗信息呈现</a></td>
+<td>对话双载体、HUD只读投影</td>
+<td><a href="../18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18</a>、<a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04</a></td>
+</tr>
+<tr class="even">
+<td><a href="UI%E4%B8%8EUX%E5%85%A8%E5%B1%80%E8%AE%BE%E8%AE%A1%E5%8F%8A%E5%85%A8%E7%95%8C%E9%9D%A2%E6%B8%85%E5%8D%95.html">UI与UX全局设计及全界面清单</a>、<a href="%E9%80%83%E7%A6%BB%E9%B8%AD%E7%A7%91%E5%A4%ABUI%E9%A3%8E%E6%A0%BC%E5%AF%B9%E6%A0%87%E5%8F%82%E8%80%83%E4%B8%8E%E5%85%B3%E9%94%AE%E8%AF%8D%E5%BA%93.html">逃离鸭科夫UI对标与关键词</a></td>
+<td>全项目 48 个 UI 界面/组件清单、层级栈序、四维评估及《逃离鸭科夫》UI 实机截图对标、文字排版规范与关键词库</td>
+<td><a href="../18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18</a>、<a href="../16_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E4%B8%BB%E9%A1%B5%E9%9D%A2%E4%B8%8E%E8%A7%92%E8%89%B2%E6%8D%A2%E8%A3%85.html">16</a></td>
+</tr>
+<tr class="odd">
+<td><a href="%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E7%94%BB%E8%B4%A8%E8%AE%BE%E8%AE%A1.html">时间日夜与画质</a></td>
+<td>权威时间、昼夜、正式画质与调试后处理边界</td>
+<td><a href="../15_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E5%9F%BA%E5%9C%B0%E8%83%BD%E6%BA%90.html">15</a>、<a href="../13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">13.1</a></td>
+</tr>
+<tr class="even">
+<td><a href="%E6%94%AF%E7%BA%BF%E7%A7%98%E5%AF%86%E6%88%BF%E9%97%B4%E8%AE%BE%E8%AE%A1.html">支线秘密房间</a></td>
+<td>远征关卡沿墙传送支线：4 静态位点、保底 1 对、子图 2–3 房拼接、子图中途撤离门、出口跳向未清理房间（捷径当奖励）、隐藏门复用门扇</td>
+<td><a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05 §5.5</a></td>
+</tr>
+<tr class="odd">
+<td><a href="%E5%9C%BA%E6%99%AF%E5%8F%AF%E4%BA%A4%E4%BA%92%E4%BD%8E%E6%A8%A1%E7%89%A9%E4%BB%B6%E8%AE%BE%E8%AE%A1.html">场景可交互低模物件</a></td>
+<td>WORLD-INTERACTIVE-CLUTTER：罐子/书本堆/花瓶/椅子/木箱五件独立组件；≤100三角、&lt;1m、方向破碎≤5块并落地留存、完整与破碎均不阻挡</td>
+<td><a href="../10_%E8%B5%84%E4%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%A7%84%E8%8C%83.html">10 资产与内容规范</a>、<a href="../10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">10.1 3D场景美术生产流程</a></td>
+</tr>
+<tr class="even">
+<td><a href="%E9%9F%B3%E4%B9%90%E6%92%AD%E6%94%BE%E6%B8%85%E5%8D%95.html">音乐播放清单</a>、<a href="%E9%9F%B3%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E8%B5%84%E4%BA%A7%E8%AE%BE%E8%AE%A1.html">音效系统与资产设计</a></td>
+<td>音乐播放位置与循环清单；全游戏音效事件、空间、混音和资产复用管理</td>
+<td><a href="../14.8_%E9%9F%B3%E4%B9%90%E7%B3%BB%E7%BB%9F%E4%B8%8E%E9%85%8D%E4%B9%90%E8%B5%84%E4%BA%A7.html">14.8</a>、<span class="local-ref" title="原工程路径（本次未同步）：../../../src/音效接入说明.md">音效接入说明</span></td>
+</tr>
+<tr class="odd">
+<td><a href="%E5%85%B3%E5%8D%A1%E8%BF%9B%E5%85%A5%E4%B8%8E%E5%86%B7%E5%90%AF%E5%8A%A8%E9%A2%84%E7%83%AD%E8%AE%BE%E8%AE%A1.html">关卡进入与冷启动预热</a></td>
+<td>WORLD-ENTRY 进入子契约：读取页是唯一进入通道、预热覆盖范围、预算口径、交接顺序与完成判据</td>
+<td><a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05</a>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-12_loading_animation_budget.md">读取记录</span></td>
+</tr>
+</tbody>
+</table>
+<p>这四页覆盖本轮14个 FeatureID 的主设计入口，<strong>不表示37项都已完成独立设计</strong>。下表只保留旧主题/施工的查阅路径，既包括已迁移功能的施工对照，也包括其余功能的临时设计来源；后者迁移见<a href="../FEATURE_RELATIONSHIP_MATRIX.html">37项跟踪表</a>。旧页标题含“技术施工”时，不能仅因列在此处就视为目标设计完整。</p>
+<p>跨功能横切：<a href="%E6%AD%A6%E5%99%A8%E6%9E%84%E5%BB%BA%E9%93%BE%E8%B7%AF%E6%96%87%E6%9C%AC%E6%9C%AC%E5%9C%B0%E5%8C%96%E8%AE%BE%E8%AE%A1.html">武器构建链路文本本地化设计</a> —— <code>GameText</code> 独立模块（默认中文 · 英文预留 · 可切换 · 回退链兜底），覆盖 K 键武器表现页、工作台与枪械工坊的玩家可见文案；内部稳定 ID 与调试口径不变。施工对照 <a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 §13.9</a>，验收 <code>probe_localization_contract</code>。</p>
+<h2 id="主线剧情内容">主线剧情内容</h2>
+<p><a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html">99F 至 98F 主线开场 r4</a>是现行开场主设计：99F 二楼面罩影片渐亮、床前触发、固定高度平移与两跑原踏步发光、同站位会面、正常景别拾枪与正面步行、东门前接纳任务、两声轰鸣、98F 门厅演出；旧开场退役但历史 ID 保留。固定编成与 <a href="97F%E5%8C%97%E5%90%91%E7%94%B5%E7%BC%86%E6%94%AF%E8%B7%AF%E6%89%8B%E6%91%86%E5%B8%83%E6%80%AA%E8%AE%BE%E8%AE%A1.html">97F 手作附楼</a> 同步；<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E8%AE%BE%E8%AE%A1.html">首战远征00</a> 从97F末门进入，最终首领胜利后开放99F情报室。</p>
+<p><a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%853.1%E8%87%B33.3%E4%B8%8E%E5%9B%9B%E9%92%A5%E5%8C%99%E8%AE%BE%E8%AE%A1.html">主线3.1—3.3与四钥匙设计</a>持有后续目标规则：P4 任务接纳（旧3.1退役）→数据库静止Boss对白与激活→高级箱永久稀土钥匙→返航通讯及主动安全信标8秒同步→基地真实交接安装→1/4环与公馆正式权限记录。安装位是独立四孔嵌件 <code>PRP-BASE99-MAIN-STORY-KEY-INSERT</code>，嵌在主门下方低柜台面，原台柜未改；对白支持空格／鼠标左键两段推进。正式情报室现为01/02/04；03无限公馆、00和99仅开发测试，03改由编辑器运行的 99F 基地地面 Esc → 场景测试进入；后三Boss与最终战未实现。<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-10_main_story_031_033.md">开发记录</span>与<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-10_key_inset_and_dialogue_advance.md">嵌件/对白改造记录</span>已汇总实际退出码与未闭环项，不以目录同步宣称全绿。</p>
+<p><a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E8%8A%82%E7%82%B9%E8%A1%A8.html">主线剧情节点表</a>按楼层与节点列出主线剧情的编排：触发锚点、时长、锁操作和演出后的世界副作用，是增删节点的入口。<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">主线剧情剧本01—05及3.1—3.3</a>按玩家行进顺序整理地点、事件、原文台词、分镜和操作交还，供直接阅读具体剧情。配套的<a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发技术文档</a>维护系统接口、触发与失败归还；三文按编号一一对应。节点表是编排页，剧本是内容页，剧情系统的通用条件等完整目标设计仍按功能跟踪表管理。</p>
+<h2 id="按关卡编号归类的关卡设计">按关卡编号归类的关卡设计</h2>
+<p><strong>查阅怪物刷新图：</strong> <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征关卡00怪物刷新图</a> · <a href="refs/expedition01/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征关卡01怪物刷新图</a>。两关共享静态房间美术，刷怪编成与图鉴各自独立。制作与归档统一遵循<a href="%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html#53-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%BD%92%E6%A1%A3%E8%A7%84%E8%8C%83">关卡设计与制作流程 §5.3</a>。其他关卡尚未登记同规格的正式刷新图时，不以其他关的图鉴代替；<a href="refs/tower98_97/%E5%A1%94%E6%A5%BC98-97%E5%B1%82%E5%B9%B3%E9%9D%A2%E4%B8%8E%E5%88%B7%E6%80%AA%E7%A4%BA%E6%84%8F.html">塔楼98—97层的既有图集</a>保留其原快照属性，97F现行编成以对应手作设计为准。</p>
+<p>上面那张表按<strong>功能</strong>归类（一个 FeatureID 一页主设计）。<strong>关卡是内容、功能是系统</strong>，所以另有一条按「关卡编号」归类的轴，两者不互相替代：功能页回答「这个系统应当怎样工作」，关卡页回答「这一张关卡长什么样、玩家怎么走、改版图走哪条流程」。</p>
+<table>
+<thead>
+<tr class="header">
+<th>关卡</th>
+<th>形态</th>
+<th>关卡设计页</th>
+<th>版图流程入口</th>
+<th>资产完成情况</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>远征关卡00</strong></td>
+<td>复用01的13房；主路使用CRT直接预置刷怪，原奖励和两阶段首领保留</td>
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E8%AE%BE%E8%AE%A1.html">远征关卡00设计</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">怪物刷新图</a></td>
+<td>—</td>
+<td>共享01的正式房图、场景资产ID及首领资源；行动身份独立</td>
+</tr>
+<tr class="even">
+<td><strong>远征关卡01</strong></td>
+<td>单层独立行动 · 13 房主路、固定房型与端口约束拼接</td>
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01 设计</a> · <a href="refs/expedition01/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">怪物刷新图</a></td>
+<td><a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a></td>
+<td>设计页 §3.1.1，<strong>与场景分账本同步</strong>（<code>scripts/check_expedition_room_asset_status.py</code>）；非矩形外轮廓与通道桥多层几何由 <code>scripts/check_expedition_room_footprints.py</code> 盯着（详见设计页 §9.4）</td>
+</tr>
+<tr class="odd">
+<td><strong>远征关卡02</strong></td>
+<td><strong>三层独立楼层</strong> · 破旧医院 · 恐怖氛围：3F 门诊层（2026-12-19 迷宫版 35 房：前厅沿用 + 15 条 45×10 m 走廊 + 13 间 20×20 m 小房间 + 转诊厅拐角遭遇 + 6 段怪物护士爬行过场；普通怪=病人僵尸，特殊怪=天花板爬行的怪物护士；二者均为方块化简模占位；怪物布置与触发位置已画进平面图）、2F 住院层 14 段、1F 地下层 12 段，均为 5 m 无门走廊主路，每层 3 间可选侧室，共 71 区块 / 270 件家具占位；3F 玩法控制器与无头逻辑探针已覆盖迷宫节点、死胡同守卫、拐角遭遇两波封门、爬行过场与抢救室小 Boss；正式美术（S2–S4）、专属 Boss、持续存档未完成</td>
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A102%E8%AE%BE%E8%AE%A1.html">远征关卡02 设计</a> · <a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A102_%E6%9C%80%E5%90%8E%E4%B8%80%E6%AC%A1%E5%8F%AB%E5%8F%B7.html">17 号病区 · 三层玩法</a> · <a href="refs/expedition02/%E6%9C%80%E5%90%8E%E4%B8%80%E6%AC%A1%E5%8F%AB%E5%8F%B7.html">交互图</a> · <a href="refs/expedition02/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A102%E5%B9%B3%E9%9D%A2%E5%9B%BE%E9%9B%86.html">离线网页平面图集</a> · <a href="refs/expedition02/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A102_3F%E9%97%A8%E8%AF%8A%E5%B1%82%E8%AE%BE%E8%AE%A1%E7%A8%BF_v3.html">设计稿 v3（迷宫版 + 怪物布置）</a></td>
+<td><a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a>（<strong>待拍板后填</strong>）</td>
+<td>S1 白盒口径：<code>expedition_02_hospital_h12</code>，12.0 m 墙高、0.30 m 墙厚；3F 迷宫版 35 房 / 266 件，全关 71 区块 / 338 件，独立大蛇试战已接入；自定义新模板 <code>room_20x20</code>（20×20 m，门槽 ±2.5 m）；怪物简模 <code>Expedition02SimpleMonster3D</code>（不登记 AssetID）；正式运行时已接入，S2 v005 为旧墙高样板待按新规复跑</td>
+</tr>
+<tr class="even">
+<td><strong>远征关卡03</strong></td>
+<td>单层独立行动 · <strong>骨架随机</strong>：6 张手画 flow 骨架按种子抽一张（16~18 房 + 注入 0~3），每张骨架的房型配额逐张对照《挺进地牢》第一层的实测数据；宝箱房 ×2、商店 ×1、每张骨架 1 条单向回连边。</td>
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征关卡03 设计</a></td>
+<td><a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a>（<strong>待填</strong>）</td>
+<td><strong>现为编辑器开发测试入口</strong>：99F 基地地面 Esc → 场景测试 → 远征03（测试），不再列入正式情报室；主线稀土钥匙规则与旧档显式权限保留，测试不写临时权限。</td>
+</tr>
+<tr class="odd">
+<td>测试关卡99</td>
+<td>同族单层关卡（<strong>已填表实例</strong>，不是设计页）</td>
+<td>—</td>
+<td><a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8_%E6%B5%8B%E8%AF%95%E5%85%B3%E5%8D%A199.html">新关卡设计表 · 测试关卡99</a></td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>天台 / 99F 基地 / 98F</td>
+<td>塔楼区块成品化</td>
+<td><a href="rooftop_component_library.html">天台组件库</a>（组件范围、尺寸与接口）</td>
+<td>—</td>
+<td>见审计与验收记录</td>
+</tr>
+<tr class="odd">
+<td>塔楼连续爬楼（<strong>当前隐藏</strong>）</td>
+<td>100F→…逐层下行</td>
+<td>见<a href="../05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html">关卡区块设计 §3.1</a></td>
+<td>—</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关卡设计页不是账本文档，也不替账本记账。</strong> 资产事实（AssetID、版本、制作状态、源文件路径、GLB/Prefab、哈希、授权）的<strong>唯一权威</strong>是<span class="local-ref" title="原工程路径（本次未同步）：../../../assets/registry/README.md">美术资产账本</span>及其 9 本分账本；关卡设计页只写「这一关需要什么、为什么这么摆」，需要时<strong>转述</strong>账本状态。转述一律经 AssetID 对接 —— <strong>不靠中文名</strong>，因为同名房间可能是不同资产、同一资产也可能被多关复用。转述表的同步由门禁盯住：账本一改，设计页必须同轮改。</p>
+<p>反向也成立：账本<strong>不记录</strong>关卡意图。所以「这一关该有几间房、房间怎么连、内容怎么分配」只在设计页，「这个房间种类做到哪一步了」只在账本 —— 两边各答一半，缺一边都查不到全貌。</p>
+<table>
+<thead>
+<tr class="header">
+<th>范围</th>
+<th>旧主题与施工参考</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>全局架构与数据</td>
+<td><a href="../02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">架构总则</a>、<a href="../01_%E5%86%85%E5%AE%B9%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AF%B4%E6%98%8E.html">内容数据库</a></td>
+</tr>
+<tr class="even">
+<td>玩家、交互、相机、手电</td>
+<td><a href="../03_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%8E%A9%E5%AE%B6%E4%B8%8E%E6%93%8D%E4%BD%9C.html">玩家与操作</a></td>
+</tr>
+<tr class="odd">
+<td>战斗、背包、武器、命运、HUD、局内商人</td>
+<td><a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与成长</a>、<a href="../04.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%B1%80%E5%86%85%E5%95%86%E4%BA%BA.html">局内商人</a>、<a href="../14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html">塔罗</a></td>
+</tr>
+<tr class="even">
+<td>房间、门、楼层、区段</td>
+<td><a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a>、<a href="../05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html">关卡区块设计</a></td>
+</tr>
+<tr class="odd">
+<td>AI、精英、Boss</td>
+<td><a href="../06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">怪物系统</a>、<a href="../06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html">AI完整设计</a></td>
+</tr>
+<tr class="even">
+<td>基地、工坊、时间与电力</td>
+<td><a href="../07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">基地设施</a>、<a href="../07.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%9E%AA%E6%A2%B0%E5%B7%A5%E5%9D%8A.html">枪械工坊</a>、<a href="../15_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E5%9F%BA%E5%9C%B0%E8%83%BD%E6%BA%90.html">时间与日夜</a>、<a href="../15.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%B5%E5%8A%9B%E7%B3%BB%E7%BB%9F.html">电力系统</a></td>
+</tr>
+<tr class="odd">
+<td>剧情与持久化</td>
+<td><a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发</a>、<a href="../18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">UI 与对话系统</a>、<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档结算复活</a></td>
+</tr>
+<tr class="even">
+<td>启动与外观</td>
+<td><a href="../16_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E4%B8%BB%E9%A1%B5%E9%9D%A2%E4%B8%8E%E8%A7%92%E8%89%B2%E6%8D%A2%E8%A3%85.html">主页换装</a>、<a href="../16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html">角色生产</a></td>
+</tr>
+<tr class="odd">
+<td>表现生产</td>
+<td><a href="../10_%E8%B5%84%E4%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%A7%84%E8%8C%83.html">资产规范</a>、<a href="../10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">新关场景制作</a>、<a href="../10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">验收标准</a>、<a href="refs/level_scene/%E5%9C%BA%E6%99%AF%E5%BC%80%E5%B7%A5%E5%8D%95.html">开工单</a>、<a href="%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">远征墙高与场景资产路由规范</a>、<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">特效规范</a>、<a href="../14.8_%E9%9F%B3%E4%B9%90%E7%B3%BB%E7%BB%9F%E4%B8%8E%E9%85%8D%E4%B9%90%E8%B5%84%E4%BA%A7.html">音乐规范</a></td>
+</tr>
+<tr class="even">
+<td>测试功能、性能与发布</td>
+<td><a href="../11.1_%E6%B5%8B%E8%AF%95%E5%8A%9F%E8%83%BD_%E7%8B%AC%E7%AB%8B%E8%AE%AD%E7%BB%83%E5%9C%BA.html">独立训练场</a>、<a href="../13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">画质与后处理</a>、<a href="../13_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E4%B8%8E%E7%83%AD%E7%AE%A1%E7%90%86.html">性能热管理</a>、<a href="../11_%E6%B5%8B%E8%AF%95%E4%B8%8E%E5%8F%91%E5%B8%83.html">测试发布</a></td>
+</tr>
+</tbody>
+</table>
+<p>天台参考组件的制作范围、尺寸、接口与交付边界见<a href="rooftop_component_library.html">天台组件库</a>；远征关卡01 作为一张独立关卡的版图、房间、内容分配、撤离终局与"改版图走哪条流程"见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01 设计</a>。</p>
+<p>后处理的<strong>设计页</strong>和<strong>技术施工页</strong>现已分开；调参写盘失败结果、正式画面与性能仍待验。局内商人和枪械工坊已有独立玩法页，独立训练场功能1.0已完成；索引状态以各专项文档及开发记录为准。</p>
+<ul>
+<li><a href="base_generator_power.html">基地发电机总电源</a>：POWER-SYSTEM r2，天台E键开关与99F供电。</li>
+</ul>
+<h2 id="工具类设计">工具类设计</h2>
+<p>归属：<code>TOOLING</code> / 工具类。完整入口见<a href="../TOOL_INDEX.html">工具类总索引</a>，总体定位见<a href="../README.html">总设计 §20</a>。</p>
+<p><a href="%E7%BB%84%E4%BB%B6%E5%9C%BA%E6%99%AF%E7%BC%96%E8%BE%91%E5%99%A8%E8%AE%BE%E8%AE%A1.html">组件场景编辑器</a>：Godot 内读取共享组件库、基于白盒自由拼装，支持地表笔刷、批量铺放和灯光编辑，正式TSCN保存组件引用与摆位。</p>
+</main></body></html>

@@ -1,0 +1,118 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>音乐播放清单 · v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>音乐播放清单 · v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（5项）</summary><ul class="toc"><li><a href="#音乐播放清单--v01">音乐播放清单 · v0.1</a></li><li><a href="#1-播放清单">1. 播放清单</a></li><li><a href="#2-不播放背景音乐的场景">2. 不播放背景音乐的场景</a></li><li><a href="#3-使用规则">3. 使用规则</a></li><li><a href="#4-现有运行资产位置">4. 现有运行资产位置</a></li></ul></details><p class="source">来源：docs/v0.1/design/音乐播放清单.md</p><a id="音乐播放清单-v01"></a><h1 id="音乐播放清单--v01">音乐播放清单 · v0.1</h1>
+<ul>
+<li><strong>FeatureID</strong>：<code>AUDIO-MUSIC</code></li>
+<li><strong>子域</strong>：BGM 使用清单</li>
+<li><strong>工程版本</strong>：<code>0.1.0</code></li>
+<li><strong>文档状态</strong>：当前音乐使用目标与现有曲目清单</li>
+<li><strong>更新日期</strong>：2026-10-14</li>
+</ul>
+<p>本文只回答三个问题：<strong>是什么歌曲、在哪里播放、是否循环</strong>。 音乐系统的播放生命周期、淡入淡出、A/B 选曲、总线和验收见<a href="../14.8_%E9%9F%B3%E4%B9%90%E7%B3%BB%E7%BB%9F%E4%B8%8E%E9%85%8D%E4%B9%90%E8%B5%84%E4%BA%A7.html">音乐系统与配乐资产</a>。</p>
+<h2 id="1-播放清单">1. 播放清单</h2>
+<table>
+<thead>
+<tr class="header">
+<th>歌曲 ID</th>
+<th>歌曲</th>
+<th>播放位置</th>
+<th>播放条件</th>
+<th>是否循环</th>
+<th>选曲方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>base_passion</code></td>
+<td>基地热血激情</td>
+<td>99F 基地大厅、备战区</td>
+<td>进入基地且不是本地收音机独占播放状态</td>
+<td>是</td>
+<td>A/B 随机</td>
+</tr>
+<tr class="even">
+<td><code>rooftop_relax</code></td>
+<td>天台放松</td>
+<td>100F 天台、楼顶休息区</td>
+<td>进入天台休息区；<strong>2026-10-14 起暂不播放</strong>（见 §2）</td>
+<td>是</td>
+<td>A/B 随机</td>
+</tr>
+<tr class="odd">
+<td><code>descent_suspense</code></td>
+<td>下塔探索悬疑</td>
+<td>塔楼连续爬楼的普通探索层（低于100F、非Boss层）</td>
+<td>进入普通探索层</td>
+<td>是</td>
+<td>A/B 随机</td>
+</tr>
+<tr class="even">
+<td><code>boss_intense</code></td>
+<td>Boss 战激烈</td>
+<td>塔楼连续爬楼的Boss层，例如95F、90F、85F</td>
+<td>Boss战开始</td>
+<td>是</td>
+<td>A/B 随机</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-不播放背景音乐的场景">2. 不播放背景音乐的场景</h2>
+<table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>100F 天台</td>
+<td>暂不播放 <code>rooftop_relax</code>（2026-10-14 主人指定）。这是<strong>开关关闭而非下线</strong>：曲目条目、A/B 两版 OGG 资产与 <code>TowerAtmosphere3D</code> 里的触发调用全部保留，把 <code>rooftop_music_enabled</code> 置回 <code>true</code> 即刻恢复。关闭时同时 <code>stop()</code> 上一场景残留曲目，不会带着基地/下塔的音乐上天台</td>
+</tr>
+<tr class="even">
+<td>远征关卡01 <code>expedition_01</code></td>
+<td>整关不播放全局背景音乐</td>
+</tr>
+<tr class="odd">
+<td>远征关卡02 <code>expedition_02</code></td>
+<td>整关不播放全局背景音乐；沿用远征关卡的静音规则</td>
+</tr>
+<tr class="even">
+<td>99F 收音机</td>
+<td>不启动全局基地BGM；收音机本地播放 <code>base_passion</code> 的A/B版本，并按距离衰减</td>
+</tr>
+<tr class="odd">
+<td>读取界面、失败页面、结算页面</td>
+<td>不新增页面专属BGM；使用进入前的音乐状态或保持静音，由场景生命周期决定</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-使用规则">3. 使用规则</h2>
+<ol type="1">
+<li>场景只请求 <code>music_id</code>，不直接加载音乐文件。</li>
+<li>所有清单歌曲均循环播放；歌曲播放结束后自动选择下一版A/B，不停在空白段。</li>
+<li>同一 <code>music_id</code> 重复请求不重新打断当前曲目。</li>
+<li>Boss音乐只属于塔楼连续爬楼路线；远征关卡的整关静音优先级更高。</li>
+<li><code>base_passion</code> 的全局基地版本与99F收音机版本是两个播放位置，不能同时叠加。</li>
+<li>天台曲目另由 <code>TowerAtmosphere3D.rooftop_music_enabled</code> 门控，当前默认 <code>false</code>（2026-10-14 主人指定暂不播放）。该开关只作用于 100F 天台这一首，与「整场景静音」的 <code>background_music_enabled</code>（远征关卡用）互不影响。</li>
+</ol>
+<h2 id="4-现有运行资产位置">4. 现有运行资产位置</h2>
+<pre class="text"><code>res://assets/audio/music/base_passion/
+res://assets/audio/music/rooftop_relax/
+res://assets/audio/music/descent_suspense/
+res://assets/audio/music/boss_intense/</code></pre>
+<p>每首歌曲当前有A/B两个版本，正式运行文件使用版本化OGG。</p>
+</main></body></html>

@@ -1,0 +1,17 @@
+{
+  "version": "V009",
+  "title": "快速升起、爆破倾斜慢塌",
+  "status": "historical_preview",
+  "source_html_sha256": "10d3a8e76a4f037b84857378eacd83e3b748f0786917a2fbf108af7ef0489cf4",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

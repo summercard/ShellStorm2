@@ -1,0 +1,593 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜存档、结算与复活 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜存档、结算与复活 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（17项）</summary><ul class="toc"><li><a href="#技术施工存档结算与复活-v01">技术施工｜存档、结算与复活 v0.1</a></li><li><a href="#首战情报室权限与97f出发交接2026-12-08">首战情报室权限与97F出发交接（2026-12-08）</a></li><li><a href="#主线永久钥匙与安全信标返航2026-11-18核对">主线永久钥匙与安全信标返航（2026-11-18核对）</a></li><li><a href="#命运教学完成历史与豌豆容量兼容2026-11-17">命运教学完成历史与豌豆容量兼容（2026-11-17）</a></li><li><a href="#显式-roaming-精英出生专用事务2026-11-13">显式 roaming 精英出生专用事务（2026-11-13）</a></li><li><a href="#1-职责与边界">1. 职责与边界</a></li><li><a href="#2-生命周期分层">2. 生命周期分层</a></li><li><a href="#3-当前能力">3. 当前能力</a></li><li><a href="#4-目标存档清单">4. 目标存档清单</a></li><li><a href="#5-结算事务">5. 结算事务</a></li><li><a href="#6-复活策略">6. 复活策略</a></li><li><a href="#7-幂等与恢复">7. 幂等与恢复</a></li><li><a href="#8-施工阶段">8. 施工阶段</a></li><li><a href="#9-验收标准">9. 验收标准</a></li><li><a href="#10-新手出生与死亡返基地流程2026-08-07">10. 新手出生与死亡返基地流程（2026-08-07）</a></li><li><a href="#world-entry-r5远征来源与返程锚点">WORLD-ENTRY r5：远征来源与返程锚点</a></li><li><a href="#战败过渡接线">战败过渡接线</a></li></ul></details><p class="source">来源：docs/v0.1/09_技术施工_存档结算与复活.md</p><h1 id="技术施工存档结算与复活-v01">技术施工｜存档、结算与复活 v0.1</h1>
+<p>现行装备枪保留规则见<a href="design/%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地结算设计</a>及<a href="design/%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树</a>。死亡或主动退出使用 <code>equipped_firearm_return</code> 玩家交接标记，成功撤离继续使用 <code>successful_extraction_carry</code>。两类均保存完整实例；死亡保险仍走中转。</p>
+<p>每 10 秒的世界时间与基地能源更新也进入同一后台写者。时钟提交冻结当时的完整档案，保留已排队的最新房间快照和房间提交原因；无需运行态提供者。时钟的显式保存、应用边界及交易仍是同步屏障。后台遇到较新的有效磁盘版本时交还已校验的档案，在主线程恢复权威状态并丢弃旧代待写项；普通写入失败在后续周期或显式边界重试。</p>
+<p>普通过房以及防抖到期的局内变化共用一个后台写者。BaseManager 在主线程冻结快照并更新内存查询，后台收到独立的数据副本。连续变化只保留最新待写副本及原因。关键交易、重读、复位和退出先收齐已提交的写入，再沿原入口校验磁盘代次。实际文件的 SHA-256 与上次确认值一致时可以复用已验证代次，文件变化时重新解析并验证封套。原子替换后读回整文件比对字节摘要。后台写失败保留重试机会，遇到更新的磁盘代次则以磁盘为准。异常断电恢复到最后一次成功提交。显式强制检查点在返回前确认落盘。</p>
+<p><code>SAVE-PROFILE/SAVE-RUN/RUN-SETTLE/BASE-SHOP</code> 的玩家规则先读<a href="design/%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地经济与存档结算设计</a>，武器物品身份先读<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html">战斗奖励与物品流转设计</a>。本页维护当前文件格式、事务接口、故障边界与实现差距；<code>RUN-REVIVE</code> 的来源/次数/成本仍待独立设计。</p>
+<p>更新日期：<strong>2026-08-28</strong></p>
+<p>系统编号：7<br>
+上级设计：<a href="README.html#12-%E6%A0%B8%E5%BF%83%E7%B3%BB%E7%BB%9F%E4%B8%83%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB">游戏设计文档 §12</a><br>
+相关内容表：<code>精英怪</code>、<code>掉落物品</code></p>
+<h2 id="首战情报室权限与97f出发交接2026-12-08">首战情报室权限与97F出发交接（2026-12-08）</h2>
+<p>归属 <code>WORLD-ENTRY / BASE-FACILITY / SAVE-RUN / SAVE-PROFILE</code>，不新增长期档字段或并行结算系统。<code>GameDesignConfig</code> 按关卡目录声明 <code>unlocks_mission_operations_on_boss_victory</code>；<code>BaseFacilityService.checkpoint_proves_first_boss()</code> 只接受合法 combat 快照、目录授权及 <code>boss</code> 房同时已败和已肃清的事实。支持00与原数据库01的最终胜利及旧首把稀土钥匙，测试99、普通结算和教程完成不授予。<code>BaseManager.set_active_run_checkpoint()</code> 在一次同步写入中保存原 <code>boss_defeated</code> 与行动快照；失败恢复本次原对象的两值，较新有效档仍以磁盘为准。读取已提交的合法胜利快照可恢复旧档永久事实。最终平台胜利保存未成功时保持待重试，不允许旧快照被结算返航替换。该权限与四钥匙、成功撤离和供电独立。</p>
+<p>97F末门的来源为 <code>ExpeditionEntryContext.FLOOR97 = tower97_annex</code>。要求已登记的实际运行provider，出发先锁操作并持有可逆保护，落盘后注销provider，再提交既有 <code>mission_operations_departure_carry</code> 标记；写入或切换失败沿原出发事务恢复、允许重试。已标记的 combat 快照不是可续局的塔楼世界，目的地图或读取失败后的99F只恢复携带物/玩家状态，不套用旧位置、门边、种子或行动身份。普通未标记的97F快照仍回98F入口；原 base 分支的世界恢复优先级保留。97F出发不播基地全息入场仪式；装配失败时读取页登记安全返航意图而不做撤离/死亡结算。目的关卡的新行动经验账仍按现有规则独立建立，本修订不增加经验发放或修改原结算比例；跨行动的待结算经验归属若需改变须另行设计。</p>
+<h2 id="主线永久钥匙与安全信标返航2026-11-18核对">主线永久钥匙与安全信标返航（2026-11-18核对）</h2>
+<p>FeatureID：<code>SAVE-PROFILE / WORLD-LOOT / NARRATIVE-TRIGGER / WORLD-ENTRY</code>。规则见<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%853.1%E8%87%B33.3%E4%B8%8E%E5%9B%9B%E9%92%A5%E5%8C%99%E8%AE%BE%E8%AE%A1.html">3.1—3.3专项设计</a>；实现已接线至公馆解锁，永久进度与真实业务集成专项已有最终证据，见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-10_main_story_031_033.md">开发记录</span>。章节真渲染采用fixture，未做纯新档人工全关贯通；旧Boss综合测试三红与全局门禁未闭环，不署整体全通过。</p>
+<p><code>BaseData.SAVE_VERSION</code>仍为字符串 <code>"2.0"</code>，不提升封套或工程版本；新增可选 <code>main_story</code> 字典是<strong>内部schema1</strong>，缺字段旧档按默认值读取：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">"schema_version"</span><span class="fu">:</span><span class="dv">1</span><span class="fu">,</span><span class="dt">"accepted"</span><span class="fu">:</span><span class="kw">false</span><span class="fu">,</span><span class="dt">"keys"</span><span class="fu">:{}}</span></span></code></pre></div>
+<p><code>keys[key_id]</code>只存合法永久条目：<code>state=acquired/deposited</code>，<code>acquired_at_unix</code>、<code>acquired_source</code>及安装后的 <code>deposited_at_unix</code>；缺条目视为not_acquired。四稳定ID为 <code>mq_key_rare_earth / mq_key_manor / mq_key_hotel / mq_key_sector_04</code>，本轮仅实现第一把来源。<code>MainStoryProgress</code>负责归一和目录校验；<code>BaseManager</code>唯一写盘，其余节点只调用命令、读深拷贝快照。</p>
+<table>
+<thead>
+<tr class="header">
+<th>API</th>
+<th>前置/结果与失败语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>accept_main_story()</code></td>
+<td>accepted幂等；保存成功才发布 <code>main_story_changed(snapshot)</code>；失败恢复本次事务对象</td>
+</tr>
+<tr class="even">
+<td><code>claim_main_story_key(key_id, source, checkpoint={})</code></td>
+<td>key与来源关卡匹配；source含 <code>level_id/boss_content_id/room_id/chest_id/chest_tier/run_id</code>，校验数据库目录首领房与高级箱；checkpoint非空必须valid且有身份；成功返回success/duplicate/key_id/snapshot，非法或失败含reason</td>
+</tr>
+<tr class="odd">
+<td><code>deposit_main_story_key(key_id)</code></td>
+<td>必须已acquired；deposited重复请求success=true/duplicate=true；未领拒绝；成功才发布主线快照并投影地图权限</td>
+</tr>
+<tr class="even">
+<td><code>get_main_story_snapshot()</code></td>
+<td>归一深拷贝，不授予钥匙、不落盘</td>
+</tr>
+</tbody>
+</table>
+<p>正式开箱在 <code>TowerDescent3D._story_chest_claim()</code>先核验实际首领已败、数据库指定高级箱和设计源/运行ID映射；首次关键箱禁拟态。领取同次原子保存<strong>永久key + active_run_snapshot中的箱opened/非拟态 + 普通奖励pending_chest_grants + main_story_auto_extraction</strong>，不能先给key再补checkpoint。普通奖励不被key替换。失败时箱opened、pending、main_story及checkpoint整体回滚、不启动撤离；磁盘revision冲突后保留重载的权威data，不能用旧事务对象覆盖。重复领取/安装不重复发key、地图解锁、撤离或统计。</p>
+<p>钥匙不是背包/保险物/救援箱内容，也不是旧Boss下行钥匙；不可卖、丢、合成，不占格。领取立即保存，不等撤离，死亡/失败/主动退出或弃局不清key；普通背包损失与保险规则照旧，不扩展为全物品死亡豁免。<code>narrative_history</code>只记完整演出，与key所有权分离；接纳不等于3.1完成，安装提交不等于3.3已完整收口。</p>
+<p>领取成功后不再自动成功撤离。<code>main_story_auto_extraction</code> 保留为兼容行动键，内部升级为schema2并表示返航通讯/安全信标待办：领取事务写 <code>stage=call_pending</code>；<code>nar_main_032_key_return_call</code> 完整正常结束并成功保存 <code>stage=beacon_ready</code> 后，投放 <code>PRP-EXTRACTION-SAFE-BEACON-3D</code>。玩家靠近后主动按 E，沿正式成功结算同步8秒并返99F；可离开范围，不要求持续站在信标旁，不产生防守遭遇。普通信标仍走原防守规则。不是自动返航，也不是限时跑图；死亡取消待办并走失败结算，但永久key保留。重载只恢复匹配地图/行动/已领取key的有效阶段，坏或不同run/map拒绝；旧schema1的active阶段迁为pending，绝不继续自动tick；失败允许重试，禁止重复结算。</p>
+<p>回基地3.3等出生、读取页、携带交接与救援演出结束；钥匙真实插入接触点才提交deposit，成功后显示第一槽与1/4环、脉冲并解锁公馆 <code>expedition_03</code>。失败不先亮成功、保持待交付；提交后中断不撤销永久安装。旧 <code>expedition_02_unlocked</code> 或其他显式授予地图权限保留，不按历史成功次数补发key；新档只有数据库默认可去，后续三Boss/四key齐备/中心塔最终战未实现。</p>
+<p>验收：<code>verify_main_story_progress</code>为core（新旧档、幂等、失败、revision及结算隔离），<code>verify_main_story_integration</code>为manual_scenes，须在Autoload前由专用外部runner隔离APPDATA与含 <code>main_story_integration</code> 的user目录、设 <code>SHELLSTORM_MAIN_STORY_ISOLATED=1</code>。不新建expected fixture放宽日志，更不以缺环境退出2当玩法失败或通过。</p>
+<h2 id="命运教学完成历史与豌豆容量兼容2026-11-17">命运教学完成历史与豌豆容量兼容（2026-11-17）</h2>
+<p><code>nar_tutorial_fate_drop_01 / nar_tutorial_fate_open_01 / nar_tutorial_fate_assembled_01</code>三阶段沿用既有 <code>narrative_history</code> 的 <code>nar_*</code> 键空间和 <code>BaseManager.has_narrative_completed/commit_narrative_completion</code>，不新增字段、schema或存档文件；<code>BaseData.SAVE_VERSION</code>仍为 <code>"2.0"</code>，旧天台 <code>tutorial_completed</code>无关。剧情JSON的schema1只是内容格式，不是存档迁移。</p>
+<ul>
+<li>每段声明manual/once=run/priority20，但完成裁决必须同时有本段对应run的多句 <code>completed</code>、有效presentation归属以及正常 <code>duration/flow.end</code> 收口。0.4秒只是虚游标基准，<code>wait=true</code>冻结到真实回执；首句显示、打字全显、skip、close、被替换或中断不代签history。</li>
+<li><code>FateTutorial3D</code>只保存会话内真实凭据/已认领offer的弱引用、代际与待播刻印证据；pending奖励、存活拟态或失败落地不构成完成事实。离房、死亡、玩家/宿主卸载、异常offer关闭或证据失效中止，只归还自己持有的锁，不把现存模态解开。未完成时可从恢复的真实凭据/同一冻结offer重试，不能重新抽牌或重领已消费凭据。</li>
+<li>护枪阶段须首次星卡真实 <code>result.success</code>，用 <code>weapon_instance_id / slot_index / stable_card_id / orientation</code> 对照仍持有实例及 <code>applied_transaction_id=fate:&lt;instance_id&gt;:&lt;两位slot&gt;:&lt;stable_card_id&gt;</code>，并绑定原 <code>pickup_id / offer_id / generation</code>。玩家主动退出原界面且投影收拢完成才签exit并待播；硬close/紧急清理不签exit，重开后的旧回调不能命中新offer。同轮多买保留首张有效证据；恢复只交叉恢复offer的已购星卡与持有实例重建，不扫描所有旧有带牌枪补造触发。</li>
+<li>旧档缺三ID按未完成处理，不补造“已看过”；已完成跨局不重播。历史提交失败仍按BaseManager原事务失败语义，不假称已落盘；完整阅读但提交失败只由controller会话内 <code>_read_without_commit</code> 暂让路，查询持久完成仍为false，下次会话可补播。凭据claimed账、offer purchased与教学history各自独立。</li>
+<li>教学本身不改金币、武器/刻印、候选池、报价、购买与退款，不强制成交、不成功关页、不改多买规则，月/日不占枪巢；只新增原history的完成条目和正常保存元数据。无钱/满槽也应可读完退出。四钥匙及Boss激活时序不变。</li>
+</ul>
+<p><strong>豌豆容量兼容边界：</strong> 用户2026-11-17选择普通豌豆基础4、紫6金8；其它普通枪8/10/12与原显式4格枪不改。<code>WeaponInstance.from_item</code>仅将对应旧pistol蓝8/紫10/金12在刻印数组长度及最大slot均≤目标4/6/8时校正；任一超限保留旧容量和全部卡，自定义/其它枪不动。缺容量取canonical基线，仅对有效存量grade加一次0/2/4；已有容量视为已含品质，不重复累加。原身份、卡/方位/冻结效果、弹种、快照及事务不变，往返水合幂等，不编辑真实用户档。当前<code>RewardService</code>先落定品质再<code>ensure</code>，<code>WeaponDropGrade</code>对包括blue在内的有效品质使用已落定守卫；不把修复扩写为任意蓝枪可升级，重复已落定品质仍沿原幂等规则。</p>
+<p>静态契约与独立入口见<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a>、<a href="18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18</a>和<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E8%8A%82%E7%82%B9%E8%A1%A8.html">节点表</a>。新增 <code>verify_pistol_fate_capacity</code>与原教程场景只登记manual并入renderer排除full/aggregate full裸扫；新增容量场景唯一入口 <code>scripts/run_fate_tutorial_qa.py --scene tests/verification/verify_pistol_fate_capacity.tscn --logic</code>，Autoload前隔离、须 <code>SHELLSTORM_FATE_TUTORIAL_ISOLATED=1</code>并复用成功导入的工程外副本，不裸跑guard、不作零参数通用CI，原 <code>verify_weapon_drop_grade</code>登记保持。上一轮见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-16_fate_tutorial_galgame.md">2026-11-16记录</span>，本次最终回归与UI/VFX账本事实见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-17_weapon_link_aftercare.md">开发记录</span>，不在本契约抄目标为实测或签整体通过。</p>
+<h2 id="显式-roaming-精英出生专用事务2026-11-13">显式 roaming 精英出生专用事务（2026-11-13）</h2>
+<p>归属 <code>SAVE-PROFILE / SAVE-RUN</code>，仅供 <code>Dungeon3D._retry_roaming_elite</code>；普通精英的 reserve/confirm、全局 <code>save_base/_commit_record</code> 与 warmup 不变。</p>
+<ul>
+<li><code>EliteRosterService.prepare_roaming_record</code> 和 <code>MonsterInjector.prepare_spawn_config</code> 只读构造候选，不预约、不写档、不发信号；Actor 通过显式 <code>skipconfirm</code> 参数跳过旧确认，不向配置或 snapshot 写私有事务标志。</li>
+<li>单只 roaming Actor 在无 await 的同步块内隐藏、停用并阻断信号；包括 <code>bind_actor</code> 的 health 信号。临时挂入成员表供完整 checkpoint 采集，不参与普通 alive 账，不改普通波次、预约或延迟队列。</li>
+<li><code>confirm_and_checkpoint</code> 经 BaseManager 专用入口，在已有写者 barrier 后用最新完整 payload 仅替换目标 elite_record 和 runtime_checkpoint，调用 <code>SaveService.write_profile</code> 一次；成功才 patch 内存和发布信号/Actor。已确认的同 encounter 不重复增加 encounter_count；同 persistent_id 不重复创建实体。</li>
+<li>提交校验准备时的 revision、实际文件 digest 和目标 record；外部 revision 或 digest 变化拒绝并 load 权威档，绝不用旧事务副本回滚权威 data。写盘失败仅撤销本次 Actor、成员及 roaming 暂存；快照缓存仅移除本 Actor，不整世界回滚，不丢其它房间/物品事实。</li>
+<li>强制 checkpoint 仍在返回前落盘。专项沿用已登记的 <code>verify_arms_taker_roaming</code>，覆盖保存失败、stale（含同 revision 不同 digest）、重复确认、同 ID 恢复及私有标志不入档；启动前须在工程外隔离 APPDATA/LOCALAPPDATA，禁止正式档验收。</li>
+</ul>
+<h2 id="1-职责与边界">1. 职责与边界</h2>
+<p>本系统拥有存档清单、原子写入、版本迁移、行动快照、死亡/撤离结算、保险与复活策略。玩家只报告死亡并接受复活结果；基地、精英、剧情等系统提供可序列化快照，不自行写文件。</p>
+<h2 id="2-生命周期分层">2. 生命周期分层</h2>
+<table>
+<thead>
+<tr class="header">
+<th>生命周期</th>
+<th>示例</th>
+<th style="text-align: right;">是否跨场景</th>
+<th style="text-align: right;">是否跨局</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间运行态</td>
+<td>当前敌人实例、门动画、临时 VFX</td>
+<td style="text-align: right;">否/按需</td>
+<td style="text-align: right;">否</td>
+</tr>
+<tr class="even">
+<td>行动运行态</td>
+<td>已提交FloorBundle、活动Boss区段、房间清理、普通背包格、已装备背包、动态容量、保险格、角色/世界命运状态、Boss下行权限、隔离门事务</td>
+<td style="text-align: right;">是</td>
+<td style="text-align: right;">结算前否</td>
+</tr>
+<tr class="odd">
+<td>长期档案</td>
+<td>基地、蓝图、完整枪械实例、带出物、精英、剧情、95→94唯一电梯状态</td>
+<td style="text-align: right;">是</td>
+<td style="text-align: right;">是</td>
+</tr>
+</tbody>
+</table>
+<p>不能把运行时 Node、Callable、临时实例 ID 或场景路径当作长期事实保存。</p>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> <code>weapon_instance_id</code> 不是临时节点实例 ID。它永久绑定具体枪械，必须随装备、背包、地面、保险、撤离和存档保存。</span></p>
+<h2 id="3-当前能力">3. 当前能力</h2>
+<ul>
+<li><p><span style="color:#2E7D32"><strong>[已实装]</strong> <code>AtomicJsonStore</code> 先写 <code>.tmp</code>、备份旧档为 <code>.bak</code>，再提升为主文件；读取可回退备份。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[已实装]</strong> <code>BaseData</code> 当前 schema 为 <code>2.0</code>，除既有统计、设施、资源、物品和行动检查点外，新增<code>world_time_elapsed_game_seconds</code>及兼容起点<code>world_time_start_unix_seconds</code>（新档09:00；缺失字段的旧档保持17:00）、基地能源当前值/容量/同步时间，以及<code>avatar_customization</code>。旧档缺失字段时使用安全默认值并继续迁移。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-08-20]</strong> 时间只保存累计游戏秒，不读取设备墙钟补离线收益；基地能源以同一累计值恢复。换装保存稳定槽位和变体ID，不保存角色Mesh节点。恢复舱操作与换装操作都通过<code>BaseManager</code>写入同一基地档。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-08-12 已实装修复]</strong> 基地与战局共用 <code>runtime_player_state_v2</code> 运行态快照，并内嵌 <code>tower_world_state_v1</code>：普通变化短延迟合并，普通过房立即采集并排队写盘，切后台、正常退出与场景卸载同步落盘；启动时先按原行动种子重新提交已生成 <code>FloorBundle</code>，再恢复房间、合法角色位置、门、访问/清房进度以及精确背包、装备、保险和手电。旧 <code>v1</code> 仍可读取，矛盾房间/坐标会回退到对应房间安全点。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[行动快照按地图隔离｜2026-09-17]</strong> 行动快照新增 <code>runtime_map_id</code>，用于区分“塔楼连续爬楼”和“远征关卡”。<code>Dungeon3D.get_runtime_map_id()</code> 返回空串（旧塔楼/兼容），<code>TowerDescent3D</code> 在远征关卡返回自身 <code>runtime_map_id</code>（<code>expedition_01</code>）。读档时只有键值匹配的快照才被续用：塔楼只接受缺失或空键，远征关卡只接受自身 ID，两套路线互不续局。旧档缺少该字段按空串处理，不需要数据迁移。同一套封套、原子写入与幂等事务逻辑不变。<strong>2026-09-19 补充</strong>：<code>_runtime_scope_for_save()</code> 对 <code>is_expedition()</code> 直接返回 <code>combat</code> —— 远征关卡入口安全房 <code>floor_index = 0</code>，若沿用塔楼的“<code>floor_index &lt;= 1</code> 且房为 start/facility 即 <code>base</code>”判定，进图首个快照会被判成非战斗快照而不可续局。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[本轮完成]</strong> 基地长期档已使用revision、保存原因、canonical JSON SHA-256校验封套；checksum错误会继续读取<code>.bak</code>，开发期旧摘要封套有受限的一次性升级路径。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[本轮完成]</strong> 自动贩卖机购买/出售使用稳定事务ID；金币、随身背包/保险柜所有权与事务日志只写一次，保存失败整体回滚，重复事务不会重复成交。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[已实装]</strong> 死亡结算默认处理未保险物品损失，98F反向撤退清空普通背包与装备背包并保留主副枪；普通撤离点成功返航则完整保留当前主/副枪、普通背包内容、已装备背包本体、保险物和整枪构筑，并直接返回99层基地内部。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-08-13 已修复并验收]</strong> I键战术背包支持把普通背包物拖入空保险格；保险物可按普通物品规则自由拖回背包、拖到兼容装备/快捷栏，或主动拖到红色丢弃区及界面外落入当前房间。金色格明确显示“死亡/撤退均保留”，保护只在物品当前位于保险格时生效。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-08-13 真实格位索引修复]</strong> 保险UI刷新必须使用 <code>insurance_slot</code>，不得按普通 <code>slot</code> 缺省为0。两个金色格、普通背包格、快捷格、主副武器、背包装备位、配件位和世界丢弃区的节点索引已逐一验证。第二保险格的小型电池可真实拖出、拖回和右键取出。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-08-13 死亡返还修复并验收]</strong> 死亡保险物不再写入实际返城流程不展示的 <code>extraction_loot</code>；改为按原保险格位写入 <code>pending_insurance_slots</code>，99F <code>TowerDescent3D</code> 生成时自动恢复原物品、原堆叠和原格位，并与新基地运行快照一次原子交接。写盘失败保留中转数据以供下次重试；1.7中已隐藏到撤离待领取栏的保险物会自动迁回。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-08-28 死亡返城入口分流]</strong> 死亡确认后仍执行失败结算、保险中转和战斗检查点清理，但场景切换前必须通过<code>GameEntryFlow</code>登记<code>death_return_99f + base_99f</code>。新的<code>TowerDescent3D</code>消费该一次性意图后直接恢复99F玩法HUD和控制，不实例化启动页，也不因<code>tutorial_completed</code>异常而改送100F。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[2026-09-22 撤离读条期间阵亡的终局归属修复并验收]</strong> 阵亡必须中断撤离读条：先前信标 <code>_process</code> 只认 <code>_remaining &lt;= 0</code>、不看玩家死活，读条期间被打死会被判「撤离成功」——塔楼因此同一次行动先判成功再判阵亡（结算两次），独立副本则完全吞掉死亡。现改为 HP 归零即作废进行中的信标，并在 <code>_on_extraction_completed</code> 追加 <code>_completed</code> 与玩家存活双守卫。另外：塔楼成功返航的终局复位同时递增「行动代际」并清理上一轮死亡框，使返航窗口内才结束的死亡不再二次结算；成功与死亡改用同一行动事务 ID（原先 <code>run_success</code>/<code>run_death</code> 两个 ID 让 <code>completed_transaction_ids</code> 去重失效），三处提交点补 <code>duplicate</code> 拦截；结算提交后给玩家加返航保护，避免锁输入窗口被残留拦截怪拖死。专项 <code>verify_death_during_extraction_flow</code>（四时序 + 事务 ID 契约 + 四条反向对照）。</span></p></li>
+<li><p><span style="color:#2E7D32"><strong>[已实装｜结构核对2026-09-12]</strong> 精英名册由<code>EliteRosterService</code>管理，档案写入<code>BaseData.elite_archive_records</code>并经<code>BaseManager/ProfileSaveService</code>保存；不再使用独立<code>elite_archive.dat</code>。统一业务事务边界尚未完成。</span></p></li>
+<li><p><span style="color:#1565C0"><strong>[用户设计]</strong> 存档和复活属于独立核心系统，不能依赖死亡 UI 或房间脚本拼接。</span></p></li>
+</ul>
+<h3 id="31-正式存档时机">3.1 正式存档时机</h3>
+<table>
+<thead>
+<tr class="header">
+<th>时机</th>
+<th>保存内容</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>启动游戏/返回基地</td>
+<td>读取长期档案并校验 envelope、schema、revision、checksum</td>
+<td>主档无效时只允许回退有效 <code>.bak</code>；不能用空档覆盖损坏档</td>
+</tr>
+<tr class="even">
+<td>基地购买、出售、设施升级、保险柜转移</td>
+<td>资源点、物品所有权、交易 ID、设施等级</td>
+<td>强一致事务；内存变化与一次原子写入同时成功，否则全部回滚</td>
+</tr>
+<tr class="odd">
+<td>预选命运、准备下局带入</td>
+<td>稳定卡 ID、物品实例及来源集合</td>
+<td>成功写盘后 UI 才显示完成</td>
+</tr>
+<tr class="even">
+<td>行动开始、FloorBundle生成、区段卸载</td>
+<td>当前运行态及后续行动快照</td>
+<td>FloorBundle生成/验证后先同步落盘再开到达门；隔离卸载先保存提交意图再删节点；写盘失败保持门/旧段并允许重试</td>
+</tr>
+<tr class="odd">
+<td>成功撤离、死亡、Boss 后隔离提交</td>
+<td>结算变更、永久遗失集合、统计、清理行动档</td>
+<td>事务 ID 幂等；重复请求不能重复发放或扣除</td>
+</tr>
+<tr class="even">
+<td>暂停、切后台、正常退出</td>
+<td>仅刷新已经通过验证的脏快照</td>
+<td>不把半生成楼层或正在执行的交易强行保存</td>
+</tr>
+<tr class="odd">
+<td>ESC确认复位游戏存档</td>
+<td>停止旧快照提供者，写入并回读全新封套后删除旧<code>.bak</code></td>
+<td>写盘失败保留原档；独立画面设置不清除；成功后回正式主场景</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#2E7D32"><strong>[E03已修复｜2026-09-12]</strong> <code>BaseManager.spend_extraction_points(amount)</code>只接受正数；余额不足直接拒绝。合法扣款先修改当前事务对象，只有<code>save_base("spend_extraction_points")</code>写入并回读成功才返回<code>true</code>；写盘失败时恢复原余额和修订元数据。若保存因磁盘已有更高revision而拒绝，保留<code>save_base</code>重新加载的权威档案，不用旧实例余额覆盖。专项<code>verify_extraction_points_spend_transaction</code>覆盖正常提交、强制失败回滚、非法输入和旧实例冲突。该修复先收口单次普通扣款接口；工坊“扣款+解锁”与撤离／死亡结算后续已分别由<code>upgrade_blueprint</code>与<code>commit_run_settlement</code>收口，见2026-09-23 P1记录与§5。</span></p>
+<p>玩家位置的逐帧变化、瞄准、弹道、怪物逐帧位置、门动画进度、悬停和临时 UI 状态不逐帧写长期档。背包、装备、弹药、生命、手电和局内货币变化只标记运行态为脏；在 450ms 合并窗口结束时抓取并写入最后状态。普通过房立即抓取最新状态并排队写盘。应用生命周期边界等待已有写入，重新抓取并同步提交。</p>
+<p>普通过房的事件幂等边界见 <a href="13_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E4%B8%8E%E7%83%AD%E7%AE%A1%E7%90%86.html#11-%E5%85%A5%E6%88%BF%E9%80%9A%E7%9F%A5%E7%9A%84%E5%B8%A7%E5%86%85%E5%B9%82%E7%AD%89%E8%BE%B9%E7%95%8C">13 §1.1</a>：同帧连续同 room 对象重复通知只采集一次过房快照，不以后台写者合并掩盖重复采集。A→B→A、下一帧同房显式修复及同 ID 新节点仍是合法入口。去重弱引用/帧号仅属场景内瞬时状态，不新增 schema 或持久化字段；锁楼梯拒绝不认领，Tower 物理跨边界检查仍先于去重与 checkpoint。独立强制保存、写盘失败重试、奖励所有权账不受此通知 guard 节流。</p>
+<h3 id="32-玩家运行态自动存档2026-08-10">3.2 玩家运行态自动存档（2026-08-10）</h3>
+<p><code>BaseManager</code> 是唯一磁盘写入者，活动场景通过弱引用注册 <code>build_runtime_save_snapshot()</code> 提供者。实现采用“事件标脏、尾沿合并、关键边界强制提交”，不为背包另开第二个存档文件：</p>
+<table>
+<thead>
+<tr class="header">
+<th>触发</th>
+<th>策略</th>
+<th>性能与一致性</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基地内背包/保险格变化、装备或卸下主副枪/背包、快捷栏变化</td>
+<td>标脏并重启 450ms 单次计时器</td>
+<td>连续拖拽和整理只产生一次 JSON 序列化与原子磁盘提交</td>
+</tr>
+<tr class="even">
+<td>战局内拾取、丢弃、换装、开枪、受伤、金币或手电状态变化</td>
+<td>同一合并窗口</td>
+<td>高频信号不立即写盘；计时器触发时只抓取最后完整状态</td>
+</tr>
+<tr class="odd">
+<td>玩家真正进入新房间</td>
+<td>立即冻结快照，单写者后台原子提交</td>
+<td>写入中连续过房保留最新待写快照；异常断电可恢复到最近一次已确认的房间</td>
+</tr>
+<tr class="even">
+<td>应用暂停、窗口关闭、场景卸载</td>
+<td>同步重新抓取并提交</td>
+<td>即使仍处于 450ms 窗口也不会丢最后变化；使用主档/<code>.tmp</code>/<code>.bak</code> 原子链</td>
+</tr>
+</tbody>
+</table>
+<p>场景卸载的最后一次采集必须在玩家、房间与其陈设子树仍在 SceneTree 时完成。<code>Dungeon3D</code> 的退出边界节点先同步提交并注销提供者，父级 <code>_exit_tree()</code> 只作注销兜底，不再访问已离树的世界对象；运行期新增根子树时重排退出边界的插入顺序，<code>move_child()</code> 的显示序号不作为退出先后的保证。已结算/已放弃并注销的行动不补写旧快照。房间 detail 流送卸载前补采移动陈设；离树后的补采保留房间账及最近快照，不用空组覆盖。验收沿用 <code>verify_reactive_manor_props</code>（<code>--checkpoint-only</code> 可单跑退出保存）与 <code>verify_runtime_autosave_flow</code>。 | 启动并完成场景生成 | 先读快照种子，再恢复运行态 | 恢复期间关闭变化监听，避免默认装备或空背包覆盖旧快照 |</p>
+<p><code>runtime_player_state_v2</code> 当前保存：<code>scope / run_seed / current_room_id / current_floor_index / player_position / player_rotation_y / player_hp / inventory_capacity / inventory_slots[] / insurance_slots[] / equipped_weapon_items[2] / active_weapon_slot / equipped_backpack_item / flashlight_module_id / flashlight_charge_ratio / quick_item_slots[2] / quick_item_ids[]兼容索引 / run_value / kills / run_currency / edge_states / world_state / runtime_map_id</code>。旧 <code>room_key_count</code> 仅用于识别历史记录，不写回新快照。合法读档时，<code>RunPersistenceService.without_retired_item_records()</code> 在快照副本中滤掉普通钥匙、蓝图碎片和<strong>通用弹药 <code>item_ammo_pack</code>（2026-12-03 退役）</strong>；背包、保险和快捷槽保留其它格位，保留枪械实例和 <code>assembly_id</code>。冻结箱和清房计划保留仍合法的奖励，不重抽；固定箱全被过滤时仍是固定箱。商人货架由 <code>RunMerchantService</code> 同口径过滤，保留其它商品及报价。<code>scope=base</code>覆盖100F天台与99F基地：不续用旧玩家坐标，固定回99F，但恢复同地图的世界与携带物；<code>scope=combat</code>才按行动入口安全房续局。快捷槽保存完整物品与堆叠数量，旧ID引用档恢复时从背包原子迁移；枪械条目使用完整 <code>WeaponInstance</code> 物品字典，因此当前弹药、<strong>备弹 <code>reserve_ammo</code>（schema 3）</strong>、永久实例 ID、命运槽和装配不会因重启重建成默认枪。备弹为 <code>-1</code> 的旧实例在首次建树时按内容上限水合；显式值原样恢复，读档不得白送备弹。</p>
+<p>2026-09-24 增量：局内商人行动快照另含 <code>merchant_stock = {schema:"run_merchant_stock_v1", stocks:{merchant_id:[{offer_id,item}]}}</code> 与 <code>trade_extraction_unlocked / trade_extraction_room_id</code>。<code>merchant_id</code> 是稳定房间ID，临时UI会话ID不进存档；首次展示前先同步提交货架，成交时货架移除、金币、背包和交易撤离条件同次提交。旧档缺 <code>merchant_stock</code> 视为未开商人，字段存在但校验不通过则拒绝交易，不默默重抽。具体所有权和失败契约见<a href="04.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E5%B1%80%E5%86%85%E5%95%86%E4%BA%BA.html">局内商人</a> §4.2。</p>
+<p><code>tower_world_state_v1</code> 保存已提交楼层索引、每层 <code>layout_id</code>、房间访问/清理/事件进度、垂直到达门和首段封门状态。恢复顺序固定为：读取 <code>run_seed</code> → 纯数据规划同一楼层 → 对照 <code>layout_id</code> → 顺序提交 <code>FloorBundle</code> → 恢复门与房间进度 → 选择该楼层入口安全房间中心 → 放置玩家。有效<code>combat</code>行动快照不再恢复战斗房内的精确坐标；布局校验失败时拒绝旧世界并回退99F，不能把角色投放到空世界。</p>
+<p><code>segment_runtime_state{}</code> 按房间保存运行时明细：<code>visited / cleared / room_light_on / enemies[] / ground_items[] / containers{} / treasure_chests{} / breakable_clutter{}</code> 与波次账。旧 <code>room_keys[]</code> 不再恢复为实体，兼容捕获仅为空数组。<strong>宝箱与易碎杂物的账由房间节点自己持有</strong>（<code>DungeonRoom3D._pending_detail_runtime_state</code>），不随 <code>RuntimeDetail</code> 流送卸载而丢；采集必须走 <code>get_persistent_detail_state()</code>，<strong>不能扫场景组</strong> —— detail 已卸载时组里一件实例都没有，扫出来是空表，会把「开过的箱子 / 砸碎的罐子」洗回未开。旧档缺这两个键时按「本局没有记录」处理：<code>apply_runtime_detail_state()</code> 是<strong>合并</strong>语义，缺席的键不覆盖房间内存里的账。灯态字段也是可选命令：旧档或局部陈设/容器账缺少<code>room_light_on</code>时保留房间Prefab/房型的默认或当前开关状态，不能合成<code>false</code>；明确的<code>true/false</code>仍回灌，包括主线持久关灯。无实例也无历史的陈设采集不提前创建空账。门的开关<strong>不进存档</strong>：远征03 的门态由 <code>room.cleared</code> 派生（见<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征关卡03设计 §2.1.0</a>），塔楼的 <code>edge_states</code> 管路线授权，两者不是一回事。 <strong>2026-12-02 起清房计划多三个字段</strong>：<code>kind</code>（<code>spot_chest</code> / <code>none</code> / 旧 <code>chest</code>）、<code>spot_index</code>（三处点位之一）、<code>clear_fate_offer</code>（清房是否自动开命运卡购买页）；它们随 <code>clear_drop_plan</code> 一起冻结，箱子本体仍写 <code>treasure_chests{}</code>，两类账不合并。 房间快照另新增 <code>combat_engaged</code>（布尔）：本房是否<strong>实到过算清房的怪</strong>，是清房命运卡唯一的触发凭据；旧档缺该键时按「已清 + 盒位/波次/踩点触发区」反推一次，结果写回运行账，之后只认账。</p>
+<a id="新档-98f-基地-远征的存档交接2026-09-23"></a><h3 id="新档-98f--基地--远征的存档交接2026-09-23">新档 98F → 基地 → 远征的存档交接（2026-09-23）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>边界</th>
+<th>唯一 Owner 与输入</th>
+<th>命令/查询/事件及持久化</th>
+<th>失败/重试与落点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>首次启动</td>
+<td><code>GameEntryFlow</code> 给入口意图；<code>TowerDescent3D</code> 以教程未完成且无行动快照判断新档</td>
+<td>一次提交 98F <code>FloorBundle</code>，落办公室；剧情 <code>gameplay_started</code> 触发 <code>scene.spawn_item</code>，奖励服务解析正式物品，<code>Dungeon3D</code> 创建地面实例</td>
+<td>Bundle 失败回退安全出生点；剧情动作失败不得写完成历史；不由塔楼代码补刷第二把枪</td>
+</tr>
+<tr class="even">
+<td>地面物与下线</td>
+<td><code>Dungeon3D</code> 独占房间地面物和 <code>_segment_runtime_state</code>；<code>BaseManager</code> 独占档案原子写入</td>
+<td><code>build_runtime_save_snapshot()</code> 收集房间 <code>ground_items[]</code>（完整物品字典、世界坐标）及剧情刷物键；离房、后台、退出写 <code>active_run_snapshot.world_state</code></td>
+<td>写盘失败不得假称已保存；同一刷物键重复执行只能有一件；拾取后该键仍保留，避免中途退出重播时复制</td>
+</tr>
+<tr class="odd">
+<td>基地重登</td>
+<td><code>TowerDescent3D</code> 读 <code>scope=base</code> 且地图 ID 匹配的快照</td>
+<td>只用其世界进度和携带物，不用旧玩家坐标；重建已提交 98F、房间地面物，在 99F 固定点落位</td>
+<td>旧档无这些字段视为空；布局不匹配拒绝旧世界，玩家仍落 99F；远征地图 ID 不得被塔楼接收</td>
+</tr>
+<tr class="even">
+<td>战局续局 / 远征</td>
+<td><code>GameEntryFlow</code> 按 <code>runtime_map_id</code> 路由；<code>Dungeon3D</code> 恢复 <code>scope=combat</code></td>
+<td>同一 <code>run_id</code>、种子、布局 ID、房间地面物和携带物；战局位置退到楼层入口安全房</td>
+<td>地图不匹配不续局；失败不得把玩家投进未提交楼层；结算后不可再次续已结算行动</td>
+</tr>
+<tr class="odd">
+<td>基地／97F末门／塔3天台 → 远征</td>
+<td><code>ExpeditionDepartureService.prepare()/rollback()</code> 统一落盘、注销原provider并提交 <code>MISSION_OPERATIONS_DEPARTURE_CARRY_KEY</code>；<code>Dungeon3D</code> 负责所有权恢复</td>
+<td>背包 / 主副枪 / 装备背包 / 快捷栏 / 保险格 / HP / 手电电量 / 金币按原实例带进新地图；世界、房态及坐标使用目的地规则，旧普通钥匙不恢复。97F来源为 <code>tower97_annex</code></td>
+<td>无标记的普通快照按原规则恢复；塔楼自己的 <code>scope=base</code> 快照仍走base分支。带出发标记的combat快照不进入同地图战斗续档；读图失败回99F只交接所有权，不套用旧门边、种子或行动ID</td>
+</tr>
+</tbody>
+</table>
+<p>剧情刷物键是剧本中显式 <code>spawn_key</code>（同一档内稳定，如 <code>nar_tower_opening_01_wake:starter_weapon</code>），由剧情适配器传给地牢；它只用于幂等，不替代 <code>weapon_instance_id</code>。旧剧本不传此键时保持原有可重复刷物语义。<code>narrative_history</code> 只记录完整收口，不能代替刷物/拾取所有权账本；两者分别由 <code>BaseManager</code> 与 <code>Dungeon3D</code> 写入各自域。开场未拾取枪不得因玩家在 99F 下线而丢失，也不得因中断剧本重放复制。新档独立门禁必须覆盖未拾取、已拾取、中断重播、基地重登和远征地图隔离。</p>
+<p><code>narrative_history</code> 的键空间由两方共用，加新前缀必须在此登记：① 剧本 ID（<code>nar_*</code>，由 <code>NarrativeDirector</code> 经 <code>commit_narrative_completion</code> 写入）；② <strong><code>npc_beat:&lt;npc_id&gt;:&lt;beat_id&gt;</code></strong> —— 基地 NPC 一次性剧情节拍（<code>NpcStoryBeatService</code>，2026-11-04 起，见 <a href="20_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0NPC.html">基地NPC §13</a>）。后者刻意不新开 <code>BaseData</code> 字段：新增字段即存档 schema 变更，而这句话只需要"说过没有"这一个比特；代价是这张表混入非剧本键，因此键前缀是硬约定，两处都有断言盯着（NPC 侧 <code>verify_base_npc_story_beat</code> S08）。节拍只在<strong>整段台词播完</strong>时写入；半路被打断不算说完。</p>
+<p><span style="color:#2E7D32"><strong>[2026-11-08 新增｜战败归航救援两份字段]</strong></span> <code>BaseData</code> 增两个字段，<strong>同一次死亡事务内写入</strong>（<code>commit_run_settlement</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>形状</th>
+<th>语义</th>
+<th>失败语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rescue_cache</code></td>
+<td><code>[{kind:"item", item_id, item{...}, count, rescue_source:"run"|"supply"}]</code></td>
+<td>99F 浅灰救援箱的内容，开箱那一刻由 <code>clear_rescue_cache()</code> 清空</td>
+<td>清空写盘失败 ⇒ 内存已清、磁盘仍旧，重启可能重复给一箱，留 warning</td>
+</tr>
+<tr class="even">
+<td><code>rescue_defeat_streak</code></td>
+<td><code>int</code></td>
+<td>连续战败次数：远征阵亡 +1、成功撤离归零、塔楼死亡不变</td>
+<td>随结算事务一起回滚</td>
+</tr>
+</tbody>
+</table>
+<p>两条硬约束：① 只有请求里<strong>显式带</strong> <code>rescue_items</code> 才替换 <code>rescue_cache</code> —— 塔楼死亡不该把一次还没开箱的远征救援清成空；② 二者与战绩同事务，绝不允许"战绩已落盘、救援物没落盘"的中间态。旧档缺这两个字段 = 没有待开箱的救援（不是错误，也不是"已开过"）。口径与验收见<a href="20_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0NPC.html">基地NPC §14</a>。</p>
+<p><span style="color:#2E7D32"><strong>[2026-09-26 实装｜基地出发交接携带物]</strong> 业主裁定「远征入场必然带着 99F 基地的所有物品和状态入场」。此前实机表现为：在 99F 基地备好背包与主副枪，经远征情报室传送进远征关卡后身上只剩白送武器 + 保底备弹。根因是<strong>身份不匹配</strong> —— 基地落盘产物是塔楼身份（<code>scope=base</code> + 空 <code>runtime_map_id</code>），而远征场景是 <code>expedition_01</code>，三条既有恢复通道（<code>scope=combat</code> 续局 / <code>successful_extraction_carry</code> 标记 / <code>scope=base</code> 且地图 ID 相同）全部落空，携带物被整条丢弃。修法：新增 <code>Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY</code> 显式标记，由 <code>RogueMapSelectMenu._enter_level()</code> 在落盘成功后写回快照；<code>Dungeon3D._ready()</code> 的候选分支新增一支，命中后记入 <code>_runtime_departure_carry_snapshot</code>，在 <code>_activate_runtime_persistence()</code> 里走 <code>_restore_carried_ownership(snapshot, false)</code>。<strong>三条隐性契约</strong>：① 分支顺序 —— departure 分支必须排在 base 分支之后，否则塔楼自己的场景会丢掉世界恢复；② <code>restore_location=false</code> —— 否则基地快照的 <code>current_room_id=facility</code> 会被 <code>_resolve_runtime_restore_room()</code> 兜底解析成"入口安全房"，抹掉远征刻意的 4m 出生点偏移；③ <strong>写标记前必须先摘运行时提供者</strong> —— <code>change_scene_to_file()</code> 卸载塔楼场景时 <code>Dungeon3D._exit_tree()</code> 调的是 <code>unregister_runtime_checkpoint_provider(self, true)</code>，<code>flush_before_unregister=true</code> 会再抓一次状态写盘，用一条<strong>不带标记</strong>的快照整体覆盖刚打的标记。这一条是真机报障才暴露的：只构造快照再加载目的地图的验收跳过了"卸载"这一步，所以旧门禁全绿而真机照旧回到保底装备（实测 <code>[1 打标记后] marker=true</code> → <code>[2 卸载后] marker=false</code> → 远征入场只剩白送武器 + 300 保底备弹）。门禁 <code>verify_expedition_departure_carry</code>（已注册 <code>core</code> 套件）现为四段：真机链路（含卸载存活）／带标记全装回且出生点仍偏 4 m／去掉标记一条不装回／塔楼侧仍走 base 分支。</span></p>
+<p><span style="color:#2E7D32"><strong>[E11已完成｜2026-09-12]</strong> 运行快照明确分离四类字段：<code>schema</code>只表示结构版本；<code>run_id</code>表示一次行动；<code>checkpoint_id</code>表示该行动的检查点身份；<code>layout_id</code>表示当前楼层布局。新行动即使复用同一玩法种子也生成不同<code>run_id</code>，恢复时沿用原值。旧快照把<code>runtime_player_state_v1/v2</code>误写进身份字段时，<code>RunPersistenceService</code>按<code>run_seed + current_floor_index + floor_layout_ids</code>迁移生成稳定兼容身份。精英遭遇使用<code>run_id + room_id</code>，不再把schema或检查点字段当作行动ID。</span></p>
+<p>楼层规划种子是可保存、可复现的正式事实。<code>FloorPlanGenerator</code> 使用 <code>run_seed ^ (floor_number &lt;&lt; 17) ^ (sequence_index &lt;&lt; 9) ^ (attempt * 7919)</code> 派生每次候选 RNG；入口方向与 Boss 标记也是规划输入。同一工程规则版本、行动种子和楼层语义必须生成相同房间树、类型分配和 <code>layout_id</code>。专项性质测试覆盖1000种子×4层共4000份计划，并在真实98F磁盘重载恢复中再次比对布局 ID。</p>
+<p>这里的“实时保存”指每次合法状态变化都会进入自动存档队列，并在最长约 450ms 后落盘；不等于每个输入事件都同步写磁盘。关键边界始终同步保存。强一致的购买、出售、保险柜转移和设施升级仍沿用原事务的一次立即原子写入，不经过合并窗口。</p>
+<p>敌人逐帧位置、弹道、VFX和门动画百分比不保存；未清房间按稳定内容规则重建战斗，已清房间不会重复生成首波；普通钥匙不会随重进或读档重新生成。98F 剧情地面枪的完整实例、位置和拾取后互斥所有权已进入房间快照并通过跨重启专项；一般地面掉落与战斗中敌人当前HP/位置的全场景完整性仍待更广覆盖。FloorBundle开门与区段卸载已改为§5.4/§5.5的同步提交边界；这仍不等于逐帧冻结整个战斗世界。</p>
+<h3 id="33-存档封套与交易日志">3.3 存档封套与交易日志</h3>
+<p>长期基地档采用版本化封套：</p>
+<pre class="text"><code>SaveEnvelope
+  manifest_version
+  profile_schema
+  revision
+  saved_at_unix
+  reason
+  payload_checksum
+  payload: BaseData
+
+BaseData
+  completed_transaction_ids[]  # 有界幂等日志，当前保留最近128笔
+  active_run_snapshot           # 玩家运行态/行动检查点共用槽；必须带 schema、valid 与 checkpoint_id</code></pre>
+<p><code>payload_checksum</code> 对规范化 JSON payload 计算 SHA-256。读取顺序固定为主档、备份；解析成功但 checksum 不匹配也视为无效。旧 <code>BaseData 1.2</code> 裸 JSON 首次读取时迁移到封套，不丢失原字段。</p>
+<p>当前 <code>BaseManager.save_base(reason)-&gt;bool</code> 是唯一长期档写入口：写前读磁盘 revision，发现较新档则拒绝并重载权威档；否则递增内存 revision，原子写盘并回读校验，失败恢复本次 revision/时间/原因元数据。它目前<strong>没有通用 <code>save_committed/save_failed</code> 领域事件</strong>；正式信号只覆盖个别域（例如蓝图 Tier、重置结果），调用方必须读取命令返回值。各领域事务须分别证明在“强制写盘失败”和“磁盘 revision 冲突”时不把旧对象回滚值写进已重载的新权威档，普通 <code>spend_extraction_points</code> 专项通过不能外推全部事务。</p>
+<h3 id="34-运行时遭遇事件快照encounter-event2026-10-15">3.4 运行时遭遇事件快照（Encounter Event，2026-10-15）</h3>
+<p>撤离防守从「硬编码按进度追加刷怪」迁成独立遭遇事件机制后（契约见 <a href="design/%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html">触发器刷怪设计 §10</a>），行动快照里多了一个域：</p>
+<pre class="text"><code>world_state
+  encounter_events: EncounterEventSnapshot      # Dungeon 与 Tower 两条 world_state 都写</code></pre>
+<pre class="text"><code>EncounterEventSnapshot
+  schema_version          # 与运行时同版本（当前 1）；不符则整域丢弃，不让坏数据进状态机
+  next_instance_number    # 实例号水位；恢复时取 max(现值, 存档值)，避免续局撞号
+  instances[]:
+    instance_id           # "&lt;event_id&gt;#&lt;序号&gt;"
+    event_id              # 语义 ID，用于 completed_events 前置
+    room_id
+    config                # 规范化后的配置（阶段已编译完；再次过一遍校验，失败则丢弃该实例）
+    elapsed               # 已推进秒数
+    paused / terminal / status
+    stage_states[]        # 每阶段 started / complete / pending（pending 里带 _spawned 计数）
+    requested / spawned / pending / dropped / escaped
+    spawn_serial          # 已派发序号；persistent_id 由它派生
+    failed[]              # 失败原因（含 result_action_failed）
+    result_actions[]      # 每个结果动作的 applied / failed 记录
+    result_applied        # 结果动作是否已执行过
+    partial_execution</code></pre>
+<p><strong>恢复语义（三条硬约束）：</strong></p>
+<ol type="1">
+<li><strong>只恢复计划，不造实体。</strong> <code>import_snapshot</code> 不凭空重建敌人；已在场的敌人由 Host 通过 <code>encounter_event_instance_id</code> 认领，休眠房间的敌人由房间快照恢复 —— 两条各自负责， 都不重复生成。快照里<strong>没有</strong>「待生成队列之外<strong>又要</strong>补刷的怪」这种写法。</li>
+<li><strong>不重放结果动作。</strong> <code>result_applied</code> 与 <code>result_actions[]</code> 一起进档；恢复后不再执行， 也不会因为「又完成一次」而重放。<code>on_completed</code> / <code>on_cancelled</code> 的副作用<strong>跨重启只发生一次</strong>。</li>
+<li><strong>不重新随机编成。</strong> 阶段编成（怪种与数量）是<strong>启动那一刻</strong>就编译进快照的， 恢复时逐字回灌，因此续局不会把已派发的波次换成另一批怪。</li>
+</ol>
+<p><strong>续局后的事件状态必须与存档一致：</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>存档时</th>
+<th>恢复后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>terminal: true</code>（已完成 / 已取消 / 已失败）</td>
+<td><strong>不恢复</strong>该实例（跳过），历史经 <code>completed_events</code> 保留</td>
+</tr>
+<tr class="even">
+<td>活动且阶段未派完</td>
+<td>恢复为 <code>active</code>，从存档 <code>elapsed</code> 继续，未派完的阶段按原 <code>at_sec</code>/<code>at_ratio</code> 补发</td>
+</tr>
+<tr class="odd">
+<td>活动但玩家已离开事件房</td>
+<td>按该事件的 <code>leave_policy</code> 重新裁决（暂停或继续），不因为「读了档」而改变策略</td>
+</tr>
+</tbody>
+</table>
+<p><strong>与三条终止路径的关系</strong>（撤离、玩家阵亡、场景卸载/行动结束）：三条都会调 <code>cancel_encounter_event(...)</code>；被取消的实例写成终态，因此<strong>不会</strong>进下一份快照的 <code>instances[]</code>（终态实例在导出前已终结，导入时也会被 <code>terminal</code> 检查跳过）。 玩家阵亡与场景卸载传 <code>despawn = true</code>，会连带清掉事件归属的敌人、预约与延迟队列； 撤离被打断传 <code>false</code>，保留拦截图 —— 与原行为一致。</p>
+<p><strong>本机制不改变结算事务本身</strong>：事件完成<strong>不</strong>触发撤离结算，<code>_finish_run(success)</code> 仍只由 撤离信标完成回调（或死亡分支）驱动（见 §5.1 / §5.2）。</p>
+<h2 id="4-目标存档清单">4. 目标存档清单</h2>
+<p><span style="color:#EF6C00"><strong>[未实现的目标设计]</strong> 根清单至少记录以下内容。当前实际为单个 <code>BaseData</code> payload 封套加 <code>active_run_snapshot</code>；以下多文件域清单不是现行磁盘 schema，不得据此编写读档器。</span></p>
+<pre class="text"><code>save_manifest_version
+profile_id
+last_transaction_id
+domains:
+  base: {schema, checksum, file}
+  inventory: {schema, checksum, file}
+  elite_roster: {schema, checksum, file}
+  narrative: {schema, checksum, file}
+  progression: {schema, checksum, file}
+active_run: {schema, checksum, file, resumable}
+migration_history[]</code></pre>
+<p><code>inventory</code> 与 <code>active_run</code> 中的武器记录至少保存：<code>weapon_instance_id / weapon_content_id / schema_version / rarity / fate_slot_capacity / fate_upgrades[] / bullet_module_id / attachment_slots{}</code>。</p>
+<p>可以继续使用多个文件，但所有文件的版本与提交必须由同一事务清单协调，不能一个成功、另一个失败后仍显示完整保存。</p>
+<h2 id="5-结算事务">5. 结算事务</h2>
+<h3 id="51-成功撤离">5.1 成功撤离</h3>
+<ol type="1">
+<li>冻结行动快照并停止新掉落/交互。</li>
+<li>校验普通背包格、已装备背包及其动态容量、保险格、任务物、完整枪械实例及角色/世界临时命运状态。</li>
+<li>生成带出物变更、统计、精英与剧情变更。</li>
+<li>在内存副本应用并验证。</li>
+<li>原子保存所有长期域。</li>
+<li>成功后清理行动档；失败保留可重试快照。</li>
+</ol>
+<p><span style="color:#2E7D32"><strong>[E05已完成｜2026-09-12]</strong> <code>BaseManager.commit_run_settlement()</code>已将行动统计、击杀、成功撤离金币、待领取战利品、幂等事务ID与行动档清理合并为一次原子保存。<code>TowerDescent3D</code>和<code>Dungeon3D</code>只在提交成功后发送完成事件及返航；写盘失败恢复长期数据并保留本次场景事务ID以便重试。相同ID在当前进程或重载后重放均不会再次累计统计、金币或战利品。</span></p>
+<p>塔楼普通撤离点属于“成功返航”，不得复用死亡或98F反向撤退的清空逻辑，也不得通过重载 <code>TowerDescent3D</code> 回到100层天台。结算完成后只清理本轮战斗楼层、敌人、未拾取世界物与门状态；玩家当前 <code>InventoryModule</code>、主副武器槽、装备背包、快捷栏和保险格保留原实例，随后传送到99层 <code>facility</code> 基地房间。带出物不能同时再复制到 <code>extraction_loot</code>。</p>
+<p>三类离场语义固定分离：</p>
+<table>
+<thead>
+<tr class="header">
+<th>离场类型</th>
+<th>随身物品</th>
+<th>返回位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>死亡</td>
+<td>按死亡/保险规则损失</td>
+<td>死亡结算目标</td>
+</tr>
+<tr class="even">
+<td>98F首门反向撤退</td>
+<td>背包与装备背包丢失，装备枪和保险格保留</td>
+<td>99层基地内部</td>
+</tr>
+<tr class="odd">
+<td>普通撤离点成功返航</td>
+<td>背包、主副枪、装备背包、保险格全部保留</td>
+<td>99层基地内部</td>
+</tr>
+<tr class="even">
+<td>远征关卡撤离（撤离信号塔）</td>
+<td>背包、主副枪、装备背包、保险格全部保留</td>
+<td>塔楼主场景99F基地（<code>return_scene_path</code>）</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#2E7D32"><strong>[2026-12-03 备弹补给]</strong> 回到 99F 主基地时，<code>TowerDescent3D._activate_runtime_persistence()</code> 在非远征分支调用 <code>refill_all_weapon_reserves_at_base()</code>：主/副枪、背包与快捷栏里的每把枪按内容上限补满<strong>备弹</strong>（6 匣），<strong>不补弹匣</strong>，随后排队一次运行态自动保存。这是全局唯一的备弹补充入口，撤离、死亡返城、主动弃局回城都会经过它；局内与远征关卡不补。</span> | 远征关卡死亡 | 按死亡/保险规则损失 | 塔楼主场景99F基地（<code>return_scene_path</code>） | | 远征关卡安全房「退出战局」 | 同 98F首门反向撤退：背包与装备背包丢失，装备枪和保险格保留 | <code>return_scene_path</code>（正式基地场景；远征关卡不生成 99F 基地房，故不能场景内复位） |</p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-09-19 远征关卡结算]</strong> 远征关卡不走塔楼的场景内返航分支：成功与死亡都由 <code>Dungeon3D</code> 的标准结算处理，随后返回 <code>return_scene_path</code>（塔楼主场景99F基地）。远征关卡不得复用塔楼“带物返航99F”的场景内传送逻辑（那会重载塔楼场景并把角色放回100F天台），也不得调用98F反向撤退的清空物品步骤。撤离的正常来源改为撤离房间内的撤离信号塔（见<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼 §3.0.1</a>）。</span></p>
+<p><span style="color:#2E7D32"><strong>[2026-09-21 实装｜撤离信号塔带物返航]</strong> 上一句「不得复用塔楼带物返航」约束的是<strong>塔楼的场景内复位</strong>（<code>_reset_initial_loop_world_after_retreat()</code> 会按塔楼 98F 重建世界，把整张远征地图换成只剩一间白盒房），<strong>不是允许丢物品</strong>。此前实现把它读成「成功路径整条交给 <code>Dungeon3D._finish_run(true)</code>」，后果是携带物被复制进 <code>extraction_loot</code>、运行检查点被清空、场景重载 ⇒ 玩家回 99F 时身上复位成初始状态；而该待领取栏的唯一消费者是 <code>BaseMenu</code>（<code>scenes/BaseMenu.tscn</code>），<code>BaseFacilityCatalog</code> 的 99F 设施目录里没有它，物品等于被封存在存档里（业主实机报告，<code>extraction_loot</code> 里躺着 15 件）。现改为 <code>TowerDescent3D._finish_expedition_successful_extraction()</code>：结算仍走 <code>Dungeon3D</code> 的事务边界（<code>extraction_loot</code> 传空，同一运行时实例不复制到待领取栏），随后写一条带 <code>successful_extraction_carry</code> 标记的所有权交接快照（<code>scope=base</code>、<code>current_room_id=facility</code>、<code>current_floor_index=1</code>、<code>runtime_map_id=""</code>、世界与坐标清空），由落点场景（99F 塔楼）的 <code>Dungeon3D._restore_carried_ownership()</code> 只恢复背包 / 主副枪 / 装备背包 / 快捷栏 / 保险格。<strong>标记必须显式存在才恢复</strong>，因此这条交接与「可续局行动快照」互斥、可安全重放（玩家回落点时若已恢复，再恢复一次不会产生第二份实例）。门禁 <code>verify_expedition_extraction_carry_return</code>（已注册 <code>core</code> 套件）含「去掉标记就不得装回」的反向对照。</span></p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-09-19 远征关卡主动退出战局门]</strong> 上句“不得调用98F反向撤退的清空物品步骤”只约束<strong>撤离信号塔与死亡</strong>两条结算路径；远征关卡出生安全房那扇无目标抵达侧门（运行时节点名 <code>ExpeditionExitWarning</code>，门提示“<code>[E] 退出战局</code>”）是<strong>主动弃局</strong>入口，其物品契约与塔楼 98F 首门反向撤退<strong>完全一致</strong>（背包与装备背包丢失，装备枪和保险格保留）。两条语义的差异只在落点：塔楼落回场景内 99F 基地房，远征关卡没有 99F 基地房，必须登记 99F 出生契约并 <code>change_scene_to_file(return_scene_path)</code> 回正式基地。<strong>禁止</strong>对远征关卡复用 <code>TowerDescent3D._reset_initial_loop_world_after_retreat()</code>：它会按塔楼 98F 重建世界，把整张远征关卡地图换成只剩一间无美术白盒房（实测 65 间房 → 1 间 <code>floor_01_entry</code>，且玩家物品被清空却没有任何结算）。<strong>该门在两条入口下都必须成立</strong>：刚传送进图按门、以及“关卡内重新上线 → 安全房 → 按门”。反向约束：撤离信号塔与死亡<strong>不得</strong>改用这套清空物品。门禁由 <code>verify_expedition_level01_flow</code> 的 <code>_verify_expedition_exit_contract</code> 组断言盯着。</span></p>
+<h3 id="52-死亡">5.2 死亡</h3>
+<ol type="1">
+<li>玩家发出唯一死亡请求。</li>
+<li>查询复活策略；若存在合法复活来源，进入复活事务。</li>
+<li>无复活则按保险和损失规则生成死亡结算。</li>
+<li>结算精英逃脱/成长、剧情和统计。</li>
+<li>原子保存长期域并结束行动。</li>
+</ol>
+<p><span style="color:#2E7D32"><strong>[E06已完成｜2026-09-12]</strong> 死亡规则仍由<code>DeathSettlementModule</code>计算，长期交接统一由<code>BaseManager.commit_run_settlement()</code>一次提交失败行动统计、保险格中转、幂等日志与携带装备枪的返航检查点。保存失败时<code>Dungeon3D</code>恢复结算前的普通背包、快捷栏和保险格，不发完成事件、不切换场景；保存成功后才清空运行时保险格并返回99F。</span></p>
+<p>保险格的“保留”必须具有长期落点，不能只留在即将销毁的运行时 <code>InsuranceModule</code>。保险槽自身保存 <code>物品实例 + 堆叠数量</code>；死亡结算将条目按原 <code>insurance_slot / item_instance_id / weapon_instance_id / count / 完整构筑</code> 写入专用 <code>pending_insurance_slots</code>，提交成功后才清空本局保险格；写盘失败则保险格保持原状并允许重试。99F基地启动时不要求玩家去另一个界面领取，而是把中转条目恢复到原金色格；只有包含这些格的新 <code>runtime_player_state_v2</code> 与清空中转集合同次原子写入成功，才算完成所有权交接。保险物取回背包必须整笔成功，空间不足时回滚，不能部分加入后复制。未保险背包物继续按死亡损失比例处理。</p>
+<p><span style="color:#1565C0"><strong>[用户设计｜保险格位置契约]</strong> 保险格不是物品锁。物品当前位于随身保险格时，不受战场离场损失影响：死亡时由专用持久中转恢复到99F的原保险格，98F反向撤退时保持在保险格，普通撤离成功时随当前行动物品完整保留。玩家仍可主动把它移动到背包、兼容装备槽、快捷栏或当前房间地面；转移成功后物品立即按新位置的普通规则处理，不再享受保险格保护。目标无效、容量不足或落地失败时整笔回滚，继续留在保险格。楼层流送、区段清理、场景重建和失败结算不得擅自移动或删除仍在保险格内的物品。</span></p>
+<h3 id="53-boss-专钥匙">5.3 Boss 专钥匙</h3>
+<p><code>item_boss_descent_key</code> 属于行动进度物：默认不带出、不出售、不进入普通掉落池。开门时作为关卡事务的一部分消耗；保存行动快照时必须保留其阶段来源，防止加载后打开错误 Boss 门。</p>
+<h3 id="54-已提交-floorbundle">5.4 已提交 FloorBundle</h3>
+<p><span style="color:#777"><strong>[历史口径｜用户确认2026-09-12，已被2026-09-23 P1工程修复替代]</strong> 原允许FloorBundle生成后不等快照即开门；深度审计将其确认为恢复断点，现不再作为当前工程事实。</span></p>
+<p><span style="color:#2E7D32"><strong>[当前工程口径｜2026-09-23 P1]</strong></span> <code>TowerDescent3D</code> 先完成FloorBundle内存生成/验证，再通过<code>BaseManager.set_active_run_checkpoint()</code>同步保存完整快照，只有读回成功才登记到达状态并开门。写盘失败时楼层节点可留作可重试缓存，但门保持关闭，不允许玩家跨过未持久化边界。</p>
+<p>快照至少保存 <code>layout_id / floor_rule_version / floor_id / floor_number / segment_id / generation_transaction_id / entry_anchor / exit_anchor / vertical_connector_id / next_floor_entry_anchor / next_entry_safe_room_shell / room_records / edge_records / structural_reservations / critical_path / branch_records / boss_route / validation_hash</code>。已实例化 Node、导航对象或场景树引用不进入快照。</p>
+<p>到达门硬门禁：FloorBundle及N→N-1楼梯、N-1入口壳体完成生成与校验 → 构建快照 → 原子写盘并读回 → 登记<code>_vertical_arrival_open</code> → 开门。任一步失败不开门。</p>
+<h3 id="55-隔离间区段提交与永久遗失">5.5 隔离间区段提交与永久遗失</h3>
+<p><span style="color:#777"><strong>[历史口径｜用户确认2026-09-12，已被2026-09-23 P1工程修复替代]</strong> 原隔离间先卸载再等后续快照；审计证明崩溃可让已永久遗失的旧段重现，因此不再是当前口径。</span></p>
+<p><span style="color:#2E7D32"><strong>[当前工程口径｜2026-09-23 P1]</strong></span> 前门交互时先构造“Boss后侧路线关闭 + <code>unloaded_segment_floor_indices</code>已提交”的预期快照并同步落盘。只有保存成功才实际<code>queue_free</code>旧房间并继续开前门；保存失败会回滚预期标志，保留旧段和活动隔离间以便重试。若进程在“保存成功”与“场景删除完成”之间终止，恢复会消费已存的卸载索引重放删除。</p>
+<p>当前世界快照保存与该链路有关的以下事实：</p>
+<pre class="text"><code>committed_floor_indices[] / floor_layout_ids{}
+vertical_arrival_open{}
+unloaded_segment_floor_indices[]
+room_progress{} / segment_runtime_state{}</code></pre>
+<ul>
+<li>玩家必须处于<code>_active_airlock_room_id</code>对应隔离间；交互前门时<code>_finalize_airlock_commit()</code>先保存预期状态，成功后才关闭Boss后侧边并调用<code>_unload_completed_segment()</code>。</li>
+<li>卸载遍历旧区段楼层，释放房间、地面物、楼层Stage、电梯和运行缓存，并记录已卸载楼层索引；装备、背包和保险格不属于这些场景节点。</li>
+<li>当前以“快照中的完整卸载楼层集”作为幂等事实，还没有独立<code>segment_commit_id</code>或逐实例稳定销毁清单。</li>
+<li>保存失败阻断前门和卸载；保存成功后运行时删除失败，下次恢复仍会按已提交索引重放。</li>
+</ul>
+<h3 id="56-基地自动贩卖机事务">5.6 基地自动贩卖机事务</h3>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 基地自动贩卖机允许购买固定货架商品，并出售随身背包或保险柜中的枪械/道具。早期初始集合为三把基础枪械、2格初级背包、治疗药水；当前正式货架已扩为<a href="07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">07 §5.6</a>登记的十类（含小型电池及三种特殊道具），以正式 <code>ItemRegistry</code> 上架定义为准。</span></p>
+<p>商品静态配置只来自内容数据库 <code>基地商店</code>，通过 <code>物品ID</code> 映射 <code>ItemRegistry</code>；存档只保存交易结果与独立物品实例，不复制一份价格表。</p>
+<p><code>ShopTransaction</code> 是原设计的数据字段清单，<strong>当前没有同名运行对象或统一事件 schema</strong>。现行正式命令是 <code>BaseManager.purchase_base_shop_item(item_id, transaction_id="", target_owner="loadout")</code>、<code>purchase_base_shop_item_to_inventory(item_id, inventory, transaction_id="")</code>、<code>sell_base_shop_item(item_instance_id, transaction_id="", source_owner="vault")</code>、<code>sell_runtime_inventory_item(inventory, slot_index, transaction_id="")</code>。基地货架 <code>shop_entry_id</code> 只用于内容上架与排序，命令接收 <code>item_id</code>；运行背包出售用格位索引，长期集合出售用物品实例 ID。调用方不能把 <code>shop_entry_id</code> 当作命令参数，也不能假设所有入口都以实例 ID 锁定来源。</p>
+<table>
+<thead>
+<tr class="header">
+<th>当前字段/返回</th>
+<th>实际语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>transaction_id</code></td>
+<td>可由调用方提供；空值由 <code>BaseShopService</code> 生成。已完成 ID 保存在 <code>BaseData.completed_transaction_ids</code>，返回 <code>{success:true,duplicate:true,transaction_id}</code>；日志最多保留最近 128 个 ID，不能宣称无限期跨局幂等。</td>
+</tr>
+<tr class="even">
+<td><code>item_id / item_instance_id / weapon_instance_id</code></td>
+<td>内容 ID 定义商品；成功购买生成完整物品实例 ID，武器再带永久武器实例 ID。<code>BaseShopService</code> 只管纯数据规则，<code>BaseManager</code> 负责资源、集合与写盘。</td>
+</tr>
+<tr class="odd">
+<td>成功/失败结果</td>
+<td>成功返回 <code>success</code> 和交易/物品/价格或价值字段；失败当前主要返回中文 <code>reason</code>，<strong>没有统一机器错误码或已实现的成交事件</strong>。UI 成功提示以命令结果为准。</td>
+</tr>
+<tr class="even">
+<td><code>save_revision</code></td>
+<td><code>BaseManager.save_base()</code> 对磁盘较新 revision 拒绝旧写者并重载权威档；普通扣款专项覆盖该路径。商店各事务的 revision 冲突后完整域回滚尚无逐入口专项，不把普通扣款通过直接外推为商店全部通过。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>数据字段 <code>extraction_points</code> 的玩家显示名统一为“金币”；不迁移字段名，以保证旧档兼容。基地、塔楼主 HUD 与贩卖机读取它。 <strong>入账路径（2026-12-10 起，<code>RUN-BANK</code>）</strong>：成功撤离时由结算事务原子写入；其余情况（含从 98F 爬回 99F）由 <code>_maybe_sweep_run_coins_into_base()</code> 在玩家进入基地壳体的那一帧调用 <code>BaseManager.sweep_run_coins_into_bank()</code> 整笔转入。死亡与中途退出在战局内已由 <code>_forfeit_run_coins()</code> 清空局内账户，因此不会入账。规则主源见<a href="design/%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地经济与存档结算设计</a>「归航入账与数字滚动」。</li>
+<li>购买前校验商品上架、购买价、金币与目标背包容量；99层设施目标是 I 键正在使用的运行时 <code>InventoryModule</code>，独立主基地目标才是 <code>pending_loadout_items</code>。成功后生成独立 <code>item_instance_id</code>，枪械同时生成永久 <code>weapon_instance_id</code>；可堆叠物品优先合并，商店库存永不递减。</li>
+<li>出售的<strong>当前接口</strong>分两种：长期 <code>vault/loadout</code> 集合按“来源集合 + 稳定实例 ID”定位；99F 当前 I 键背包按格位索引读取当时的完整条目。售价都重新读取 <code>ItemRegistry.base_sell_price</code>，不相信物品存档中可被篡改的价格。若要求跨UI旧快照安全地以实例 ID 锁定运行背包出售，需要另补命令与拒绝专项，当前不假称具备。</li>
+<li>同一仍保留在最近128条完成日志内的 <code>transaction_id</code> 重放返回已完成，不再次扣资源、发物或增加资源；更长期的外部幂等账本尚未实现。</li>
+<li>强制写盘失败的购买/出售专项已覆盖资源与物品集合回滚；<code>revision</code> 并发冲突的所有商店分支仍需逐入口核验。UI 只能在命令报告成功后刷新“购买成功/出售成功”，不能把底层 <code>save_base()</code> 的 <code>false</code> 忽略。</li>
+<li>枪械出售必须显示枪型、实例短 ID、命运槽和装配摘要，并采用二次确认；普通道具同样按实例或堆叠记录成交。</li>
+</ul>
+<h3 id="57-保险柜格子转移事务">5.7 保险柜格子转移事务</h3>
+<ul>
+<li><code>vault_items</code> 是长期保险柜，容量为基础 <code>20</code> 格加设施等级；99层右栏使用当前行动 <code>InventoryModule</code>，必须与 I 键界面对象同一；<code>pending_loadout_items</code> 仅用于没有行动库存的独立主基地和下局准备。基础容量是派生规则，旧档不需要迁移数组结构。</li>
+<li>点击和拖拽调用同一个双集合转移事务：先保存两个集合快照，再移除来源、合并或占用目标格，最后只写盘一次。</li>
+<li>目标无空格且无可合并堆叠时拒绝；保存失败时两侧集合同时回滚。独立枪械/装备不堆叠，消耗品仅在 <code>id</code> 相同且 <code>stack_max &gt; 1</code> 时合并。</li>
+</ul>
+<h2 id="6-复活策略">6. 复活策略</h2>
+<ul>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 建立 <code>RevivalPolicy</code> 接口，但不在本版默认改变“死亡结束行动”的当前规则。</span></li>
+<li>合法复活来源必须显式配置：来源 ID、每局次数、消耗、复活点策略、生命比例、无敌秒数、敌人状态策略和战利品惩罚。</li>
+<li>复活点只能来自当前仍存在且已经提交的安全锚点，例如本房入口、最近清理房或95→94唯一电梯的合法一侧；不能简单使用死亡位置，也不能把角色送回已经由隔离提交销毁的旧区段。</li>
+<li>复活事务先预约并扣除来源，角色成功恢复后提交；恢复失败则回滚扣除并进入普通死亡结算。</li>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 具体复活次数、成本和剧情含义由后续设计决定；技术接口不得提前锁死免费复活或付费复活。</span></li>
+</ul>
+<h2 id="7-幂等与恢复">7. 幂等与恢复</h2>
+<ul>
+<li>撤离、死亡、Boss 钥匙、精英结算、物品转移均携带事务 ID。</li>
+<li>楼层生成使用 <code>layout_id + generation_transaction_id</code> 幂等；重复提交同一事务只返回原计划，不新增房间或重置门状态。</li>
+<li>区段卸载依赖活动隔离间ID和当前场景状态防止普通路径误触；当前没有持久化<code>segment_commit_id</code>或跨重启幂等承诺。</li>
+<li>枪械实例转移使用 <code>weapon_instance_id + transaction_id</code> 幂等；同一实例在一次提交后只能有一个所有权位置。</li>
+<li>重试同一事务返回同一结果，不重复发物、扣钥匙或增长统计。</li>
+<li>主档损坏时读取 <code>.bak</code> 并展示恢复提示；不能静默创建空档覆盖旧档。</li>
+<li>版本迁移先备份完整旧域，迁移失败保留旧档和诊断。</li>
+</ul>
+<h2 id="8-施工阶段">8. 施工阶段</h2>
+<ol type="1">
+<li>枚举全部长期域和现有写入点，建立统一清单。</li>
+<li>把撤离、死亡、保险与基地物品转移改为事务变更集。</li>
+<li>把精英档案接入清单并编写迁移。</li>
+<li>为剧情、95→94唯一电梯、Boss区段提交和稳定命运卡ID预留版本化域。</li>
+<li><span style="color:#2E7D32"><strong>[本轮完成]</strong> 新增 <code>WeaponInstance</code> schema，并迁移装备、背包、保险柜、带入和撤离战利品中的枪械记录。</span></li>
+<li>实现不改变当前玩法的 <code>RevivalPolicy</code> 空策略与测试桩。</li>
+<li>完成损坏、断电式中断、重复提交和旧档迁移测试。</li>
+</ol>
+<h2 id="9-验收标准">9. 验收标准</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">所有长期存档域可由清单列出并校验版本/校验值。</label></li>
+<li><label><input type="checkbox" checked>撤离重复提交不会复制物品、资源或统计；<code>verify_run_settlement_transaction</code>覆盖失败、重试、重复请求与重载幂等。</label></li>
+<li><label><input type="checkbox" checked>死亡重复提交只产生一次已纳入事务的损失、统计与保险交接；精英／剧情扩域仍按独立契约继续接入。</label></li>
+<li><label><input type="checkbox">保险柜、保险格、带入和撤离物之间转移具备事务 ID。</label></li>
+<li><label><input type="checkbox" checked>换枪、地面物、出售、保险、撤离和加载后，同一枪械实例 ID 唯一且完整构筑不变；主动丢弃的独立操作菜单仍可作为交互增强，不影响实例落地与拾取链。</label></li>
+<li><label><input type="checkbox" checked>永久命运槽顺序、效果版本与配件快照能够跨 JSON 存档恢复。</label></li>
+<li><label><input type="checkbox">Boss 专钥匙在行动快照恢复后仍只匹配原阶段门。</label></li>
+<li><label><input type="checkbox"><code>floor_seed_gate</code> 提交后的楼层边界、不少于 10 房的主路、支路、房型、下行楼梯锚点和 Boss 路线可跨场景/跨重启原样恢复。</label></li>
+<li><label><input type="checkbox" checked>到达门只在FloorBundle、真实N→N-1楼梯、下一入口壳体生成/验证，且同步快照写盘回读成功后开启；写盘失败保持门关闭。</label></li>
+<li><label><input type="checkbox" checked>隔离卸载先持久化提交意图，再关后门/删旧段/开前门；写盘失败不卸载，跨重启会重放已提交的卸载索引。</label></li>
+<li><label><input type="checkbox">未拾取物永久销毁集合按稳定实例ID结算；装备、背包和保险格中的完整枪械实例不误删、不复制。</label></li>
+<li><label><input type="checkbox">精英、基地和剧情任一域写入失败时不会提交半套档案。</label></li>
+<li><label><input type="checkbox">主档损坏能从备份恢复，恢复失败不覆盖旧文件。</label></li>
+<li><label><input type="checkbox" checked>基地存档具有 revision、保存原因和 payload checksum；checksum 错误时能回退有效备份。</label></li>
+<li><label><input type="checkbox" checked>基地内背包、装备、保险格和手电变化进入自动存档队列；450ms 内连续变化合并成一次写盘。</label></li>
+<li><label><input type="checkbox" checked>战局过房门立即提交；暂停、关闭窗口和场景卸载会强制刷新最后状态。</label></li>
+<li><label><input type="checkbox" checked>重启可恢复精确背包格位、主副枪完整实例与弹药、装备背包、保险格、快捷栏、手电、当前房间和玩家位置。</label></li>
+<li><label><input type="checkbox" checked>死亡保险物按原格位恢复到99F；中转清空与基地运行快照同次原子提交，写盘失败两侧回滚，1.7隐藏返还物可迁移找回。</label></li>
+<li><label><input type="checkbox" checked><code>verify_runtime_autosave_flow</code> 验证合并写入只增长一次 revision、房门强制提交、模拟重启回读及保险格恢复。</label></li>
+<li><label><input type="checkbox" checked><code>verify_tower_runtime_restart_restore</code> 在真实98F战斗房保存后销毁场景、丢弃内存档并从磁盘重建 <code>TowerDescent3D</code>，验证同种子 <code>FloorBundle/layout_id</code>、保存楼层入口安全房间中心出生、清房进度、背包、主副枪稳定实例、保险和手电均恢复；同时验证历史“99F房间+关卡坐标”矛盾档安全回退。</label></li>
+<li><label><input type="checkbox" checked>自动贩卖机购买/出售一次只产生一个持久化提交；模拟写盘失败时资源与物品全部回滚。</label></li>
+<li><label><input type="checkbox" checked>重放相同商店事务 ID 不会重复扣款、发物或收款；购买枪械重启后实例 ID 与完整构筑不变。</label></li>
+<li><label><input type="checkbox" checked>无限库存商品可连续购买；默认进入随身背包，治疗药水按 <code>stack_max</code> 合并，随身背包满时原子拒绝且不扣金币。</label></li>
+<li><label><input type="checkbox" checked>保险柜/随身背包的点击与拖拽共用原子转移；容量不足和写盘失败均恢复两个集合。</label></li>
+<li><label><input type="checkbox" checked><code>verify_tower_facility_inventory_binding</code> 复现 I 键背包预放两件物品后再打开99层保险柜/贩卖机，两界面均读取同一实例和相同数量。</label></li>
+<li><label><input type="checkbox" checked>历史裸JSON/旧封套可迁移到当前 <code>BaseData 2.0</code>；当前封套使用<code>canonical_json_v3</code>，可精确复算的v2封套支持定向迁移。枪械与普通物品均补齐稳定实例ID，1.7死亡保险隐藏条目会迁入专用中转；2.0新增世界时间、基地能源、角色外观和精英档案字段。跨剧情多域统一事务仍单列后续。</label></li>
+<li><label><input type="checkbox">复活空策略保持当前“死亡结束行动”的体验不变。</label></li>
+<li><label><input type="checkbox" checked>行动快照携带 <code>runtime_map_id</code>：塔楼（空串）与远征关卡（<code>expedition_01</code>，作用域恒为 <code>combat</code>）互不续局；旧档缺字段按空串兼容，<code>verify_expedition_level01_flow</code> 覆盖远征关卡计划范围、入口快照作用域与默认塔楼回归。</label></li>
+<li><label><input type="checkbox" checked>远征关卡成功撤离、死亡与安全房主动弃局都走标准结算并返回 <code>return_scene_path</code>：成功与死亡<strong>不复用塔楼的场景内复位与 98F 反向撤退的清空步骤</strong>，只有安全房主动弃局才共用清空契约（<code>verify_expedition_level01_flow</code> 已注册进 <code>core</code> 套件）。</label></li>
+<li><label><input type="checkbox" checked>远征关卡为单层并含撤离房间与撤离信号塔；撤离成功结算与塔楼普通撤离点语义一致（物品全保留、返回99F基地）。交接机制见 §5.1 的「2026-09-21 实装」条目，门禁 <code>verify_expedition_extraction_carry_return</code>。</label></li>
+<li><label><input type="checkbox">未来任一复活来源可通过同一接口配置并在失败时安全回滚。</label></li>
+</ul>
+<h2 id="10-新手出生与死亡返基地流程2026-08-07">10. 新手出生与死亡返基地流程（2026-08-07）</h2>
+<h3 id="101-出生点">10.1 出生点</h3>
+<ul>
+<li><code>BaseData</code>版本升级为1.4并持久化<code>tutorial_completed</code>。</li>
+<li><strong>当前正式入口（2026-12-07）</strong>：教程未完成且无有效运行时快照的新档或正式复位，从 <strong>99F 基地二楼电脑前</strong>开始 P1；P1 正常完成后标记 <code>tutorial_completed</code> 并允许本局检查点接管。豌豆由 P3 在 <code>facility</code> 正式枪位落地，保留原刷物键、物品实例及自动装备策略。基地初始已在流送时，读档只在恢复边界补回一次房间状态；普通开门不会重放旧档。已有档、死亡和撤离仍按原入口处理。</li>
+<li>有有效<code>combat</code>快照则按行动恢复；无有效战局快照的非战局下线（100F天台或99F基地）返回99F基地中心 <code>FACILITY_LOGOUT_SPAWN</code>。普通返航或死亡回城也强制99F。<code>ROOFTOP_LOGOUT_SPAWN</code>仅留给未完成教程的新手期兼容路径。
+<ul>
+<li><span style="color:#1565C0"><strong>[2026-09-23 真机 bug 修复]</strong> 旧规则“基地快照记录在100F就回100F天台”已废弃；全新存档判据独立为“教程未完成且无运行时快照”，不会再把天台下线误判成新开档。</span></li>
+<li><span style="color:#791F1F"><strong>为什么必须改（两处缺陷叠加）</strong>：① 该判据与「新游戏开场」判据共用同一个函数 <code>_should_start_on_rooftop_for_entry()</code> ⇒ 在 100F 天台边缘下线的玩家上线<strong>会被当成全新存档</strong>：落 98F 办公室，并被 <code>_reset_new_game_opening_loadout()</code> 用 <code>clear_all_equipped_weapons()</code> <strong>收走身上的枪</strong>；② 开场地上的那把枪是运行时临时节点，<strong>不进任何存档</strong> ⇒ 没捡就走的话，手上地上都不会再有枪。修复后「全新存档」判据 = <strong>教程未完成 且 本档没有任何运行时快照</strong>，不再复用"从天台开始"。</span></li>
+<li>门禁：<code>verify_block00_floor98_assembly</code> K2 段（天台下线/基地下线/塔内/全新档/已开过场 五组判据，含反向对照）。</li>
+</ul></li>
+<li>1.3及更早存档若已有局数、成功撤离、金币或Boss进度，迁移时直接视为完成新手；纯零进度旧档保留一次天台引导。</li>
+<li>测试模式固定使用天台且禁止写真实存档，避免自动化污染玩家档案。</li>
+</ul>
+<h3 id="102-死亡表现与确认">10.2 死亡表现与确认</h3>
+<p>致命伤害先锁定移动、开火和交互，再依据最后受击方向施加水平击飞与向上速度；角色受重力落地后弹起一次，最终侧倒。完整表现时长1.35秒。动画完成后才出现全屏模态对话框，玩家确认返回后执行一次失败结算和场景返回；普通行动显示返回基地，塔3出发的远征显示返回塔3天台。点击前不得自动切场景或重复结算。</p>
+<p>本文档中“死亡返基地”是“结束当前行动后在基地重建玩家”，不等于第6节所述的局内<code>RevivalPolicy</code>复活。两者不得共用启动页作为中转节点。</p>
+<p><code>death_animation_finished</code>只表达表现完成，<code>Dungeon3D</code>负责对话框与结算，<code>BaseManager</code>只负责长期档和出生标记，三者保持解耦。</p>
+<p>验收：专项测试确认死亡过程产生实际位移、动画进度到1、确认框可见、未点击时<code>_completed=false</code>，并验证1.4字段及旧档迁移。</p>
+<h2 id="world-entry-r5远征来源与返程锚点">WORLD-ENTRY r5：远征来源与返程锚点</h2>
+<p>远征返回目标由 <code>expedition_entry_source</code> 白名单决定，缺省 <code>base_99f</code>；<code>tower03_rooftop</code> 走同一主场景、明确塔3出生意图。死亡请求附带可选 <code>return_checkpoint</code>，由BaseManager与损失/保险/幂等记录原子提交，失败整体回滚；成功携带与主动退出也写 <code>expedition_return_source</code> 非战局标记，避免已结束关卡被继续恢复。保险格仍经既有中转恢复，不改变装备、掉落、命运清理及撤退损失。来源随远征检查点保存；加载失败返回入口不结算。主规则见<a href="design/rooftop_cross_tower_route.html">跨塔天台设计</a>。</p>
+<h2 id="战败过渡接线">战败过渡接线</h2>
+<p>死亡时先保留2秒倒地动画时间，再播放场景内<code>DefeatTransition</code>的2秒蓝白干扰；约4秒且倒地完成后开放结算。蓝白干扰渐变为饱和度0.50、对比度1.20。<code>Dungeon3D</code>的双门闩与行动代际守卫拒绝提前返回和过期回调；重置/卸载清理滤镜。规则主源见<a href="design/%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地经济与存档结算设计</a>及<a href="design/%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E7%94%BB%E8%B4%A8%E8%AE%BE%E8%AE%A1.html">时间日夜与画质设计</a>，专项<code>verify_player_camera_defeat_feedback</code>。</p>
+</main></body></html>

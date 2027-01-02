@@ -1,0 +1,100 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>97F 北向电缆支路：手摆布怪设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>97F 北向电缆支路：手摆布怪设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（5项）</summary><ul class="toc"><li><a href="#97f-北向电缆支路手摆布怪设计">97F 北向电缆支路：手摆布怪设计</a></li><li><a href="#1-正式通行与足迹">1. 正式通行与足迹</a></li><li><a href="#2-布置口径">2. 布置口径</a></li><li><a href="#3-owner接入和状态">3. Owner、接入和状态</a></li><li><a href="#4-验收口径">4. 验收口径</a></li></ul></details><p class="source">来源：docs/v0.1/design/97F北向电缆支路手摆布怪设计.md</p><h1 id="97f-北向电缆支路手摆布怪设计">97F 北向电缆支路：手摆布怪设计</h1>
+<ul>
+<li>FeatureID：WORLD-PLAN / WORLD-GATE / ENEMY-AI / WORLD-LOOT / SAVE-PROFILE；工程版本 0.1.0；设计修订：r4（2026-12-09，长通道感知、追击与 5m 同伴接战；保留 r3 开放连接流送）。</li>
+<li>范围：97F 附楼 <code>ENV-TOWER-F97-CABLE-ANNEX</code> 的固定敌群与宝箱。结构、门位与通行归 <a href="../05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html#97f-%E5%8C%97%E5%90%91%E7%94%B5%E7%BC%86%E6%94%AF%E8%B7%AF">05.1 关卡区块设计</a>；98F 敌群归<a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html#91-98f%E5%8C%BA%E5%9D%9700%E5%9B%9B%E6%88%BF">主线开场重制</a>。</li>
+<li>状态：编成与挂接契约冻结；跨房间流送已接入，实体显隐、门态与状态恢复已专项验收。完整动线实走、整关战斗和帧预算仍按 §4 验收，证据见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-12-08_route_streaming.md">开发记录</span>。</li>
+</ul>
+<h2 id="1-正式通行与足迹">1. 正式通行与足迹</h2>
+<p>从 98F 爸爸办公室北裂口进入同一条 <code>OfficeNorthPassage</code>，向西到原井道，下楼进 <code>Floor97</code> 南端前室，再向北沿主廊推进。面北时左为西办公室、右为东办公室。使用现有入口、两间办公室门和北端阻挡，<strong>不加门、不另造楼板或房壳、不开放整层 97F 或 96F</strong>。北端原 <code>terminus</code> 门改为远征00正式传送点：保持门扇与碰撞，只有真实位于 97F 主廊门前的玩家能通过既有交互候选按 E 进入，使用登记的 <code>expedition_00</code> 与原出发、读取、携带事务。该入口不依赖情报室已解锁，首次胜利后仍保留；其它门照旧。</p>
+<p>正式场景 <code>OfficeNorthPassage/Floor97/Footprints/*</code> 是唯一足迹来源；<code>Marker3D.global_transform</code> 与 <code>size_xz_m</code> 分别提供变换和 XZ 尺寸，复用于逻辑房间、位置归属和室内排云。绝不从生成器拓扑、随机种子或常规塔楼 <code>FloorBundle</code> 推出足迹。</p>
+<table>
+<thead>
+<tr class="header">
+<th>场景足迹</th>
+<th>稳定房间 ID</th>
+<th>尺寸</th>
+<th>固定内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Vestibule</code></td>
+<td><code>floor_97_annex_vestibule</code></td>
+<td>10 × 5 m</td>
+<td>无怪</td>
+</tr>
+<tr class="even">
+<td><code>Corridor</code></td>
+<td><code>floor_97_annex_corridor</code></td>
+<td>5 × 40 m</td>
+<td>18 小僵尸 + 2 小黄</td>
+</tr>
+<tr class="odd">
+<td><code>OfficeWest</code></td>
+<td><code>floor_97_annex_office_west</code></td>
+<td>15 × 15 m</td>
+<td>2 胖子僵尸 + 1 强化小僵尸</td>
+</tr>
+<tr class="even">
+<td><code>OfficeEast</code></td>
+<td><code>floor_97_annex_office_east</code></td>
+<td>15 × 15 m</td>
+<td>12 炸弹果 + 1 固定普通宝箱</td>
+</tr>
+</tbody>
+</table>
+<h2 id="2-布置口径">2. 布置口径</h2>
+<ul>
+<li><strong>走廊</strong>：18 只小僵尸按三列六排，南端及西门门槛留空。运行声明用每格一盒，房间局部三列 <code>x=−0.23W / 0 / +0.23W</code>、六排 <code>z=0.38L−行号×0.085L</code>（行号 0 至 5），中列向 <code>+z</code> 错开 1.35 m；小黄双体刷怪盒中心是 <code>(0, −6)</code>。这些是局部声明，不是物理落点截图。</li>
+<li><strong>西办公室</strong>：房间中心的胖僵尸盒包含 2 胖 + 1 强化小僵尸，不参与随机强化。</li>
+<li><strong>东办公室</strong>：四边各布 3 只炸弹果，刷怪盒避开门口，敌群不占房间中心；固定普通箱就在房间局部中心 <code>(0,0)</code>，ID <code>floor_97_annex_office_east_chest</code>，<code>common / normal</code>、奖励池 <code>loot_floor_1_2</code>、2 份、非拟态。箱走原房间放置和奖励链，不靠清房随机出箱，也不新增清房锁门。</li>
+</ul>
+<h2 id="3-owner接入和状态">3. Owner、接入和状态</h2>
+<p><code>Floor97Encounter3D.room_specs()</code> 依正式足迹提交 <code>id/transform/dimensions/floor_index</code> 与内容声明；含敌群的房间用 <code>spawn_placements</code> 及 <code>spawn_mode=preplaced / exact_roster=true / activate_on_entry=true</code>，东办公室另提交 <code>chest_placements</code>。足迹缺失报错并拒绝下层房间声明，不用生成器或估算矩形补缺。</p>
+<p><code>OfficeNorthRoute3D.get_encounter_room_specs()</code> 随正式支路返回下层声明；98F 外部五只小僵尸也使用上述预置口径。<code>TowerDescent3D</code> 通过 <code>Dungeon3D.register_external_geometry_room()</code> 挂逻辑房、编成、宝箱与房间状态。场景仍独占几何与门，逻辑房不再造墙、楼板、门，也不进入普通楼层房间清单。遇到无效声明或合法刷怪位不足，沿既有房间错误与收口路径处理，不静默替换编成。</p>
+<p><strong>跨房间显示契约（2026-12-08 业主确认）</strong>：开放连接处不能以房间边界作为怪物显隐线。装配器从 <code>OfficeNorthRoute3D</code> 向公共 <code>RoomGraphRuntime</code> 提交以下双向、同层的一跳流送连接，继续由 <code>Dungeon3D</code> 执行实体生命周期：</p>
+<table>
+<thead>
+<tr class="header">
+<th>端点</th>
+<th>流送连接条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>98F <code>floor_01_exit</code> ↔︎ <code>floor_98_office_north_approach</code></td>
+<td>永久裂口，支路激活后恒开</td>
+</tr>
+<tr class="even">
+<td>97F <code>floor_97_annex_vestibule</code> ↔︎ <code>floor_97_annex_corridor</code></td>
+<td>永久转角，支路激活后恒开</td>
+</tr>
+<tr class="odd">
+<td>97F <code>floor_97_annex_corridor</code> ↔︎ <code>floor_97_annex_office_west/east</code></td>
+<td>各自真实 <code>west_office/east_office</code> 交通门开始开启至完全关合前；关闭时不可见邻房可休眠</td>
+</tr>
+</tbody>
+</table>
+<p>当前房 <code>ACTIVE</code>、已开放的一跳邻房 <code>SHELL_READY</code>。预置编成在邻房就绪时提交一次，未进房不自然唤醒 AI（含光照、声音及近距刺激）；直接受击保留原响应。进房不重复刷，退回仍开放的邻房不销毁实体，离开该范围才按原快照休眠。办公裂口三只的首次东门入房生成及引导通行保留（<code>spawn_on_entry=true</code>），生成后同样参与上述保留。准确位置进入、实体就绪与玩家视野分开；<code>PlayerVision3D</code> 仍按原 21m、物理层 1 判定显隐，不恢复隔墙目标。连接只用于流送，不增加生成器门、跨层边、清房门锁、地图揭示、房间访问历史或新的存档字段。两侧门的开启和自动关闭仍归各自原有 <code>RoomDoor3D / SimpleTransitDoor3D</code>。</p>
+<p>以稳定房间/箱 ID 沿用既有房间与快照状态，保存已清理、存活敌人与已开箱，不新设存档字段。<strong>下层续档出生仍回 98F 入口</strong>；位置回退不等于附楼房间状态重置。已生成但未到访的邻房也写入现有编成快照，不把预加载写成已到访。进房激活型邻房由远处休眠恢复时，同步恢复原来已落地的物品，与当前房降为开放邻房时保留原物一致；不提前开箱或发放待结算奖励。房间的导航 Region 只归现有 <code>RuntimeDetail</code> 子树持有，延迟刷新不得在该子树外创建重复实例，休眠时一起释放；不改变原导航几何。退出附楼不切换连续爬层权限，也不套用安全房撤退、随机编成或自动清房奖励。壳体就绪但灯开关尚未装配时，保留既有存档灯态，不能把空查询解释为关灯。灯光、手电筒、电量、雾、墙碰撞和相机规则保持不变。</p>
+<h3 id="31-长通道接战手感r4">3.1 长通道接战手感（r4）</h3>
+<p>只在 <code>floor_97_annex_corridor</code> 的 <code>encounter.monster_ai</code> 声明下表；同一房内普通小僵尸及已经开机的小黄使用公共能力 <a href="../06A_%E6%80%AA%E7%89%A9AI%E7%B3%BB%E7%BB%9F%E5%AE%8C%E6%95%B4%E8%AE%BE%E8%AE%A1_%E8%AF%84%E5%AE%A1%E7%A8%BF.html#46-%E5%8F%AF%E9%80%89%E7%9A%84%E9%95%BF%E8%B7%9D%E7%A6%BB%E8%BF%BD%E5%87%BB%E4%B8%8E%E5%90%8C%E4%BC%B4%E6%8E%A5%E6%88%982026-12-09">AI §4.6</a>，不开启全局规则。5m 内任一已接战同伴使本怪进入接战（可逐段传递），不是整房进入即无条件锁定。门、灯／电量、玩家视野、攻击范围、速度、HP 与布怪保持原样；离开逻辑房间仍按 §3 停用。&lt;/n | 房间参数 | 默认 | 长通道 | |---|---:|---:| | <code>vision_range_dark_m</code> | 8.5 | 16 | | <code>vision_range_artificial_m</code> | 13.5 | 20 | | <code>vision_range_sunlight_m</code> | 15.5 | 21 | | <code>proximity_awareness_m</code> | 4.8 | 6（侧后仍只调查） | | <code>engage_distance_m</code> | 13.5 | 22 | | <code>pursuit_range_m</code> | 未启用 | 42 | | <code>pursuit_memory_sec</code> | 旧位置记忆 1.15s | 20s | | <code>ally_combat_radius_m</code> | 旧位置警报 | 5 |</p>
+<p>距离以当前双方坐标计算。42m = ceil(sqrt(5²+40²)) + 1m，覆盖整条房内对角线并留余量；不等于初次隔墙发现。普通小僵尸黑暗名义速度约 <code>80/24 × 0.70 × 0.85 = 1.98m/s</code>，20 秒约走 39.7m（灯光/障碍/出手等实际减速仍生效）；有通视可继续接战，失去可信接触后才消耗此记忆。已开机的小黄仍按自身射程停步出手，未开机只走原玩家接近/受击开机。短期目标锁不跨房、不写档；旧存活实例恢复时使用本房现行 AI 覆盖。</p>
+<h2 id="4-验收口径">4. 验收口径</h2>
+<p>从正式 98F 裂口走完双跑，进南前室、沿主廊进左右办公室并能原路退回。几何通行专项使用 test_mode 清场房账，仍走真实角色、门、楼板和相机碰撞；怪种、数量、自然激活、活动范围及东房固定箱另用未清场的编成与流送专项。原北端门物理阻挡保持，实际候选指向远征00。用隔离存档检查下层续档回到 98F 入口，再回附楼核对存活怪与已开箱状态；独立入口见 <code>tests/verification/verify_floor97_access.tscn</code>，附楼的真实画面另行核对。不以源码声明数、截图外区域或试验用探针代签实玩结果。</p>
+</main></body></html>

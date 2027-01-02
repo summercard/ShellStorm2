@@ -1,0 +1,1492 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>怪物 AI 系统完整设计与验收 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>怪物 AI 系统完整设计与验收 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（20项）</summary><ul class="toc"><li><a href="#怪物-ai-系统完整设计与验收-v01">怪物 AI 系统完整设计与验收 v0.1</a></li><li><a href="#1-设计目标">1. 设计目标</a></li><li><a href="#2-从大到小的系统结构">2. 从大到小的系统结构</a></li><li><a href="#3-ai-数据分层">3. AI 数据分层</a></li><li><a href="#4-感知系统">4. 感知系统</a></li><li><a href="#5-目标选择与威胁系统">5. 目标选择与威胁系统</a></li><li><a href="#6-通用状态机">6. 通用状态机</a></li><li><a href="#7-移动导航与空间规则">7. 移动、导航与空间规则</a></li><li><a href="#8-光照与-ai-的统一规则">8. 光照与 AI 的统一规则</a></li><li><a href="#9-通用行为块">9. 通用行为块</a></li><li><a href="#10-六种普通怪专属规则">10. 六种普通怪专属规则</a></li><li><a href="#11-精英-ai-规则">11. 精英 AI 规则</a></li><li><a href="#12-boss-ai-规则">12. Boss AI 规则</a></li><li><a href="#13-状态机表现规范">13. 状态机表现规范</a></li><li><a href="#14-房间遭遇与群体规则">14. 房间、遭遇与群体规则</a></li><li><a href="#15-性能预算">15. 性能预算</a></li><li><a href="#16-调试与可观测性">16. 调试与可观测性</a></li><li><a href="#17-自动化与实机验收">17. 自动化与实机验收</a></li><li><a href="#18-实现量级与施工优先级">18. 实现量级与施工优先级</a></li><li><a href="#19-2026-08-13-冻结的实现决定">19. 2026-08-13 冻结的实现决定</a></li></ul></details><p class="source">来源：docs/v0.1/06A_怪物AI系统完整设计_评审稿.md</p><h1 id="怪物-ai-系统完整设计与验收-v01">怪物 AI 系统完整设计与验收 v0.1</h1>
+<p>文档状态：<strong>v0.1 AI 运行时已实装，自动化验收通过</strong></p>
+<p>更新日期：<strong>2026-08-13</strong></p>
+<p>适用范围：六种普通怪、唯一精英兼容实例、阶段 Boss<br>
+上级文档：<a href="06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html">技术施工｜怪物、唯一精英与 Boss</a><br>
+关联系统：<a href="03_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%8E%A9%E5%AE%B6%E4%B8%8E%E6%93%8D%E4%BD%9C.html">玩家与操作</a>、<a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a>、<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a></p>
+<blockquote>
+<p>文件名保留“评审稿”只为避免历史链接失效。2026-08-13 已完成本文所定义的 v0.1 AI 运行时：可信感知、刺激记忆、目标合法性、状态/行动时序、导航与卡住恢复、攻击令牌、六种普通怪策略、通用 Boss 技能袋、房间休眠恢复、诊断快照和 30 怪压力门禁。12 只唯一精英的跨局名册和各五层独立 Boss 内容仍属于内容生产模块，不伪装成 AI 运行时完成项。</p>
+</blockquote>
+<h3 id="01-实装基线">0.1 实装基线</h3>
+<table>
+<thead>
+<tr class="header">
+<th>能力</th>
+<th>实装位置</th>
+<th>验收证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>感知、记忆、威胁与目标切换</td>
+<td><code>MonsterAIManager</code>、<code>MonsterVisionSystem3D</code></td>
+<td><code>verify_monster_ai_light_effects</code>、<code>verify_monster_ai_system_complete</code></td>
+</tr>
+<tr class="even">
+<td>12 态执行、导航、攻击与物种策略</td>
+<td><code>Enemy3D</code>、<code>EnemyAvatar3D</code></td>
+<td><code>verify_3d_enemy_behavior_flow</code>、<code>verify_full_3d_game_flow</code></td>
+</tr>
+<tr class="odd">
+<td>AI/灯光/连接器近场查询</td>
+<td><code>GameplaySpatialRegistry3D</code></td>
+<td><code>verify_monster_ai_system_complete</code>、<code>verify_performance_runtime_complete</code></td>
+</tr>
+<tr class="even">
+<td>房间休眠、状态回写和重建</td>
+<td><code>Dungeon3D</code>、<code>DungeonRoom3D</code></td>
+<td><code>verify_performance_runtime_complete</code>、<code>verify_tower_descent_flow</code></td>
+</tr>
+<tr class="odd">
+<td>30 怪错峰与长时门禁</td>
+<td>8 次/16ms重感知上限、110ms决策缓存</td>
+<td><code>verify_ai_performance_soak</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="1-设计目标">1. 设计目标</h2>
+<p>怪物 AI 必须让玩家能够观察、预测、利用和反制，而不是依靠读取玩家世界坐标制造伪智能。</p>
+<ol type="1">
+<li><strong>可信感知</strong>：怪物只根据实际看见、听见、受击、受光、盟友传递和脚本事件行动；墙、门、楼板和投影必须有效。</li>
+<li><strong>规则一致</strong>：所有怪物共享目标合法性、房间隔离、打断、脱战、导航失败和性能规则。</li>
+<li><strong>个体鲜明</strong>：同一刺激对不同怪物产生不同回答，例如追光、避光、护卫、伏击或召唤。</li>
+<li><strong>状态可读</strong>：每次强行动都具有准备、执行、恢复三个表现阶段；玩家应能从姿态、朝向、音效和特效识别意图。</li>
+<li><strong>参数优先</strong>：距离、时间、权重和倍率能够表达的差异不得复制新 AI；只有改变决策结构或产生新交互时才建立专属行为。</li>
+<li><strong>可诊断</strong>：任意时刻可以回答“它感知到了什么、为何选择这个目标、为何进入这个状态、为何没有移动”。</li>
+</ol>
+<h3 id="11-非目标">1.1 非目标</h3>
+<ul>
+<li>怪物不读取未被感知的玩家实时位置。</li>
+<li>普通怪不使用全图共享视野，也不跨未激活房间追击。</li>
+<li>AI 不直接控制掉落、门、存档或 Boss 下行权限。</li>
+<li>不用提高转向速度、取消前摇或穿墙移动来伪装难度。</li>
+<li>不让随机数每帧改变决策；随机只用于一次性候选打破平局，并由遭遇随机流提供。</li>
+</ul>
+<h2 id="2-从大到小的系统结构">2. 从大到小的系统结构</h2>
+<pre class="text"><code>关卡/遭遇层
+├─ 房间激活、门状态、战斗边界、生成计划、允许参与战斗的玩家
+└─ EncounterBlackboard（本次遭遇的共享事实，不保存全知玩家坐标）
+   ↓
+全局 AI 调度层
+├─ MonsterAIManager（登记、错峰更新、预算、决策快照）
+├─ MonsterPerceptionSystem（视觉、近距存在感、声音、受击、光照、盟友事件）
+├─ MonsterTargetEvaluator（合法性、威胁值、目标锁定与切换迟滞）
+└─ MonsterSquadCoordinator（有限告警、站位槽、攻击令牌、支援请求）
+   ↓
+个体决策层
+├─ MonsterBrain（优先级仲裁、Utility评分、行为策略）
+├─ MonsterMemory（最后已知位置、刺激、目标置信度、短期冷却）
+└─ MonsterBehaviorProfile（通用行为块 + 物种参数 + 精英修饰 + Boss阶段）
+   ↓
+执行层
+├─ 顶层状态机（生命周期与战斗大状态）
+├─ 行动状态机（移动、瞄准、前摇、攻击、恢复、硬直）
+├─ NavigationAgent3D（路径、局部避障、失败恢复）
+└─ EnemyCombatExecutor（命中、投射物、召唤、护盾、伤害）
+   ↓
+表现层
+└─ EnemyAvatar3D（动画、材质、轮廓、音效、VFX、头顶调试信息）</code></pre>
+<h3 id="21-模块所有权">2.1 模块所有权</h3>
+<table>
+<thead>
+<tr class="header">
+<th>模块</th>
+<th>拥有</th>
+<th>禁止拥有</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡/遭遇</td>
+<td>房间边界、激活权、门、生成与清房</td>
+<td>怪物具体攻击选择</td>
+</tr>
+<tr class="even">
+<td>感知系统</td>
+<td>可验证刺激与置信度</td>
+<td>移动、攻击、生命修改</td>
+</tr>
+<tr class="odd">
+<td>目标评估</td>
+<td>目标合法性、威胁分、锁定</td>
+<td>直接写 Transform</td>
+</tr>
+<tr class="even">
+<td>Brain</td>
+<td>行为选择与原因码</td>
+<td>命中结算、动画细节</td>
+</tr>
+<tr class="odd">
+<td>状态机</td>
+<td>转换、打断、计时、行动完成</td>
+<td>扫描整个场景树找目标</td>
+</tr>
+<tr class="even">
+<td>导航</td>
+<td>可达路径、速度建议、卡住恢复</td>
+<td>穿墙或传送兜底</td>
+</tr>
+<tr class="odd">
+<td>表现</td>
+<td>动画/VFX/音效/UI</td>
+<td>决定伤害和感知事实</td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-ai-数据分层">3. AI 数据分层</h2>
+<p>最终参数由下列层按顺序合成，禁止反复乘写基础值：</p>
+<pre class="text"><code>通用规则
+→ 物种 BehaviorProfile
+→ 楼层/主题修饰
+→ 精英 Modifier（如有）
+→ Boss Phase（如有）
+→ 瞬时状态（光照、减速、硬直、技能冷却）
+→ FinalRuntimeProfile</code></pre>
+<h3 id="31-behaviorprofile-最低字段">3.1 BehaviorProfile 最低字段</h3>
+<pre class="text"><code>profile_id / archetype / locomotion_style
+vision_range / vision_angle / proximity_awareness_range
+hearing_threshold / alert_share_radius
+memory_duration / target_lock_duration / target_switch_margin
+preferred_range_min / preferred_range_max / retreat_range
+move_speed / turn_speed / acceleration
+attack_set[] / attack_cooldowns / telegraph / recovery
+interrupt_resistance / stagger_duration
+light_response_policy
+squad_role / attack_token_cost / support_priority
+leash_radius / search_duration / disengage_duration</code></pre>
+<p>参数只改变数值时复用同一策略；以下变化才允许新增策略 ID：</p>
+<ul>
+<li>改变输入事实，例如埋地状态只能通过受光、近距或受伤揭示。</li>
+<li>改变行动拓扑，例如召唤单位、正面护盾、死亡碎片。</li>
+<li>改变目标类型，例如治疗盟友、寻找阴影而非追玩家。</li>
+<li>改变阶段结构，例如 Boss 阶段技能表和场地规则。</li>
+</ul>
+<h2 id="4-感知系统">4. 感知系统</h2>
+<h3 id="41-感知事实统一格式">4.1 感知事实统一格式</h3>
+<pre class="text"><code>stimulus_id / type / source_instance_id
+world_position / direction / intensity
+created_at / expires_at
+line_of_sight / occlusion_kind
+room_id / confidence
+shared_by_instance_id? / reason_code</code></pre>
+<p>刺激类型：</p>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>来源</th>
+<th style="text-align: right;">是否给出玩家位置</th>
+<th style="text-align: right;">基线有效期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>visual_contact</code></td>
+<td>视锥、距离、物理无遮挡</td>
+<td style="text-align: right;">是，持续更新</td>
+<td style="text-align: right;">看见期间 + 1.15秒记忆</td>
+</tr>
+<tr class="even">
+<td><code>proximity_contact</code></td>
+<td>4.8m内存在感知且未隔墙</td>
+<td style="text-align: right;">否，只给当前调查点</td>
+<td style="text-align: right;">0.6秒</td>
+</tr>
+<tr class="odd">
+<td><code>damage_contact</code></td>
+<td>实际伤害上下文中的攻击者</td>
+<td style="text-align: right;">是</td>
+<td style="text-align: right;">8秒锁定</td>
+</tr>
+<tr class="even">
+<td><code>flashlight_contact</code></td>
+<td>真正命中的玩家手电光束</td>
+<td style="text-align: right;">是，来自灯光所有者</td>
+<td style="text-align: right;">1.5秒</td>
+</tr>
+<tr class="odd">
+<td><code>sound_contact</code></td>
+<td>枪声、爆炸、脚步、门、技能</td>
+<td style="text-align: right;">否，只给事件位置</td>
+<td style="text-align: right;">依响度0.6–4秒</td>
+</tr>
+<tr class="even">
+<td><code>room_light_changed</code></td>
+<td>房间灯开关</td>
+<td style="text-align: right;">否，只给灯具/区域</td>
+<td style="text-align: right;">4秒搜索</td>
+</tr>
+<tr class="odd">
+<td><code>ally_alert</code></td>
+<td>盟友有限传播</td>
+<td style="text-align: right;">只给最后已知点</td>
+<td style="text-align: right;">1.5秒</td>
+</tr>
+<tr class="even">
+<td><code>sun_exposure</code></td>
+<td>太阳直射</td>
+<td style="text-align: right;">否</td>
+<td style="text-align: right;">受光期间</td>
+</tr>
+</tbody>
+</table>
+<h3 id="42-视觉">4.2 视觉</h3>
+<ul>
+<li>水平视锥固定采用120°基线，视距由怪物自身所处光照动态决定：黑暗8.5m、人工灯13.5m、太阳直射15.5m；物种可在此基础上参数化调整。</li>
+<li>4.8m内的侧后方接近属于存在感知：通过墙体/门遮挡检查后只进入警惕并朝刺激点调查，不取得玩家节点；只有玩家落入真实视锥后才升级为视觉确认和战斗。</li>
+<li>目标使用脚部、躯干、头部采样；至少一个有效采样点无遮挡才算看见。</li>
+<li>玩家进入完整掩体后停止实时追踪，只保留最后已知位置。</li>
+<li>视觉置信度持续看见时上升，失去视线后衰减；低于阈值转搜索，不在墙后跟随实时坐标。</li>
+</ul>
+<h3 id="43-声音">4.3 声音</h3>
+<p>声音是位置刺激，不是视觉目标。建议基线传播半径：脚步3m、冲刺6m、门6.5m、开启容器8m、消音枪8m、普通枪14m、爆炸20m。实际半径乘声音强度、怪物听觉倍率和墙/门衰减。</p>
+<ul>
+<li>实墙大幅衰减；关闭门中度衰减；同房间无遮挡不衰减。</li>
+<li>怪物先转向并调查声音位置，看到玩家后才进入视觉追击。</li>
+<li>连续枪声在短窗口内合并，禁止每颗子弹创建长期刺激。</li>
+</ul>
+<h3 id="431-动态警戒与进入战斗规则">4.3.1 动态警戒与进入战斗规则</h3>
+<p>AI 的警戒层与战斗层必须分离，<code>engagement</code> 稳定值为 <code>idle / alert / combat</code>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>刺激</th>
+<th>进入层级</th>
+<th style="text-align: right;">是否获得玩家目标</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间大灯照到</td>
+<td><code>alert</code></td>
+<td style="text-align: right;">否</td>
+<td>朝灯具/受光区域调查；未被照到的怪物不响应</td>
+</tr>
+<tr class="even">
+<td>玩家近距离进入侧后方</td>
+<td><code>alert</code></td>
+<td style="text-align: right;">否</td>
+<td>停顿转向0.42秒，再调查刺激点</td>
+</tr>
+<tr class="odd">
+<td>开门、开容器等交互声</td>
+<td><code>alert</code></td>
+<td style="text-align: right;">否</td>
+<td>按声音半径和墙体衰减朝事件点调查</td>
+</tr>
+<tr class="even">
+<td>真实视锥确认玩家</td>
+<td><code>combat</code></td>
+<td style="text-align: right;">是</td>
+<td>进入战斗并持续更新可见位置</td>
+</tr>
+<tr class="odd">
+<td>玩家前向探照灯真实命中</td>
+<td><code>combat</code></td>
+<td style="text-align: right;">追光型获得灯主；避光型获得生存任务</td>
+<td>追击灯主或寻找暗区</td>
+</tr>
+<tr class="even">
+<td>武器实际命中</td>
+<td><code>combat</code></td>
+<td style="text-align: right;">是</td>
+<td>无视普通视距，锁定攻击者8秒</td>
+</tr>
+</tbody>
+</table>
+<p>开灯行为本身不得把整房怪物拉入战斗；只有受光采样确认被该灯覆盖的怪物响应。警惕阶段禁止读取玩家实时坐标，调查途中若获得视野则升级战斗；调查超时则搜索并回到巡逻。</p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-10-14]</strong> 上表里「升级战斗」的那一步<strong>不是瞬时的</strong>：从 <code>alert</code> 正式跨进 <code>combat</code> 必须经过 §6.1.1 的 <strong>0.30–0.60 秒启动过程</strong>（转身 → 吼叫 + 头顶图标 → 攻击）。 本节只决定「谁被允许获得玩家目标」，启动过程决定「获得之后多久才真动手」。</span></p>
+<h3 id="44-受击与光照">4.4 受击与光照</h3>
+<ul>
+<li>受击是最高置信度的攻击来源，忽略普通视距和视锥，锁定攻击者8秒；攻击者无效、死亡或离开合法遭遇后立即清除。</li>
+<li>手电命中能追溯灯光所有者。追光型获得目标，避光型获得灯位、来光方向和暗区搜索任务。</li>
+<li>房间大灯开启只能触发区域搜索，不能凭空得到玩家位置。</li>
+<li>太阳不会暴露玩家；它只产生环境生存刺激与持续伤害。</li>
+</ul>
+<h3 id="45-盟友传播">4.5 盟友传播</h3>
+<p>告警不是全房间瞬间共享。怪物发出一次有限半径事件：</p>
+<ul>
+<li>直接看见玩家、受到伤害或死亡时可以广播。</li>
+<li>盟友只收到事件发生点、粗略方向和事件年龄，不收到玩家节点引用。</li>
+<li>墙与关闭门削弱传播；未激活房间拒绝接收。</li>
+<li>同一刺激在0.5秒内去重，避免群怪回声式无限广播。</li>
+</ul>
+<h3 id="46-可选的长距离追击与同伴接战2026-12-09">4.6 可选的长距离追击与同伴接战（2026-12-09）</h3>
+<p><code>ENEMY-AI</code>，源于业主要求 97F 长通道扩大感知、拉长追击、5m 内同伴开战时一同追击。不是全局视距改版。关卡／房间沿用 <code>monster_rules.ai</code>／<code>encounter.monster_ai</code>，房间覆盖优先；未声明新能力维持 §4.2、§4.5 原逻辑。</p>
+<table>
+<thead>
+<tr class="header">
+<th>参数（单位）</th>
+<th>合同</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pursuit_range_m</code>、<code>pursuit_memory_sec</code>（m、s）</td>
+<td>两个有限正数同时存在才启用；缺省关闭。初见仍用原三档视距、120° 和物理遮挡。接战后用人与怪的水平距离 <code>d = length((player-enemy).xz)</code>，在 <code>d ≤ pursuit_range_m</code> 且有真实世界通视时继续跟踪已确认目标，可越出初见视距／视锥，刷新最后确认时刻。</td>
+</tr>
+<tr class="even">
+<td><code>ally_combat_radius_m</code>（m）</td>
+<td>正数启用强同伴接战，取发出者当前身体位置为圆心，距离 <code>length(P_ally-P_source) ≤ R</code>，只在同一有效房间、已放行战斗且两怪之间无遮挡时传递；不以玩家为圆心。未声明仍用旧 <code>ally_alert</code>（位置提示）。</td>
+</tr>
+</tbody>
+</table>
+<p><code>MonsterAIManager</code> 唯一拥有短期目标 ID、最近可信确认位置及绝对到期时间 <code>T_end = T_contact + pursuit_memory_sec</code>。视觉、真实受击、追光型手电确认可建立/更新记录；长距通视是可刷新记录的真实证据。新的 <code>pursuit_contact</code> 表示已接战的延伸感知（不是普通初见视觉）；失去通视或超距时仅走 <code>pursuit_memory</code> 调查最后确认点，不读墙后实时坐标，不在原 2.4 秒搜索超时反复回巢。到期、目标失效、房间停止或卸载时清除新锁，恢复常规搜索/巡逻；不以出生点设半径。<code>Enemy3D</code> 消费决策、走原启动/移动/攻击/遮挡；<code>get_enemy_snapshot</code> 可查原因和新记录。</p>
+<p>同伴传播可逐只接力，但收到的记录只继承最近真实确认时间、位置与有效期上界，<code>T_ally ≤ min(T_source_end, T_contact + T_ally_memory)</code>；重复转发不刷新旧证据，单来源 0.5 秒节流。进入战斗的同伴自行获得通视后才有自己的新证据。只处于 idle 的物理 AI、普通声音、房灯和侧后近距调查不算接战。防止跨房、跨层、死亡/剧情停战、缺失/非法参数及尚未完成开机的 CRT 接收或传播这项能力；保留 CRT 原开机门槛、受击和事件指令独立优先级以及原出手节拍。新锁不新增存档字段：流送重建只依当前房间 AI 参数合并到既有敌人数据，HP、稳定 ID 等快照事实不改。</p>
+<p>独立验收：<code>verify_monster_ai_system_complete -- --extended-pursuit-only</code>；正式房间配置、追击位移、退房/旧快照回归见 <code>verify_floor97_access</code>。</p>
+<h2 id="5-目标选择与威胁系统">5. 目标选择与威胁系统</h2>
+<h3 id="51-目标合法性硬条件">5.1 目标合法性硬条件</h3>
+<p>目标必须同时满足：实例有效、仍可战斗、处于同一合法遭遇/可达边界、不是无敌剧情对象、不是已隔离房间对象。硬条件失败立即清除，不受锁定时间保护。</p>
+<h3 id="52-威胁评分">5.2 威胁评分</h3>
+<pre class="text"><code>ThreatScore =
+  感知可信度
+  + 最近8秒对自己的伤害占比
+  + 最近5秒对盟友的伤害占比 × 群体关心系数
+  + 距离适配分
+  + 当前可攻击分
+  + 手电刺激分（追光型）
+  + 保护对象受威胁分（护卫型）
+  - 路径不可达惩罚
+  - 超出战斗边界惩罚
+  - 目标切换成本</code></pre>
+<p>单人游戏仍使用该结构，保证未来多人或诱饵目标不需重写。目标切换只有在新目标分数超过当前目标至少15%，或当前目标失效时发生；防止怪物每帧左右摇摆。</p>
+<h3 id="53-决策优先级">5.3 决策优先级</h3>
+<p>优先级由上到下，先过硬门，再在同层做 Utility 评分：</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">优先级</th>
+<th>类别</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">P0</td>
+<td>生命周期</td>
+<td><code>dead / despawn / room_inactive / scripted_lock</code>，不可被低级行为覆盖</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P1</td>
+<td>不可取消行动</td>
+<td>已进入命中生效帧或 Boss 阶段事务时完成原子动作；死亡例外</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P2</td>
+<td>强制打断</td>
+<td>硬直、击退、控制、阶段转换；记录可恢复上下文</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P3</td>
+<td>环境生存</td>
+<td>避光型离开太阳/强灯、爆炸体安全引爆判断、伏击体揭示</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P4</td>
+<td>当前可执行攻击</td>
+<td>目标合法、距离/角度/冷却/空间全部满足才进入前摇</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P5</td>
+<td>紧急防御/支援</td>
+<td>举盾、撤退、治疗低血盟友、召唤补位</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P6</td>
+<td>追击与占位</td>
+<td>接近、侧移、保持距离、包抄、保护队友</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P7</td>
+<td>调查与搜索</td>
+<td>最后已知点、声音、灯光变化、盟友告警</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P8</td>
+<td>非战斗</td>
+<td>回巢、巡逻、待机</td>
+</tr>
+</tbody>
+</table>
+<p>优先级不代表必定执行。例如 P4 下存在多个攻击时，使用评分选择：命中概率、距离适配、风险、冷却、重复惩罚、队友占位和阶段权重共同决定。</p>
+<h3 id="54-决策稳定性">5.4 决策稳定性</h3>
+<ul>
+<li>一般决策最短承诺0.25秒，移动策略最短承诺0.45秒。</li>
+<li>新决策只有分数高出当前至少15%才抢占，同优先级使用稳定实例 ID 打破平局。</li>
+<li>攻击进入前摇后遵循各技能取消窗口；禁止因目标在边界轻微抖动无限重播前摇。</li>
+<li>目标丢失后先完成短期记忆，再搜索；搜索结束才回巢。</li>
+</ul>
+<h2 id="6-通用状态机">6. 通用状态机</h2>
+<h3 id="61-顶层逻辑状态">6.1 顶层逻辑状态</h3>
+<pre class="text"><code>Dormant（房间未激活）
+  → Idle → Patrol
+  → Suspicious（低可信刺激）
+  → Alert（确认威胁/反应前摇）
+  → Combat（由行动子状态机执行）
+  → Search（失去目标）
+  → Return（脱战回巢）
+任意可打断状态 → Stagger / Controlled
+任意存活状态 → Dead</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>进入条件</th>
+<th>执行</th>
+<th>退出条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dormant</code></td>
+<td>房间未激活或隔离</td>
+<td>停止导航、攻击和常规感知</td>
+<td>房间正式激活</td>
+</tr>
+<tr class="even">
+<td><code>idle</code></td>
+<td>无刺激且位于职责区</td>
+<td>低频观察、保持姿态</td>
+<td>巡逻计时或新刺激</td>
+</tr>
+<tr class="odd">
+<td><code>patrol</code></td>
+<td>有巡逻点/守卫区</td>
+<td>路径移动、停顿观察</td>
+<td>刺激、超时、到点</td>
+</tr>
+<tr class="even">
+<td><code>suspicious</code></td>
+<td>声音/灯变/盟友告警</td>
+<td>转向、停顿、选择调查点</td>
+<td>视觉/受击升级或置信度耗尽</td>
+</tr>
+<tr class="odd">
+<td><code>alert</code></td>
+<td>确认目标</td>
+<td>播放警觉表现、广播一次；<strong>并执行 §6.1.1 启动过程（转身 + 吼叫图标）</strong></td>
+<td>启动过程走完之后进入战斗</td>
+</tr>
+<tr class="even">
+<td><code>combat</code></td>
+<td>有合法目标或生存任务</td>
+<td>运行行动子状态机</td>
+<td>丢失、脱战、死亡</td>
+</tr>
+<tr class="odd">
+<td><code>search</code></td>
+<td>失去目标但有记忆</td>
+<td>搜索最后点及有限邻点</td>
+<td>重获目标或搜索超时</td>
+</tr>
+<tr class="even">
+<td><code>return</code></td>
+<td>超出职责区/搜索失败</td>
+<td>返回 HomeAnchor、恢复编队</td>
+<td>到达后待机</td>
+</tr>
+<tr class="odd">
+<td><code>stagger</code></td>
+<td>有效硬直</td>
+<td>停止普通行动，执行受击位移</td>
+<td>硬直结束恢复上下文</td>
+</tr>
+<tr class="even">
+<td><code>dead</code></td>
+<td>HP≤0</td>
+<td>单次死亡、掉落与清房事件</td>
+<td>不退出</td>
+</tr>
+</tbody>
+</table>
+<h3 id="611-启动过程2026-10-14-用户设计">6.1.1 启动过程（2026-10-14 用户设计）</h3>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 怪物从 <code>idle / patrol</code>（待机 / 巡游）进入「攻击玩家」不得直接切换：中间必须有一个 <strong>0.30–0.60 秒的随机启动过程</strong>，且这个过程必须有<strong>可看见的表现</strong>。</span></p>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 启动过程的表现顺序固定为三步：<strong>先向玩家方向转过来 → 然后大吼（当前没有对应的动画状态机，先不做动画）→ 然后头顶出现一个吼叫图标 → 再启动攻击</strong>。</span></p>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 头顶吼叫图标为<strong>卡通风格</strong>、由 <code>gpt-image-2</code> 绘制；<strong>不要太大，按照怪物的体型匹配</strong>。</span></p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-10-14 追加]</strong> 图标<strong>改成一个感叹号</strong>；并<strong>要有一个「弹出后停顿一下」的动画</strong>。</span></p>
+<p>本条是「怪物不许瞬间变脸」的体验约束，不是新增 AI 状态：它挂在既有 <code>alert</code> 状态上实现，不改变 §5.3 的优先级仲裁，也不新增合法目标条件。</p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-10-14]</strong> 运行时已接线：<code>Enemy3D._tick_alert_state()</code> 是 <code>alert</code> 的唯一出口， 启动过程未走完就<strong>不放行</strong> <code>chase</code>（<code>_physics_process</code> 直接 return，不跑行动 match）。 实测端到端：怪从警觉到追击 <strong>0.60s</strong>、警觉窗口内推进 <strong>0.0000m</strong>、头顶图标实际出现。</span></p>
+<h4 id="612-时序三段时间轴">6.1.2 时序（三段时间轴）</h4>
+<pre class="text"><code>触发：已确认合法目标（视觉确认 / 探照灯真实命中 / 武器实际命中）
+        ↓
+段 A  转身 ────── 朝玩家方向转到 face 容差内
+      turn = |normalize(Δyaw)| / 520°·s⁻¹                （Δyaw 先归一化到 [-180, 180]）
+        ↓
+段 B  吼叫 ────── 起吼；头顶图标弹出并保持
+      roar = startup − turn ，且 roar ≥ 0.16s
+        ↓
+段 C  攻击 ────── 进入既有 combat 行动子状态机（Aim → Telegraph → Active → Recovery）</code></pre>
+<p><strong>总时长窗口是硬约束</strong>，转身段与吼叫段之和恒等于总时长，不允许丢帧：</p>
+<pre class="text"><code>T_startup = clamp( turn + 0.16 + jitter , 0.30 , 0.60 )     单位：秒
+jitter    ∈ [0, 0.18]   每只怪每次启动独立抽取</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>启动窗口</td>
+<td><strong>0.30 – 0.60 s</strong></td>
+<td>用户指定的硬约束，两端都必须可达</td>
+</tr>
+<tr class="even">
+<td>转身角速度</td>
+<td><strong>520 °/s</strong></td>
+<td>恒定转速；转角越大转身段越长</td>
+</tr>
+<tr class="odd">
+<td>转身段上限</td>
+<td><strong>0.346 s</strong></td>
+<td>= 180° / 520°/s，归一化后的几何上限</td>
+</tr>
+<tr class="even">
+<td>吼叫段下限</td>
+<td><strong>0.16 s</strong></td>
+<td>保证图标出现后有可读停留</td>
+</tr>
+<tr class="odd">
+<td>随机抖动</td>
+<td><strong>0 – 0.18 s</strong></td>
+<td>让朝向相同的两只怪不同步启动</td>
+</tr>
+<tr class="even">
+<td>转身段占比上限</td>
+<td><strong>55%</strong></td>
+<td>窗口被钳制时，优先保证吼叫段不被转身吃光</td>
+</tr>
+<tr class="odd">
+<td>重播静默</td>
+<td><strong>3.0 s</strong></td>
+<td>脱战超过该秒数后重新武装，下次获取目标会再播一次</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么总时长要 clamp。</strong> 转身段本身是几何量（转角 ÷ 转速），不能为了凑窗口去改它，否则会变成「转速随角度乱变」。所以做法是：<code>turn</code> 照实算，<code>roar</code> 吃掉剩余预算，总时长再钳到 <code>[0.30, 0.60]</code>。绝大多数情况（转角 ≥ 74° 时 <code>turn ≥ 0.16</code>）自然落在窗口内；只有「几乎正对玩家」的极少数情况由下限兜住。</p>
+<p><strong>为什么不直接播动画。</strong> 当前 13 段动作库里 <code>awaken</code> 是「从休眠正式激活」、<code>alert</code> 是「察觉定身」， 两者都不等于「吼叫」，且现有怪物的动作绑定里没有吼叫片段。所以本轮<strong>只做时长与表现层</strong>： 转身用玩法层真实转向（不通过骨动画转玩法根），吼叫<strong>只用头顶图标承担</strong>。动画缺失时用程序表现与 VFX 兜底、 但时序不允许缺失 —— 这正是 §13 的既有原则。后续哪只怪补齐吼叫动作，再把图标降级为动作的伴随表现。</p>
+<h4 id="613-打断退场与重播">6.1.3 打断、退场与重播</h4>
+<p>启动过程属于<strong>可打断</strong>的过渡段，遵守 §6.3 打断矩阵，不需要新规则：</p>
+<table>
+<thead>
+<tr class="header">
+<th>事件</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>中途死亡</td>
+<td>立即转 <code>dead</code>；<strong>必须调 <code>dismiss()</code> 撤掉头顶图标</strong>，不允许「已死还在吼」</td>
+</tr>
+<tr class="even">
+<td>有效硬直</td>
+<td>转 <code>stagger</code>，同样撤图标；硬直结束按脱战口径处理</td>
+</tr>
+<tr class="odd">
+<td>重击 / 控制</td>
+<td>强制打断，撤图标</td>
+</tr>
+<tr class="even">
+<td>房间停用</td>
+<td>强制暂停并取消，撤图标</td>
+</tr>
+<tr class="odd">
+<td>目标失效（离开合法遭遇）</td>
+<td>中止启动，转 <code>search</code> / <code>return</code>，撤图标</td>
+</tr>
+<tr class="even">
+<td>太阳灼烧</td>
+<td>不打断（与既有口径一致），但启动继续计时</td>
+</tr>
+<tr class="odd">
+<td>启动途中玩家进入攻击距离</td>
+<td>不抢跑：仍走完剩余启动段。启动过程的意义就是「给玩家一个可反应的窗口」</td>
+</tr>
+</tbody>
+</table>
+<p><strong>重播规则：</strong> 同一次交战中只播一次。脱战且静默超过 <strong>3.0 s</strong> 后重新武装； 未静默满 3 s 又立刻获得新目标则<strong>不重播</strong>，直接进攻击 —— 否则来回探头会变成「反复吼叫」的噪音。</p>
+<p><strong>Boss 不参与。</strong> 显示器 Boss 有自己的完整激活流程（<code>MonitorBossCombat.activation_completed</code>）， 不得叠加通用启动过程，避免同一段意图被表现两遍。</p>
+<h4 id="614-头顶吼叫图标">6.1.4 头顶吼叫图标</h4>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-10-14；v002 改版同日]</strong> 图标资产为 <strong>FX01-16 <code>VFX-MONSTER-ROAR-ICON-3D</code></strong>，独立 Prefab 为 <code>assets/art/vfx/combat_3d/vfx_monster_roar_icon_root_top3d.tscn</code>；登记在《特效账本》3D-特效与资产主表。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-10-14 v002]</strong> 图形为<strong>红色感叹号</strong>：整支（长条 + 圆点）<strong>统一纯红 <code>#FD0104</code></strong>， 保留粗黑外轮廓描边（贴纸风格，也是深色背景下能看清的前提）。不是白长条 + 红圆点，也不是粉红/洋红。</span></p>
+<p><strong>尺寸按体型等比，不是固定值。</strong> 体型输入直接取该怪现行的<strong>头顶血条宽度</strong> （<code>Enemy3D.HEALTH_BAR_SIZE_BY_KIND</code>），因此不存在第二份体型表会漂移：</p>
+<pre class="text"><code>icon_edge_m   = clamp( health_bar_width × 0.42 , 0.45 , 1.20 )        单位：米（图标世界边长）
+icon_offset_y = health_bar_height × 0.5 + 0.30 × icon_edge_m + icon_edge_m × 0.5
+                                                                      单位：米（相对血条槽根）</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>怪物（按血条宽）</th>
+<th style="text-align: right;">血条宽</th>
+<th style="text-align: right;">图标世界边长</th>
+<th style="text-align: right;">相对槽根偏移</th>
+<th style="text-align: right;">图标-血条间隙</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>炸弹果 <code>exploder</code></td>
+<td style="text-align: right;">1.15 m</td>
+<td style="text-align: right;"><strong>0.483 m</strong></td>
+<td style="text-align: right;">0.456 m</td>
+<td style="text-align: right;">0.145 m</td>
+</tr>
+<tr class="even">
+<td>小僵尸 / 保安僵尸 / 地刺虫</td>
+<td style="text-align: right;">1.38 m</td>
+<td style="text-align: right;"><strong>0.580 m</strong></td>
+<td style="text-align: right;">0.539 m</td>
+<td style="text-align: right;">0.174 m</td>
+</tr>
+<tr class="odd">
+<td>壳甲卫兵 / 蜂巢怪</td>
+<td style="text-align: right;">1.55 m</td>
+<td style="text-align: right;"><strong>0.651 m</strong></td>
+<td style="text-align: right;">0.606 m</td>
+<td style="text-align: right;">0.195 m</td>
+</tr>
+<tr class="even">
+<td>胖子僵尸03</td>
+<td style="text-align: right;">1.80 m</td>
+<td style="text-align: right;"><strong>0.756 m</strong></td>
+<td style="text-align: right;">0.695 m</td>
+<td style="text-align: right;">0.227 m</td>
+</tr>
+<tr class="odd">
+<td>唯一精英（背枪的裂口爬虫）</td>
+<td style="text-align: right;">2.05 m</td>
+<td style="text-align: right;"><strong>0.861 m</strong></td>
+<td style="text-align: right;">0.789 m</td>
+<td style="text-align: right;">0.258 m</td>
+</tr>
+<tr class="even">
+<td>Boss</td>
+<td style="text-align: right;">2.65 m</td>
+<td style="text-align: right;"><strong>1.113 m</strong></td>
+<td style="text-align: right;">1.010 m</td>
+<td style="text-align: right;">0.334 m</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>比值 0.42</strong> 让图标宽度约为血条的四成：足够读得出，又不会盖住血条或挡视野。</li>
+<li><strong>钳制区间 <code>[0.45, 1.20]</code></strong> 是硬边界：下限保证小怪头顶也看得出，上限防止 Boss 的图标糊满半屏。</li>
+<li><strong>间隙按比例（<code>ICON_BAR_GAP_RATIO = 0.30</code>），不是固定米数。</strong> 这一条是换图后补出来的： 感叹号的圆点正好落在它方框的<strong>底部</strong>（实测内容 bbox 占 21/256…235/256），而原先的「怪兽大嘴」 图形底部还留着一段空白。所以<strong>同一个固定 0.12 m 间隙</strong>，在大嘴时代读起来很宽， 换成感叹号后就直接贴住血条了 —— 体型对照图实测 elite/Boss 档间隙 <strong>−1 px（即重叠）</strong>。 改成比例后，<code>间隙 / 图标 = 0.30</code> 恒定，<strong>任何体型、任何换图都保持同样的分离观感</strong>： 六档间隙实测 <strong>+4 → +10 px 等比</strong>，真引擎实拍 +12 px。
+<blockquote>
+<p>教训：跨资产的间距不要用绝对米数去对齐一个「内容在方框里怎么摆」会变的贴图。</p>
+</blockquote></li>
+<li>实测效果见 <code>outputs/monster_roar_icon_size_contact_sheet.png</code>（六档体型并排，含血条同比例对照）。</li>
+</ul>
+<p><strong>摆放与朝向</strong>与头顶血条同族：挂在怪物头顶锚点下方、<code>BILLBOARD_ENABLED</code> 永久朝向摄像机、 关闭深度测试（不被怪物身体或墙挡住）。每怪一个 Sprite3D 常驻实例，<strong>不进 <code>VfxPool3D</code></strong> —— 与头顶血条同量级，池化反而抬高峰值。</p>
+<p><strong>弹出节奏：四段，第二段是刻意的「停顿」。</strong> <code>lifetime = hold_seconds + fade_seconds</code>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>区间</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>① 弹出</td>
+<td><code>[0, 0.10)</code></td>
+<td><code>scale 0.70 → 1.15</code>（过冲），ease-out，最快</td>
+</tr>
+<tr class="even">
+<td>② 回稳</td>
+<td><code>[0.10, 0.18)</code></td>
+<td><code>1.15 → 1.00</code></td>
+</tr>
+<tr class="odd">
+<td>③ <strong>停顿</strong></td>
+<td><code>[0.18, hold_seconds]</code></td>
+<td><strong>完全静止</strong>在 <code>1.00</code> / 满不透明</td>
+</tr>
+<tr class="even">
+<td>④ 淡出</td>
+<td><code>(hold_seconds, lifetime)</code></td>
+<td>尺寸不变，只降 alpha</td>
+</tr>
+</tbody>
+</table>
+<p>③ 是业主明确要的「弹出停顿一下」：不是慢慢收，而是<strong>彻底停住</strong>再消失，给玩家明确的读取时间。 它是<strong>真静止</strong>（<code>scale</code> 与 <code>alpha</code> 全程逐位不变），由验收正面钉住 —— 一旦有人在停顿段里加缓动或脉动，<code>verify_monster_startup_roar</code> 立刻红（负向对照实测红 18 条）。</p>
+<p>另外 <code>hold_seconds</code> 尾巴里含 <strong>0.25 s</strong> 是刻意的：让「吼 → 打」的因果关系被玩家读到， 而不是图标一消失就挨打。节奏的视觉证据见 <code>outputs/monster_startup_capture_pop_rhythm.png</code>（同一支图标在各时刻的实拍取样条， 停顿三格尺寸逐位相同）。</p>
+<blockquote>
+<p>数值公式的唯一真源是 <code>src/enemy3d/MonsterStartupProfile.gd</code>（时长/尺寸/间隙）与 <code>src/vfx/VfxMonsterRoarIcon3D.gd</code>（弹出曲线常量）；本节的每个数字都由 <code>tests/verification/verify_monster_startup_roar.gd</code> 逐条断言，改公式必须同时改本节，否则验收红。</p>
+<p><strong>运行时收口</strong>：<code>Enemy3D._tick_alert_state()</code> 是 <code>alert</code> 进 <code>chase</code> 的唯一出口， <code>_physics_process</code> 只在它返回 true 时直接 return（不跑行动 match）。 中断收口在 <code>transition_to()</code> 一处 —— 离开 <code>alert</code> 且不是转 <code>chase</code> 就撤图标。</p>
+</blockquote>
+<h3 id="62-战斗行动子状态机">6.2 战斗行动子状态机</h3>
+<pre class="text"><code>SelectAction
+├─ Reposition → MoveToRange / Strafe / Flank / Retreat / SeekCover / SeekDark
+├─ Defend → FaceThreat / RaiseShield / GuardAlly
+├─ Support → Heal / Summon / Buff
+└─ Attack → Aim → Telegraph → Active → Recovery</code></pre>
+<ul>
+<li><code>Aim</code> 只调整朝向和有限预判，不锁死玩家未来位置。</li>
+<li><code>Telegraph</code> 必须暴露攻击类型、危险方向和生效时刻。</li>
+<li><code>Active</code> 是唯一可产生伤害/投射物/召唤的窗口。</li>
+<li><code>Recovery</code> 禁止立即重选同一强攻击；允许规定的受击打断。</li>
+<li>行动完成、失败、超时、路径不可达都必须返回明确结果码。</li>
+</ul>
+<h3 id="63-打断矩阵">6.3 打断矩阵</h3>
+<table>
+<thead>
+<tr class="header">
+<th>当前阶段</th>
+<th style="text-align: right;">普通受伤</th>
+<th style="text-align: right;">重击/控制</th>
+<th style="text-align: right;">太阳伤害</th>
+<th style="text-align: right;">死亡</th>
+<th style="text-align: right;">房间停用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>移动/搜索</td>
+<td style="text-align: right;">可打断</td>
+<td style="text-align: right;">强制打断</td>
+<td style="text-align: right;">不打断，仅触发生存策略</td>
+<td style="text-align: right;">强制</td>
+<td style="text-align: right;">强制暂停</td>
+</tr>
+<tr class="even">
+<td>瞄准/前摇前段</td>
+<td style="text-align: right;">依抗性</td>
+<td style="text-align: right;">强制打断</td>
+<td style="text-align: right;">依物种</td>
+<td style="text-align: right;">强制</td>
+<td style="text-align: right;">强制暂停并取消</td>
+</tr>
+<tr class="odd">
+<td>前摇后段</td>
+<td style="text-align: right;">通常不取消</td>
+<td style="text-align: right;">Boss/重装依抗性</td>
+<td style="text-align: right;">不取消原子攻击</td>
+<td style="text-align: right;">强制</td>
+<td style="text-align: right;">强制取消且不结算</td>
+</tr>
+<tr class="even">
+<td>生效帧</td>
+<td style="text-align: right;">不取消本次已生成结果</td>
+<td style="text-align: right;">不回滚已生成结果</td>
+<td style="text-align: right;">不回滚</td>
+<td style="text-align: right;">后续帧停止</td>
+<td style="text-align: right;">不允许跨房生成</td>
+</tr>
+<tr class="odd">
+<td>恢复</td>
+<td style="text-align: right;">可打断</td>
+<td style="text-align: right;">强制打断</td>
+<td style="text-align: right;">不打断</td>
+<td style="text-align: right;">强制</td>
+<td style="text-align: right;">强制暂停</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-移动导航与空间规则">7. 移动、导航与空间规则</h2>
+<ul>
+<li>以 <code>NavigationAgent3D</code> 为正式路径来源，直接向目标写速度只用于短距离冲刺的已验证直线路段。</li>
+<li>导航目标必须位于当前战斗边界或允许连接区；门关闭时路径不可通过。</li>
+<li>近战使用环形接敌槽，远程使用射击槽，避免所有怪物挤到同一点。</li>
+<li>同一目标默认同时拥有2个近战攻击令牌、2个远程强攻击令牌；其他怪物移动、压迫或换位，不同时无提示出手。</li>
+<li>局部避障不能把怪物推出房间、墙体或楼板。</li>
+<li>连续0.8秒期望移动但位移小于0.15m记为卡住：先重算路径，再换候选槽，最后回到最近有效导航点；禁止直接穿墙传送。</li>
+<li>回巢半径由房间和物种定义。追击达到 Leash 边界后停止扩大范围，转搜索或回巢。</li>
+</ul>
+<h2 id="8-光照与-ai-的统一规则">8. 光照与 AI 的统一规则</h2>
+<h3 id="80-当前试行照射仅降低行动速度enemy-ai-r32026-11-02">8.0 当前试行：照射仅降低行动速度（ENEMY-AI r3，2026-11-02）</h3>
+<p>来源：用户要求「先写清楚只行动变缓，其他不变试试」。本段替代旧版40%攻击频率口径；旧版见Git与历史开发记录。 人工光（手电与登记的房间灯）只将自主移动速度乘 <strong>0.40</strong>，移动循环动画随实际移速减慢；攻击频率倍率 <strong>1.00</strong>，伤害、射程、前摇、后摇、连发间隔、弹速、生命及掉落均不因人工光改变。攻击动作继续按真实战斗进度采样，不跟随步态减速。太阳2%最大生命/秒、既有感知/手电来源追踪和物种策略保持原契约。</p>
+<p>状态Owner仍为 <code>Enemy3D</code>，受光事实由 <code>EnemyIllumination3D</code>提交；表现适配层只消费状态、进度、速度，不得回写AI。灯光切换只计算最终修饰，离开照射恢复100%，不乘写基础Profile或重置动作相位。慢速卡住检测按水平实际进度/期望进度判断，不使用固定单帧距离；绕障侧仅在完整卡住恢复时切换，不能每帧翻转。远程逼近有障碍时必须保留导航路径方向；接触攻击结算时重新检查遮挡。</p>
+<p>正式入口为各关卡现有怪物链（重点远征03），无关卡ID特判，无存档schema变化。验收入口：<code>verify_enemy_light_motion_regression</code>、<code>verify_monster_ai_light_effects</code>、<code>verify_enemy_illumination_states</code>。回滚时恢复本次运行代码与本段契约，不覆盖其他会话改动；本次结果见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-02_enemy_ai_light_motion.md">开发记录</span>。</p>
+<p>光照状态和 AI 状态正交：<code>暗/亮/太阳</code>描述环境事实，<code>追击/搜索/攻击</code>描述行为。</p>
+<table>
+<thead>
+<tr class="header">
+<th>光照状态</th>
+<th>全局战斗效果</th>
+<th>追光型</th>
+<th>避光型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>黑暗</td>
+<td>基线100%</td>
+<td>正常决策</td>
+<td>正常决策/可进入伏击</td>
+</tr>
+<tr class="even">
+<td>人工灯</td>
+<td>移速40%、攻击频率100%</td>
+<td>探照灯命中则追灯主；大灯只调查</td>
+<td>优先寻找暗区，保留必要防御</td>
+</tr>
+<tr class="odd">
+<td>太阳</td>
+<td>每秒最大HP 2%伤害</td>
+<td>维持目标，必要时阶段规则覆盖</td>
+<td>P3环境生存优先寻找投影</td>
+</tr>
+</tbody>
+</table>
+<p>暗区候选必须同时满足：导航可达、目标点预估不受当前主导光照、不会跨房间边界、不会落入玩家不可见的非法几何。若无暗区，避光型先远离主导光方向，再使用掩体；不能瞬移。</p>
+<h2 id="9-通用行为块">9. 通用行为块</h2>
+<table>
+<thead>
+<tr class="header">
+<th>行为块</th>
+<th>作用</th>
+<th>关键参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Approach</code></td>
+<td>进入有效距离</td>
+<td>目标距离、速度、接敌槽</td>
+</tr>
+<tr class="even">
+<td><code>HoldRange</code></td>
+<td>维持区间</td>
+<td>最小/最大距离、径向权重</td>
+</tr>
+<tr class="odd">
+<td><code>Strafe</code></td>
+<td>横向制造弹道变化</td>
+<td>方向承诺、切换冷却</td>
+</tr>
+<tr class="even">
+<td><code>Flank</code></td>
+<td>选择侧后候选槽</td>
+<td>角度、路径成本、队友占位</td>
+</tr>
+<tr class="odd">
+<td><code>Retreat</code></td>
+<td>目标过近时后撤</td>
+<td>触发距离、最远距离</td>
+</tr>
+<tr class="even">
+<td><code>FaceThreat</code></td>
+<td>正面对准威胁</td>
+<td>转向速度、容许角</td>
+</tr>
+<tr class="odd">
+<td><code>TelegraphedAttack</code></td>
+<td>前摇—生效—恢复</td>
+<td>三段时间、取消窗口</td>
+</tr>
+<tr class="even">
+<td><code>BurstVolley</code></td>
+<td>参数化多发弹幕</td>
+<td>数量、夹角、间隔、预判</td>
+</tr>
+<tr class="odd">
+<td><code>MeleeLunge</code></td>
+<td>直线近战突进</td>
+<td>距离、冲速、命中宽度</td>
+</tr>
+<tr class="even">
+<td><code>Guard</code></td>
+<td>举盾/保护方向</td>
+<td>防御角、移动倍率</td>
+</tr>
+<tr class="odd">
+<td><code>HealAlly</code></td>
+<td>治疗合法盟友</td>
+<td>半径、低血阈值、冷却</td>
+</tr>
+<tr class="even">
+<td><code>Summon</code></td>
+<td>申请遭遇预算内增援</td>
+<td>数量、上限、槽位</td>
+</tr>
+<tr class="odd">
+<td><code>SeekDark</code></td>
+<td>选可达暗区</td>
+<td>搜索半径、候选数</td>
+</tr>
+<tr class="even">
+<td><code>Investigate</code></td>
+<td>调查位置刺激</td>
+<td>停顿、搜索半径、超时</td>
+</tr>
+<tr class="odd">
+<td><code>BurrowAmbush</code></td>
+<td>隐藏—揭示—突袭</td>
+<td>揭示条件、前摇、再潜伏冷却</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-六种普通怪专属规则">10. 六种普通怪专属规则</h2>
+<p>以下为首轮建议数值，评审后再冻结到内容数据库。所有距离单位为米。</p>
+<h3 id="101-小僵尸近战追击者-melee_chaser">10.1 小僵尸｜近战追击者 <code>melee_chaser</code></h3>
+<p>定位：基础压迫、迫使玩家移动；作为其他怪物行为的标尺。</p>
+<ul>
+<li>现行攻击采用原地挥击，普通与强化共用。起手距离、命中条件与收招见<a href="design/%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#%E5%B0%8F%E5%83%B5%E5%B0%B8%E8%BF%91%E6%88%98%E8%A1%8C%E4%B8%BA">小僵尸近战行为</a>。</li>
+<li>受手电命中属于追光型：锁定灯主，但人工灯减速仍生效。</li>
+<li>评审提案保留：<code>Flank</code> 侧翼槽为 ±55°。短突进备选用 <code>MeleeLunge</code>，建议恢复 0.42 秒，连续两次失败后降低突进权重并重新占位。小僵尸当前攻击池关闭突进，配套动画就绪后再评审。</li>
+<li>参数变体提案：快但脆、慢但硬、长前摇高伤。</li>
+</ul>
+<h3 id="102-孢子射手远程施法体-ranged_caster">10.2 孢子射手｜远程施法体 <code>ranged_caster</code></h3>
+<p>定位：中距离弹道压力，引导玩家利用掩体。</p>
+<ul>
+<li>复用：<code>HoldRange + Strafe + Retreat + BurstVolley + SeekDark</code>。</li>
+<li>理想距离6.0–8.5；小于4.0优先后撤，大于9.5接近。</li>
+<li>三连发每发间隔0.18秒；第一发锁定当时位置，后两发只做有限速度预判，禁止持续追踪。</li>
+<li>同方向横移至少维持0.8秒，切向冷却1.4秒，避免左右抽搐。</li>
+<li>人工灯/太阳下属于避光型；寻找暗区优先于普通射击，但若玩家已进入3m危险圈，先执行一次后撤再寻暗。</li>
+<li>参数变体可调弹数、散布、理想距离和预判系数。</li>
+</ul>
+<h3 id="103-蜂巢怪召唤支援体-summoner">10.3 蜂巢怪｜召唤支援体 <code>summoner</code></h3>
+<p>定位：改变敌群结构，必须成为玩家可识别的战术目标。</p>
+<ul>
+<li>复用：<code>HoldRange + Retreat + HealAlly + Summon + SeekDark</code>。</li>
+<li>理想距离6.5–9.0；不主动进入近战槽。</li>
+<li>决策顺序：危险后撤 &gt; 太阳/强灯避光 &gt; 低血关键盟友治疗 &gt; 战场缺员召唤 &gt; 普通压制。</li>
+<li>治疗只选择12m内、可见或共享告警中的盟友；优先HP比例最低者，禁止治疗自己和已死亡对象。</li>
+<li>召唤必须由遭遇系统批准：每个召唤者同时存活召唤物上限3、房间总增援上限由 EncounterPlan 决定。</li>
+<li>召唤前摇0.9秒并有明显声光；被强打断时不消耗名额，进入50%冷却。</li>
+<li>属于避光型；进入暗区后才提高召唤权重。</li>
+</ul>
+<h3 id="104-壳甲卫兵护盾重装体-shielded">10.4 壳甲卫兵｜护盾重装体 <code>shielded</code></h3>
+<p>定位：方向性防御与阵型支点，不是单纯高血量。</p>
+<ul>
+<li>复用：<code>FaceThreat + Guard + Approach + MeleeLunge</code>。</li>
+<li>正面护盾角建议110°；举盾时移速65%、转向受限，但正面防御有效。</li>
+<li>有后排盟友时优先站在“玩家—盟友”连线中间的合法槽；无盟友则稳定推进。</li>
+<li>攻击前必须短暂放低护盾形成输出窗口；盾击前摇0.55秒、恢复0.65秒。</li>
+<li>玩家持续绕侧时，先转身而非滑步保持正面；重装转向必须可见且可利用。</li>
+<li>属于追光型；手电可诱导其改变朝向，为侧击制造机会。</li>
+<li>参数变体可调护盾角、转速、守护半径和盾击距离。</li>
+</ul>
+<h3 id="105-炸弹果爆破体-exploder">10.5 炸弹果｜爆破体 <code>exploder</code></h3>
+<p>定位：移动危险区和空间驱赶；死亡碎片与主动爆炸必须区分。</p>
+<ul>
+<li>复用：<code>Approach + TelegraphedAttack</code>，专属爆炸与死亡碎片执行器。</li>
+<li>到达2.85m且路径清晰后进入0.9秒充能；充能期间减速并以音高、闪烁频率、地面危险圈表达剩余时间。</li>
+<li>前摇前50%可被重击打断；后50%进入不可取消引爆，但死亡改为较弱死亡碎片，不产生完整主动爆炸伤害。</li>
+<li>友军爆炸伤害默认关闭，但爆炸会产生告警刺激；避免敌群连锁自毁失控。</li>
+<li>属于追光型，可被手电引向玩家；人工灯减速为玩家提供处理窗口。</li>
+<li>参数变体可调引爆距离、前摇、爆炸半径和碎片数，不能取消危险提示。</li>
+</ul>
+<h3 id="106-地刺虫伏击体-ambusher">10.6 地刺虫｜伏击体 <code>ambusher</code></h3>
+<p>定位：利用黑暗和注意力制造短促伏击，而非永久隐形伤害。</p>
+<ul>
+<li>复用：<code>BurrowAmbush + MeleeLunge + Retreat + SeekDark</code>。</li>
+<li>黑暗中可埋伏；人工灯/太阳真实照射、4.4m近距存在感或受到伤害会强制揭示。</li>
+<li>揭示后先播放0.46秒破土前摇，再突进；不能在未显形时直接命中。</li>
+<li>一次突进结束后拉开2.5–4m；在连续2秒未被看见、位于暗处且距玩家大于5m时允许重新埋伏，冷却至少6秒。</li>
+<li>重新埋伏必须使用可达地面点，不能越墙、钻过关闭门或脱离房间。</li>
+<li>属于避光型；照明是克制手段，但人工灯40%移速乘数与显形不能重复叠乘。</li>
+</ul>
+<h2 id="11-精英-ai-规则">11. 精英 AI 规则</h2>
+<p>精英不是第七种基础 AI。每只精英由“基础物种 + 一个核心机制 + 最多一个成长机制 + 档案记忆”构成。</p>
+<p><span style="color:#2E7D32"><strong>[首只内容与成长闭环接入｜2026-08-27]</strong> 静态身份、合法楼层、投放状态、成长参数、表现PackedScene和血条配置已从跨局档案服务拆到 <code>EliteContentCatalog</code>。<code>EliteRosterService</code>只从当前楼层的<code>deployed</code>定义预约并负责档案事务；<code>Enemy3D</code>执行基础AI、残血撤离和精英行为；<code>EnemyAvatar3D</code>只加载表现。首只“背枪的裂口爬虫”在98—96F投放并复用<code>melee_chaser + armed_rush</code>，20%血量进入4.2秒可击杀撤离窗；逃脱或击杀玩家后跨局升级、夺取稳定枪械模块并提高副枪追射，击杀成长体会兑现悬赏。其独立模型仍不进入感知、伤害、碰撞或导航事实。</span></p>
+<p>其余11只的稳定定义、档案字段与行为分支属于可继续施工的系统雏形，当前投放状态为 <code>design_only</code>。没有独立表现、合法楼层和专项验收前，禁止以通用外壳随机进入正式游戏。</p>
+<h3 id="111-修饰器挂接点">11.1 修饰器挂接点</h3>
+<pre class="text"><code>PerceptionModifier
+TargetScoreModifier
+ActionCandidateProvider
+DamageReactionModifier
+DeathActionModifier
+PresentationModifier</code></pre>
+<p>现有修饰对应建议：</p>
+<table>
+<thead>
+<tr class="header">
+<th>修饰</th>
+<th>AI挂接规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>巨大化</td>
+<td>只调体型、占位半径、抗打断和动作时间，不复制 Brain</td>
+</tr>
+<tr class="even">
+<td>分裂</td>
+<td>仅挂死亡行动，生成仍受遭遇预算约束</td>
+</tr>
+<tr class="odd">
+<td>反弹</td>
+<td>挂伤害反应/投射物规则，不改变全局目标选择</td>
+</tr>
+<tr class="even">
+<td>寄生</td>
+<td>死亡时强化合法盟友，目标选择可提高靠近盟友权重</td>
+</tr>
+<tr class="odd">
+<td>抢枪</td>
+<td>将夺取内容翻译为受预算限制的技能候选，不复制玩家整枪 DPS</td>
+</tr>
+<tr class="even">
+<td>吞弹</td>
+<td>增加吸收/反击候选及独立冷却，仍遵守前摇和攻击令牌</td>
+</tr>
+</tbody>
+</table>
+<p>成长只能提高权重、数值或解锁一个新候选，不得逐局堆叠到无前摇、无限召唤、全角防御或不可打断。</p>
+<h2 id="12-boss-ai-规则">12. Boss AI 规则</h2>
+<p>Boss 使用同一感知、目标合法性、导航与打断框架，但拥有独立阶段图和场地职责。</p>
+<h3 id="121-通用阶段结构">12.1 通用阶段结构</h3>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th style="text-align: right;">生命区间</th>
+<th>战斗目的</th>
+<th>建议变化</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Phase 1</td>
+<td style="text-align: right;">100%–65%</td>
+<td>教会基础招式</td>
+<td>单发/小范围、召唤少、恢复较长</td>
+</tr>
+<tr class="even">
+<td>Phase 2</td>
+<td style="text-align: right;">65%–30%</td>
+<td>组合压力</td>
+<td>多发、位移与召唤组合，冷却×0.82</td>
+</tr>
+<tr class="odd">
+<td>Phase 3</td>
+<td style="text-align: right;">30%–0%</td>
+<td>收束战斗</td>
+<td>新组合、场地压力、召唤一次性强化</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>阶段转换优先级P2，单次触发，短暂无敌只用于防止跨阶段重复结算，不清除玩家造成的合法持续效果。</li>
+<li>阶段转换不重置目标、三态受光、掉落事务或下行权限事务。</li>
+<li>Boss 不因人工灯完全失能：仍承受40%移速、攻击频率保持100%，策略选择保持；太阳持续掉血。</li>
+<li>每阶段使用技能袋：近期使用过的技能降低权重，禁止连续随机同一高压技能。</li>
+<li>强技能同时占用远程/场地攻击令牌，召唤物不应与 Boss 无提示大招在同一时间叠满玩家无解空间。</li>
+</ul>
+<h3 id="122-独立-boss-内容基线">12.2 独立 Boss 内容基线</h3>
+<p>“阶段弹幕 + 周期召唤”只保留为通用兜底。95F“深渊档案官”、90F“熔炉狱监”、85F“空洞合唱团”已分别拥有独立 <code>boss_content_id</code>、模型、阶段技能表、竞技场模型、掩体碰撞和验收场景；仅修改血量、弹数和颜色不能算后续新 Boss。</p>
+<h2 id="13-状态机表现规范">13. 状态机表现规范</h2>
+<p>逻辑状态和表现标签分离。逻辑可快速切换，但表现必须遵循可读性契约：</p>
+<table>
+<thead>
+<tr class="header">
+<th>意图</th>
+<th>姿态/动画</th>
+<th>VFX/UI</th>
+<th>音效</th>
+<th>玩家读到的信息</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>可疑</td>
+<td>停步、转向刺激</td>
+<td>轻微方向提示</td>
+<td>短促疑问音</td>
+<td>怪物听到了但未看见我</td>
+</tr>
+<tr class="even">
+<td>警觉</td>
+<td>抬头/展开、<strong>转到正对玩家</strong></td>
+<td><strong>头顶弹出红色感叹号</strong>（FX01-16，按体型 0.42 倍血条宽；弹出→停顿→淡出）</td>
+<td>警觉音只播一次；有吼叫动作的怪后续补吼声</td>
+<td>已确认威胁，即将行动</td>
+</tr>
+<tr class="odd">
+<td>近战前摇</td>
+<td>重心后移、朝向锁定</td>
+<td>地面扇区/冲刺线</td>
+<td>蓄力音</td>
+<td>攻击方向与时间</td>
+</tr>
+<tr class="even">
+<td>远程前摇</td>
+<td>枪口/施法点聚能</td>
+<td>弹道起点和颜色</td>
+<td>充能音</td>
+<td>即将发射的类型</td>
+</tr>
+<tr class="odd">
+<td>召唤/治疗</td>
+<td>明确指向盟友/生成位</td>
+<td>连线或生成圈</td>
+<td>独立技能音</td>
+<td>应优先打断谁</td>
+</tr>
+<tr class="even">
+<td>举盾</td>
+<td>盾面朝向目标</td>
+<td>防御角轮廓</td>
+<td>金属展开音</td>
+<td>哪个方向不能硬打</td>
+</tr>
+<tr class="odd">
+<td>避光</td>
+<td>遮眼/收缩后移动</td>
+<td>短暂暗区方向提示</td>
+<td>畏光音</td>
+<td>灯光正在改变其策略</td>
+</tr>
+<tr class="even">
+<td>硬直</td>
+<td>后仰/停顿</td>
+<td>命中反馈</td>
+<td>受击音</td>
+<td>攻击成功打断</td>
+</tr>
+<tr class="odd">
+<td>搜索</td>
+<td>降速、分段转向</td>
+<td>调试版显示最后已知点</td>
+<td>搜索音低频</td>
+<td>已丢失我的准确位置</td>
+</tr>
+</tbody>
+</table>
+<p>原则：伤害判定不得早于危险表现；动画缺失时使用程序姿态和VFX兜底，但时序不能缺失。头顶<code>暗/亮/太阳</code>是测试标识，发布版是否保留由后续 UI 评审决定。</p>
+<h2 id="14-房间遭遇与群体规则">14. 房间、遭遇与群体规则</h2>
+<ul>
+<li>开门预创建不等于激活；<code>dormant</code> 怪物不移动、不攻击、不传播刺激。</li>
+<li>玩家正式进入房间后，同一 EncounterPlan 中的怪物按规则激活；已开邻房不会自动共享实时目标。</li>
+<li>清房只统计本遭遇拥有的存活敌人和批准召唤物。</li>
+<li>召唤、分裂和死亡生成均请求遭遇预算，失败要返回原因且不能卡住攻击状态。</li>
+<li>同群怪共享有限黑板：最后告警点、支援请求、占用槽与攻击令牌；不共享玩家实时 Transform。</li>
+<li>房门关闭或区段隔离后，目标合法性重新验证。非法目标立即脱战，不隔墙攻击。</li>
+</ul>
+<h2 id="15-性能预算">15. 性能预算</h2>
+<ul>
+<li>管理器错峰8–10Hz更新普通感知；受击、手电命中、目标失效、房间切换强制刷新。</li>
+<li>视觉先距离/视锥粗筛，再对少量候选发射物理射线。</li>
+<li>声音使用事件总线和空间桶，不让每只怪遍历全部声音源。</li>
+<li>暗区、掩体和站位候选分帧计算并缓存短时间；环境变化时失效。</li>
+<li>远离当前房间的实例进入 dormant，不保留运行导航查询。</li>
+<li>目标、灯光、盟友引用使用实例 ID + 有效性检查；场景卸载时立即清理。</li>
+<li>30只活跃怪为基础验收，Boss+召唤物为峰值验收；不允许同帧集中重算所有路径和射线。</li>
+</ul>
+<h2 id="16-调试与可观测性">16. 调试与可观测性</h2>
+<p>每只怪快照至少包含：</p>
+<pre class="text"><code>logic_state / action_state / state_time
+state_enter_reason / last_interrupt_reason
+target_id / target_score / target_lock_remaining
+perception_stimuli[] / selected_stimulus
+last_known_position / confidence
+selected_action / action_score / rejected_top_actions[]
+path_status / path_age / stuck_time / occupied_slot
+attack_token / cooldowns
+illumination_state / light_response_policy
+room_id / encounter_id / runtime_active
+species_profile / elite_modifiers / boss_phase</code></pre>
+<p>调试显示分三级：</p>
+<ol type="1">
+<li>简洁：血条前<code>暗/亮/太阳</code>、当前大状态。</li>
+<li>个体：目标线、视锥、最后已知点、路径、选中行动和原因码。</li>
+<li>遭遇：站位槽、攻击令牌、告警传播、预算和激活边界。</li>
+</ol>
+<p>正式构建默认关闭详细显示，但快照接口保留给自动化测试。</p>
+<h2 id="17-自动化与实机验收">17. 自动化与实机验收</h2>
+<h3 id="171-通用必测">17.1 通用必测</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>玩家在视野内且无遮挡会被发现；背后、超距、隔墙不会被视觉发现。</label></li>
+<li><label><input type="checkbox" checked>4.8m内从侧后接近会触发近距存在感，隔墙仍不触发。</label></li>
+<li><label><input type="checkbox" checked>任意距离实际命中后怪物锁定攻击者8秒并产生真实接近位移。</label></li>
+<li><label><input type="checkbox" checked>枪声只让怪调查声音位置，不泄露墙后玩家实时坐标。</label></li>
+<li><label><input type="checkbox" checked>追光型被手电照中后追向灯主；避光型选择可达暗区。</label></li>
+<li><label><input type="checkbox" checked>房间开灯只触发搜索；太阳不暴露玩家。</label></li>
+<li><label><input type="checkbox" checked>目标绕进掩体后进入最后已知点搜索，不贴墙实时跟随。</label></li>
+<li><label><input type="checkbox" checked>关闭门、房间停用、玩家死亡和场景卸载会清理目标与弱引用。</label></li>
+<li><label><input type="checkbox" checked>前摇、命中、生效、恢复和打断时序一致，不出现无前摇伤害或重复结算。</label></li>
+<li><label><input type="checkbox" checked>ACTIVE 房提供 <code>NavigationAgent3D</code> 导航面；本地射线避障和0.8秒卡住恢复禁止穿墙/瞬移兜底。</label></li>
+<li><label><input type="checkbox" checked>近战槽和攻击令牌限制群怪同时出手，仍保持持续压迫。</label></li>
+<li><label><input type="checkbox" checked>固定内容种子下，巡逻点和 Boss 技能袋可复现；15%目标切换迟滞已专项覆盖。</label></li>
+</ul>
+<h3 id="172-单怪必测">17.2 单怪必测</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>小菌猪直压、突进与本地避障共同工作，不重叠穿模。</label></li>
+<li><label><input type="checkbox" checked>孢子射手维持距离、过近后撤、切向移动并发射三连可躲弹道。</label></li>
+<li><label><input type="checkbox" checked>蜂巢怪治疗同房间最低生命盟友；每次最多3只、房间总存活上限8只。</label></li>
+<li><label><input type="checkbox" checked>壳甲卫兵正面减伤、穿透绕过和较慢转向形成可利用弱点。</label></li>
+<li><label><input type="checkbox" checked>炸弹果主动爆炸、爆炸声刺激与被击杀后的八枚较弱死亡碎片严格分离。</label></li>
+<li><label><input type="checkbox" checked>地刺虫只被真实光照/4.4m近距/受伤揭示；暗处脱离视线2秒且冷却6秒后才重新埋伏。</label></li>
+<li><label><input type="checkbox" checked>Boss 三阶段只向前触发，确定性技能袋避免连续高压重复，受光不重置阶段与攻击契约。</label></li>
+</ul>
+<h3 id="173-压力必测">17.3 压力必测</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>30只普通怪真实渲染持续运行；每16ms最多8次重感知，110ms缓存错峰，无集中扫描。</label></li>
+<li><label><input type="checkbox" checked>召唤、灯光切换、声音刺激和攻击同时发生时，AI/空间注册表以弱引用清理，无重复攻击令牌。</label></li>
+<li><label><input type="checkbox" checked>连续进出房间、跨楼层和区段卸载后，旧怪转数据态并注销；返回时按稳定ID恢复且不复制。</label></li>
+</ul>
+<h2 id="18-实现量级与施工优先级">18. 实现量级与施工优先级</h2>
+<h3 id="181-量级判断">18.1 量级判断</h3>
+<p>本轮已按<strong>中大型系统改造</strong>完成运行时主体，而非只调整怪物参数。统一 <code>Enemy3D</code>、全局 <code>MonsterAIManager</code>、独立视野与三态受光、刺激记忆、目标评分、状态/行动时序、正式导航入口、攻击令牌、物种专属策略、12只唯一精英跨局服务，以及95F/90F/85F独立Boss内容均已进入正式3D链路。后续工作是按同一合同继续扩充80F以下内容，不属于本轮RC缺口。</p>
+<p>量级按“程序实现 + 自动化测试 + 实机调参”估算：</p>
+<table>
+<thead>
+<tr class="header">
+<th>范围</th>
+<th style="text-align: right;">量级</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0 可玩闭环</td>
+<td style="text-align: right;">中等</td>
+<td>在现有 AI 基础上补齐感知可信度、目标合法性、状态转换和导航兜底；解决不响应、隔墙追踪、原地卡死和无提示攻击等基础问题</td>
+</tr>
+<tr class="even">
+<td>P1 战术差异</td>
+<td style="text-align: right;">中大型</td>
+<td>六种普通怪行为块、站位槽、攻击令牌、声音、有限盟友告警，需要多怪组合反复调参</td>
+</tr>
+<tr class="odd">
+<td>P2 内容扩展</td>
+<td style="text-align: right;">大型</td>
+<td>精英修饰、Boss 阶段技能表、独立 Boss 内容以及大量表现资源，工作量随怪物和 Boss 数量线性增长</td>
+</tr>
+<tr class="even">
+<td>全部完成</td>
+<td style="text-align: right;">中大型至大型</td>
+<td>建议按里程碑逐段交付，禁止一次性替换现有 AI 后再统一找问题</td>
+</tr>
+</tbody>
+</table>
+<p>优先级含义：</p>
+<ul>
+<li><strong>P0 必须先做</strong>：决定 AI 是否可信、是否稳定，未完成前不扩展新怪物和 Boss。</li>
+<li><strong>P1 核心体验</strong>：建立群怪节奏和物种差异，是正式战斗体验的主体。</li>
+<li><strong>P2 内容深化</strong>：建立精英与 Boss 的可扩展生产线，不阻塞基础关卡验证。</li>
+<li><strong>P3 发布验收</strong>：性能、诊断、长时稳定与回归门禁；各阶段都要执行，最终集中收口。</li>
+</ul>
+<h3 id="182-p0可信感知与稳定战斗闭环">18.2 P0：可信感知与稳定战斗闭环</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">顺序</th>
+<th>实现项</th>
+<th>当前基础</th>
+<th>依赖</th>
+<th>阶段验收</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">P0-1</td>
+<td>状态 ID、原因码、刺激与决策快照契约</td>
+<td>已完成</td>
+<td>无</td>
+<td>状态、原因、目标、威胁、记忆、导航和令牌均可由公开快照读取</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P0-2</td>
+<td>统一 <code>Stimulus/Memory</code></td>
+<td>已完成</td>
+<td>P0-1</td>
+<td>有界12条记忆；视觉、近距、声音、受击、灯光和盟友刺激均有来源/位置/有效期</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P0-3</td>
+<td>目标合法性、房间/楼层边界和失效清理</td>
+<td>已完成</td>
+<td>P0-2</td>
+<td>死亡、跨层、跨房及释放引用被拒绝；弱引用自动注销</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P0-4</td>
+<td>顶层状态机与行动子状态机</td>
+<td>已完成</td>
+<td>P0-1～3</td>
+<td><code>dormant/idle/patrol/alert/chase/search/return/telegraph/attack/recovery/stagger/dead</code> 时序稳定</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P0-5</td>
+<td>正式导航与卡住恢复</td>
+<td>已完成</td>
+<td>P0-4</td>
+<td>ACTIVE房导航面、按需Agent、本地避障、0.8秒恢复和无传送兜底已接入</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P0-6</td>
+<td>基础激活与刺激唤醒门禁</td>
+<td>已完成</td>
+<td>P0-2～5</td>
+<td>同层38m预激活；远房转数据态；受击/受光/声音可即时唤醒合法对象</td>
+</tr>
+</tbody>
+</table>
+<p>P0 完成定义：任意一种基础怪在标准房间内可以被发现、被刺激、追击、丢失、搜索、返回、攻击、受控和死亡，过程中不存在隔墙全知、卡死、重复结算或房间越界。</p>
+<h3 id="183-p1群体战术与六种普通怪">18.3 P1：群体战术与六种普通怪</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">顺序</th>
+<th>实现项</th>
+<th>依赖</th>
+<th>阶段验收</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">P1-1</td>
+<td>枪声、爆炸、脚步、门等声音刺激</td>
+<td>P0 Stimulus</td>
+<td>只调查声音位置，不直接获得墙后玩家目标；短时间连续枪声合并</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P1-2</td>
+<td>有限盟友告警</td>
+<td>P0 Memory</td>
+<td>只传播事件位置与粗略方向；墙、关门和距离会衰减；无无限回声</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P1-3</td>
+<td>ThreatScore、目标锁定迟滞</td>
+<td>P0 目标合法性</td>
+<td>新目标优势不足15%时不切换；目标失效立即切换；行为可复现</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P1-4</td>
+<td>近战/远程站位槽与攻击令牌</td>
+<td>P0 导航</td>
+<td>同时最多2个近战、2个远程强攻击，其余保持压迫和换位，不挤成一点</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P1-5</td>
+<td>通用行为块</td>
+<td>P0 双层状态机、P1-4</td>
+<td><code>Approach/HoldRange/Strafe/Retreat/Guard/Summon/SeekDark</code> 可组合、可测试</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P1-6</td>
+<td>六种普通怪逐只落地</td>
+<td>P1-1～5</td>
+<td>每个物种至少一份独立场景验收；差异来自策略组合与参数，不复制六套 Brain</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P1-7</td>
+<td>表现契约</td>
+<td>P0/P1 行为</td>
+<td>可疑、警觉、前摇、生效、恢复、避光、硬直均有姿态/VFX/音效兜底，玩家能读懂意图</td>
+</tr>
+</tbody>
+</table>
+<p>P1-1～P1-7 已于 2026-08-13 完成。六种普通怪继续共用一个 Brain/状态执行器，差异由物种分支、策略参数和动作执行器组成；专项分别覆盖远程三连、召唤+治疗、正面护盾、主动爆炸/死亡碎片、伏击揭示，以及通用近战/攻击令牌。</p>
+<p>P1 推荐落地次序：小菌猪近战模板 → 孢子射手远程模板 → 壳甲卫兵防御模板 → 炸弹果危险区模板 → 地刺虫伏击模板 → 蜂后怪召唤支援模板。先覆盖通用移动与攻击，再处理专属行为，减少并行变量。</p>
+<h3 id="184-p2精英boss-与内容生产线">18.4 P2：精英、Boss 与内容生产线</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">顺序</th>
+<th>实现项</th>
+<th>依赖</th>
+<th>阶段验收</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">P2-1</td>
+<td>精英修饰挂点</td>
+<td>已完成</td>
+<td>六种修饰通过统一<code>elite_modifier_id</code>挂入受击、死亡、吸弹、沉默和数值反应，不复制 Brain</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P2-2</td>
+<td>精英修饰与唯一名册</td>
+<td>部分完成</td>
+<td>12只稳定ID、预约服务和行为挂点存在；首只“背枪的裂口爬虫”已完成正式3D逃脱/死亡、玩家击杀归因、跨局成长、夺械转译和悬赏闭环，其余11只待随正式内容逐只接通和验收</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P2-3</td>
+<td>Boss 阶段技能表</td>
+<td>已完成通用模板</td>
+<td>阶段只向前触发；技能袋避免连续高压重复；受光不重置阶段与冷却事务</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P2-4</td>
+<td>独立 Boss 内容</td>
+<td>当前RC范围已完成</td>
+<td>95F/90F/85F分别具有独立<code>boss_content_id</code>、技能表、竞技场与掩体碰撞、表现资源和验收场景；80F以下继续按此合同扩展</td>
+</tr>
+</tbody>
+</table>
+<h3 id="185-p3性能诊断与发布门禁">18.5 P3：性能、诊断与发布门禁</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">顺序</th>
+<th>实现项</th>
+<th>执行时机</th>
+<th>验收标准</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">P3-1</td>
+<td>AI 快照与调试显示</td>
+<td>从 P0 开始持续维护</td>
+<td>可查询感知、目标、状态、动作、路径、令牌、光照、房间和原因码</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P3-2</td>
+<td>自动化矩阵</td>
+<td>每完成一个 P0/P1/P2 项立即补</td>
+<td>通用规则、六种怪、精英和 Boss 均有功能测试；固定种子结果可复现</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">P3-3</td>
+<td>30怪压力测试</td>
+<td>P1 群体系统完成后</td>
+<td>30只普通怪持续战斗无同帧感知/路径尖峰，无明显帧时间抖动</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">P3-4</td>
+<td>峰值与长时测试</td>
+<td>P2 完成后</td>
+<td>Boss、召唤、灯光和门同时变化时无悬空引用、重复攻击、跨房运行和进程泄漏</td>
+</tr>
+</tbody>
+</table>
+<p>P3-1～P3-3 已完成并进入统一测试套件；P3-4 的 v0.1 门槛由 30 怪、动态灯光/声音刺激、节点/内存稳定与退出清理的30分钟真实渲染浸泡承担。独立 Boss 内容完成后仍需按每个 Boss 追加专属峰值场景，不能沿用本次通用模板结论。</p>
+<p>2026-08-13运行时主体正式验收：1800秒、30只活动怪、动态移动/灯光/声音刺激通过；墙钟帧时间P95 19.75ms，渲染CPU P95 1.87ms，稳定期内存跨度3.6MB、节点跨度18，AI全程30只且每tick重评不超过8。长测后补入的释放太阳缓存防护由专项和最终15秒真实渲染回归覆盖。当次Compatibility-over-Metal未提供GPU时间戳，且桌面正式后端后来已切换为Forward+，因此该报告不能据此宣称当前后端或其他GPU/设备已验收；该项保留到发布候选目标机复测。</p>
+<h3 id="186-推荐交付里程碑">18.6 推荐交付里程碑</h3>
+<ol type="1">
+<li><strong>里程碑 A｜AI 骨架稳定</strong>：完成 P0-1～P0-4；保留当前移动实现作为临时执行器。</li>
+<li><strong>里程碑 B｜空间行为可信</strong>：完成 P0-5～P0-6；通过标准房间、门、遮挡、跨层和刺激唤醒测试。</li>
+<li><strong>里程碑 C｜群怪可玩</strong>：完成 P1-1～P1-5；先用近战与远程两种模板验证群体节奏。</li>
+<li><strong>里程碑 D｜六怪完成</strong>：完成 P1-6～P1-7；逐只验收，不同时重做全部物种。</li>
+<li><strong>里程碑 E｜精英与 Boss 扩展</strong>：完成 P2；每增加一个内容单元就补独立测试和表现验收。</li>
+<li><strong>里程碑 F｜发布门禁</strong>：完成 P3 全量压力、长时和房间隔离回归。</li>
+</ol>
+<p>任何里程碑都必须保持上一阶段测试通过。若需要缩小首版范围，最低可发布目标应为“完整 P0 + P1 的近战/远程模板、站位槽与攻击令牌”，声音、盟友告警、全六怪专属深化、精英与 Boss 内容可以顺延，但目标合法性、状态时序、导航恢复和房间隔离不能删减。</p>
+<h2 id="19-2026-08-13-冻结的实现决定">19. 2026-08-13 冻结的实现决定</h2>
+<ol type="1">
+<li>枪声已成为正式感知来源：只调查事件位置，不直接获得墙后玩家目标。</li>
+<li>同一玩家最多同时占用2个近战、2个远程强攻击令牌；等待者继续移动和换位。</li>
+<li>地刺虫允许在暗处、距玩家大于5m、连续脱离视线2秒且6秒冷却完成后重新埋伏。</li>
+<li>炸弹果保留较弱死亡碎片，并与完整主动爆炸的提交标记、伤害和声音严格分离。</li>
+<li>普通怪使用有限盟友告警，只共享同房间事件位置，不共享玩家节点或实时坐标。</li>
+<li>人工灯下移动40%、攻击频率100%，太阳每秒2%最大生命伤害；Boss不免疫，且光照不重置阶段。</li>
+</ol>
+</main></body></html>

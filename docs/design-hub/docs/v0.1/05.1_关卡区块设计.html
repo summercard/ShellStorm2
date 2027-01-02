@@ -1,0 +1,341 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>关卡区块设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>关卡区块设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#关卡区块设计">关卡区块设计</a></li><li><a href="#1-目标">1. 目标</a></li><li><a href="#2-简化命名规范">2. 简化命名规范</a></li><li><a href="#3-区块目录塔楼四区块与独立远征">3. 区块目录：塔楼四区块与独立远征</a></li><li><a href="#4-资产与源文件对照">4. 资产与源文件对照</a></li><li><a href="#5-区块元数据契约">5. 区块元数据契约</a></li><li><a href="#6-修改流程">6. 修改流程</a></li><li><a href="#7-验收">7. 验收</a></li><li><a href="#天台设施清空契约2026-09-17用户要求">天台设施清空契约（2026-09-17用户要求）</a></li></ul></details><p class="source">来源：docs/v0.1/05.1_关卡区块设计.md</p><h1 id="关卡区块设计">关卡区块设计</h1>
+<p>状态：WORLD-BLOCKS r4，适用工程版本 <code>0.1.0</code>。本文件是塔楼场景区块、命名、制作阶段和资产追溯的事实所有者；房间生成、门与区段卸载规则仍由<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a>定义。</p>
+<h2 id="1-目标">1. 目标</h2>
+<p>塔楼主场景固定按四个区块管理。区块只负责场景树归属、楼层范围和资产追溯，不改变房间生成、碰撞、门、楼梯通行、存档或流送规则。</p>
+<pre class="text"><code>TowerDescent3D
+└─ Blocks
+   ├─ Rooftop
+   ├─ Base
+   ├─ Battle
+   └─ Stairs</code></pre>
+<p>编辑器和运行时使用同一组区块节点。<code>GeneratedRooms</code> 与 <code>GeneratedCorridors</code> 保留为父类兼容入口，不再作为塔楼主要浏览层级。</p>
+<h2 id="2-简化命名规范">2. 简化命名规范</h2>
+<table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th>规则</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>四个区块节点（塔楼主场景）</td>
+<td>固定英文单词，不附加楼层、版本或用途长句</td>
+<td><code>Rooftop</code>、<code>Base</code>、<code>Battle</code>、<code>Stairs</code></td>
+</tr>
+<tr class="even">
+<td>远征关卡区块节点（远征场景）</td>
+<td>同上</td>
+<td><code>Expedition</code></td>
+</tr>
+<tr class="odd">
+<td>局内关卡编号</td>
+<td><code>局内关卡</code> + 两位数字；编号是稳定身份</td>
+<td><code>局内关卡01</code>、<code>局内关卡02</code></td>
+</tr>
+<tr class="even">
+<td>局内关卡设定名</td>
+<td>独立保存，可随设计修改，不参与路径和逻辑判断</td>
+<td><code>顶部数据库</code></td>
+</tr>
+<tr class="odd">
+<td>局内关卡显示名</td>
+<td><code>{level_code}-{setting_name}</code></td>
+<td><code>局内关卡01-顶部数据库</code></td>
+</tr>
+<tr class="even">
+<td>楼层节点</td>
+<td><code>Floor_楼层号</code></td>
+<td><code>Floor_100</code>、<code>Floor_99</code>、<code>Floor_98</code></td>
+</tr>
+<tr class="odd">
+<td>房间节点</td>
+<td>直接使用稳定 <code>room_id</code></td>
+<td><code>start</code>、<code>facility</code>、<code>floor_01_entry</code></td>
+</tr>
+<tr class="even">
+<td>水平走廊</td>
+<td><code>Corridor_序号</code></td>
+<td><code>Corridor_02</code></td>
+</tr>
+<tr class="odd">
+<td>首两段楼梯</td>
+<td>固定短名</td>
+<td><code>Stair_A</code>、<code>Stair_B</code></td>
+</tr>
+<tr class="even">
+<td>后续楼梯</td>
+<td><code>Stair_上层_下层</code></td>
+<td><code>Stair_98_97</code></td>
+</tr>
+<tr class="odd">
+<td>独立电梯位</td>
+<td><code>Elevator_楼层F</code></td>
+<td><code>Elevator_98F</code></td>
+</tr>
+<tr class="even">
+<td>Godot 区块资产文件</td>
+<td><code>zone_区块_v###.tscn</code></td>
+<td><code>zone_base_v002.tscn</code></td>
+</tr>
+<tr class="odd">
+<td>正式 Blender 源文件</td>
+<td>保留现有生产名称和中文集合</td>
+<td>仅适用于已进入 Blender 美术阶段的区块</td>
+</tr>
+<tr class="even">
+<td>白盒文件</td>
+<td><code>whitebox_范围_v###</code></td>
+<td><code>whitebox_battle_98_95_v011.json</code></td>
+</tr>
+<tr class="odd">
+<td>关卡房型（房间模板）id</td>
+<td>锁定集合，只有一处定义（<code>05.2</code> §3.4 / §3.6）；<strong>未获主人明示不得新增</strong></td>
+<td><code>safe_15x15</code>、<code>corridor_45x40</code>、<code>bridge_60x50</code></td>
+</tr>
+</tbody>
+</table>
+<p>名称只用于浏览。<code>level_number=1</code>与<code>level_code=局内关卡01</code>负责稳定编号，<code>setting_name=顶部数据库</code>负责可变设定名，<code>display_name</code>只负责组合显示。稳定身份始终使用 AssetID、<code>room_id</code>、<code>floor_number</code>、<code>block_id</code>、<code>level_number</code> 和楼梯端点元数据，禁止从显示名或设定名反推玩法逻辑。</p>
+<p><strong>一物一名，不要两批代号（2026-09-25 主人裁定）。</strong> 同一间房 / 同一个房型在所有文档、设计页和数据文件里<strong>只允许有一个代号</strong>。禁止为「同一个房型的另一种摆法、朝向，或出现在支线上」另起一个 id —— 那会把一套东西拆成两批代号，读的人无从判断指的是不是同一个东西。<strong>转置姿态写 <code>template_rotation_deg</code>，不写新模板 id</strong>；<strong>支线不另起代号</strong>：支线是设计页上的一句标注（挂在哪间主路房之后），房型从锁定集合里直接取。见 <code>05.2</code> §3.4 与 §3.6 第 4 / 6 / 7 / 8 条。<strong>场地边界与总面积自同日起不再是摆位判据</strong>（见 <code>05.2</code> §3.7）—— 区块归属、节点命名、资产追溯不受影响。</p>
+<h2 id="3-区块目录塔楼四区块与独立远征">3. 区块目录：塔楼四区块与独立远征</h2>
+<p><code>battle</code> 与 <code>expedition</code> 是独立两套关卡分支；五个 <code>block_id</code> 是目录集合，不表示同一场景必须加载五个根。两者各自拥有拓扑、楼层编号、房间表和推进规则，禁止以共享脚本或组件为由相互套用。跨分支复用须明确组件 AssetID、稳定 Prefab 与来源，不能转移房间身份或继承另一分支拓扑。</p>
+<table>
+<thead>
+<tr class="header">
+<th>block_id</th>
+<th>节点</th>
+<th>中文显示</th>
+<th>当前楼层</th>
+<th>内容边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rooftop</code></td>
+<td><code>Blocks/Rooftop</code></td>
+<td>天台区</td>
+<td>100F</td>
+<td>天台楼板、围护、出生房及<a href="design/rooftop_cross_tower_route.html">跨塔天桥</a>：北侧开一段5m桥口，经低塔2上方到等高塔3天台；塔2不可进入</td>
+</tr>
+<tr class="even">
+<td><code>base</code></td>
+<td><code>Blocks/Base</code></td>
+<td>基地区</td>
+<td>99F</td>
+<td>基地房、基地美术布局、设施和基地电梯入口</td>
+</tr>
+<tr class="odd">
+<td><code>battle</code></td>
+<td><code>Blocks/Battle</code></td>
+<td>局内关卡01-顶部数据库</td>
+<td>98–95F</td>
+<td>编号<code>局内关卡01</code>；设定名<code>顶部数据库</code>；Boss 区段的楼层、房间、水平走廊和战斗内容。属于塔楼连续爬楼分支，不是基地远征传送的目标；开放范围按爬楼文档当前裁定，见 §3.0</td>
+</tr>
+<tr class="even">
+<td><code>stairs</code></td>
+<td><code>Blocks/Stairs</code></td>
+<td>楼梯区</td>
+<td>100→99、99→98、98→97</td>
+<td>两段主梯与 98F 办公室至 97F 的固定电缆支路</td>
+</tr>
+<tr class="odd">
+<td><code>expedition</code></td>
+<td><code>Blocks/Expedition</code></td>
+<td>远征关卡01</td>
+<td>单层（<code>floor_index = 0</code>）</td>
+<td>编号<code>远征关卡01</code>；设定名<code>远征前哨站</code>；入口安全房15×15 + room_01…room_05 各25×25 + 撤离房间25×25。<strong>仅存在于 <code>scenes/ExpeditionLevel01_3D.tscn</code></strong>，由基地远征情报室经读取界面传送进入，见 §3.0</td>
+</tr>
+</tbody>
+</table>
+<p>编辑器初始场景可直接定位四个区块。<code>Stairs</code> 的塔楼接驳资产：</p>
+<ul>
+<li><code>Stair_A</code>：100F→99F，AssetID <code>ENV-TOWER-STAIRWELL-ROOFTOP-12M</code>。</li>
+<li><code>Stair_B</code>：99F→98F，AssetID <code>ENV-TOWER-STAIRWELL-GENERIC-12M</code>。</li>
+<li><code>OfficeNorthPassage</code>：98F→97F 固定支路，AssetID <code>ENV-TOWER-F98-F97-OFFICE-STAIR-ROUTE</code>；97F 装配子场景为 <code>ENV-TOWER-F97-CABLE-ANNEX</code>。</li>
+</ul>
+<h3 id="99f98f-楼梯平台电梯门墙">99F／98F 楼梯平台电梯门墙</h3>
+<p>99F 东梯 <code>Stair_B</code> 上平台东边、98F 西梯 <code>OfficeNorthPassage</code> 原始上平台西边，各以闭合双滑门模块替换一段 5 m 井壁。门槛按各层走行面放置，门面朝本平台；99F 同槽塔身立面由门墙接管，98F 深井副本继续用旧井壁。门扇仅作可见关闭态，门墙维持连续阻挡；不开放呼梯、通行、轿厢、楼层连接或存档变化。楼板、相邻墙、楼梯和摄像机代理不替换。</p>
+<h3 id="98f-办公室北侧支路">98F 办公室北侧支路</h3>
+<p>98F 开场办公室北墙破洞永久可通行；由破洞跨过墙线向北进入接驳口，之后按西向直走，不在西端转向。98F 窗外的这段独立通道以 <code>floor_98_office_north_approach</code> 接入固定遭遇，不占原 <code>floor_01_hub</code>；办公室裂口外三只随办公室入场激活，经原开口走入；与通道西向散布的五只分属两组独立敌群，编成见<a href="design/%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html#91-98f%E5%8C%BA%E5%9D%9700%E5%9B%9B%E6%88%BF">开场重制 §9.1</a>。走廊复用 99F 东门外的塔楼实墙、地砖和承重装配；西向段 <code>L = 4 × 5m = 20m</code>。西端复用 <code>Stair_A</code> 的楼顶版楼梯间及西向姿态（绕 Y 轴 180°，不镜像、不缩放）；下行到 97F 支路平台后，东侧原封墙改成可双向开启的交通门；此处只开放下文的固定支路，不提交连续爬塔的整层交易，不增剧情或爬层授权。</p>
+<p><code>Block00MasterOfficeLayout3D</code> 声明 98F 破口接口及台座让位，走廊、梯井、连续承重和栏杆由 <code>OfficeNorthPassage</code> 的正式 TSCN 持有；塔楼装配器按同一接口检查对齐。破口北侧设入口半格，东端用实墙封住，不横挡破口；走廊与上平台接缝独立承重，不依赖整格挖洞后的台座。南墙和破口共线的镜头代理只响应相机，不阻挡玩家。100F↔︎99F 原楼梯及 100F、99F 台座不变。99F↔︎98F 原楼梯与本支路各按可视梯跑、平台和接驳地砖的轮廓补楼板下方镜头碰撞；代理不进入角色碰撞层，不填楼梯井的空槽。楼板避障不随南墙抬镜开关关闭。支路井体和走廊按各自包络向室外云海登记局部避让，不关闭室外云海或更改普通环境雾。支路全段设实体遮光顶盖，俯视镜头不渲染顶盖表面，保留投影和结构碰撞。梯井中间层不保留整幅底板，只保留让角色从上层下跑接到下一层上跑的端部平台，以及通往 97F 侧门的落脚面；井底保留终止承重。下层东、南墙与 98F 围护接齐。验收须实测破口无墙、东端有墙、走廊与上平台接缝承重连续、南墙相机可命中、两跑可往返、中央井道可向下看、相邻梯段实际可走、太阳直射被顶盖阻断及原开场保持。</p>
+<p>塔楼玩法镜头在鼠标前视、调试偏移叠加之后，仍须与实际生效的分段梯板保持净空。镜头在板下优先下压；板边横切则收近，离开后平滑恢复。站在同一梯板上方不因后方斜坡误压；只认楼梯和接驳板标记，不改变普通地板、南墙开关、演出镜头或角色承重。验收应检查最终机位及其到角色的通道，不只检查中心探针。相机代理只调整位置、不改镜头规则：99F→98F 的东侧梯跑（<code>Stair_B/UpperFlightCameraSlab</code>）与 98F→97F 的下半跑（<code>OfficeNorthPassage/LowerFlightCameraSlab</code>）沿世界 Y 下移 0.30m（<code>Y_new = Y_old − 0.30m</code>）；两处平台代理让出梯跑正上方：<code>Stair_B/UpperLandingCameraSlab</code> 沿梯段方向外移 6m（−2.6221…3.3779 → −8.6221…−2.6221），<code>OfficeNorthPassage/TurnLandingCameraSlab</code> 局部 Z 由 20.5071 移到 26.5071。代理斜率、尺寸、相机层与角色承重均不变。角色在同一梯板上方不应触发该板避让；板下仍由独立代理参与净空。</p>
+<p>连续下行梯井由 <code>OfficeNorthRoute3D</code> 装配。总计 30 段（含 98F→97F 原段），复用原双跑、壳体、栏杆及相机代理；第 <code>i</code> 段沿 Y 下移 <code>12 × i</code> 米，不旋转或镜像，使相邻两段在同一端部平台衔接。只在支路实例中去掉共享模型内的 15×30 米底板及地砖、标线与铆钉饰面；整板碰撞和外观仅在井底保留，最终承重面相对支路原点为 <code>−12 × 30 + 0.10 = −359.90m</code>。97F 落地后仍可进旁支。仅第 1 个副本（97F→96F）的第一跑中段断裂；上下断口均用角色层不可见阻挡封住，断口内不留可行走坡面和连续相机板。96F 及更下方保持可见，但不从 97F 断梯继续开放通行。各副本端平台的横栏只挡临空侧，前一段下跑接入口保持视觉和物理开口。拼接缺件时保留原底板，不打开未完成的井口；不开放正式塔楼的新楼层，不修改门、电缆、共享模型或存档。第一跑中心线断口约 6m（支路局部 Z=8…14m，两边斜切），保留两端残梯。专项验证可视井槽、直达井底的中央物理射线、断口无残留承重或相机板、98F 到 97F 的正式角色实走和断口两端碰停。</p>
+<h3 id="97f-北向电缆支路">97F 北向电缆支路</h3>
+<p><code>WORLD-PLAN / WORLD-GATE / ASSET-PIPELINE</code>：只开放 98F 办公室支路下端的新路线，<strong>不开放整层 97F 或 96F</strong>。原下平台东侧封板改为沿原墙面的交通门；由两块原尺寸地砖拼成 10×5m 接驳间，再折向世界北（−Z），主廊为 5×40m（1×8 格）。以下层落地板东沿及门心南北各半格为基准，楼梯原点的局部格线为 <code>X=5k</code>、<code>Z=−2.5+5k</code>。结构件及父级均保持单位缩放；按墙槽拼接，不用压缩或拉长模型收边。沿北行左近、右远各一门，门后分别只有一间 <code>safe_15x15</code> 模板的 15×15m 办公室；模板只用于几何，不继承安全房撤退或自动清房流程。北端原 <code>terminus</code> 门保持门扇及阻挡，2026-12-08 起按 E 进入独立远征00，复用现有读取页及出发事务，不在门后增建房间或开放连续下行。入口和两侧门复用塔楼 E 交通门与离开自动关闭，双面可重开，门扇不另写爬层权限。</p>
+<p><code>OfficeNorthPassage/Floor97/Footprints</code> 既供位置归属，也供稳定逻辑房间挂接。只在这套正式足迹和门上接入固定遭遇与普通箱，沿用既有房间状态，不从生成器取足迹，不新增整层、楼板、房壳、门或存档字段。下层续档仍落回 98F 入口。编成、箱位和挂接详见<a href="design/97F%E5%8C%97%E5%90%91%E7%94%B5%E7%BC%86%E6%94%AF%E8%B7%AF%E6%89%8B%E6%91%86%E5%B8%83%E6%80%AA%E8%AE%BE%E8%AE%A1.html">97F北向电缆支路手摆布怪设计</a>。</p>
+<p>墙、地板、遮光盖、通行净空、相机层和分段云海避让延续塔楼结构契约。路线前 5m 保留通用实墙，随后把原墙槽原位换成通用 5m 实墙母版的浅剥落、局部破口和深断裂三种整墙变体。破损直接切入母墙的护板和前层，露出不贯通的内层，不在完整墙上叠装甲片、不增加通道。三种墙均沿用 5m 拼接、11.9m 可见高度、12m 逻辑阻挡、底面中心和朝向；门墙、承重、相机楼板和布线跟随格线重排。两办公室与主廊共用一列墙，门扇、门墙和门洞碰撞取同一门轴，端头用完整 5m 门墙闭合。随后悬垂电线逐渐增多；0.30m 主缆靠墙和踢脚收边，按曲线弧长每 5m 有错位的固定环扣，分入两办公室，并在端门两侧及门楣汇入最密的供电束。完好的墙面沿用通用实墙的原始色格，破损切面和外露内筋从同一公共设施色盘取冷灰、深紫及少量紫粉。破损整墙和电缆环扣不设黄色自发光标记，环扣保留普通金属铆钉；通用墙件、门框和门扇的黄色灯片只在 97F 支路实例中隐藏，不改共用组件和其余指示。蓝白电弧只作局部表现，无伤害、实体阻挡或动态投影灯。接驳间与主廊不设补光，不随玩家位置切灯。北端红灯是走廊唯一场景灯，维持基地 99F 东门局部基准，不反改基地。两办公室各自固定一盏灯，照射半径小于房心至共墙的 7.5m，不照到走廊。玩家手电、全局环境光与不投光的电弧不受影响。主塔外部底座为纯视觉，当前隐藏正式实例以免穿入梯井；99F 基地和 97F 支路承重不变。</p>
+<p>塔楼 <code>Blocks/Stairs/OfficeNorthPassage</code> 引用 <code>env_tower_f98_f97_office_stair_route_root_top3d.tscn</code>，内嵌可单独编辑的 <code>env_tower_f97_cable_annex_root_top3d.tscn</code>，两者均位于 <code>assets/art/environments/tower_descent_3d/runtime/f97_cable_route/</code>。楼梯结构、门槽、机电和灯光都由 TSCN 节点编辑；电缆以 <code>Path3D</code> 的 <code>Curve3D</code> 布置，环扣随曲线更新。两间办公室的门槽直接挂在各自 5m 门墙下；编辑器预览、运行门扇和升降碰撞都沿用门墙底面中心与正向，不再各设一套世界坐标。0.30m 电缆端头弯入墙体或楼板；办公室支线从门垛穿过，走廊主缆在门前从楼板下绕行。不露平切面，不占门洞净空。红灯挂在 <code>Floor97/DoorSockets/Terminus</code>，相对门轴横向 −0.109m、离地 +2.449m、门前 1.363m，随门槽移动。塔楼只负责接入、相机和云海登记与正式交互，不在运行时重摆。几何验收在 test_mode 已清场样本中从 98F 裂口走完双跑，开启入口及两侧普通门、检验北端门候选指向00但不切图并原路返回，同时验门框净空、楼板镜头及室内局部排云。正式传送、携带物及返航另由远征00专项验证，编成不由清场通行样本代签。</p>
+<p>基地内部西北 L 型楼梯属于 <code>Base</code> 的结构资产，不计入上述两段层间楼梯。原东侧过渡斜梯已退役；99F 东阁楼至 100F 东门外平台改由可使用的双段伸缩直梯承担，初始收起、仅上方可放下，展开后两端均可自动攀爬，反方向输入可中途折返。</p>
+<h3 id="30-关卡入口与远征关卡归属2026-09-19">3.0 关卡入口与远征关卡归属（2026-09-19）</h3>
+<p>区块只负责场景树归属、楼层范围和资产追溯。正式远征主线采用“97F 首战末门／解锁后的基地情报室 + 统一读取界面 + 切换地图”，原塔3天台入口保留；这不是将塔楼Battle换成远征或合并两者拓扑。塔楼主场景 <code>scenes/TowerDescent3D.tscn</code> 仍只有 Rooftop/Base/Battle/Stairs 四个区块根；远征关卡是<strong>独立场景</strong>，只带自己的 <code>Blocks/Expedition</code>，不是向塔楼追加第五根。</p>
+<pre class="text"><code>98F 北裂口 → Blocks/Stairs/OfficeNorthPassage/Floor97 末门
+→ ExpeditionLoadingScreen → ExpeditionLevel00_3D.tscn
+→ 最终首领胜利写盘 → 情报室永久解锁
+
+Blocks/Base（99F基地，情报室已解锁且供电）
+→ 中央远征情报室（mission_operations）交互
+→ RogueMapSelectMenu 选择关卡 → 传送进入远征关卡（切换地图）
+→ ExpeditionLoadingScreen 读取界面
+→ ExpeditionLevel01_3D.tscn：Blocks/Expedition 的单层远征关卡
+→ 撤离房间（撤离信号塔）撤离、死亡 或 安全房弃局 → 结算 → 返回 Blocks/Base</code></pre>
+<ul>
+<li><strong>远征关卡使用独立区块根 <code>Blocks/Expedition</code></strong>，<code>block_id = expedition</code>，中文显示 <code>远征关卡01</code>，设定名 <code>远征前哨站</code>。它不复用 <code>Blocks/Battle</code> 的 <code>局内关卡01-顶部数据库</code> 身份 —— 两者是并列的关卡内容，不是同一区块的两种形态。</li>
+<li>远征关卡场景 <code>scenes/ExpeditionLevel01_3D.tscn</code> <strong>不继承塔楼主场景</strong>，而是继承公共关卡基座 <code>scenes/Dungeon3D.tscn</code>（只提供 WorldEnvironment / 灯光 / 玩家 / HUD / 走廊与房间容器等两关共用的骨架），覆写脚本 <code>TowerDescent3D.gd</code> 并设定 <code>expedition_mode = true</code> / <code>expedition_run_id = "expedition_01"</code> / <code>return_scene_path</code>。它的区块树只有 <code>Blocks/Expedition</code> 一个根，<strong>根本没有</strong> <code>Blocks/Rooftop</code>、<code>Blocks/Base</code>（含 99F 美术 <code>Art</code>）、<code>Blocks/Battle</code>、<code>Blocks/Stairs</code> —— 塔楼内容不参与加载，而不是靠运行时逐条排除。</li>
+<li>「到达关卡」路径的<strong>唯一真源</strong>是 <code>GameDesignConfig.EXPEDITION_LEVEL_SCENE_3D</code>（<code>src/framework/GameDesignConfig.gd</code>）。基地设施目录（<code>mission_operations</code> 的下一跳）、<code>RogueMapSelectMenu</code>、<code>ExpeditionLoadingScreen</code> 与续局路由表 <code>TowerDescent3D.RUNTIME_MAP_SCENE_BY_ID</code> 都必须由它取值，不得各写一份路径字符串。</li>
+<li>运行时由 <code>_ensure_expedition_block()</code> 在 <code>Blocks/</code> 下建立 <code>Expedition</code> 节点，<code>_room_block_for_floor()</code> / <code>_block_id_for_floor()</code> 对 <code>is_expedition()</code> 一律路由到该区块；房间节点的 <code>block_id</code> 元数据同样取 <code>expedition</code>。</li>
+<li>塔楼连续爬楼路线（100F→99F→98F→…）整体保留为隐藏关卡，四区块分布、节点名、<code>Stair_A</code> / <code>Stair_B</code> 与 AssetID 均不变，本轮不改动。</li>
+<li>完整入口契约、存档隔离、25×25 房间表与撤离房间要求见<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼 §3.0</a>。</li>
+</ul>
+<blockquote>
+<p><strong>设计侧入口（本关房型已扩，链路未落）。</strong> <a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01 设计</a> 是本关<strong>设计意图</strong>的归属页：房型已从本节链到的 25×25 房间表（7 房）扩到 <strong>9 个房型</strong>（尺寸 15×15~70×50，包络 210×170m），<strong>尚未落设计源</strong>。本节第 5 条「<code>Blocks/Expedition</code> 是独立区块根」与运行时认房规则不变；扩房型只影响设计源施工，不影响区块归属。改版图前先读设计页。</p>
+</blockquote>
+<h3 id="31-3dgame-design-区块同步契约">3.1 3Dgame-design 区块同步契约</h3>
+<p><code>tools/3Dgame-design</code> 以本节“区块分布”表为区块目录的唯一来源。工具按 <code>block_id</code> 建立上层容器，区块下再新建、列出和读取场景；本表按现有五列格式新增有效区块行后，工具刷新时自动出现，不另设平行配置文件。</p>
+<p>工具场景保存到 <code>art_source/legacy_design/blocks/&lt;block_id&gt;/&lt;scene_name&gt;/</code>，其中 <code>&lt;scene_name&gt;.blend</code> 是用户交付与后续 Blender 打开的最终场景文件，<code>scene.json</code> 是网页恢复拖放、分组和变换编辑所需的伴随数据。两者必须在同一次保存事务中生成成功；Blender 生成失败时不得用新 JSON 覆盖上次可用版本。场景 JSON 的 <code>project</code> 字段记录 <code>blockId / blockName / blockNodePath / floorRange</code> 对照快照，但区块当前名称仍以本表为准。已有平铺存档只保留兼容读取，不自动迁移、不混入正式区块列表。</p>
+<p>网页编辑范围固定为组件实例的创建、删除、拖放、分组、位置、旋转、缩放和工具已提供的参数化尺寸，不提供顶点、UV、材质节点、修改器或骨骼编辑。保存由本机 Blender 后台把同一场景状态写成 Z-up、米制 <code>.blend</code>；读取仍使用同目录伴随 JSON，以保证网页功能完整可逆。本链路不触发 Godot 导入、GLB 导出或运行时引用更新。工具生成的 Blend 是白模/布局工作源，不因扩展名成为已验收的正式美术资产。</p>
+<p>顶部“打开 Blender”是所有区块共用的文件入口：用户先选择区块，再选择任意 <code>.blend</code>，工具按文件名建立该区块下的场景工作副本。导入器优先把名称以“资产包”结尾的 Collection 中顶层网格根识别为可编辑组件；没有资产包集合时使用场景顶层、且自身或后代包含网格的对象。真实网格通过仅供网页显示的 GLB 缓存加载，网页修改根对象的移动、旋转、缩放或删除并写回工作副本，保留未编辑的子网格、集合与材质。再次选择工作副本可读取 Blender 中发生的根变换修改。</p>
+<p>楼梯区以 <code>env_tower_stairs_12m_source_v001.blend</code> 作为首个双向验收样本，两个资产包映射为 <code>Stair_A / Stair_B</code>。实验工作副本保持 <code>Stair_B</code> 沿 X 偏移35m的并排布局；该偏移不写回正式源。</p>
+<p>组件库分为“通用组件”和“区块专用组件”。通用组件在所有区块可见；区块专用组件只在选中对应 <code>block_id</code> 时显示，标题必须使用本文件“中文显示”的正式名称，不能在工具中维护另一份显示名。当前角色、建筑属于通用组件；家具、办公属于 <code>battle</code>（<code>局内关卡01-顶部数据库</code>）专用组件；道具属于 <code>rooftop</code>（<code>天台区</code>）专用组件。组件归属只控制编辑器目录与可选范围，不改变既有组件类型、场景实例或资产身份。</p>
+<h3 id="311-楼梯间原位拼装与固定组件">3.1.1 楼梯间原位拼装与固定组件</h3>
+<p>楼梯间重建以v013 Blender实际世界坐标为基准：A根位置(-32.5,0,0)、Z旋转180°；B根位置(32.5,0,-9)、Z旋转0°。原有楼板完成面、门口缺口、转向平台及围护轮廓均需保留。历史v012并排预览JSON不能覆盖实际源坐标；v014原点装配已撤销为当前入口。</p>
+<p>墙壁和地板通过固定组件拼接，实例及包含它们的分组禁止缩放，尺寸面板只读。地板主体使用5×5×0.3m标准件，墙体母件仍为5×0.3×12.9m。遇原源非整模数的平台边缘、门洞边缘或围护截面，使用记录精确尺寸的固定收边件；收边件按原边界裁切，不通过放大标准件补齐。本次原位恢复保留原围护的11.9m可见高度，作为12.9m母件的裁切规格，不改通用母件尺寸。</p>
+<p>直梯复用同一参数化母组件；另一跑旋转180°。原型剖面保留坡板、踏步及护栏，水平长度与坡度决定升高，截面厚度不随高度拉伸。组件场景JSON为编辑状态所有者，Blender保存包含同一JSON及根对象标识；重新打开时恢复参数和各实例当前变换。写盘失败保留上次可用文件。独立验收需逐物件核对原坐标与包络、拼接体积、Scale=1，以及Blend读写后参数和坐标。</p>
+<h3 id="312-blender-原生关卡搭建插件">3.1.2 Blender 原生关卡搭建插件</h3>
+<p><code>ASSET-LEVEL-BUILDER r2</code> 以 <code>tools/blender_addons/shellstorm_level_builder/</code> 为主要关卡组件搭建入口。事实所有者是当前 <code>.blend</code>：对象变换、网格编辑、组件锚点、Collection 归属和资产包元数据均直接保存在 Blender 数据中；网页 <code>tools/3Dgame-design</code> 保留旧场景读取和迁移兼容，不再要求承担新场景的唯一人工编辑入口。</p>
+<ul>
+<li>插件复用 Blender 原生选择、移动、旋转、缩放、吸附、编辑模式和撤销，不维护平行交互实现；同时提供显式吸附按钮（吸附到网格、贴齐到活动对象、对齐轴、移到游标）和一键开启原生吸附+<code>5m</code> 视口网格，避免吸附开关状态不明。</li>
+<li>组件库提供参数化白盒墙、地板、拐角柱、门洞、直梯、栏杆和固定设施占位；墙体新建默认尺寸为 <code>5×0.3×11.9m</code>。每个组件生成单个网格对象，锚点默认在底面中心（与游戏内实墙 GLB 一致）；切换“对齐游戏资产”时地砖使用厚度居中原点，与 <code>env_tower_floor_tile_5m_top3d_v002.glb</code> 一致。“重设锚点”只移动网格数据并保持世界坐标不变。</li>
+<li>项目资产库扫描 <code>asset_manifest.json</code>，仅列出具有有效源 <code>.blend</code> 和 Collection 的记录，字段兼容本项目既有清单（<code>source_blend</code>/<code>source</code>、<code>blender_collection</code>/<code>collection</code>/<code>output_collection</code>），并给出可用与跳过数量的诊断，避免清单有问题时只看到空列表；添加时使用 Append 生成本地可编辑数据，不建立易失的外部链接。</li>
+<li>场景 Collection 固定区分 <code>01_白盒布局_可编辑</code>、<code>01_制作组件_按设施拆分</code>、<code>02_游戏输出_独立资产包_v###</code> 和 <code>90_展示与验收_灯光相机</code>。游戏输出下按建筑结构、地面系统、区域固定设施和环境支持分类；末级 <code>资产包</code> 才是独立维护与导出边界。</li>
+<li>“归入资产包”把所选组件根及其完整子层级移入唯一末级包。同步前验证空包和多包归属；成功后按 <code>component_packages_v###/&lt;category&gt;/&lt;asset_slug&gt;/</code> 写 <code>asset_manifest.json</code>，并生成总 <code>catalog.json</code> 与 <code>tree.txt</code>。</li>
+<li>预览与统计提供白盒配色、线框描边、布局包围盒统计、顶视图标注（组件中文名/尺寸、<code>5m</code> 模块网格底板、总尺寸标题）和正交顶视图渲染，产物写入 <code>renders/</code>，用于补足白盒阶段顶视图证据；渲染使用工作台引擎并在完成后恢复原渲染设置。配色与描边是即时开关，“显示标注”只管显隐、生成与删除各有独立按钮。</li>
+<li>插件不自动导出 GLB、不修改 Godot 引用、不宣称运行时已接入。同步清单要求先保存 <code>.blend</code>，且在没有资产包或验证失败时拒绝写盘，不得覆盖已有清单；现阶段清单同步以显式按钮触发。</li>
+</ul>
+<p>安装命令：<code>powershell -ExecutionPolicy Bypass -File tools/blender_addons/install_shellstorm_level_builder.ps1</code>。独立验收使用 Blender 4.5 后台运行 <code>tools/blender_addons/test_shellstorm_level_builder.py</code>，覆盖锚点、吸附贴合、清单写盘守卫、既有清单扫描追加和顶视图渲染。</p>
+<h3 id="32-场景美术设计挂钩">3.2 场景美术设计挂钩</h3>
+<p>每个 3D 场景生产批次都必须填写一个主 <code>block_id</code>，并将它持续写入白盒 JSON、风格稿、Blender资产包、GLB、PackedScene、导出清单和验收记录。跨区块资产以主要归属区块为主，并列出关联区块；不能因为共享资源而省略归属。场景美术流程见<a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">3D场景美术生产流程</a>，资产登记唯一入口为<strong>场景账本</strong> <span class="local-ref" title="原工程路径（本次未同步）：../../assets/registry/ledgers/ShellStorm2_场景账本_v001.xlsx">ShellStorm2_场景账本_v001.xlsx</span> 的 <code>3D-场景通用</code> 表（账本路径见 <span class="local-ref" title="原工程路径（本次未同步）：../../assets/registry/ledger_index.json">ledger_index.json</span>；总目录只放索引，不含资产行）。</p>
+<table>
+<thead>
+<tr class="header">
+<th><code>block_id</code></th>
+<th>概念稿必须定位的范围</th>
+<th>场景设计依据</th>
+<th>台账追溯</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>rooftop</code></td>
+<td>100F天台、出生房、天台聚落、围护或其独立设施</td>
+<td>本文件§3、<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a></td>
+<td><code>ENV-ROOFTOP-SHELTER-90X80</code>及其独立组件条目</td>
+</tr>
+<tr class="even">
+<td><code>base</code></td>
+<td>99F基地房、基地楼中楼、设施区、基地内部结构楼梯或电梯入口</td>
+<td>本文件§3、<a href="07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">基地设施</a></td>
+<td><code>ENV-BASE99-ART-LAYOUT-3D</code>及其独立设施/结构条目</td>
+</tr>
+<tr class="odd">
+<td><code>battle</code></td>
+<td><code>局内关卡01-顶部数据库</code>的98–95F战斗层、内容房、走廊、隔离间、Boss房或程序化组件；主路内容房02已有美术源，其余保持白盒状态</td>
+<td>本文件§3、<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a></td>
+<td><code>ENV-TOWER-DESCENT-KIT-3D</code>及其模块条目；仅 <code>ENV-BATTLE-L01-ROOM-MAIN-02</code> 可标记 Blender 美术源完成，不代表运行时接入</td>
+</tr>
+<tr class="even">
+<td><code>stairs</code></td>
+<td>100→99、99→98及后续楼层之间的楼梯间、接驳走廊和垂直连接器；Blender v021正式美术已以GLB/PackedScene v002接入运行时</td>
+<td>本文件§3、<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a></td>
+<td><code>ENV-TOWER-STAIRWELL-ROOFTOP-12M</code>、<code>ENV-TOWER-STAIRWELL-GENERIC-12M</code>；源、导出、包装与运行引用分别登记</td>
+</tr>
+</tbody>
+</table>
+<p>整个流程都使用同一组字段：<code>block_id / floor_range / design_scope / scene_design_docs / asset_ledger</code>。白盒 JSON 使用同名字段；Blender 和 Godot 导入记录继续沿用对应 AssetID，确保从场景范围可追溯到正式资产。</p>
+<h2 id="4-资产与源文件对照">4. 资产与源文件对照</h2>
+<p>Godot 区块入口统一放在 <code>assets/art/environments/tower_zones/</code>：</p>
+<pre class="text"><code>tower_zones/
+├─ rooftop/runtime/     （当前为空：100F 无 PackedScene 入口）
+├─ rooftop/references/  （Godot 原生 100F 对照导出目标）
+├─ base/runtime/
+├─ battle/runtime/
+└─ stairs/runtime/</code></pre>
+<p>各区块目录只承载 Godot 入口和管理说明。Base 的正式 Blender 源暂时保留原生产目录；Battle 白盒统一进入 <code>art_source/design/whitebox/tower_zones/battle_level01/&lt;version&gt;/</code>，Stairs 的历史/反推白盒统一进入 <code>art_source/design/whitebox/tower_zones/stairs/&lt;version&gt;/</code>。Stairs 正式源放在环境资产 <code>source/stairs_12m/</code>。已导入 GLB 和组件包继续保留运行目录；未来重新导入时按区块逐批迁移，禁止为了目录整齐一次性搬动全部 GLB。</p>
+<table>
+<thead>
+<tr class="header">
+<th>区块</th>
+<th>AssetID</th>
+<th>Godot 入口</th>
+<th>当前制作来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Rooftop（无 PackedScene 入口）</td>
+<td>—</td>
+<td>无：100F 由 <code>TowerFloorStage3D</code> 程序化装配</td>
+<td>旧 <code>ENV-ROOFTOP-SHELTER-90X80</code> 已于 2026-09-19 整体移除；现行替代为天台参考组件库 <code>art_source/environments/tower_zones/rooftop/source/reference_components/v002/</code>（Blender 源已完成，未导出 GLB、未接入）</td>
+</tr>
+<tr class="even">
+<td>Base</td>
+<td><code>ENV-BASE99-ART-LAYOUT-3D</code></td>
+<td><code>assets/art/environments/tower_zones/base/runtime/zone_base_v002.tscn</code></td>
+<td><code>art_source/design/blender/base_facility_layout/source/base_facility_runtime_layout_hq_v026.blend</code></td>
+</tr>
+<tr class="odd">
+<td>Battle</td>
+<td><code>ENV-TOWER-DESCENT-KIT-3D</code></td>
+<td><code>scenes/TowerDescent3D.tscn</code> + 程序生成</td>
+<td>当前白盒：<code>art_source/design/whitebox/tower_zones/battle_level01/v003/</code>（19个 Blender 白盒，逐项登记于台账 <code>3D-场景通用</code>）；历史程序化 JSON：<code>battle_level01/legacy/v011/</code>；未导出 GLB 或接入 Godot</td>
+</tr>
+<tr class="even">
+<td>Stairs</td>
+<td><code>ENV-TOWER-STAIRWELL-ROOFTOP-12M</code>、<code>ENV-TOWER-STAIRWELL-GENERIC-12M</code></td>
+<td>两份 <code>root_top3d_v002.tscn</code> 由 <code>TowerDescent3D</code> 直接实例化</td>
+<td>正式源：<code>art_source/environments/tower_descent_3d/source/stairs_12m/stairwell_art_v021/env_tower_stairwell_dual_art_source_v021.blend</code>；运行导出：两份 <code>components/*_12m_top3d_v002.glb</code></td>
+</tr>
+</tbody>
+</table>
+<p>楼梯区白盒组件库由<code>art_source/design/whitebox/tower_zones/stairs/v015/data/whitebox_tower_stairs_v015.json</code>定义：下层、中层、上层楼板各自为独立组件；楼梯只定义一个可调直梯母组件，第二跑必须引用同一母组件并绕Z轴旋转180°。直梯开放总高度、水平长度与坡度参数，并据此派生总升高与踏步尺寸。通用组件库另提供0.5×0.5×12.9m拐角柱；这些均为白盒编辑组件，当前不触发Godot重新导入。</p>
+<p>Battle 的 <code>battle_level01/v003</code> 保留19个可维护 Blender 白盒及其验收资料：地板、房间包络和门中心沿用v002基线；普通墙全部由固定5m标准件组装，带门墙完整占用5m槽并由左右门柱和门楣组成，非整模数边缘只使用固定2.5m收边件，不横向拉伸。其中主路内容房02的机房美术源位于 <code>art_source/environments/tower_zones/battle/source/room_instances/main_room_02/v003/</code>，台账继续以正式美术源为准；其余白模条目指向v003，v001/v002保留回滚。通用组件库当前源为 <code>art_source/environments/tower_zones/battle/source/common_components/v003/</code>：按人工选定序号收口为23个独立包、9类，所有有正面语义的组件统一朝本地 <code>+Y</code>；墙壁仅保留一个 <code>5×0.3×11.9m</code> 标准墙且禁止横向拉伸墙，地板仅保留前两个5m地砖变体。Battle 尚未导出 GLB 或接入 Godot。Stairs 的 v021 正式源已导出为两份 GLB v002，经共享色盘后处理导入各自 PackedScene v002，并替换 <code>TowerDescent3D</code> 的旧临时引用；v001 GLB仍保留作为回滚版本。Base 的正式 Blender 源暂时保留原目录。</p>
+<h2 id="5-区块元数据契约">5. 区块元数据契约</h2>
+<p>每个区块根至少保存 <code>block_id</code>、<code>display_name</code>、<code>floor_range</code>、<code>asset_ids</code>、<code>runtime_owner</code>、<code>source_blends</code>。楼层节点额外保存 <code>floor_index / floor_number / block_id</code>。垂直楼梯额外保存 <code>upper_floor_index / lower_floor_index / from_room_id / to_room_id / stair_asset_id</code>。修改节点显示名不得改变这些字段。</p>
+<h2 id="6-修改流程">6. 修改流程</h2>
+<ol type="1">
+<li>先在本文件更新区块范围和名称。</li>
+<li>修改 <code>TowerDescent3D.tscn</code> 的四区块根及 Godot 包装文件名。</li>
+<li>修改运行时代码的归属和短名，保持玩法 ID 不变。</li>
+<li>在 Blender 正式源文件补充 <code>godot_block</code>、<code>godot_runtime</code> 和命名契约元数据，不改中文集合和几何。</li>
+<li>同步资产台账、全局导入账本、模块索引和开发记录。</li>
+<li>运行路径残留检查、场景解析和区块结构专项；模型重新导入另行执行。</li>
+</ol>
+<h2 id="7-验收">7. 验收</h2>
+<ul>
+<li>塔楼主场景 <code>TowerDescent3D.tscn</code> 存在且仅存在 <code>Blocks/Rooftop</code>、<code>Base</code>、<code>Battle</code>、<code>Stairs</code> 四个区块根。</li>
+<li>100F/99F/战斗楼层分别挂到正确区块；房间节点名等于稳定 <code>room_id</code>。</li>
+<li>初始两段楼梯分别命名为 <code>Stair_A</code>、<code>Stair_B</code>，AssetID 和端点元数据正确。</li>
+<li><code>zone_base_v002.tscn</code> 可加载；<strong>Rooftop 区块当前无 PackedScene 入口</strong>（100F 由 <code>TowerFloorStage3D</code> 程序化装配，旧 <code>zone_rooftop_v021.tscn</code> 已于 2026-09-19 随 <code>ENV-ROOFTOP-SHELTER-90X80</code> 整体移除），旧活动路径不再被正式代码、场景、测试或生产工具引用。</li>
+<li>资产台账能从每个区块的 Godot 入口追溯到原始 Blender 文件。</li>
+<li>Blender 中文集合、几何、材质和导出状态不变；本轮不执行 GLB 重新导入。</li>
+<li>远征关卡自建第五个区块根 <code>Blocks/Expedition</code>（<code>block_id = expedition</code>）；远征关卡场景不含 <code>Blocks/Rooftop</code> 与 <code>Blocks/Base</code> 的游玩内容，也不含 <code>facility</code> 房与 <code>floor_01_entry</code>。</li>
+<li>塔楼连续爬楼路线的四区块结构、<code>Stair_A</code> / <code>Stair_B</code> 命名与 AssetID 在主线切换后保持不变（隐藏关卡基线）。</li>
+</ul>
+<h2 id="天台设施清空契约2026-09-17用户要求">天台设施清空契约（2026-09-17用户要求）</h2>
+<p>100F不再生成随机家具与可搜容器。当前运行场景移除全部聚落设施美术及其碰撞、附属灯光与环境动画；TowerFloorStage3D不再加载设施PackedScene。90×80m楼板、围护、出生点、楼梯与门通行接口继续由原所有者维护。旧Blend/GLB及未接入的参考组件库作为历史制作资料保留，不参与运行加载；重新布置需明确重新接入。查询保留uses_formal_rooftop_art=false、版本空串、设施阻挡数0。失败回滚通过恢复加载代码完成，不迁移存档。</p>
+</main></body></html>

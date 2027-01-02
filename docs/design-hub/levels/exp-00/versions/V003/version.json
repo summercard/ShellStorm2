@@ -1,0 +1,17 @@
+{
+  "version": "V003",
+  "title": "按红绿标注调整路线与位置",
+  "status": "historical_preview",
+  "source_html_sha256": "006247e60570110040ba28d59644ff517448011a01c09fa79f31d24ac97bc496",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

@@ -1,0 +1,17 @@
+{
+  "version": "V004",
+  "title": "5米网格与统一爆炸",
+  "status": "historical_preview",
+  "source_html_sha256": "bbeabbe8dbb13cfe945cb90f523eb84d4d2e5880de6cd3e1af5381890b35d9ea",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

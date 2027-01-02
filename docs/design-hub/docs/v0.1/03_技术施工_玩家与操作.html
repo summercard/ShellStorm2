@@ -1,0 +1,502 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜玩家状态机与操作 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜玩家状态机与操作 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#技术施工玩家状态机与操作-v01">技术施工｜玩家状态机与操作 v0.1</a></li><li><a href="#1-职责与边界">1. 职责与边界</a></li><li><a href="#2-当前结构">2. 当前结构</a></li><li><a href="#3-输入动作契约">3. 输入动作契约</a></li><li><a href="#4-状态机施工约束">4. 状态机施工约束</a></li><li><a href="#5-与其他系统的接口">5. 与其他系统的接口</a></li><li><a href="#6-相机墙体与灯光边界">6. 相机、墙体与灯光边界</a></li><li><a href="#7-施工阶段">7. 施工阶段</a></li><li><a href="#8-验收标准">8. 验收标准</a></li><li><a href="#9-99f基地开火区域契约2026-08-07">9. 99F基地开火区域契约（2026-08-07）</a></li><li><a href="#10-手电筒与电量契约">10. 手电筒与电量契约</a></li><li><a href="#11-启动主页角色外观与基地脱困2026-08-20">11. 启动主页、角色外观与基地脱困（2026-08-20）</a></li></ul></details><p class="source">来源：docs/v0.1/03_技术施工_玩家与操作.md</p><h1 id="技术施工玩家状态机与操作-v01">技术施工｜玩家状态机与操作 v0.1</h1>
+<p>系统编号：1<br>
+上级设计：<a href="README.html#6-%E6%A0%B8%E5%BF%83%E7%B3%BB%E7%BB%9F%E4%B8%80%E7%8E%A9%E5%AE%B6%E7%8A%B6%E6%80%81%E6%9C%BA%E4%B8%8E%E6%93%8D%E4%BD%9C%E7%B3%BB%E7%BB%9F">游戏设计文档 §6</a><br>
+全局约束：<a href="02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">技术架构总则</a></p>
+<h2 id="1-职责与边界">1. 职责与边界</h2>
+<p>玩家系统拥有输入意图、移动、生命、顶层状态、临时覆盖状态、交互许可和武器操作桥。武器数值属于战斗系统；墙、地砖和门坐标属于关卡系统；存档和死亡结算属于系统 7。</p>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 玩家只持有当前装备枪械的实例引用，不拥有枪械构筑。角色作用域命运卡可以改变本局角色规则，但武器作用域卡、配件和强化道具不得把构筑写入玩家属性。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装并验收]</strong> 正式 <code>Player3D</code> 与兼容 <code>Player</code> 均通过完整物品字典装备 <code>WeaponInstance</code>，运行时装配树只从实例投影；卸装前会同步弹药与装配快照，武器命运升级写回实例，角色/世界命运状态不占枪槽。</span></p>
+<h2 id="2-当前结构">2. 当前结构</h2>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> <code>Player3D</code> 是正式玩法根，<code>PlayerAvatar3D</code> 是视觉装配根，独立胶囊负责角色碰撞。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 顶层状态：<code>idle / moving / dashing / hurt / locked / falling / landing / dead</code>。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 覆盖状态：<code>low_health / silenced / invincible / reloading / firing / charging / knockback</code>。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-11-10 全局节奏 ×0.85]</strong> 基线：移动 <strong>4.845m/s</strong>（空手或武器已收起时）；冲刺 <strong>14.025m/s</strong>、0.204s、冷却 2.2s；单次冲刺位移 <code>14.025 × 0.204 = 2.861m</code>；冲刺无敌 0.24s；生命 100。<strong>所有速度类数值统一乘 <code>GameDesignConfig.PACE_SCALE</code>（0.85）</strong>，时长与冷却刻意不动 —— 见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-10_global_pace_scale.md">全局节奏系数</span>。历史：2026-11-09 曾单点把基线 4.5 抬到 5.7（业主「所有的数值增加 1.2」），那次没有倍率体系，导致冲刺相对倍率与敌弹相对速度两条关系静默漂移；本轮改为单一系数后不再复现。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-10-09持枪减速]</strong> 手持武器时按枪械族扣减基础移速：短枪（<code>sidearm</code>，<code>bp_pistol</code>）−0.5m/s、长枪（<code>longgun</code>，霰弹/步枪/狙击/榴弹/蓄力）−0.8m/s、机枪（<code>machinegun</code>，<code>bp_machinegun</code>/<code>bp_sprinkler</code>）−1.1m/s。实时行走速度 <code>v = max(0.5, 4.845 − 持枪惩罚) × 命运与词条移速倍率</code> —— 先扣武器重量，再乘百分比加成。武器收起（<code>weapon_holstered</code>）或空手时惩罚为 0。三类枪实际速度 <strong>4.345 / 4.045 / 3.745 m/s</strong>（2026-11-10 随 PACE 系数同幅下移；<strong>惩罚量本身不乘 PACE</strong>，否则四档梯度会被压扁），全部高于表现层慢走阈值 3.2，三类枪都播正常移动动画。枪械族映射的唯一来源是 <code>Player3D.weapon_family_for_gun()</code>，与 16.1 的三类持枪动画族同口径，新增枪械只改这一处。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 玩家前向主灯、环境溢光和角色柔光不对玩家自身产生阴影；太阳与室内灯正常照射玩家并投影。</span></li>
+</ul>
+<h2 id="3-输入动作契约">3. 输入动作契约</h2>
+<table>
+<thead>
+<tr class="header">
+<th>动作</th>
+<th>默认输入</th>
+<th>发送意图</th>
+<th>拒绝条件示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>移动</td>
+<td>WASD / 方向键 / 移动摇杆</td>
+<td><code>move(Vector2)</code></td>
+<td><code>locked</code>、<code>dead</code></td>
+</tr>
+<tr class="even">
+<td>瞄准/面朝向</td>
+<td>鼠标 / 右摇杆（优先）/ 左摇杆（可选）</td>
+<td><code>aim(Vector2/Vector3)</code>（可叠加瞄准辅助磁吸）</td>
+<td><code>dead</code></td>
+</tr>
+<tr class="odd">
+<td>主攻击</td>
+<td>鼠标左键 / 射击按钮</td>
+<td><code>primary_attack_pressed/released</code></td>
+<td><code>silenced</code>、<code>locked</code>、<code>dead</code>、99层基地室内；远程解释为开火/蓄力，近战解释为挥砍/连段缓存</td>
+</tr>
+<tr class="even">
+<td>技能</td>
+<td>鼠标右键 / 技能按钮</td>
+<td><code>skill</code></td>
+<td>冷却、<code>locked</code>、<code>dead</code></td>
+</tr>
+<tr class="odd">
+<td>冲刺</td>
+<td>Shift / 冲刺按钮</td>
+<td><code>dash</code></td>
+<td>冷却、<code>hurt</code>、<code>locked</code>、<code>dead</code></td>
+</tr>
+<tr class="even">
+<td>交互</td>
+<td>E / Space</td>
+<td><code>interact</code></td>
+<td>无目标、模态 UI、<code>dead</code></td>
+</tr>
+<tr class="odd">
+<td>换弹</td>
+<td>R</td>
+<td><code>reload</code></td>
+<td>满弹、正在换弹、<code>dead</code></td>
+</tr>
+<tr class="even">
+<td>背包</td>
+<td>I / Tab</td>
+<td><code>inventory</code></td>
+<td>不允许打开的过渡状态</td>
+</tr>
+<tr class="odd">
+<td>主/副武器</td>
+<td>1 / 2</td>
+<td><code>select_weapon_slot(0/1)</code></td>
+<td>目标槽空、死亡、独占模态 UI</td>
+</tr>
+<tr class="even">
+<td>快捷物品</td>
+<td>3 / 4</td>
+<td><code>use_quick_item(0/1)</code></td>
+<td>槽位为空、数量为0、当前状态不允许使用</td>
+</tr>
+<tr class="odd">
+<td>角色天赋</td>
+<td>Y</td>
+<td><code>toggle_character_talents</code></td>
+<td>加载／剧情／死亡／其他独占模态 UI；行动中只读</td>
+</tr>
+<tr class="even">
+<td>楼层大地图</td>
+<td>M / 手柄左摇杆按下</td>
+<td><code>toggle_floor_map</code></td>
+<td>其他独占模态 UI</td>
+</tr>
+<tr class="odd">
+<td>探照灯</td>
+<td>F</td>
+<td><code>toggle_flashlight</code></td>
+<td><code>dead</code> 或场景禁用</td>
+</tr>
+<tr class="even">
+<td>暂停</td>
+<td>Esc</td>
+<td><code>pause</code></td>
+<td>由全局暂停栈裁决</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 键鼠和触屏适配器不得直接调用冲刺、开火或交互实现，只能提交上表意图；这样回放、AI 控制、无障碍映射和自动测试可以复用同一入口。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-09-22] 手柄面朝向三档优先级（右摇杆 → 左摇杆 → 保持上次）。</strong> <code>GamepadInput</code> 的「瞄准」意图同时是<strong>面朝向 + 弹道方向 + 准星位置</strong>，三者共用 <code>_update_aim()</code> 一处解析，因此「改朝向 = 改弹道」。触屏侧 <code>MobileInput._emit_face_direction()</code> 早已是「右摇杆优先，否则左摇杆」，手柄此前只有两档（右摇杆 / 保持上次，回中直接不发零——这是为<strong>避免 <code>Player3D</code> 回落到鼠标射线导致准星瞬跳</strong>，不是玩法选择）⇒ 纯手柄玩家若从未推过右摇杆，朝向实际来自<strong>鼠标射线</strong>。本次把手柄对齐触屏，落到三档：<code>FACE_SOURCE_AIM</code>（右摇杆，跨过瞄准死区即抢回）&gt; <code>FACE_SOURCE_MOVE</code>（左摇杆，仅当 ESC「操作设置」页开关 <code>gamepad_left_stick_aim</code> 开启时才启用）&gt; <code>FACE_SOURCE_HOLD</code>（都未跨死区则保持上次朝向、<strong>永不发零</strong>）。两处守卫：① <strong>死区 + 滞回</strong>——升级需跨过该摇杆死区，降级需回落到 <code>死区 × STICK_HYSTERESIS_FACTOR(0.7)</code> 以下，防止摇杆停在死区边界时来回抢档抖动；② <strong>档位交接走现有 aim 平滑</strong>（复用 <code>AIM_SMOOTHING_BASE_RATE</code>，松开右摇杆切到左摇杆的那一帧不瞬间转正，避免甩枪）。该开关默认<strong>关闭</strong>（2026-09-22 业主实测：左摇杆同控朝向与右摇杆精确瞄准互相干扰 ⇒ 保留能力、出厂默认关），存在 <code>InputSettings</code>（键 <code>gamepad_left_stick_aim</code>），可在 ESC 暂停菜单「操作设置」页的「左摇杆同控朝向」项里自行打开。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜2026-09-22] 右摇杆瞄准手感：瞄准辅助 + 响应曲线（业主选「2+1」）。</strong> 承接同日「左摇杆同控朝向默认关」：业主确认采用<strong>方案 2（瞄准辅助/磁吸）为主、方案 1（响应曲线 + 幅度权威）为辅</strong>。<strong>① 响应曲线 + 幅度权威</strong>（<code>GamepadInput.resolve_aim_speed_scale</code>，纯函数）：<code>clampf(t,0,1)^1.60</code> 在 <code>0.35</code>（精瞄端）~<code>1.60</code>（甩枪端）之间插值，平滑率改为 <code>AIM_SMOOTHING_BASE_RATE × (1 − smoothing) × speed_scale</code> ⇒ <strong>轻推慢转（精瞄）、重推快转（甩枪）</strong>，把此前被 <code>_update_aim()</code> 丢弃的摇杆幅度重新纳入；默认值再平衡 <code>gamepad_aim_deadzone 0.20 → 0.12</code>、<code>gamepad_aim_smoothing 0.35 → 0.15</code>。<strong>② 瞄准辅助（磁吸）</strong>（新文件 <code>src/player3d/AimAssist3D.gd</code>，<code>class_name AimAssist3D</code>、<code>RefCounted</code> 纯静态）：<code>is_eligible</code> <strong>只吸附「存活 + 已照亮（非 <code>STATE_DARKNESS</code>）+ 射程内 + 锥内」<strong>的敌人（<strong>绝不吸黑暗敌人</strong>——本项目敌人只在光照下可见，吸黑暗 = 透视挂）；<code>solve</code> 偏转量 <code>clampf(±max_angle(默认 8°) × strength × weight)</code> <strong>有硬上限、绝不抢走控制</strong>，无候选/强度 0 时原样返回；权重 <code>angle_factor² × distance_factor</code>（偏好贴近瞄准轴的近敌）。<code>Player3D._collect_aim_assist_candidates()</code> 从 <code>enemy_3d</code> 分组收集候选，在</strong>移动端/手柄共用分支</strong>对 <code>aim_dir_3d</code> 施加后赋给 <code>aim_direction</code>。<strong>开关</strong>：<code>InputSettings</code> 键 <code>gamepad_aim_assist</code>（<strong>默认 <code>true</code></strong>）+ <code>is_aim_assist_enabled()</code>，ESC「操作设置」页「瞄准辅助」<code>CheckButton</code>（节点 <code>Center/Panel/Margin/ControlsPage/AimAssist</code>）可关。验收见 <code>verify_gamepad_input_flow</code>（响应曲线 + 纯函数求解器 + 端到端候选收集 A–F），反向对照 4 组（曲线/放行黑暗/去上限/撤接线）各自精准命中后还原。</span></p>
+<h3 id="31-双武器与快捷物品新契约2026-08-06">3.1 双武器与快捷物品新契约（2026-08-06）</h3>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-11]</strong> 玩家拥有主武器与副武器两个独立实例槽；左槽为主武器、右槽为副武器。只有当前激活槽投影到运行时装配树，另一把枪保持完整 <code>WeaponInstance</code>、弹药和命运槽数据。角色背部使用三个同级独立语义挂点：背包居中，主武器竖挂左侧，副武器竖挂右侧；枪口朝下、枪身朝后，且不占用背包挂点。</span></p>
+<p><span style="color:#2E7D32"><strong>[2026-08-13 已替换并验收｜真实快捷物品槽]</strong> 旧版“只绑定物品ID、物品仍留在背包”的实现已废止。3/4现在是两个独立真实物品槽：从背包拖入时整组物品离开原格并准确落到指定快捷槽；目标已有物品时与来源背包格交换。快捷物可在两槽间换位、拖回指定空背包格、移入空保险格或主动丢到当前房间。点击I界面中的快捷槽、点击主HUD槽或按3/4均调用同一使用入口；效果成功才从该快捷槽扣1，失败不消耗，数量归零后清空模型与槽位。运行态保存完整 <code>item + count + slot</code>，旧ID引用档首次恢复时把对应背包物原子迁入真实槽，不复制所有权。</span></p>
+<h3 id="32-背包快捷键与模态状态契约2026-08-06回归修复">3.2 背包快捷键与模态状态契约（2026-08-06回归修复）</h3>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> <code>I</code> 是正式背包主快捷键，塔楼场景同时接受 <code>Tab</code>。一次有效按下只允许切换一次；键盘长按产生的 <code>echo</code> 重复事件必须忽略，不能造成“刚打开又关闭”。打开后 <code>InventoryUI.inventory_open_changed(true)</code> 锁定玩家移动、开火和场景交互；再次按 <code>I/Tab</code> 或关闭界面后发出 <code>false</code> 并只解除背包来源的输入锁。</span></p>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 背包专项不得再直接调用 <code>set_inventory_panel_open(true)</code> 代替输入验收；必须通过真实 <code>InputEventKey</code> 覆盖按下、长按重复、释放、二次关闭及玩家锁恢复。物品格点击同样必须走按下+释放完整生命周期，避免拖拽协议变化后出现“自动化通过、玩家点不动”。</span></p>
+<h3 id="33-背包装备位与背部表现2026-08-06">3.3 背包装备位与背部表现（2026-08-06）</h3>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 角色装备栏增加独立背包槽，只接受 <code>type=equipment / subtype=backpack</code>。背包物品从普通格左键或拖入即装备；装备中的背包可拖回空格、拖入丢弃区或拖出界面。容量降低造成的溢出物必须落在角色当前房间，而不是被删除。</span></p>
+<p>角色视觉根增加稳定语义挂点 <code>BackpackSocket</code>，位于背部中央并与左右 <code>StowedWeaponSocketPrimary/Secondary</code> 分离。装备状态通过 <code>backpack_equipment_changed</code> 同步到该挂点；2/4/8格背包使用同源内容ID但不同体积、配色和附袋数量的代码Mesh占位。替换正式美术时只替换挂点子场景，不改变背包容量与物品事务代码。</p>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 正式角色与备用角色视觉场景均已增加 <code>BackpackSocket</code>；装备背包后由 <code>Player3D</code> 在该挂点生成同源代码Mesh，卸下时移除。装备页背包槽、左键/拖拽装备、拖回基础格、拖到地面、12+2/4/8动态容量和扩展格异色边框均已接入。</span></p>
+<p><span style="color:#C62828"><strong>[缺陷修复｜2026-10-14]</strong> <strong>背包会装备到胸前。</strong> 两根独立缺陷叠在一起，只修一根都不够：</span></p>
+<ol type="1">
+<li><strong>背面方向反了。</strong> <code>v021</code> 骨架里背面是 <strong>+Z</strong>（<code>StowedWeaponSocket*</code> 在 <code>z=+0.54</code>、手部 <code>WeaponSocket</code> 在 <code>z=-0.218</code>），而背负跟随节点的偏移写的是 <code>z = -0.20 - ...</code>，<strong>负号把包放到了躯干前面</strong>，观感就是挂在胸前。</li>
+<li><strong>验收量法失效（真正的根因）。</strong> <code>backpack_asset_contract.measure_worn()</code> 每帧先跑动作驱动器，但<strong>没有调用运行时自己的 <code>Player3D._sync_backpack_body_follow()</code></strong>，量到的是<strong>上一帧的陈旧全局变换</strong>——背包在躯干空间里的位置随动作漂移。三项判据因此全部是噪声：<code>max_back_gap</code> 报 0.396~0.452（阈值 0.04）、<code>head_clearance</code> 报 −0.76~−0.83（阈值 0.015），全红。同处还有一处类型笔误：实现是 <code>Node3D</code> + 手工同步，契约却按 <code>RemoteTransform3D</code> 取节点，<strong>取到 <code>null</code> 后把 <code>跟随躯干</code> 那条断言静默短路</strong>。</li>
+</ol>
+<p><strong>修复（全部落在 <code>Player3D</code> 的背负贴合契约常量上）</strong>，量纲为 <code>BodyJoint</code> 局部空间，<code>v021</code> 实测：</p>
+<table>
+<thead>
+<tr class="header">
+<th>常量</th>
+<th>值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>BACKPACK_WORN_HEAD_BOTTOM_Y</code></td>
+<td><code>0.272</code></td>
+<td>头部动作包络最坏下沿（91 个动作片段逐相位实测，出自 <code>landing@0.425</code>）</td>
+</tr>
+<tr class="even">
+<td><code>BACKPACK_WORN_HEAD_CLEARANCE</code></td>
+<td><code>0.020</code></td>
+<td>包顶与其净空（验收判据要求 <code>≥ 0.015</code>）</td>
+</tr>
+<tr class="odd">
+<td><code>BACKPACK_WORN_TOP_Y</code></td>
+<td><code>0.252</code></td>
+<td><code>= 0.272 − 0.020</code>，包顶锁定高度</td>
+</tr>
+<tr class="even">
+<td><code>BACKPACK_WORN_BODY_BACK_Z</code></td>
+<td><code>0.20</code></td>
+<td>躯干可见包络背面</td>
+</tr>
+<tr class="odd">
+<td><code>BACKPACK_WORN_BACK_GAP</code></td>
+<td><code>0.012</code></td>
+<td>包前脸与躯干背面的缝</td>
+</tr>
+<tr class="even">
+<td><code>BACKPACK_WORN_SCALE</code></td>
+<td><code>0.40</code></td>
+<td>背负显示倍率（<strong>只作用于角色背负表现</strong>，世界掉落与 UI 仍用源尺寸）</td>
+</tr>
+<tr class="odd">
+<td><code>BACKPACK_WORN_FLOOR_Y</code></td>
+<td><code>-0.155</code></td>
+<td><code>BodyJoint</code> 局部的地面高度（BodyJoint 静止离地 0.155 m）</td>
+</tr>
+</tbody>
+</table>
+<p>摆放规则（<strong>顶对齐，不是中心对齐</strong>）：</p>
+<pre><code>follow.position.y = TOP_Y − size.y × k / 2
+follow.position.z = BODY_BACK_Z + size.z × k / 2 + BACK_GAP</code></pre>
+<p><strong>倍率为什么上限是 0.40（给公式，不拍脑袋）</strong>：躯干只有 <code>0.323 m</code> 高，包顶被头部下沿（<code>0.272</code>）压住、包底又要留在 <code>地面 −0.155 + 0.02</code> 之上，可用竖向带宽只有 <code>0.252 − (−0.135) = 0.387 m</code>；8 格源高 <code>0.88 m</code> ⇒ <code>k ≤ 0.387 / 0.88 = 0.44</code>。取 <code>0.40</code> 留出余量。实测对照：</p>
+<ul>
+<li><code>k=0.40</code>（已采用）：站立 AABB 相交 <strong>0 帧</strong>，全动作最小头间距 <code>+0.020</code>（Δ=0），包底离地 <code>0.055</code>。</li>
+<li><code>k=0.49</code>（按<strong>常态直立</strong>包络贴顶放宽）：站立仍 <code>0</code> 帧，但全动作出现 <code>−0.024</code>，<code>landing</code> 帧穿头。</li>
+<li><code>k=0.56</code>（过肩）：站立 <strong>246 帧</strong>相交，且离背 <code>0.042</code> 超阈值。</li>
+</ul>
+<p><strong>三档一致性</strong>：共用同一倍率 ⇒ 宽 <code>1.000 : 1.179 : 1.357</code>、高 <code>1.000 : 1.233 : 1.467</code> 严格保持源比例。曾试过逐档各抬到 0.94/1.09/0.95，会把三档挤成同一体积，<strong>不允许</strong>。</p>
+<p><strong>判据加固</strong>（放在契约里，不另外写一遍）：<code>跟随躯干</code> 那条从按 <code>RemoteTransform3D</code> 取节点改为按 <code>Node3D</code>，并把「模型挂在 <code>BackpackSocket</code> 下 + 跟随节点挂在躯干下」升为显式断言；新增「包底不得沉到地面 <code>+0.02</code> 以下」；缩放判据改读 <code>Player3D.BACKPACK_WORN_SCALE</code> 常量而不是写死 <code>0.68</code>。另实测确认<strong>躯干动作包络与静态包络一致</strong>（<code>z</code> 最大 <code>0.2000</code>，出自 <code>walking@0.9</code>），所以 <code>BODY_BACK_Z</code> 量一次即可，不会被动画拱出。</p>
+<p><strong>后端约束</strong>：躯干只有 <code>1.5m × 0.462m × 0.323m</code>，任何「正常尺寸的背包」都不可能既贴背又不进头部包络。三档之间的尺寸差在背后机位只能靠<strong>配色与外形细节</strong>（<code>2槽</code> 无扣带 / <code>4槽</code> 1 扣带 / <code>8槽</code> 2 扣带 + 顶部卷铺盖）来读，几何尺寸差不可再放大。</p>
+<p><strong>同轮发现、未处理</strong>：<code>99955a3b</code> 重生产背包资产后三角数升到 <code>322/334/424</code>，与 <code>ed7c4da0</code> 时期收紧的契约预算 <code>≤100</code> 冲突（<code>verify_backpack_equipment_flow</code> 因此稳定报 6 条红）。三角预算与资产清单元数据自洽，属该轮资产重做的<strong>有意变更</strong>，按「不擅自改契约预算」原则保留原值待裁定，不在本次修复范围。</p>
+<h3 id="34-角色体型调试契约2026-08-13">3.4 角色体型调试契约（2026-08-13）</h3>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 当前先用 <code>+ / -</code> 调试角色缩放，之后再转换为对应正式功能。每次变化必须是初始基础尺寸的10个百分点，而不是按变化后的当前尺寸继续乘10%。因此档位固定为100%、110%、120%……，不能出现121%。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜2026-09-13]</strong> 旧资产尺寸的80%现定义为角色新基础尺寸100%（完整含耳高度1.20m）；<code>Player3D</code> 以整数档位保存调试状态，主键区和小键盘 <code>+ / -</code> 每次按新基础尺寸增减10个百分点，忽略键盘长按回声。因此HUD中的110%等于旧资产尺寸88%，120%等于旧资产尺寸96%，不会出现累乘。本阶段范围10%—300%且不写存档。视觉根及其武器/背包装配随体型同比缩放，独立胶囊的半径、高度和中心同步缩放以保持底部贴地；玩家根、固定镜头、准星、手电筒、移动速度与其他玩法数值不缩放。</span></p>
+<p>正式功能不得直接累乘节点当前 <code>scale</code>，必须复用整数档位或以不可变基础尺寸计算绝对比例。若未来需要把体型纳入成长、命运卡或装备效果，应另行定义来源叠加顺序、保存字段、门洞/楼梯可通过性、攻击受击范围、移动速度及相机策略；本次调试入口不预先绑定这些平衡规则。</p>
+<h4 id="341-尺寸参数版本记录历史值不得覆盖">3.4.1 尺寸参数版本记录（历史值不得覆盖）</h4>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/03_玩家与操作_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<p>当前玩家设计基线<code>player_size_baseline_v3</code>：HUD100%=旧资产0.80；完整视觉高度/胶囊高度1.20m、胶囊半径0.272m、中心Y0.600m。手持、背挂与背包继承角色基础尺寸，命运体型倍率在挂点基准之后相乘；移动4.845m/s（不含持枪减速，见 §2；2026-11-10 乘全局节奏系数 0.85，此前为 5.7 / 4.5）、冲刺14.025m/s、生命100和固定镜头/准星/手电规则不随调试体型改变。怪物、设施与世界掉落物原有尺寸基线不随本次玩家调整变化。回退必须成组恢复视觉与碰撞参数。</p>
+<h2 id="4-状态机施工约束">4. 状态机施工约束</h2>
+<h3 id="40-移动方向与低位持枪表现契约2026-10-07">4.0 移动方向与低位持枪表现契约（2026-10-07）</h3>
+<p><code>moving</code> 继续是唯一的移动顶层状态，但必须向表现层提供相对角色当前面朝向／瞄准方向的局部移动向量。动画层至少将其解析为 <code>forward / strafe_left / strafe_right / backward</code> 四个方向，分别播放独立动作；不得把一条前进走路动画旋转、倒放或统一套用到侧移和后退。斜向输入允许混合相邻方向动作，不新增四个玩法状态，也不改变 <code>CharacterBody3D</code> 的速度与碰撞权威。</p>
+<p>玩家装备枪械并移动时，基础姿态为低位持枪而非举枪瞄准。首批表现按三种枪械动画类型选择动作族：<code>sidearm</code>（短枪：<code>bp_pistol</code>）、<code>longgun</code>（长枪：<code>bp_shotgun / bp_rifle / bp_sniper / bp_launcher / bp_charge</code>）、<code>machinegun</code>（机枪：<code>bp_machinegun / bp_sprinkler</code>）。移动层先按枪械类型选姿态族，再按速度档和局部方向选动作；三类必须有不同的手臂、支撑和上身承重表现，不能只替换枪模。只有明确的瞄准、射击、蓄力等分类覆盖层可以抬枪；覆盖层结束后回到当前枪械类型、当前速度档和当前方向的低位持枪移动动作。详细动作命名、制作与验收规则见<a href="16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html#%E7%A7%BB%E5%8A%A8%E5%9B%9B%E6%96%B9%E5%90%91%E4%B8%8E%E6%8C%81%E6%9E%AA%E5%A7%BF%E6%80%81%E8%AE%BE%E8%AE%A1%E5%86%BB%E7%BB%932026-10-07">角色美术制作与动作导入流程</a>。</p>
+<p>当前代码只显式区分 <code>sidearm / longgun / heavy_melee</code>，<code>bp_machinegun</code> 与 <code>bp_sprinkler</code> 仍会落入 <code>longgun</code>。实现新设计时必须新增稳定的 <code>machinegun</code> 表现分类，并让武器内容 ID 到动画类型的映射集中维护；这是表现选择接口的扩展，不得复制或改写武器射击逻辑。</p>
+<p>站立时仍由顶层 <code>idle</code> 驱动，按当前枪械类型选择 <code>sidearm_idle / longgun_idle / machinegun_idle</code>，不新建三个玩法状态。短枪为右手单手持枪、枪口朝上；长枪为双手斜持身体前方的标准步枪持法；机枪为双手低位承重、枪口适当朝下。站立短枪朝上与移动时低位持枪是两个不同版本，不应互相覆盖。新三条待机目前仅完成 Blender 源动画，未接入运行时；后续必须同时消费手部握点和枪体可见朝向，不能只替换动作 ID 却保留固定枪体旋转。</p>
+<h3 id="41-历史手枪低位警戒表现与移动朝向边界2026-08-212026-10-07-修订">4.1 历史手枪低位警戒表现与移动朝向边界（2026-08-21；2026-10-07 修订）</h3>
+<p>以下 <code>sidearm_hold</code> 是既有低位警戒契约记录，不代表新站立待机的目标姿态。新站立姿态以 §4.0 及角色动作流程中的三类待机表为准。</p>
+<p><code>sidearm_hold</code> 只调整 <code>PlayerAvatar3D</code> 的表现层：<code>WeaponSocket</code> 在待机时向角色右前下方偏移，避免正面和三分之四近景中遮挡面部。右手继续以 <code>GripSocket</code> 为唯一主握把；左手仍不计入握持数，但从垂落位前伸到胸前警戒位。2026-10-07 起，移动低位持枪允许可见枪模随手部动作向前下方或侧下方偏转，不再要求枪模 <code>local -Z</code> 在移动基础层始终与真实 <code>aim_direction</code> 重合；弹道、目标方向和准星仍以玩法层 <code>aim_direction</code> 为唯一事实源。进入 <code>sidearm_fire</code> 或明确瞄准覆盖层后，表现层才把武器抬回射击线，后坐只沿当时的可见枪轴表现。四方向移动和换弹覆盖不得改变射线、枪口判定、弹药、伤害、碰撞或角色状态机。</p>
+<h3 id="43-准星平面与弹道落点2026-11-09">4.3 准星平面与弹道落点（2026-11-09）</h3>
+<p>业主：「子弹的飞行轨迹和准星不对，会偏差。可能是因为准星在地上的原因」。</p>
+<p>旧口径准星贴地（角色脚底平面 <strong>+0.035m</strong>），而子弹从枪口（基准体型实测离地 <strong>0.749m</strong>）沿水平方向飞出 ⇒ 两者永不共线。1080p / 43° FOV / 相机 <code>(0, 17.5, 13)</code> 俯 52° 下实测：同一水平距离处，弹道在屏幕上比准星高 <strong>44px</strong>（近距斜向），正前 7.2m 处 21px —— 约半个僵尸的高度。</p>
+<p>现行口径（唯一真源 <code>Player3D.AIM_TARGET_HEIGHT = 0.75</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>口径</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>准星平面</td>
+<td>鼠标/摇杆射线与 <code>Plane(UP, 角色脚底 + AIM_TARGET_HEIGHT)</code> 的交点；摇杆路径取 <code>角色 + 方向 × 3.2m</code> 同高</td>
+</tr>
+<tr class="even">
+<td><code>aim_direction</code></td>
+<td>目标点的<strong>水平</strong>投影，仍是面朝向 + 枪管朝向的唯一真源（本次不改）</td>
+</tr>
+<tr class="odd">
+<td>弹道方向</td>
+<td><code>(准星点 − 枪口世界坐标).normalized()</code>，由 <code>Player3D._ballistic_direction()</code> 唯一解算；自动射击走同一函数（目标点取敌人位置的 <code>+AIM_TARGET_HEIGHT</code>）</td>
+</tr>
+<tr class="even">
+<td>近身保护</td>
+<td>枪口到目标点 &lt; 0.6m 时退回水平方向，避免 <code>normalized()</code> 放大毫米级噪声</td>
+</tr>
+</tbody>
+</table>
+<p>为什么是 0.75：它是基准体型（完整高 1.20m）持手枪时 <code>MuzzleSocket</code> 的世界高度实测值 0.749m，取整。准星与枪口同高 ⇒ 弹道与水平面平行，<strong>不改变任何命中几何</strong>，只把屏幕投影对齐。</p>
+<p>不改什么：<code>aim_direction</code> 的水平语义、面朝向、枪口起点、伤害、射程、弹药全部不变。改这个常量必须同步 <code>verify_bullet_aim_alignment</code> 的 <code>EXPECTED_AIM_TARGET_HEIGHT</code>。</p>
+<p>门禁：<code>verify_bullet_aim_alignment</code> —— 准星高度、弹道穿准星（世界 &lt;1mm / 屏幕 &lt;1px）、旧口径反向对照（&gt;15px）、碰撞半径七组。<code>verify_tower_descent_flow</code> 里同一条准星高度断言已改为读该常量。</p>
+<h3 id="44-准星图标面向相机的公告板2026-11-09">4.4 准星图标：面向相机的公告板（2026-11-09）</h3>
+<p>业主：「准星重新设计，设计成准星的图标，一直面对摄像机的公告板」。</p>
+<p><strong>形态</strong>：<code>assets/art/ui/crosshair/crosshair_icon.gdshader</code> 用 SDF 画三层 —— 细外环（r=0.205 UV）、四向刻度（0.255~0.355）、中心点（0.040）。场景侧只有 <code>AimCursor/Icon</code> 一个 <code>QuadMesh</code>，旧 <code>Ring</code>(TorusMesh) + <code>Dot</code>(CylinderMesh) 已删。</p>
+<p><strong>为什么用 shader 而不是贴图</strong>：准星的屏幕尺寸随距离补偿（见下），位图会被重采样糊掉；SDF 在任意尺寸下边缘都干净（<code>fwidth</code> 自适应抗锯齿）。</p>
+<p><strong>朝向</strong>：<code>Player3D._pose_aim_cursor()</code> 每帧把基向量设成<strong>相机 basis</strong>。⛔ 不用 <code>BaseMaterial3D.billboard_mode</code> —— Godot 的 billboard 只绕 <strong>Y 轴</strong>转，本作相机俯视约 52°，面片会被压成 sin(52°) ≈ 0.79 的椭圆。同一坑在 <code>RELOAD_RING</code> 与 <code>SpeechBubble3D._face_camera</code> 都记录过。</p>
+<p><strong>尺寸</strong>：恒定<strong>屏幕占比</strong> <code>AIM_CURSOR_SCREEN_RATIO = 0.062</code>（面片占屏高），1080p 下可见直径 ≈ 48px。换算是 <code>world_size = 屏高 × 占比 × 2·d·tan(fov/2) / 屏高</code>，再钳制到 <code>[0.12, 1.10]m</code>。不做补偿的话，2m 与 20m 处准星尺寸差 10 倍。</p>
+<p><strong>可见性</strong>：<code>depth_test_disabled</code>。准星贴在枪口高度平面上，瞄准敌人时那个点就在敌人身体里 —— 开着深度测试会正好在最需要准心的时候把它埋进网格（与 <code>RELOAD_RING_DRAW_OVER_CHARACTER</code> 同一条取舍）。代价是准星也会画在墙前，这与 HUD 惯例一致：它是「我在瞄哪」的指示器，不是世界物体。</p>
+<p>门禁：<code>verify_crosshair_billboard</code> —— 场景契约（只剩 Icon / 必须是 QuadMesh + 本项目 shader / 不得回退 StandardMaterial3D）、朝向余弦 1.0（摇杆与鼠标两条路径）、恒定屏幕占比（近 2m 与远 16m 像素数一致）、俯仰分量未丢（Y-billboard 的反向对照）、敌方子弹形态（<strong>缺省 3D 弹体</strong>的反向哨兵 + 显式开启公告板的正向用例，见 14.6 §3.8）。真机观感证据 <code>outputs/crosshair_billboard/crosshair_billboard_preview.png</code>。</p>
+<h3 id="42-右手掌球与主握把枢轴契约2026-08-21">4.2 右手掌球与主握把枢轴契约（2026-08-21）</h3>
+<p><code>bunny01 v006</code> 是无蒙皮的刚性节点骨架。右手组件以大球几何中心作为 <code>HandJointR</code> 的表现枢轴；根场景对右手 <code>Model</code> 应用局部位移 <code>(-0.135996, 0.038999, 0.018441)</code>，抵消 GLB 内大球中心相对模型原点的偏差。持枪时每帧将真实 <code>GripSocket</code> 全局坐标换算到 <code>HandRoot</code> 局部空间，并令 <code>HandJointR</code> 精确落在该坐标，因此必须满足 <code>掌球中心 = HandJointR = GripSocket</code>。右手圆环只表示近端腕部造型，不再承担右手骨骼轴心。</p>
+<p>该修正只改变表现层枢轴与姿势跟随；枪械仍挂在 <code>WeaponSocket</code>，射击、枪口、弹药、伤害、碰撞、DIY 材质和状态机均不改变。专项验收同时测量掌球中心到 <code>HandJointR</code>、掌球中心到 <code>GripSocket</code> 的全局距离，允许误差均不超过 1mm。</p>
+<p>吹风机手枪沿用 <code>WPN-GUN-BP-PISTOL</code> 和 <code>wpn_hair_dryer_visual_top3d_v003.glb</code>，不新建模型身份。源模型中可见握把连通件的包围盒中心换算到 Godot 后为 <code>(0, 0.122838, 0.168785)</code>，因此运行 Prefab 将 <code>VisualRoot</code> 与除 <code>GripSocket</code> 外的全部语义挂点统一偏移 <code>(0, -0.122838, -0.168785)</code>：逻辑握把继续是根原点，可见握把/扳机中心也落到同一掌球位置，<code>MuzzleSocket</code> 仍与枪口几何保持同位。</p>
+<ol type="1">
+<li>每帧只有一个顶层状态拥有移动决策权。</li>
+<li>状态转换使用 <code>request_transition(target, reason, context)</code>；转换成功发出 <code>player_state_changed</code>。</li>
+<li><code>dead</code> 只能由生命系统进入，由结算/复活系统批准退出。</li>
+<li><code>locked</code> 必须携带锁来源；同一来源解除时不能清除其他模态锁。</li>
+<li><code>falling → landing</code> 只处理落地动作，不执行死亡、楼层切换或存档。</li>
+<li>换弹和蓄力是覆盖状态；冲刺是否取消它们由战斗策略明确返回。</li>
+<li>近战是独立动作子状态机，不增加第九个移动顶层状态；固定状态为 <code>ready → windup → active → recovery</code>，三段连击只改变动作上下文、时长和命中参数。</li>
+<li><code>active</code> 是唯一允许生成近战伤害的状态；进入该态同时生成一次挥砍弧光和挥砍音，每个实际目标生成命中爆点，一次攻击只播放一个命中主音。每个攻击实例对同一目标最多结算一次。<code>windup/recovery</code> 只负责动作与连击缓存，不能偷跑伤害或命中反馈。</li>
+<li><code>hurt / dashing / locked / falling / landing / dead</code>、沉默、禁射区及换武器会取消近战动作并回到 <code>ready</code>；<code>idle / moving</code> 允许启动和继续连段。</li>
+</ol>
+<h3 id="45-游戏指针与战斗准星的交接2026-11-22">4.5 游戏指针与战斗准星的交接（2026-11-22）</h3>
+<p><strong>归属</strong>：PLAYER-STATE / UI-HUD，工程版本 0.1.0。来源为业主要求功能界面用游戏箭头、自由瞄准时只显示战斗准星。</p>
+<table>
+<thead>
+<tr class="header">
+<th>上下文</th>
+<th>键鼠</th>
+<th>手柄 / 触屏</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主页面、设置、暂停、背包、全图、设施、购买和结算等接管操作的界面</td>
+<td>游戏箭头。继续使用 Godot 的原生悬停、热点、点击与拖放</td>
+<td>使用界面原有焦点 / 触控</td>
+</tr>
+<tr class="even">
+<td>自由操作的塔楼、远征、基地和靶场</td>
+<td>隐藏窗口指针并保持绝对位置，显示现有 3D 准星</td>
+<td>按原设备瞄准链显示 3D 准星</td>
+</tr>
+<tr class="odd">
+<td>无交互读取、无操作的过场和阵亡过渡</td>
+<td>两者隐藏。读取失败、可用鼠标推进的对话和可跳过的开场用游戏箭头</td>
+<td>两者隐藏，原有设备交互继续生效</td>
+</tr>
+</tbody>
+</table>
+<p><code>UiCursorMode</code> 是窗口鼠标模式、指针图案和已登记场景准星可见性的唯一写入者，并在暂停期间运行。场景用 <code>bind_world(reticle, context)</code> 提供当前视图，读取覆盖层用 <code>bind_overlay(owner, context)</code> 覆盖，在离树时自动解除。读取覆盖层优先于暂停，暂停与世界界面优先于自由瞄准。塔楼沿用入口界面的输入归还边界，远征沿用读取页释放。关闭顶层后按仍存活的上下文重算，离焦解除鼠标限制，重新聚焦后按当前状态恢复。</p>
+<p><code>get_presentation()</code> 提供运行时显示模式查询，<code>is_aim_blocked(reticle)</code> 供已登记玩家在界面接管时暂停更新瞄准。世界准星仍使用 §4.3–4.4 的瞄准数据与画法，恢复操作时从当前指针位置重新解算。箭头由代码绘制，细暗描边、自定义热点及拖放状态，构建失败时保留可操作的指针。没有持久化字段。独立验收 <code>verify_cursor_crosshair_flow</code>，覆盖玩法、背包、暂停叠加、场景换手与输入设备切换。窗口模式和界面交互额外在有鼠标设备的真渲染窗口复测。</p>
+<h2 id="5-与其他系统的接口">5. 与其他系统的接口</h2>
+<table>
+<thead>
+<tr class="header">
+<th>接口</th>
+<th>方向</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>WeaponCommandPort</code></td>
+<td>玩家 → 战斗</td>
+<td>瞄准、主攻击、蓄力释放、换弹、近战连段缓存与取消</td>
+</tr>
+<tr class="even">
+<td><code>InteractionQuery</code></td>
+<td>玩家 → 场景</td>
+<td>当前候选、距离、优先级、提示文本</td>
+</tr>
+<tr class="odd">
+<td><code>DamageReceiver</code></td>
+<td>战斗/环境 → 玩家</td>
+<td>伤害、来源、方向、类型、击退</td>
+</tr>
+<tr class="even">
+<td><code>PlayerPresentationState</code></td>
+<td>玩家 → UI/动画</td>
+<td>顶层状态、覆盖层、生命、弹药摘要</td>
+</tr>
+<tr class="odd">
+<td><code>DeathRequest</code></td>
+<td>玩家 → 结算</td>
+<td>死亡原因、位置、行动快照 ID</td>
+</tr>
+<tr class="even">
+<td><code>RevivalResult</code></td>
+<td>结算 → 玩家</td>
+<td>是否复活、位置、生命比例、无敌时间</td>
+</tr>
+<tr class="odd">
+<td><code>TransitionOccupancySnapshot</code></td>
+<td>玩家 → 关卡生命周期</td>
+<td>角色完整碰撞体是否已离开门夹区并进入隔离间；只报告位置事实，不开门或卸载楼层</td>
+</tr>
+</tbody>
+</table>
+<p>到达门生成和隔离区段提交期间，玩家可以在安全侧移动，但同一门的重复交互、拾取/丢弃和跨门冲刺由关卡事务明确锁定。不得把玩家设为无碰撞或瞬移穿门来掩盖生成等待。</p>
+<h2 id="6-相机墙体与灯光边界">6. 相机、墙体与灯光边界</h2>
+<p>赛博虚空坠入面、环境死亡原因和固定坠亡机位的目标契约见<a href="design/scene_void_erosion.html#%E7%8E%A9%E5%AE%B6%E5%9D%A0%E5%85%A5%E8%B5%9B%E5%8D%9A%E8%99%9A%E7%A9%BA%E6%AD%BB%E4%BA%A1">赛博虚空 r7</a>。本条待实现。</p>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-10-15]</strong> 塔楼无遮挡默认相机固定为玩家局部<code>(0, 10.262659, 4.914455)</code>：先在 2026-10-09 默认机位上按 <code>'</code> 拉远4次、每次0.20m回到 2026-09-13 机位，再在 P 调试面板「镜头雾气 → 俯仰」按一次「压低」5°。焦点<code>(0, 0.45, -0.75)</code>、FOV 65°不变；等效俯视角由 65.003882° 改为 60.003882°，<code>F12</code>仍回到这组新默认值。</span></li>
+<li><strong>[已实现｜2026-11-17，11-18追加8次，专项结果见记录]</strong> 仅远征01在原视线轴固定拉远2.60m（累计13次，其中11-17五次+1.00m、11-18八次+1.60m），无遮挡默认局部位置约<code>(0,12.514413,6.214302)</code>；公共常量、塔楼/基地、远征02/03/99不变。参数、Owner、F12与验收契约唯一见<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html#11-%E6%9C%AC%E5%85%B3%E9%BB%98%E8%AE%A4%E9%95%9C%E5%A4%B42026-11-172026-11-18-%E8%BF%BD%E5%8A%A08%E6%AC%A1">远征01设计§1.1</a>，<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-17_expedition01_camera_distance.md">本次开发记录</span>区分轻量运行验证与整关未验项。</li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 塔内固定斜俯视相机使用墙体专用查询层检测角色与镜头后方的满高墙。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-10-15]</strong> 玩家贴近需要交互的水平墙时，相机会抬升和向墙内侧收回；收镜触发距离跟随新的默认镜头通道为4.914455m（仍直接引用<code>CAMERA_DEFAULT_TRAILING_M</code>，无独立取值），所以保持「相机刚进入墙体通道即收镜」的几何语义。角色高度探针为1.09m、起点-0.46m、长度7.47m、横向采样±0.32m，抬升混合距离1.37m。墙体 Mesh 本身保持不透明。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-08-10]</strong> 楼梯间上下两跑斜楼板使用独立 <code>camera_stair_slab</code> 语义碰撞。镜头期望高度穿过任一楼板时只沿Y轴立即下压到楼板下方，保持水平后移、朝向和FOV；离开后平滑恢复。普通房间楼板、走廊、门和未标记碰撞不参与该探针。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 玩家系统只提供位置、朝向和遮挡目标，不识别“南墙/门墙/楼梯墙”；是否属于相机墙由关卡组件元数据决定。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 随身灯的自投影隔离必须基于渲染层，而不是运行时关闭玩家 Mesh 阴影；否则太阳和室内灯也会失去玩家投影。</span></li>
+</ul>
+<p><a id="61-光标前视与受伤震屏player-state-r5"></a></p>
+<h3 id="61-光标前视与受伤震屏player-state-r6">6.1 光标前视与受伤震屏（PLAYER-STATE r6）</h3>
+<p>来源：2026-11-02用户要求参考《逃离鸭科夫》《挺进地牢》的方向前视与受伤反馈；以下参数为本项目适配值，不声称是参考作品内部数值。</p>
+<p><code>PlayerCameraFeedback3D</code>唯一拥有临时前视/震屏状态；<code>Player3D</code>拥有实际扣血事实，塔楼相机装配器拥有基础姿态与避障。无遮挡时前视只平移相机和观察目标，不旋转视角、不改变FOV；受约束时沿用原避障构图。以角色身体投影为中心，光标离身体超过视口短边一半的18%才生效，至90%平滑增强到最多1.65m；指数跟随速率7.5/s，约0.4s完成95%，移回身体周围平滑回中。房间夹取、带标签墙体/楼板约束继续生效，楼板探针考虑前视后的相机位置。</p>
+<p>只在当前玩家相机、窗口有焦点、键鼠瞄准、存活且无模态锁/剧情镜头接管时响应。指针离开视口、切换触屏/手柄、打开UI或死亡时前视平滑归零；剧情/设施镜头接管立即清理反馈并让出控制。无有效投影不生成非有限坐标。状态只活在场景内，不写存档/画质配置。</p>
+<p><strong>贴下墙时的前视优先级</strong>（2026-11-06、2026-11-10用户要求消除鼠标下拉与贴墙抬镜互相触发的闪动）。抬镜开启且后墙进入收镜范围时，收镜优先。鼠标向下的朝墙分量被清除，斜向下保留横向分量，左右和向上前视照常。收镜采用距离滞回，进入阈值为 <code>CAMERA_DEFAULT_TRAILING_M</code>，退出阈值比进入阈值多 0.20 m，远征 01 使用本关机位阈值。离开后等到基础后移距默认值不超过 0.05 m 且抬升余量不超过 0.01 m，再按 7.5/s 平滑恢复朝墙前视。剧情接管、关闭抬镜或卸载场景会释放约束。</p>
+<p><code>TowerDescent3D</code> 以角色位置和既定后方轴检测带 <code>camera_lower_wall</code> 标签的墙，探针起终点独立于鼠标前视。它通过 <code>set_look_blocked_direction(Vector3)</code> 将限制方向传给 <code>PlayerCameraFeedback3D</code>，后者独占前视偏移，零向量解除限制。远征 02 使用房间 profile 的后方轴。各场景的启用规则见下节。</p>
+<p><code>damage_received(damage:int, maximum:int)</code>仅在有效战斗伤害穿透护盾后发送；冲刺无敌、拒绝伤害、治疗、单纯生命消耗不触发。震屏持续0.5s，幅度0.11～0.19m（按用户后续要求增强约1.7倍）按伤害占最大生命比例有限增强；屏幕横纵双频冲击、平方包络快速衰减，重复伤害取有限峰值不累加漂移。震屏使用相机投影偏移，HUD保持稳定，瞄准射线排除震屏偏移。卸载、镜头接管或重置归零。</p>
+<p>独立入口：<code>verify_player_camera_defeat_feedback</code>，包含贴下墙持续下拉、斜下/左右/向上、先有偏移再贴墙、离墙恢复以及flow不误禁用；默认先跑轻量Owner夹具（实际标签墙/真实相机basis和身体投影、±3cm边界噪声、20cm退出带、恢复期与30/60/144Hz），再进入完整关卡。<code>--wall-fixture-only</code>独立执行该夹具；配合真实渲染及<code>--capture-dir=</code>覆盖实际窗口鼠标四向，不能替代完整关卡人工手感。调试快照提供<code>camera_lower_wall_retract_active / camera_lower_wall_retract_exit_m / camera_wall_look_blocked_direction</code>，均为临时查询值；回归：<code>verify_tower_camera_occlusion_flow</code>、<code>verify_debug_camera_hotkeys</code>。需真实渲染核对前视/震屏及战败衔接，逻辑断言不替代观感验收。</p>
+<h3 id="62-南墙抬镜调试开关player-state2026-11-30">6.2 南墙抬镜调试开关（PLAYER-STATE，2026-11-30）</h3>
+<p>P 键调试面板的「镜头雾气」页提供「南墙自动抬镜」。99F 基地所在的塔楼默认开启，远征默认关闭，均可手动切换。同一次运行中，塔楼与远征各自记住最后的选择，重启游戏恢复各自默认值。手动机位复位只重置姿态偏移。</p>
+<p><code>GraphicsSettingsManager</code> 独占两种场景的会话布尔值。P 键面板调用所属 <code>TowerDescent3D</code> 的 <code>is_south_wall_camera_enabled()</code> 与 <code>set_debug_south_wall_camera_enabled(bool)</code>，由塔楼按 <code>is_expedition()</code> 选取设置，调试快照也提供 <code>camera_lower_wall_enabled</code>。关闭后停止探测墙体，清空收镜与鼠标朝墙约束，机位按原速率回到当前关卡基准。重新开启后，下一次墙体采样按原距离触发。flow 远征同样默认关闭，可显式开启测试。</p>
+<p>开关仅控制带标签墙体的抬升、收近与关联前视限制。楼板下压、墙体实体碰撞和剧情机位各自沿用原逻辑。开关值只保存在内存，不进入画质档、后处理调参文件或游戏存档。</p>
+<p>验收从 <code>verify_player_camera_defeat_feedback -- --wall-fixture-only</code> 进入。用真实带标签墙验证基地与远征的默认值、贴墙切换、两域互不串值及新建面板读回设置。带窗口时验证 P 键打开、点击开关和游戏指针交接。</p>
+<h3 id="63-远征门墙的镜头边界2026-11-30">6.3 远征门墙的镜头边界（2026-11-30）</h3>
+<p>启用房间幕墙的关卡在 <code>TowerDescent3D</code> 内先生成游戏和调试镜头姿态，再把最终相机的 X/Z 夹在当前房间足迹内缩 0.55 m 的范围内。夹取保持已有的 Y、朝向和俯角。打开和关闭南向门扇时都使用同一规则，过门由原有房间归属切换限制范围。缺少有效房间或足迹时使用未夹取的姿态。</p>
+<p>开关和姿态沿用 §6.2 的设置与归属。远征01保留原机位来源；00、03、99通过场景字段 <code>indoor_camera_base_pullback_m=2.6</code> 对齐基础机位，沿原俯视轴换算 Y/Z，不在避障之后拉远。水平夹取不改Y；已有顶盖时独立限高 <code>Y ≤ 顶盖底 − 0.28m</code>。验收入口 <code>verify_expedition01_room_curtain -- --doorway-camera-only</code> 验01；<code>--room-view-parity --expedition-00</code>（或 <code>--expedition-03</code>、<code>--expedition-99</code>）验正式场景的实南墙、南门开关、当前房间黑幕和角色投影。目标体验见<a href="design/UI%E4%B8%8EUX%E5%85%A8%E5%B1%80%E8%AE%BE%E8%AE%A1%E5%8F%8A%E5%85%A8%E7%95%8C%E9%9D%A2%E6%B8%85%E5%8D%95.html#21-%E8%BF%9C%E5%BE%81%E5%AE%A4%E5%86%85%E9%98%85%E8%AF%BB%E9%AB%98%E5%A2%99%E9%BB%91%E5%B9%95%E4%B8%8E%E5%8D%97%E5%A2%99%E9%95%9C%E5%A4%B4">交互体验 §2.1</a>。</p>
+<h2 id="7-施工阶段">7. 施工阶段</h2>
+<ol type="1">
+<li>固定输入意图接口，清除 UI 和场景对玩家内部方法的直接调用。</li>
+<li>为状态转换增加原因码与调试快照。</li>
+<li>将交互候选选择收敛为一个查询服务，解决门、灯开关和设施抢输入。</li>
+<li>将死亡退出与复活入口交给系统 7。</li>
+<li>为键鼠、移动端、暂停、贴墙相机和三灯掩码建立回归测试。</li>
+</ol>
+<h2 id="8-验收标准">8. 验收标准</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">八个顶层状态均有合法进入、退出和非法转换测试。</label></li>
+<li><label><input type="checkbox">键鼠与移动端对相同意图产生相同状态结果。</label></li>
+<li><label><input type="checkbox">门和灯开关同时在范围内时，只执行优先级最高的一项。</label></li>
+<li><label><input type="checkbox">冲刺无敌、受击、击退、换弹和蓄力不会制造双顶层状态。</label></li>
+<li><label><input type="checkbox" checked>近战四态子状态机和八态移动机可同时审计；三段连击严格经过前摇/命中/后摇，单段不重复命中，非法顶层状态会取消连段。</label></li>
+<li><label><input type="checkbox" checked>废土棒球棍、巨型工业断刃与攻城裂甲斧三把近战武器复用主/副武器槽、背负挂点和 <code>WeaponInstance</code>；棒球棍作为快速初级档，两把大型武器作为中/重型档，换槽后动作状态归零且实例身份不变。</label></li>
+<li><label><input type="checkbox">死亡后移动、开火、交互全部失效，结算只触发一次。</label></li>
+<li><label><input type="checkbox">复活接口未启用时，当前死亡规则完全不变。</label></li>
+<li><label><input type="checkbox">玩家随身三灯不产生玩家自身阴影，太阳和房间灯仍产生正常玩家阴影。</label></li>
+<li><label><input type="checkbox">普通墙、拐角墙、门墙、楼梯墙的相机行为由组件标签统一驱动。</label></li>
+<li><label><input type="checkbox">角色完全贴墙时相机不穿过墙体，离开后平滑恢复。</label></li>
+<li><label><input type="checkbox" checked>楼梯上跑与下跑楼板均能阻止镜头穿透；碰撞时镜头向下避让、离开后恢复，普通楼板不触发楼梯专用下压。</label></li>
+<li><label><input type="checkbox">替换 <code>PlayerAvatar3D</code> Mesh 不改变碰撞、移动和武器命中。</label></li>
+<li><label><input type="checkbox">隔离间只在玩家完整碰撞体进入且离开门夹区后关闭后门；冲刺、击退、死亡或暂停不会造成双门同开或角色夹门。</label></li>
+<li><label><input type="checkbox" checked>I/Tab真实按键打开背包，长按重复事件不反向关闭；打开/关闭与玩家输入锁成对恢复。</label></li>
+<li><label><input type="checkbox">99F基地30×30m室内禁射；跨出外墙立即恢复开火；门板状态不参与禁射空间判断。</label></li>
+<li><label><input type="checkbox" checked>手电筒电量在基地内暂停消耗但不自动充满；离开基地开启时持续耗电、关闭时停止；HUD按60/30/10阈值切换颜色与闪烁频率；耗尽自动关闭；电池或恢复舱显式恢复。</label></li>
+</ul>
+<h2 id="9-99f基地开火区域契约2026-08-07">9. 99F基地开火区域契约（2026-08-07）</h2>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 只有99F基地的30×30m室内属于禁射区。基地东西两侧门洞、门外走廊、楼梯间、天台和全部探索/战斗房都允许开枪；玩家跨出建筑外墙后立即恢复开火，跨回室内后立即锁定。</span></p>
+<ul>
+<li>正式3D以玩家相对<code>facility</code>房间中心的位置计算：<code>abs(x) &lt;= 宽×0.47</code>、<code>abs(z) &lt;= 深×0.47</code>且垂直偏差不超过1.8m时禁射。</li>
+<li>禁射判断只读取空间位置，不读取门的开关动画、房间触发器、路线授权或当前HUD房名。</li>
+<li>100/99F四扇普通交通门共用<code>SimpleTransitDoor3D</code>：E键只负责开启，玩家离开门口后门板自动关闭。100F↔︎99F西侧楼梯永久存在，不设路线授权；四门不拥有或改变钥匙、清房、命运、楼层生成、撤退及西侧楼梯状态。</li>
+<li><span style="color:#2E7D32"><strong>[西侧楼梯门不可开启｜2026-10-30]</strong> 上条的四扇门里，<strong>100F西侧上端门与99F西侧下端门（同一条垂直边两端）自 2026-10-30 起是常闭锁定态</strong>：靠近按 <code>E</code> 不再开启，门顶常驻「无法开启 · 需要钥匙」，圆点按键牌显示「(e) 无法开启」。锁定门的 <code>openable=false</code>，所有开门入口（<code>_open_bound_simple_room_edge_door</code> / <code>_activate_stair_arrival</code> / <code>_activate_stair_return_interaction</code> / <code>SimpleTransitDoor3D.request_open</code>）都必须先看 <code>openable</code>；原先「<code>request_open()</code> 返回 false 就 <code>set_open(true)</code> 兜底」的两处已加权限前置，否则可从天台一侧绕过。另两扇（99F东侧下行上端门、99F阁楼东侧外梯门）行为不变。详见 <code>05_技术施工_关卡生成与爬楼.md</code> 同日条目。</span></li>
+<li>门正在开/关、门已关闭或角色站在门外，都不能把门的状态误当作禁射条件。</li>
+</ul>
+<p>验收：基地中心<code>combat_enabled=false</code>；从任一门跨过外墙后为<code>true</code>；返回室内后为<code>false</code>；连续往返和重复开门不改变该规则。</p>
+<h2 id="10-手电筒与电量契约">10. 手电筒与电量契约</h2>
+<p><code>PLAYER-LIGHT r2</code> · 工程 <code>0.1.0</code> · 来源：2026-11-30 用户定稿。<code>PlayerFlashlight3D</code> 持有开关、电量与模块运行态；远征装配器负责入场时申请开灯，HUD 只读。基地电力另见<a href="15.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%B5%E5%8A%9B%E7%B3%BB%E7%BB%9F.html">电力系统</a>。</p>
+<h3 id="101-电量规则">10.1 电量规则</h3>
+<blockquote>
+<p><strong>2026-12-21 当前实现状态</strong>：<code>PlayerVision3D</code> 的「目标被阻挡/超出视野后不可见」总闸 <code>TARGET_VISIBILITY_ENABLED=false</code> 已关闭（不删除代码，改回 true 恢复）；遮挡查询仍保留供技能与验收使用。详见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-21_target_visibility_off.md">开发记录</span>。</p>
+</blockquote>
+<ul>
+<li>进入远征场景（新行动或续局）时，完成电量和模块交接后、可操作前，若还有电则自动开灯一次；启动主页等待期间不提前开灯耗电。0% 保持关闭，不补电。普通塔楼和基地不套用该开局规则。入场后仍可按 <code>F</code> 手动开关，跨房间不重置开关。</li>
+<li>基础模块满电续航 <strong>540 秒（9 分钟）</strong>。HUD 三等分，<strong>每格 180 秒（3 分钟）</strong>。耗电仅累计“开灯且不在 99F 基地内”的物理时间。每秒扣除比例 <code>模块功耗倍率 / 540</code>；<code>满电秒数 = 540 / 模块功耗倍率</code>。</li>
+<li>运行态保存 0–100% 电量比例。内部每累计 2% 提交一次电量变化，末段不足 2% 按实际剩余电量结算；HUD 格数与倒计时读取扣掉未提交耗电后的实时余量，不受 2% 步进限制。</li>
+<li>关灯和进入基地仅暂停耗电，不自动充电；只有使用电池或基地状态恢复舱才恢复。0% 自动关灯，补电不自动重开。</li>
+<li>局内检查点继续保存电量比例和已装备模块，不保存开关；恢复旧档时沿用档内比例，不换算旧秒数、不补满。成功撤离与返回基地也不补电。</li>
+</ul>
+<h3 id="102-hud-与状态颜色">10.2 HUD 与状态颜色</h3>
+<ul>
+<li>位置：主 HUD 右侧、电量指示与 HUD 弹药条目同侧；不遮挡小地图、交互提示与命运栏。</li>
+<li>形状：头像下方三格是同一电量的等分，不是三件独立道具。基础模块满电从 <code>09:00</code> 开始，剩 <code>06:00</code> 为两格、<code>03:00</code> 为一格、<code>00:00</code> 为耗尽。右侧继续显示倒计时、关闭或耗尽状态。</li>
+<li>颜色档位：
+<ul>
+<li>100%–60%：青色（满电档）</li>
+<li>59%–30%：黄色（正常档）</li>
+<li>29%–10%：橙色（低电档，HUD 标签轻微闪烁）</li>
+<li>9%–1%：红色（危险档，闪烁频率提高）</li>
+<li>0%：灰色（耗尽档，图标显示斜杠）</li>
+</ul></li>
+<li>反馈：成功使用电池或恢复舱时播放充电音效；耗尽自动关闭时播放一次低电提示音。</li>
+</ul>
+<h3 id="103-关联道具">10.3 关联道具</h3>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装｜ID对齐2026-09-12]</strong> <code>item_battery_s</code>（小型电池）：消耗品，恢复25%电量；可从99F自动贩卖机、容器和战斗掉落获得。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜ID对齐2026-09-12]</strong> <code>item_battery_l</code>（大型电池）：消耗品，恢复75%电量；正式注册为<code>uncommon</code>、堆叠上限5，进入中深层、精英及Boss掉落池。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜ID对齐2026-09-12]</strong> <code>item_cell_pack</code>（电芯包）：稀有消耗品，恢复100%电量；正式注册为<code>rare</code>、堆叠上限3，进入深层、深渊及Boss掉落池。</span></li>
+<li>三类电池均为普通背包物品，可绑定快捷物品槽，按 3/4 直接对自身手电筒使用，不对其他玩家或友军生效；未使用电池通过保险柜和待带入栏跨局，不维护额外的“绑定电池”计数。</li>
+<li>使用电池不增加手电筒开关状态，使用期间手电筒保持当前开关，按恢复后的数值继续耗电或待机。</li>
+</ul>
+<h3 id="104-身上装备与升级">10.4 身上装备与升级</h3>
+<ul>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 基地工坊提供常驻的 <code>flashlight_module</code> 装备控制位，默认装备基础模块；长期装备选择决定手电筒灯光范围、亮度、伏击揭示半径与每秒耗电速率。</span></li>
+<li>三档正式模块物品ID与内部<code>module_id</code>分开记录：
+<ul>
+<li><code>item_flashlight_basic</code> → <code>basic</code>（基础模块）：功耗1.0×，光照范围1.0×；默认装备。</li>
+<li><code>item_flashlight_advanced</code> → <code>advanced</code>（加强模块）：功耗 <code>5/7</code>×（约0.7143×），满电续航756秒（12分36秒），光照范围与伏击揭示半径1.20×；蓝图Tier 1解锁后可在基地工坊选择。</li>
+<li><code>item_flashlight_efficient</code> → <code>efficient</code>（节能模块）：功耗0.50×，满电续航1080秒（18分钟），光照范围与伏击揭示半径0.85×；精英/Boss掉落并带回99F安装后永久解锁。</li>
+</ul></li>
+<li>模块切换仅在 99F 基地内可执行；进入塔内后模块锁定直到返回基地。</li>
+<li>模块槽与电池消耗相互独立：模块降低每秒耗电倍率但不改变电池单次恢复量。</li>
+</ul>
+<h3 id="105-与其他系统接口">10.5 与其他系统接口</h3>
+<ul>
+<li>玩家 → HUD：每帧推送 <code>flashlight_charge_ratio</code>（0.0–1.0）、<code>flashlight_state</code>（on / off / depleted）与 <code>flashlight_module_id</code>。</li>
+<li>玩家 → 战斗/怪物 AI：手电筒开启时提高玩家对伏击怪、地刺虫与精英的揭示半径；耗尽或关闭时使用玩家基础轮廓提示。</li>
+<li>玩家 → 存档：电量数值与模块 ID 随局内行动检查点写入；永久解锁列表和已装备模块 ID 写入长期存档。</li>
+<li>玩家 → 基地：进入基地只暂停手电耗电，不自动补满；恢复必须使用<code>base_recovery</code>状态恢复舱并消耗基地能源。基地工坊只切换已解锁模块，保险柜可保存未使用电池。</li>
+</ul>
+<h3 id="106-验收标准">10.6 验收标准</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>玩家在99F基地内打开/关闭手电筒均暂停耗电，但保持进入基地时的实际电量，不自动变为100%。</label></li>
+</ul>
+<ul>
+<li>远征入场专项：携带非零余量时默认点亮手电、不补满；携带 0% 电量时仍关灯；塔楼对照保持原默认状态。</li>
+<li>续航专项：基础模块满电模拟经过 180／360／540 秒时，三格逐一熄灭，最后一格熄灭时自动关灯；同验半格等不足 2% 的尾段、关灯暂停和倒计时。</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox">进入基地室内瞬间停止耗电，再次离开基地时电量保持当前值。</label></li>
+<li><label><input type="checkbox">电量降至 0 时手电筒自动关闭、HUD 切换为耗尽档、提示音播放一次。</label></li>
+<li><label><input type="checkbox">HUD 电量颜色按 60/30/10 阈值切换，闪烁频率随档位变化。</label></li>
+<li><label><input type="checkbox" checked>使用 <code>item_battery_s / item_battery_l / item_cell_pack</code> 后电量按25%／75%／100%恢复；满电不消耗物品，开关状态不改变，专项已覆盖。</label></li>
+<li><label><input type="checkbox" checked>装备 <code>item_flashlight_advanced</code>对应的<code>advanced</code>模块后每秒耗电下降到约0.7143×，光照范围和伏击揭示半径为1.20×；<code>efficient</code>的0.50×／0.85×也由同一专项覆盖。</label></li>
+<li><label><input type="checkbox" checked>死亡保留电量百分比；成功撤离与返回基地都不自动恢复；状态恢复舱成功事务后才恢复。</label></li>
+<li><label><input type="checkbox">跨房间门不改变手电筒开关状态；HUD 数值与场景灯状态保持一致。</label></li>
+</ul>
+<h2 id="11-启动主页角色外观与基地脱困2026-08-20">11. 启动主页、角色外观与基地脱困（2026-08-20）</h2>
+<ul>
+<li>启动主页覆盖在已经生成的正式3D场景上，使用当前<code>Player3D</code>和其原Camera；开始后插值回原玩法Transform，不创建第二个角色、不切换世界场景。</li>
+<li>外观装配只写入<code>PlayerAvatar3D</code>六个视觉槽：<code>body / head / hand / feet / hat / glasses</code>。它不改变胶囊碰撞、HP、移动、武器挂点所有权或玩法状态。</li>
+<li>衣柜在基地设施链中打开，镜头拉近真实角色；左侧显示当前穿搭，右侧按分类提供140×140方形选项。每类至少3个合法变体，选择后立即写入<code>BaseData.avatar_customization</code>。</li>
+<li>ESC“返回基地中心”只在99/100层基地安全体积内、且当前没有楼层过渡事务时可用。它把角色送到既有<code>facility</code>安全点并复用房间进入链；战局中禁用，不能作为撤离或逃战手段。</li>
+</ul>
+</main></body></html>

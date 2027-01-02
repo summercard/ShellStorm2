@@ -1,5 +1,5 @@
 {
- "asset_count": 1634,
+ "asset_count": 1635,
  "assets": {
   "ART-PALETTE-FACILITY-LOWLIGHT-DOPAMINE": {
    "c": "场景",
@@ -254,17 +254,17 @@
   "AUD-SFX-ENEMY-EXPLOSION": {
    "c": "音效",
    "d": "audio",
-   "v": "8c01cc7bb19e4dd14e0aee3ca00aa0f50ca08fbb11ea6f39764e644979dab6a2"
+   "v": "b8e506cfbd44d0645c0a8cc33202b150adccea8a2dcdd7c686379058e3e743a8"
   },
   "AUD-SFX-ENEMY-EXPLOSION-VAR02": {
    "c": "音效",
    "d": "audio",
-   "v": "0d855345ef7a67eb6641577122e1b48c20bcf9bfb6023a6a7e0380bafd08388b"
+   "v": "3642c0342d0f5a9b457f7251502dddeef930de07bfb4eda2a4c4e0ed4c30d6f0"
   },
   "AUD-SFX-ENEMY-EXPLOSION-VAR03": {
    "c": "音效",
    "d": "audio",
-   "v": "e306de7ed3ecc94b536403e476d35210b0ef653c5939ee72fcd1e6e32c2bd5bc"
+   "v": "e31d0a98505eed4cb4b480b9a4771ae41341e64c0a7bb1eefcecfe70d5f2dc7b"
   },
   "AUD-SFX-ENEMY-HEAL": {
    "c": "音效",
@@ -524,17 +524,17 @@
   "AUD-SFX-MELEE-HEAVY-IMPACT": {
    "c": "音效",
    "d": "audio",
-   "v": "1ee0727ca8d53bb7ef4002488192a9d2f80b7e201b92d03e5d0dc4dcad0c485f"
+   "v": "6d4472e894abc2075f6d738c2138d3ca961b2d2353959563ba677157accb8f18"
   },
   "AUD-SFX-MELEE-HEAVY-IMPACT-VAR02": {
    "c": "音效",
    "d": "audio",
-   "v": "8212c1a9909f17b3db9ded94ad98e575f18750409bc93b5cd6da91fea8565ce6"
+   "v": "a310528cd5a58df0238566c5e7430200c5b7fdc86e955cfab128187ae5bc2448"
   },
   "AUD-SFX-MELEE-HEAVY-IMPACT-VAR03": {
    "c": "音效",
    "d": "audio",
-   "v": "e59a0e2c1e19fc99687fb3755b3e266f8fb0b924cc2b41a4ef6116b7a35a0e2e"
+   "v": "cfe06fed8647758a92a1c9853aeb3f46986ee9d9ec3408b12792b00d7f0dd872"
   },
   "AUD-SFX-MELEE-IMPACT": {
    "c": "音效",
@@ -719,17 +719,17 @@
   "AUD-SFX-PROJECTILE-IMPACT": {
    "c": "音效",
    "d": "audio",
-   "v": "6e0bd3dccf46376aba6affa89a12c6006e9b646a318f153ddcc88650513c4a5f"
+   "v": "69d854a1722c9ed30c053f4c4aa13765d506ae8e14ec4c4f6e2757d4d22fe09a"
   },
   "AUD-SFX-PROJECTILE-IMPACT-VAR02": {
    "c": "音效",
    "d": "audio",
-   "v": "d9dee1978d6832b57711d1f4d49d9cd330cdeae5885b8ccb5ab4a4ccf762d004"
+   "v": "fa90e5b16f48e25e446d43d4c0005b22c9a63bc6b47150931fc4c17b9dfd766e"
   },
   "AUD-SFX-PROJECTILE-IMPACT-VAR03": {
    "c": "音效",
    "d": "audio",
-   "v": "c14bbf2861bde3d732b0aaa04e293f6f6ce1be746b5346c42585c73e42f5ae3e"
+   "v": "a263e17a3de7c78e05d90804fdd00820597cc909b7155d466cba00c7f3779988"
   },
   "AUD-SFX-RADIO-OFF": {
    "c": "音效",
@@ -7409,7 +7409,7 @@
   "VFX-BOOKCASE-LANDING-DUST-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "c90309150277448988d08792d48ed452a79442d2ec9fe34a0ac97805fb768f12"
+   "v": "12b38cb058c1342a08c38c7804b3d897d1215d885ae3bb0ec7dbe76b0c9f7c9c"
   },
   "VFX-BULLET-BALLOON-3D": {
    "c": "子弹特效",
@@ -7559,7 +7559,7 @@
   "VFX-FATE-LIGHTNING-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "53ce96db1228bd5e6004dab46ac41a2dcfd5f84c6a734b7c9edc6734c352b4ec"
+   "v": "85ec87486a7054c2a64722c823ef1c931db5ef17a0d8bbcceb12b3f87aa78010"
   },
   "VFX-FATE-POISON-3D": {
    "c": "特效",
@@ -7639,7 +7639,7 @@
   "VFX-METAL-SPARK-HIT-3D": {
    "c": "特效",
    "d": "vfx",
-   "v": "3e797f152fe49e91307b76b3eaae818b81088d3942b284d9197056e229de8f09"
+   "v": "f045646c3dcb14c82b6bbb00abcc7cf4175df0b80edb2f527e4e4e60d8408c96"
   },
   "VFX-MONSTER-ROAR-ICON-3D": {
    "c": "特效",
@@ -8062,24 +8062,24 @@
    "d": "scenes"
   },
   "ENV-EXPEDITION-VAULT-ROBOT-ARM": {
-   "v": "8379a64474ac2a11b8c34a389b757ff87571756b6ebaf65a8d245b3b32822225",
    "c": "场景",
-   "d": "scenes"
+   "d": "scenes",
+   "v": "955daf7fc81ee67614991ee4a85901d40c0741f64a3ed8032d2e0e5a61c38152"
   },
   "ENV-EXPEDITION-VAULT-DATA-CORE": {
-   "v": "4e4b1c6566cd76fc072523ca9b493a84adca036b898027c8a775ce00212150cf",
    "c": "场景",
-   "d": "scenes"
+   "d": "scenes",
+   "v": "a79a9f36a32a52f43154268f2108abfc02658af24a433082a46fe4c70c8664b1"
   },
   "ENV-EXPEDITION-VAULT-LOCKER-BANK": {
-   "v": "b5f08a36a183e8b6088c56fe7a897bd8842b81800b9a8ec3c026f418dd3a3f28",
    "c": "场景",
-   "d": "scenes"
+   "d": "scenes",
+   "v": "caaa589dcc1b2b516c2106d699b5ac5601677deada5d0898a4263d00aa6fbb41"
   },
   "ENV-EXPEDITION-VAULT-CARGO-RACK": {
-   "v": "3b1bd7386e9b4ef723d0cfc66a352e8a41d8fd4482894a48e02545b4db37d53d",
    "c": "场景",
-   "d": "scenes"
+   "d": "scenes",
+   "v": "d755dcd09893cf6301e067ffecb11807c8c1fc3a2deacfa8c376325476e832df"
   },
   "ENV-EXPEDITION-VAULT-CONDUIT": {
    "v": "e5c3f7859c6a7a95b3d891fa8e2081606bc2bb92e9986828f428ca1ced70c024",
@@ -8146,6 +8146,11 @@
    "d": "vfx",
    "v": "cec9aa05c698a2ad1e2906a9dbab616cacaf77dc4e7600bd9acd777de5257a94"
   },
+  "VFX-VAULT-BURST-3D": {
+   "c": "特效",
+   "d": "vfx",
+   "v": "3c8ea93c84f7780480a54b644d93fe510a5465495e129270f8c4f17367eecd72"
+  },
   "CHR-PLY-CAPSULE01-2D-BUNNY01": {
    "c": "角色",
    "d": "characters",
@@ -8159,7 +8164,7 @@
   "ENM-ECOSYSTEM-KIT-PIXEL": {
    "c": "敌人",
    "d": "enemies",
-   "v": "67b4796d0353215d559e1e512b4eb9d63611c13d3a34bdf513125cf01a87f3af"
+   "v": "55bbe9c84dac3593089cdca6f53a26eb6bd97e733dfeb15eac3102b1d16048f7"
   },
   "ITM-EQUIPMENT-PIXEL": {
    "c": "道具",
@@ -8181,36 +8186,36 @@
   "子弹特效": 11,
   "敌人": 69,
   "武器": 46,
-  "特效": 77,
+  "特效": 78,
   "角色": 29,
   "道具": 46,
   "音乐": 9,
   "音效": 185
  },
  "column_digests": {
-  "1": "fcf7e63ab7db38b4200d7d0fefbbb31d94cbea2e388a9654bdfd6886d88bb994",
-  "2": "287e54310f61ef353b2c0d5b06fd64a73abeda803527057a426c50c00b26d821",
-  "3": "ddd9a4a628ba2df005359c07a14a81285031db4913760a859d734a4bf3fe15b5",
-  "4": "a59adde22fc9ad62fcc2df3966c7c4e0516fd9dc6a44288390fab43dee87a737",
-  "5": "fb23ebb3146f80387e353189f877d2b2ed49bfc99e96995e8f0e9b09cf5b0168",
-  "6": "920f5b413aa15b8581e6c175a2e41e246af401b0fb0c05d227c58ad9379c2ff6",
-  "7": "a5670dd2bc0cb8038437784f172ac058b1ae24c70993a2759d12cc0f73cca7f1",
-  "8": "c4676fd2923841c33d6a700342eb674ca55df504fc12c122a6f27718e4a2c06a",
-  "9": "4d6c00b631e225441a778d5a1334d754f1dcc68e6dcc8c33ee5c6af09ec4cb06",
-  "10": "692acb506ccbb36605b9783fe7daaaeb97c4ad2c7960954312f9839dfb61d929",
-  "11": "e073d293041298a989274c13d71f753619d892fdba663cd11cb06c06e0de9f58",
-  "12": "d795710a1f26d459ebaff807849c0cc71f15cd4e332bfc660ab9158ae92c177e",
-  "13": "4a120aaccbaa44f2558ceb716d8766e227f845603d2c01dfae141c20b1003ada",
-  "14": "891e91f92e9debeacba5fc1fabe6c2dcda9a235720eb41f146854cfa951d7611",
-  "15": "6bcf4497f1d1d93cf918843cb9efe540d7221de3332a8b21167bde2518240609",
-  "16": "ec7f1b5264ee09cbd9b222f7c0b5ff6949070b57ce29e9ecc7dbc2a44faeae46",
-  "17": "fc0e4d15cd432bdeab200b6bc0bbd64450a786f14b1307615685c804fe8655da",
-  "20": "fee9437d86e27f7159e404fd9fb1d3b078246605b265c38a8b43fd086f8043ca",
-  "21": "1796cb6631585eb47590fe1f79ed67fd009f2d342895ae82f08cf901d4ea6328",
-  "22": "e99af1ae3c53524a830a35d9532d6c281e03156aff5441fba0a66b2f7ce9ba23",
-  "23": "7a0c93c031b65d3186348e989c8f885986a8b39733ffcc316ef138c575d3b26f",
-  "24": "63c74410c141e6355d4415cdac3b332f696eaea3e86c76f56c6c835adf97aa34",
-  "25": "73121877b8cc9b08baf27d525bbcd7201721fd6b1f2b88311ac199d3eceb09c7"
+  "1": "eea7e7556c1a62d11d05be752d6423a02e647c17528a7c1faecadc553b6a6815",
+  "2": "f650a37a31a30ca52ec5f002755bb793653702ca3904d1680c8753ff93c51f74",
+  "3": "6e2f1005aa3888da401a74e64e1bff0e5a3978e7a3057343586ca820adcfd315",
+  "4": "8eb44c4073c3000935f6825dac181412727ef752eab6b270a0622aaa5cdd4d59",
+  "5": "4d907e74a7ded8b05960e1e17f1f64400a994636d324a0911cd2d56d03d601b4",
+  "6": "ce8edacbebc2f58f270a555851fcf463468095a0a3164330d20a3a72f81b9e89",
+  "7": "7a7813a3169d5f93ade937e5cd00deb13d0c2a4566fbc681b9122e851ef3678e",
+  "8": "2741b077ffdadf6aeac73f3bfea269a1ea7ff1c02e9cfcb986ccf68cbc3144c9",
+  "9": "177937f4249be0362cdddfce6d5a96d01b5e1ebbe0ace55938d241dd02fbb157",
+  "10": "eac33d84004c42bc51fc0d6bd12598c005d55457f48c754caf8065d5d8688d20",
+  "11": "87ed44ca29cadb8c75c687cd7a571bb8752ef436efca1dad5032b3878e68ba2b",
+  "12": "2d9fbde07af1ba625cdedb75effc139a299076713f33a0f8cfecc177c9f904c6",
+  "13": "2155d3e6adbb1d0e3b661d9abc4a8e29927e9d2f1fe9dd984e4170cadd5c154e",
+  "14": "eb2b34074983d656d0868a880c781a2667aec3a4fbdbf0ead1381311134e0985",
+  "15": "86747ba739d1ad33d90655daca30c9f046072544251a9c293f1efc8794fc91e9",
+  "16": "9eb220f350c9cd590014abba3e192c0009a57ab69c108ca2e46309a73c9e8545",
+  "17": "4a0829a39fa29dfa867e1349ca09c6ee647656e263317be800300402319d5b3a",
+  "20": "26735dbe42c44deb7681c821528abe8fefc3241dc36dde9a32ffd65189e029ad",
+  "21": "80c7d9141e8018f40342c8d6abeddfd900ff55a7fe28e0e083650f6286a9a732",
+  "22": "6ed2fb8e0015e9373611a4888d8dd5789256b13a44d03f8819858cadc311dbfa",
+  "23": "1fd23cc18e36a0fa81f89f3d37132c7fbd1f80c413d9c2b7e56c0f540f9826d8",
+  "24": "21450e8e649ffac633df8065fb1e14e413bb0d68cabf9afc3bfbbe2852113fd2",
+  "25": "5d97f3821b49215f3f0b1dba815ccd9149961a8b6e56b50783036a607a4601cd"
  },
  "columns": [
   "AssetID",
@@ -8450,7 +8455,7 @@
   "3D-敌人": "b1a67e0b8ae5663e0fe9f4fee18ca31b10385e20b1930ecb92adec6e26ffec82",
   "3D-武器": "05dddee38c1783af3b2a0b5d7ce29e51f3c3add44a81494ca918aab619be1310",
   "3D-物品": "9fc161a00357ebe1d3d2054de92ddcb04f16e1d8a7ba797e2da2183175a2845f",
-  "3D-特效": "58282738f29ec9b81badf15a117f233dd651f9ca050dee76b0e56fba1f458c5b",
+  "3D-特效": "8b97da9088d6010aee505aff510bddd274bb238dfa0081f04b678b7728cedad7",
   "3D-角色": "3f2ee8eb49eab5f4986a636dce574020c47599ec49bd6e5525a914f334cb9411",
   "3D-设施": "441e34563cacabf454429e7fd7f80ca67cfc18c32a09c5e0c83d4bda7a5ed73a",
   "3D-道具": "9d67d6eeff6602ee85c58ec125fbc1231a803f8a030d324ede49619fd8967d25",
@@ -9360,6 +9365,34 @@
    }
   },
   {
+   "date": "2026-12-28",
+   "asset_ids": [
+    "AUD-SFX-ENEMY-EXPLOSION",
+    "AUD-SFX-ENEMY-EXPLOSION-VAR02",
+    "AUD-SFX-ENEMY-EXPLOSION-VAR03",
+    "AUD-SFX-MELEE-HEAVY-IMPACT",
+    "AUD-SFX-MELEE-HEAVY-IMPACT-VAR02",
+    "AUD-SFX-MELEE-HEAVY-IMPACT-VAR03",
+    "AUD-SFX-PROJECTILE-IMPACT",
+    "AUD-SFX-PROJECTILE-IMPACT-VAR02",
+    "AUD-SFX-PROJECTILE-IMPACT-VAR03",
+    "ENV-EXPEDITION-VAULT-CARGO-RACK",
+    "ENV-EXPEDITION-VAULT-DATA-CORE",
+    "ENV-EXPEDITION-VAULT-LOCKER-BANK",
+    "ENV-EXPEDITION-VAULT-ROBOT-ARM",
+    "VFX-BOOKCASE-LANDING-DUST-3D",
+    "VFX-FATE-LIGHTNING-3D",
+    "VFX-METAL-SPARK-HIT-3D",
+    "VFX-VAULT-BURST-3D"
+   ],
+   "sheets": [
+    "3D-特效"
+   ],
+   "scope": "远征00 设施受击、运行时分件及爆裂，复用三组音效。",
+   "manifest": "art_source/vfx/vault_burst/v001/asset_manifest.json",
+   "manifest_sha256": "b87048d2885120aeacb28a53f3e890b59c1c53aab6ed709e5624995528eb0918"
+  },
+  {
    "date": "2026-12-29",
    "asset_ids": [
     "CHR-PLY-CAPSULE01-2D-BUNNY01"
@@ -9468,6 +9501,75 @@
    "scope": "背包三档及物品像素图集，拾取、背负与界面共用。",
    "manifest": "art_source/props/pixel/items_pixel_manifest.json",
    "manifest_sha256": "539db8cbe69c3bd3bdee02ad4c0aa8d60c15e70126153f8ac9dbb0f7144e0b63"
+  },
+  {
+   "date": "2026-12-30",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素图集明细",
+    "域变更日志"
+   ],
+   "scope": "怪物面片与相机平行，按原图等比显示。小僵尸采用 Nano Banana 3 八向原稿与六层透明分件，动作轻微伸缩，死亡时部件散落。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "ee29dd3f768cc99090619add21f3510c309885263ec65fbf719b1db2b9efb00b"
+  },
+  {
+   "date": "2026-12-30",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素图集明细",
+    "域变更日志"
+   ],
+   "scope": "新增 104 项八向素材，按体态装配。已绑定 88 项（含独立接入的蜘蛛护士），候选 16 项。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "811d0d4e2a81588ba8e1476927c925d3952aa1f630b0af1521de4217d1968bb1"
+  },
+  {
+   "date": "2026-12-30",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素图集明细",
+    "域变更日志"
+   ],
+   "scope": "按 d66da055 胖子 2.1 模型还原普通及强化胖子，共用八向分件。修正重复绑定。已绑定 88 项（含独立接入的蜘蛛护士），候选 16 项。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "840083c2ef34bc22ae0e72a21f690872ff2f799f179b4ae4470584d3dce5f803"
+  },
+  {
+   "date": "2026-12-30",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表",
+    "像素图集明细",
+    "域变更日志"
+   ],
+   "scope": "按 d66da055 原模型重做甩线怪、黄眼射手、滚屏球及干扰者 A，放大显示 20%，按八向分件绑定开关机、攻击与两种死亡。已绑定 88 项（含独立接入的蜘蛛护士），候选 16 项。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "9463df2ab4bcd8b60b2d9e72704b4e7540ad772bb102fa62164c81d7e71e14dd"
+  },
+  {
+   "date": "2026-12-30",
+   "asset_ids": [
+    "ENM-ECOSYSTEM-KIT-PIXEL"
+   ],
+   "sheets": [
+    "资产主表",
+    "域变更日志"
+   ],
+   "scope": "105 套八向像素怪物中，708 个方位新增 3126 个生前关节接点，13 个单件方位无需连线，95 个方位限制同层部件行程，24 个方位保留悬浮设计。贴图、分件数量和投放保持不变。",
+   "manifest": "art_source/enemies/cyber_pixels/cyber_pixels_manifest.json",
+   "manifest_sha256": "9ae5483bed588a6a74fdf0a5dc605e82d4ed78cd1a9a176b91e0e49fe9d99feb"
   }
  ]
 }

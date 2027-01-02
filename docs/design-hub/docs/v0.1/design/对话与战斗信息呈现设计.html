@@ -1,0 +1,356 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对话与战斗信息呈现｜功能设计 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>对话与战斗信息呈现｜功能设计 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（16项）</summary><ul class="toc"><li><a href="#对话与战斗信息呈现功能设计-v01">对话与战斗信息呈现｜功能设计 v0.1</a></li><li><a href="#遭遇倒计时数码字形ui-hud-r82026-11-12">遭遇倒计时数码字形（UI-HUD r8，2026-11-12）</a></li><li><a href="#玩家目标与范围">玩家目标与范围</a></li><li><a href="#剧情方式a--方式b的边界dialogue-ui-r912026-11-17">剧情方式A / 方式B的边界（DIALOGUE-UI r9.1，2026-11-17）</a></li><li><a href="#方式b的双侧半身立绘与全息通讯dialogue-ui-r9能力r91明确适用边界">方式B的双侧半身立绘与全息通讯（DIALOGUE-UI r9能力，r9.1明确适用边界）</a></li><li><a href="#对话文字统一底栏dialogue-ui-r7">对话文字统一底栏（DIALOGUE-UI r7）</a></li><li><a href="#所有者与衔接">所有者与衔接</a></li><li><a href="#命令查询与事件设计约束">命令、查询与事件（设计约束）</a></li><li><a href="#对白空格两段推进dialogue-ui--narrative-trigger">对白空格两段推进（DIALOGUE-UI / NARRATIVE-TRIGGER）</a></li><li><a href="#数据失败与验收">数据、失败与验收</a></li><li><a href="#屏幕外怪物指示箭头ui-hud-r2">屏幕外怪物指示箭头（UI-HUD r2）</a></li><li><a href="#物品与武器-3d-图标取景ui-hud-r3">物品与武器 3D 图标取景（UI-HUD r3）</a></li><li><a href="#角色身侧换弹环ui-hud-r4">角色身侧换弹环（UI-HUD r4）</a></li><li><a href="#遭遇倒计时环ui-hud-r52026-10-28-移至左下角">遭遇倒计时环（UI-HUD r5，2026-10-28 移至左下角）</a></li><li><a href="#玩家血条战斗反馈四件ui-hud-r6--r612026-11-10">玩家血条战斗反馈四件（UI-HUD r6 / r6.1，2026-11-10）</a></li><li><a href="#关联记录">关联记录</a></li></ul></details><p class="source">来源：docs/v0.1/design/对话与战斗信息呈现设计.md</p><h1 id="对话与战斗信息呈现功能设计-v01">对话与战斗信息呈现｜功能设计 v0.1</h1>
+<p>功能ID：<code>DIALOGUE-UI</code>、<code>UI-HUD</code>。工程版本：<code>0.1.0</code>；设计修订：r9.2（2026-11-18，补充A/B当前事实、3.2八镜与还镜停顿、返航通讯B与局内贩卖机教学B；r9.1为2026-11-17区分剧情方式A/B与当前混用事实，仅文档不改运行；r9为2026-11-16双侧半身立绘、绿苔全息通讯；r8为遭遇倒计时七段数码字形与上移，r7为对话文字统一底栏，r6.1为左下翻滚环）。本页定义信息该如何到达玩家；<a href="../18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18 对话技术施工</a>与<a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 战斗技术施工</a>记录现行控件、接口和缺口。</p>
+<h2 id="遭遇倒计时数码字形ui-hud-r82026-11-12">遭遇倒计时数码字形（UI-HUD r8，2026-11-12）</h2>
+<ul>
+<li>来源：用户提供的橙黄七段数码管参考图；仅改显示，不调整准备时长、刷怪与结算条件。</li>
+<li><code>red_eva/subtle</code> 倒计时数字使用等宽、切角、略右倾的七段数码字形，橙黄亮段与细暗描边；数字稳定，不叠随机抖动。秒与百分秒仍只读事件快照，减少动效时仍显示整秒。</li>
+<li>数字使用作者原版 <code>DSEG7 Classic Bold Italic v0.46</code> TTF，授权为 SIL OFL 1.1，随发行资源保留 <code>DSEG-LICENSE.txt</code>；字距、小数点、斜度与切角以字体原始度量为准，禁止用手绘多边形模拟。参考图原字体名称尚未确认，DSEG是经授权的相似风格替代，不声称完全同款。</li>
+<li><code>EncounterCountdownRing</code> 拥有字体显示；保留 <code>CountdownTimeLabel</code> 节点及原语义文字供探针读取，数码态仅隐藏该文字渲染，以独立小标题标注接敌/下一批接敌。非倒计时战斗提示与旧金色圆环保持原样。</li>
+<li>数码显示保持上方水平居中，中心锚点由视口高度 <code>0.23</code> 上移到 <code>0.20</code>；警报文字上移到 <code>0.12</code> 避免重叠。控件穿透鼠标，不另建领域时钟，不持久化视觉状态。</li>
+<li>验收：原表现/集成专项保留语义断言，补充数码字形、颜色、上移及旧态恢复断言；真实渲染覆盖60秒、百分秒、间歇与subtle样式。</li>
+</ul>
+<h2 id="玩家目标与范围">玩家目标与范围</h2>
+<ul>
+<li><strong>[用户确认｜2026-11-10 改造]</strong> 对话是独立系统，任何功能都可调用。<strong>所有对话与系统信息的文字统一走屏幕底栏</strong>；头顶 3D 气泡只作“正在说话”的示意（小框 + 三点跳动，不含文字）。<strong>唯一例外</strong>：玩家/NPC 的<strong>自言自语</strong>（开灯、关灯这类 <code>bark</code> 短句）仍用头顶气泡显示文字 —— 业主明确「头顶气泡的说话，还是要保留，在电灯开关这类自言自语的时候，需要保留」。</li>
+<li><strong>[现行设计]</strong> 底栏逐字显示，确认键在打字中全显、全显后推进行；整场结束要区分自然完成、主动跳过、中止。角色气泡跟随说话者并面向相机。台词与短句由内容侧用稳定ID追溯；即时系统提示允许直接传文字。</li>
+<li><strong>[用户确认]</strong> 战斗房持续显示当前波数/总波数；整波清空后的2秒间歇和最终肃清有独立波次栏，不被拾取、交互等短消息覆盖。波次状态只读 <code>Dungeon3D</code>，不由HUD发起刷怪；运行规则见<a href="../05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html">05.2 §3.3</a>。</li>
+<li><strong>[现行方向]</strong> HUD让玩家看清生命、金币、弹药、武器实例和构筑、地图/互动风险。显示是领域快照的投影，不是物品、生命或武器的另一个状态源。当前仅武器栏已有独立 <code>HUDPresenter3D</code>，不能把整个HUD称为独立服务。</li>
+</ul>
+<a id="剧情方式a-方式b的边界dialogue-ui-r912026-11-17"></a><h2 id="剧情方式a--方式b的边界dialogue-ui-r912026-11-17">剧情方式A / 方式B的边界（DIALOGUE-UI r9.1，2026-11-17）</h2>
+<p>术语唯一来源为<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-modes">主线剧本·剧情表达方式</a>。<strong>方式A</strong>以3D现场角色、动作和运镜演绎，实体对白头顶只留三点示意，文字共用底栏，不带侧边立绘；<strong>方式B</strong>以底栏对白与两侧人物立绘表达，单侧先出现也属于B。共用底栏不是B的判断条件，A现场与B立绘同时存在则记录A+B。</p>
+<p>命运教学三支段明确使用B；旧主线保留A的现场基础，但当前共用UI已自动叠加B，逐段见<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-current-audit">混用核对</a>。本次只明确命名与现状，不统一改造旧主线，不修改代码/JSON或存档。<strong>当前A/B尚无有效的显式选择/隔离开关</strong>；不得把文档分类说成已经实现的路由。下节定义B立绘层能力，不再表示所有A剧情都必须采用B；其它NPC自由交谈、节拍与救援当前也共用立绘，但其后续选型不由本次核查一并改写。<code>nar_main_032_key_return_call</code> 与 <code>nar_tutorial_run_vending_01</code> 当前内容均声明方式B；3.2的现场八镜与中段还镜回角色视角仍是A现场运镜基础，若运行共用链路叠加立绘，记录为A+B当前事实，不把目标分类冒充为隔离已完成。</p>
+<h2 id="方式b的双侧半身立绘与全息通讯dialogue-ui-r9能力r91明确适用边界">方式B的双侧半身立绘与全息通讯（DIALOGUE-UI r9能力，r9.1明确适用边界）</h2>
+<ul>
+<li>复用现有 <code>DialogueUI</code>，不新增对白播放器、打字状态源或教程存档。采用B的角色对话使用下方原对话框与旁侧同源半身像：主角固定右侧，其他角色固定左侧；纯系统/旁白不虚构人物。已有自言自语头顶文字例外保留。</li>
+<li>角色第一次发言从对应画外滑入；同段另一方发言后，两侧同时保留，当前说话者提亮、非说话者适度压暗。换句不退场、不重复进场；整段结束两侧一起滑出。整段拥有者显式开始/结束临时表现会话，逐句 <code>run_id</code> 与永久剧情 ID 分离。当前剧情、自由交谈、节拍与救援都已接此会话链，这是实现覆盖范围，不是A/B分类本身。</li>
+<li>半身像来自当前正式角色模型/皮肤，可采用独立透明 <code>SubViewport</code> 的半身取景；不以任意机器人图标冒充角色，不实例化角色的移动、交互、发射或存档逻辑。绿苔远程出场为新增全息通讯表现，本体仍在99F；保留苔绿识别与扫描/断续投影、简短点头/摆动等非玩法演出。</li>
+<li>对话框继续承载唯一文字、打字与左键/空格/回车推进。角色立绘、字幕不能挡卡牌功能、购买价、唯一金币读数或截获额外玩法输入；教程期间构建板临时居中缩排至原显示比例0.68，为两侧立绘和底框留安全区，完毕恢复原比例/位置。宿主独立表现锁阻止购卡，结束后重新计算原模态与剧情锁，不直接解锁主角。</li>
+<li>中止、抢占、卸载、重复结束与快关重开要按会话ID清理；旧Tween不能关闭新对话。减少动效时短淡入/出，信息与完成回执不变。缺人物资源退化文字并留可核对结果，不阻断业务。</li>
+<li>首次命运掉落、首次打开与首次星卡刻印后主动退出的三段绿苔教程（drop/open/assembled）沿现有 <code>NarrativeDirector</code>/目录内容与 <code>BaseManager.narrative_history</code>；成功完整对白才记完成，打断重试，不按展示函数调用或时间估计认定已读。规则与台词由主线设计及08剧情施工维护；本节不更改报价、候选、作用域或永久槽规则。</li>
+</ul>
+<h2 id="对话文字统一底栏dialogue-ui-r7">对话文字统一底栏（DIALOGUE-UI r7）</h2>
+<p><strong>来源</strong>：2026-11-10 业主原话 —— 「头顶对话框那个东西太挡角色了……我要把头顶对话框只做成说话示意的样子，就是说话的时候固定跳出一个对话框的样子，有点点点的动画。但是真实文字在下方的原来系统对话的那个地方，以后所有对话和系统信息统一在那边。该保留的按钮快速过的功能一并到那去。大小可以小一点，不用原来这么大。」追加：「头顶气泡的说话，还是要保留，在电灯开关这类自言自语的时候，需要保留。对话变成新的。」</p>
+<h3 id="两种形态由语义决定不靠表现层猜">两种形态，由语义决定，不靠表现层猜</h3>
+<table>
+<thead>
+<tr class="header">
+<th>语义</th>
+<th>头顶</th>
+<th>文字</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>对话</strong></td>
+<td>示意框（0.86×0.46 m，固定尺寸，三点跳动，无文字）</td>
+<td>底栏字幕，带说话人署名</td>
+<td>剧情台词、Boss 对白、节拍提醒、按 E 交谈、死亡归航</td>
+</tr>
+<tr class="even">
+<td><strong>自言自语</strong></td>
+<td>原文字气泡（尺寸随字数，打字机）</td>
+<td>同气泡</td>
+<td>开灯/关灯、拾取、环境短句</td>
+</tr>
+<tr class="odd">
+<td>系统 / 旁白</td>
+<td>无</td>
+<td>底栏字幕（署名为“系统”）</td>
+<td>传送门提示、获得道具</td>
+</tr>
+</tbody>
+</table>
+<h3 id="硬规则">硬规则</h3>
+<ul>
+<li><strong>文字只有一个载体</strong>：底栏 <code>DialogueUI</code>。头顶示意框不持有任何文本，<code>get_bubble_text()</code> 在示意态必须返回空串，不能返回上一句造成“还在说那句”的误读。</li>
+<li><strong>示意框必须真的小</strong>：固定 0.86×0.46 m、卡在角色头顶上方 0.25 m；<code>BARK_HEIGHT=3.40</code> 是给旧的两行大字气泡（4.7m 宽）定的口径，示意框不能再挂 3.40（会飘在半空）。</li>
+<li><strong>署名归内容</strong>：NPC 用 <code>get_display_name()</code>，玩家用 <code>DialogueUI.SPEAKER_PLAYER</code>（“主角”，剧情里主角是机器人、NPC 不呼名），系统用“系统”。</li>
+<li><strong>快进不另做一套</strong>：底栏已有的空格 / 鼠标左键 / 回车两段推进（打字中→全显，已全显→下一句）天然覆盖对话；头顶示意框不参与推进，也不阻断。</li>
+<li><strong>底栏尺寸</strong>：宽度占视口 70%（左右各 15%）、贴底；字号保持原值（正文 19 / 署名 15 / 提示 13），不因收窄变小。</li>
+</ul>
+<h3 id="owner-与衔接">Owner 与衔接</h3>
+<ul>
+<li><code>SpeechBubble3D</code> 拥有两个互斥形态的几何与动画：<code>say()</code>（文字，自言自语）与 <code>say_indicator()</code>（示意，对话）。</li>
+<li><code>CharacterBark3D</code> 是两个入口的窄转发（<code>say_text</code>/<code>say_indicator</code>），并负责按形态切换挂高。</li>
+<li><code>NpcCharacter3D._present_dialogue()</code> 是 NPC 对话的统一出口：节拍提醒、按 E 交谈、救援演出三条内部路径都走它，不会漏接。</li>
+<li><code>NarrativeAdapter3D._say_dialogue_on_actor()</code> 是剧情的统一出口：<code>actor.say</code> 无论 who 是 NPC 还是 player，都落到“示意 + 底栏”，并把载体句柄指向底栏 run。</li>
+<li>台词“说完了没”一律问底栏（<code>DialogueUI.is_active() &amp;&amp; current_run_id()</code>），不问气泡。节拍逐句轮播与救援等待循环读 <code>NpcCharacter3D.is_speaking()</code>，该查询已改为指向底栏。</li>
+<li>底栏 <code>dialogue_finished</code> 回来时，NPC 只收自己那条 run 的示意框（底栏是全局单例，可能已被别人顶掉）。</li>
+</ul>
+<h3 id="拒绝与回滚">拒绝与回滚</h3>
+<ul>
+<li>底栏不在或拒收（空文本）⇒ <code>say_scripted_line</code> 返回 false，剧情按“演员拒绝”降级/失败，不显示半截。</li>
+<li>示意框另带一个兜底停留（预计打字 + 停留 + 0.5s）：底栏被 interrupt 顶掉时不发旧 run 的 aborted，这条兜底保证示意框不会永久挂在头上。</li>
+<li>回滚口径：把 <code>_present_dialogue()</code> / <code>_say_dialogue_on_actor()</code> 各一行改回 <code>say_text</code> 即恢复旧行为，气泡几何与底栏控件均无需删除。</li>
+</ul>
+<h2 id="所有者与衔接">所有者与衔接</h2>
+<p>剧情/设施/房间向对话系统发显示请求；<code>DialogueUI</code>拥有底栏播放进度，也是<strong>对话文字的唯一载体</strong>；<code>CharacterBark3D/SpeechBubble3D</code>在对话里只持有示意框的几何与动画，只有自言自语（bark）才持有文字与打字进度。剧情Director拥有“该不该说”和完成历史。HUD各组件只读取玩家、武器、背包、时间、地图等快照；<code>HUDPresenter3D</code>仅负责武器栏映射。<code>剧情事件 → 内容ID/台词 → 载体 → 完成回执 → 剧情继续</code> 与 <code>领域状态 → 快照 → HUD</code> 不反向写领域。</p>
+<h2 id="命令查询与事件设计约束">命令、查询与事件（设计约束）</h2>
+<p>底栏播放请求须能被接受或明确拒绝；接受后有可对应请求的完成结果，<code>completed/skipped/aborted</code>不能互代。<strong>[未实现]</strong> 目前底栏抢占旧播放仍不发旧run的 <code>aborted</code>。<strong>[当前实现]</strong> 剧情适配器已检查空run与会话归属，<code>wait=true</code>另以唯一run/session核对真实完成；这些局部防护不等于UI已具备通用抢占回执。调用方不能把“发了请求”视为“已播完”。气泡目前不是同一请求schema或同一完成事件；统一路由层只是**[待设计]**，不得在新功能中假设已存在。跳过键尚未确定，不能与ESC暂停操作冲突。逐行跳过与当前整场跳过冲突，不列为v0.1规则；方式B立绘已有r9实现，A/B显式选择与隔离尚未实现；语音、BBCode、多请求队列仍是可扩展方向，启用前另审设计。</p>
+<a id="对白空格两段推进dialogue-ui-narrative-trigger"></a><h2 id="对白空格两段推进dialogue-ui--narrative-trigger">对白空格两段推进（DIALOGUE-UI / NARRATIVE-TRIGGER）</h2>
+<ul>
+<li><strong>[用户确认｜2026-11-10]</strong> 对话中按Space：当前句仍在打字时只立即全显，句子身份不变；已全显后再次按下才请求下一句。独立底栏同时保留原Enter确认；不把Space加入全局<code>ui_accept</code>，不改变其他菜单。未按键时沿原自动节奏播放，不统一改成永久等键。</li>
+<li>导演拥有当前文字cue与一次性待推进目标；Adapter公开实际底栏run/气泡句号句柄，打字进度仍只归载体。推进沿正常cue游标派发所有中间cue，每条后重查既有实体屏障。Adapter只能tick真实delta；走动、交接、插入、安装事务与Boss激活不能用跳时或假历史替代。</li>
+<li>无下一句时只提前结束当前文字停留，后续动作仍按正常时序；不直接将<code>t</code>或<code>duration</code>设为结束，不调用<code>skip/abort</code>冒充下一句，不改剧情JSON全局时长。</li>
+<li>同帧、长按echo、下一句出现前的重复按键不产生第二个推进请求、不缓存到新句。主线/底栏输入先消费Space，避免穿透<code>interact</code>；非主线且无底栏时，NPC自由交谈仍走既有<code>interact</code> Space。暂停时揭字、推进与计时均冻结，ESC仍由暂停系统处理。</li>
+<li>逻辑专项：<code>verify_dialogue_ui_flow.tscn</code>设置<code>SHELLSTORM_DIALOGUE_SPACE_TEST=1</code>后调用<code>verify_dialogue_space_fast_forward.gd</code>；保留<code>verify_narrative_timeline</code>旧无空格路径与113项断言。必须覆盖双载体、第一下句号不变、第二下下一句、同帧/echo拒绝、Pause、逐cue屏障、关键失败不写history、真实Boss5.4释控与6.4完成。逻辑验收不代签真实渲染。</li>
+</ul>
+<h3 id="鼠标左键追加规则用户确认2026-11-10">鼠标左键追加规则（用户确认｜2026-11-10）</h3>
+<ul>
+<li><p>真实<code>InputEventMouseButton</code>左键pressed与Space相同：打字中只全显，完整后推进下一句。保留Enter/Space、自动播放与原实体屏障；不改剧情JSON。仅活跃底栏、导演当前角色/系统对白或已开始且在范围内的自由NPC交谈可用；没有对白时左键仍是原玩法输入，不启动NPC或设施交互。</p></li>
+<li><p>DialogueUI统一拥有鼠标按压生命周期：只有释放后新的pressed可以再推进；同帧、同事件重发、持续按住拒绝。release只释放持有，不推进。末句已关闭但仍按住时继续隔离该次按压，释放当帧也不漏出射击/蓄力击发；下一次新按压恢复原开火。</p></li>
+<li><p>Viewport消费不会清除<code>Input.is_action_pressed("shoot")</code>。Player在开火输入入口读取<code>DialogueUI.is_dialogue_mouse_fire_blocked()</code>窄查询，只清除本次被消费鼠标的held/press/release，再合并触屏/手柄共用信号；不提前退出整个战斗输入函数，保留reload、自动射击和非鼠标按压/释放。当前<code>shoot</code>的InputMap仅映射左键，触屏/手柄独立信号不混入这三个鼠标标志。取消鼠标蓄力时不取消仍活跃或待释放的非鼠标信号蓄力；不改变移动、弹药或伤害。自由NPC只公开<code>is_free_bark_active/advance_free_bark</code>窄bark接口，编排入口由Director/Adapter接，不走<code>perform_interaction</code>。</p></li>
+<li><p>暂停期间不消费或执行鼠标对白推进。鼠标专项由既有<code>verify_dialogue_ui_flow.tscn</code>在<code>SHELLSTORM_DIALOGUE_MOUSE_TEST=1</code>时加载<code>verify_dialogue_mouse_fast_forward.gd</code>：使用真实鼠标事件与真实Player有限弹药枪验证首按/次按、release/按住/同事件、防开火、自由NPC、屏障和失败history。鼠标证据单独保存，不改写先前空格44项报告。</p></li>
+<li><p><strong>释放恢复窄规则</strong>：失焦显式清除鼠标hold，聚焦恢复当帧仍隔离鼠标开火；暂停期间release也清hold并记录消费帧。若UI漏收release但Input轮询已经松开，只校正“曾被Input确认按下”的生命周期，校正当帧仍隔离。直接注入、未更新Input状态的合成按压必须等显式release，不能误清。多NPC同时自由对话仍取首个有效演员，本轮不新增焦点仲裁策略。</p></li>
+<li><p>恢复专项在原鼠标入口追加<code>SHELLSTORM_DIALOGUE_MOUSE_RECOVERY_TEST=1</code>，独立输出新增计数；必须覆盖失焦/恢复、漏release反向构造、合成输入不误清、暂停release恢复、真实R换弹与非鼠标信号、自由NPC真实E/Space/left混合。原raw51/raw44日志保持不动。</p></li>
+</ul>
+<h3 id="基地救援演出推进用户确认2026-11-10">基地救援演出推进（用户确认｜2026-11-10）</h3>
+<ul>
+<li>业主原话：「死亡回到基地后，绿苔的对话也要能点击快速过」。死亡归航那两句台词<strong>不走 NarrativeDirector 的时间轴</strong>（由 <code>Base99Rescue3D</code> 协程按固定停留铺开），改前导演手里没有载体，<code>can_advance_mouse_dialogue()</code> 返回 false，左键既不全显也不换句还会漏给开火。</li>
+<li>语义与其它三处完全一致：打字中 → 立刻全显；已全显 → 只压缩这句的停留，由演出方的等待循环自然接下一句。<strong>不跳句、不跳过整段、不提前起身</strong>。</li>
+<li>Owner 不变：句子指针、顺序、停留与起身时机仍只归 <code>Base99Rescue3D</code>；它公开 <code>can_advance_rescue_line()/advance_rescue_line()</code>，并把节点加入 <code>rescue_cutscene_3d</code> 组。气泡层的打字进度仍只归 <code>CharacterBark3D</code>，<code>NpcCharacter3D</code> 只加两个窄接口 <code>is_scripted_line_progressable()/advance_scripted_line()</code>，不复制第二份进度。</li>
+<li><code>NarrativeDirector</code> 按组发现该节点（不写节点路径），在<strong>无时间轴演出时</strong>才查；Space 与左键走同一个内部入口，同帧只认一次。演出结束（阶段离开 <code>cutscene</code>）后必须重新报告「不可推进」。</li>
+<li>暂停期间一律不处理；这段演出本身全程锁玩法输入，因此推进只影响文字节奏，不影响趴地/起身与归航结算。</li>
+<li>验收落在 <code>verify_base99_rescue</code> 的 <strong>R17</strong>：独立起一次真实归航，用真实 <code>InputEventMouseButton</code> 与真实 <code>InputEventKey</code> 验证「可推进 → 打字中全显不跳句 → 空格收句接下一句不跨句 → 人物仍趴着且输入仍锁 → 演出正常结束且结束后不可推进」，并断言这次点击确实被底栏认领（<code>is_dialogue_mouse_fire_blocked()</code> 当帧为真），不会顺带开枪。</li>
+</ul>
+<h2 id="数据失败与验收">数据、失败与验收</h2>
+<p>正式剧情台词ID由内容侧拥有；底栏临时 <code>run_id</code> 只关联当前播放，不进存档。对话失败不得卡住玩法，但必须向需要等待的调用方明确返回失败；HUD缺少字段时降级显示，不得产生虚构余额或武器。验收须覆盖双载体、推进/全显/跳过/抢占、暂停与模态输入、场景卸载、HUD武器实例切换与快照一致性；逻辑入口 <code>verify_dialogue_ui_flow</code>、<code>verify_speech_bubble_3d</code>、<code>verify_hud_presenter_3d</code>，字体、遮挡、层级和移动端仍需真实渲染。</p>
+<h2 id="屏幕外怪物指示箭头ui-hud-r2">屏幕外怪物指示箭头（UI-HUD r2）</h2>
+<p><strong>来源</strong>：2026-09-29 用户要求 —— 「画面外的怪物要有目标箭头，在画面四周用小红色箭头指向怪的方向，避免玩家找不到怪物」。</p>
+<p><strong>⚠️ 当前状态（2026-12-02 业主口径）：「怪物提示箭头也隐藏。」</strong> <code>Dungeon3D.OFFSCREEN_ENEMY_INDICATOR_ENABLED = false</code> —— 战局<strong>不创建</strong>这一层节点 （<code>_install_offscreen_enemy_indicator()</code> 首行直接 return），不是画成透明。 下面整节是原始设计契约与实现事实，保留不删：<strong>箭头本体仍然存在且可用</strong>，只是当前不挂到战局。 恢复 = 把该常量改回 <code>true</code>，其余代码一行不动。</p>
+<p><strong>目标与范围</strong></p>
+<ul>
+<li>战斗房内可能还有活着的怪，但它不在屏幕上：相机是挂在玩家身上、俯角约 52° 的透视相机，一屏只看到身边十几米；大房（44×34、65×65）与遮挡后面都看不见。箭头补的就是这一段"找不到"。</li>
+<li>只在屏幕<strong>外</strong>画：目标已经在画面内就不画箭头。箭头是补偿，不是第二套雷达，也不复制小地图。</li>
+<li>形态：屏幕最外那条窄带里一支<strong>红色小三角</strong>，尖端指向目标方向；有轻呼吸亮度。<strong>不画背板</strong> —— 与 HUD 其余部分同一口径，只靠深色描边保证在浅色天花板与深色废土上都能读。</li>
+<li>多目标：同一方向上挤在一起的目标合并成一支箭头（优先保留离玩家最近的），避免边缘糊成一片红。</li>
+</ul>
+<p><strong>Owner 与依赖</strong></p>
+<ul>
+<li>Owner：<code>OffscreenEnemyIndicator3D</code>（<code>src/ui/</code> 下的独立 Control）。它只接收 <code>(世界坐标数组, 相机)</code> 并投影，<strong>不自己找怪、不判断谁算目标、不写任何玩法状态</strong>。</li>
+<li>目标筛选的唯一所有者是 <code>Dungeon3D._get_offscreen_enemy_positions()</code>：活怪（<code>current_hp &gt; 0</code>）＋ <strong>已经醒着</strong>（<code>Enemy3D.is_runtime_ai_active()</code>）＋ 与玩家同层（±4.5 m，沿用 <code>Enemy3D.activate_from_player_proximity</code> 的楼板口径）＋ 平面距离 ≤ 50 m（最大战斗房 65×65 的半对角线 ≈ 46 m，向上取整到 50）。</li>
+<li><strong>不给休眠怪画箭头</strong>：门后未进入的房间、未触发的伏击怪都不指示。否则等于隔着墙把潜行/门禁设计全部报出来。潜伏中的伏击怪由 <code>Enemy3D.is_concealed_in_world()</code> 显式排除。</li>
+</ul>
+<p><strong>命令、查询与事件</strong></p>
+<ul>
+<li>命令：<code>Dungeon3D</code> 每 1/20 s 调 <code>OffscreenEnemyIndicator3D.set_targets(positions, camera)</code>；无目标时传空数组。</li>
+<li>查询：<code>get_snapshot()</code> 返回 <code>target_count / marker_count / on_screen_count / edge_margin_px / cluster_radius_px / arrow_color / markers</code>。纯函数 <code>project_markers(camera, positions, viewport_size, edge_margin, cluster_radius)</code> 可脱离场景单测。</li>
+<li>不产生事件；箭头不进存档、不进战斗日志。</li>
+</ul>
+<p><strong>数据与生命周期</strong></p>
+<ul>
+<li>箭头层由 <code>Dungeon3D._install_offscreen_enemy_indicator()</code> 在 HUD 安装期创建一次（<code>$HUD</code> 下 <code>OffscreenEnemyIndicator3D</code>，<code>z_index = 110</code>，介于小地图 105 与低血量暗角 220 之间），随战局场景卸载。</li>
+<li>世界坐标每帧都是新快照，不做缓存、不反写敌人位置。</li>
+</ul>
+<p><strong>拒绝与回滚</strong></p>
+<ul>
+<li>相机缺失或视口尺寸非法 ⇒ 返回空投影、不画、不报错。</li>
+<li>目标正压在画面中轴上（方向退化）⇒ 按"无需箭头"处理并计入 <code>on_screen_count</code>。</li>
+<li>回滚口径：删除 HUD 下这一个节点即可，不影响任何既有 HUD 控件与探针读取的节点结构。</li>
+</ul>
+<p><strong>正式接入与验收</strong></p>
+<ul>
+<li>正式入口：<code>scenes/TowerDescent3D.tscn</code>（塔楼与远征 01 共用同一 HUD 安装链路）。</li>
+<li>逻辑验收 <code>verify_offscreen_enemy_indicator</code>（注册 <code>core</code>）：纯投影的屏内/屏外/身后/合并四类判据，加上 <code>Dungeon3D</code> 取数口的"活怪/已唤醒/同层/射程"四条排除规则（用真实敌人对象现场改状态验证）。2026-12-02 起该用例<strong>先断言战局没有安装箭头层</strong>，再验取数口 —— 取数口仍是"谁算目标"的唯一真源。</li>
+<li>视觉验收 <code>verify_offscreen_enemy_indicator_visual</code>（注册 <code>visual</code>，真实渲染器）：探针<strong>自己</strong>往 HUD 挂一个 <code>OffscreenEnemyIndicator3D</code> 实例再验绘制（箭头真渲染出来、贴在外缘窄带内、屏内的怪不产生箭头，并输出截图）。这样"主人要藏着不看"与"绘制能力不能悄悄坏掉"互不干扰。</li>
+</ul>
+<h2 id="物品与武器-3d-图标取景ui-hud-r3">物品与武器 3D 图标取景（UI-HUD r3）</h2>
+<p><strong>来源</strong>：2026-09-30 用户要求 —— 「图标栏中，物品如果大于图标尺寸，会被切，而且居中位置不对。修改一下。」</p>
+<p><strong>玩家目标与范围</strong></p>
+<ul>
+<li>图标里看到的必须就是<strong>这件东西本身</strong>：世界拾取、背包、快捷栏、HUD 武器栏、贩卖机卡片、保险柜、试衣间都共用同一个渲染者 <code>ItemModelIcon3D</code>，它把背包同源模型渲染进一块单帧正交 <code>SubViewport</code> 再贴成 <code>TextureRect</code>。图标是模型的投影，不是另画一套图。</li>
+<li><strong>两条硬口径</strong>：图标<strong>永不切边</strong>、模型<strong>永远居中</strong>。这两条与图标格尺寸、模型尺寸、模型造型都无关 —— 换一把更大的枪、换一个更窄的格子、换一件斜置的细长件，都必须仍然成立。任何"按模型种类写死一个展示距离/位移"的做法都违反本条。</li>
+<li><strong>第三条</strong>：视口长宽比<strong>跟随图标格长宽比</strong>。宽格子（HUD 武器格 51×37）拿宽视口；用正方形视口去填宽格子，模型用不上横向空间，看上去就是"左右各空一条、其实没居中"的假偏心。</li>
+<li>图标只表达"这是什么"与稀有度色，不承载数量、耐久、弹匣等数值；数值仍由各自的文本控件表达。</li>
+</ul>
+<p><strong>取景规则（唯一算法，Owner = <code>ItemModelIcon3D</code>）</strong></p>
+<ol type="1">
+<li><strong>量投影</strong>：逐个 <code>MeshInstance3D</code> 取自身局部紧盒（<code>mesh.get_aabb()</code>）的 8 个角点，用 <code>global_transform</code> 变换到世界，再投到相机的 <code>right</code>/<code>up</code> 两轴取并集。
+<ul>
+<li><strong>不得先把所有网格并成一个世界 AABB 再投影</strong>：斜置细长件的世界 AABB 是个膨胀的大盒子，其投影可达实际轮廓 5 倍以上（2026-09-30 实测：巨剑只填满图标短边 13%，即"看着没居中"的真正来源）。</li>
+</ul></li>
+<li><strong>定相机</strong>：<code>camera.size = max(span.y, span.x / viewport_aspect) / FIT_FILL_RATIO × multiplier</code>。<code>FIT_FILL_RATIO = 0.88</code> 是留给描边与抗锯齿的安全边距。</li>
+<li><strong>居中</strong>：<code>model.position -= right × dot(center, right) + up × dot(center, up)</code>。正交投影下深度不影响取景，因此只补横向与纵向。</li>
+<li><strong>不复用"缩小模型"这条路</strong>：<code>set_camera_size_multiplier()</code> 的定义域是 <strong>[1.0, 2.0]</strong>，语义只有"追加取景余量"（2.0 = 四周多留一倍空白）。<strong>小于 1.0 一律封口在 1.0</strong> —— 那是"把模型放大到出框"的路径，与第一条硬口径冲突。要整体放大/缩小请改 <code>FIT_FILL_RATIO</code>，不要从调用点传倍率。</li>
+<li><strong>局部特写按归一化坐标表达</strong>：avatar 部位（头/帽/眼镜/身/手/脚）沿用"哪个部位看哪一段"的既有意图，但段以<strong>模型世界外接盒的归一化 y 区间</strong>给出（如头 = <code>[0.62, 1.00]</code>），不写死米数与绝对偏移；模型换尺寸也不会切边或跑偏。</li>
+</ol>
+<p><strong>命令、查询与事件</strong></p>
+<ul>
+<li>命令：<code>configure(item)</code>（背包同源模型）、<code>configure_custom_model(factory, model_kind)</code>（试衣间 avatar）、<code>clear_model()</code>、<code>set_camera_size_multiplier(multiplier)</code>。调用点<strong>不再传</strong>取景倍率。</li>
+<li>查询：<code>get_snapshot()</code> 除既有字段外，回取景实测证据 —— <code>model_bounds_min/size</code>、<code>projected_half_extents</code>、<code>frame_half_extents</code>、<code>fit_ratio</code>（≤ 1.0 即完整可见）、<code>center_error_pixels</code>、<code>fit_fill_ratio</code>。验收直接读这些字段，不需要另建量尺。</li>
+<li>不产生事件；图标不进存档、不进战斗日志。</li>
+</ul>
+<p><strong>数据与生命周期</strong></p>
+<ul>
+<li>视口为 <code>SubViewport</code>（<code>own_world_3d</code>、<code>transparent_bg</code>、<code>render_target_update_mode = UPDATE_ONCE</code>）：只在配置或控件尺寸变化时渲一帧，不受射击、弹量、走动影响。空槽<strong>不建立</strong> SubViewport。</li>
+<li>模型来自 <code>ItemModelFactory3D</code>，与世界拾取、贩卖机、保险柜同源；武器走正式武器资产，不复制网格。</li>
+<li>图标常驻节点数受 <code>verify_3d_performance_budget</code> 约束：不为每个图标格预先建视口，按需建、按需丢。</li>
+</ul>
+<p><strong>拒绝与回滚</strong></p>
+<ul>
+<li>模型无网格、相机缺失、视口尺寸退化 ⇒ 不取景、不渲染、不报错（<code>visible = false</code>）。</li>
+<li>控件被压到极小 ⇒ 视口短边有 24px 下限，不把渲染分辨率拉成几个像素。</li>
+<li>回滚口径：取景完全内聚在 <code>ItemModelIcon3D</code> 内部，调用点不参与计算；回滚只需还原该文件，并让各调用点重新自行传倍率。</li>
+</ul>
+<p><strong>正式接入与验收</strong></p>
+<ul>
+<li>正式入口：<code>Dungeon3D</code> 的 HUD 武器栏与快捷物品栏、<code>InventoryUI</code>（背包/装备/保险/配件格）、<code>BaseVendingMenu</code>/<code>BaseStorageSlot</code>、<code>WardrobeMenu3D</code>。</li>
+<li>逻辑验收：<code>verify_3d_inventory_weapon_flow</code>（背包格 96×96 视口预算与 <code>camera_size ≤ 1.9</code> 可读性下限）、<code>verify_hud_presenter_3d</code>、<code>verify_tactical_inventory_minimap_flow</code>。</li>
+<li>视觉验收：<code>verify_item_model_icon_framing_visual</code>（注册 <code>visual</code>，真实渲染器）—— 4 种真实图标格几何 × 12 种物品（含狙击枪、巨剑、战斧、球棒等"大于图标尺寸"的件），两层口径各查一次：<strong>几何层</strong> <code>fit_ratio ≤ 1.0</code>、<code>center_error_pixels ≤ 2px</code>；<strong>渲染层</strong>（独立证据，算法算错或曲面凸出外接盒都抓得到）已绘像素 <code>margin_min ≥ 1px</code>（不贴边 = 没被切）、已绘像素中心偏差 ≤ 2px、较长边填充 ≥ 0.5。另驱动真实 HUD 武器栏（装巨剑）与真实背包格复核，并输出带标签的联系表截图。</li>
+<li>既有视觉验收 <code>verify_wardrobe_layout_visual</code>、<code>verify_reference_hud_fate_visual</code>、<code>verify_base_vending_visual</code> 同时作为回归口。</li>
+</ul>
+<h2 id="角色身侧换弹环ui-hud-r4">角色身侧换弹环（UI-HUD r4）</h2>
+<ul>
+<li><strong>[用户确认]</strong> 换弹环从右下角武器图标移到角色右下侧，大小按新绿色标注圈约 24×25 px；不遮挡角色主体，不绑定武器图标布局。</li>
+<li><strong>定位与尺寸</strong>：复用 <code>HUD/ReferenceCombatHUD/HudReloadRing</code> 的 2D 绘制；当前相机投影角色脚底，再换算到 HUD 父控件局部坐标，基准右移 34、下移 10 canvas px。1280×720 基准外径 25 canvas px，尺寸及偏移随 HUD/stretch 同比例缩放，不写死标注图圈心 <code>(671.5, 402.0)</code>。相机移动、切换及角色移动后每帧重投影。</li>
+<li><strong>只读边界</strong>：武器拥有换弹计时，<code>Player3D.reload_progress_changed/reload_ended</code> 透传；HUD 只消费事件，不修改弹药、换弹时长、动作或存档。开始时进度 0 也显示底轨；完成、取消、切枪及死亡结束换弹后隐藏并归零。</li>
+<li><strong>降级与生命周期</strong>：相机/角色缺失或角色在相机身后时不显示；回到可投影状态且仍在换弹时恢复。控件随战局卸载。<code>PlayerAvatar3D.RELOAD_RING_IN_WORLD</code> 保持 false，不显示第二个世界环。原武器图标弹跳保留。</li>
+<li><strong>视觉与验收</strong>：保持 12 点起点、顺时针填充和原绿色，线宽比 0.13、发光倍数 1.8；25 px 外径下主干 1.625 px、发光宽 2.925 px。专项 <code>verify_reference_hud_fate_visual</code> 验定位、移动、当前相机切换、身后恢复、真实计时与取消，并真实渲染截图；<code>verify_3d_reload_state_flow</code> 继续检查世界环退役，其他 HUD/弹药契约照常回归。像素截图受窗口缩放和抗锯齿影响，不能只凭快照宣称标注逐像素重合。</li>
+</ul>
+<h2 id="遭遇倒计时环ui-hud-r52026-10-28-移至左下角">遭遇倒计时环（UI-HUD r5，2026-10-28 移至左下角）</h2>
+<ul>
+<li><strong>[用户确认]</strong> 原话：「放在画面的右上角，一个圈，然后中间有时间倒计时，字体用下方的金币的字体。」 标注图为右上角一个红色圆环（截图内出现在 <code>(931..1024, 74..151)</code> 附近）。</li>
+<li><strong>[2026-10-28 业主裁定 · 位置变更]</strong> 原话：「倒计时环可以先挪到画面左下方。」 <strong>右上角 → 左下角</strong>（锚点 <code>(0,1,0,1)</code>，设计值 <code>(40,-148)..(148,-40)</code>）。 原因：右上角小地图改为矩形拼图后面积变大，与环在 y 100..208 必然重叠；改到左下后 两者分居屏幕两侧，<strong>结构上不可能再重叠</strong>，不必再靠 <code>z_index</code> 压层级。 实拍证据 <code>outputs/verification/encounter_countdown_ring_*.png</code>（圆心 <code>(75.2, 644.8)</code>， 外径 86.4 canvas px @1280×720）。除位置外<strong>其余口径全部不变</strong>。</li>
+<li><strong>所有者与数据源</strong>：环<strong>不拥有</strong>倒计时。计时归运行时遭遇事件 （<code>EncounterEventDirector3D</code> 的 <code>elapsed</code> / <code>duration_sec</code>），HUD 每帧通过 <code>get_room_countdown_snapshot(room_id)</code> 拿<strong>只读投影</strong>。不另存一份倒计时 —— 两处计时必然会漂，漂了之后没人知道该信哪个。</li>
+<li><strong>位置与尺寸</strong>：<code>HUD/ReferenceCombatHUD/EncounterCountdownRing</code>，锚左下角 (<code>anchor 0,1,0,1</code>)，偏移设计值 <strong><code>(100,-148)..(208,-40)</code></strong>（r6.1 右移 60 设计 px， 给翻滚冷却环让位；原 <code>(40,-148)..(148,-40)</code> 见下方说明），距底边 40 设计 px。 外径 108 设计 px（×<code>HUD_UI_SCALE</code> 0.8 ⇒ 86.4 canvas px）—— 环再小一圈，圆心那行 5 个字符就会贴到环带上。 同区域已核查不撞：<code>hint</code> 居中锚、<code>extraction_panel</code> 居中、<code>weapon_panel</code> / <code>loot_label</code> 在右下。 <strong>2026-11-10 r6.1 让位</strong>：业主把翻滚冷却环指到左下角（红框换算成 canvas 是 x 11..66）。 本环原设计在 canvas x 32..118 / y 602..688，与红框在 x 32..66 / y 646..688 重叠 30+ px。 本环是<strong>事件才出现的临时件</strong>、翻滚环是<strong>常驻件</strong> ⇒ 常驻件优先占角落，本环右移 60 设计 px 到 canvas x 80..166，与翻滚环右缘（62.4）留 17.6 px。两者不得相交已写成断言 （<code>verify_player_hud_combat_feedback</code> 比对两个 <code>get_global_rect()</code>）。</li>
+<li><strong>字体口径</strong>：中间的时间是 <code>Dungeon3D._make_hud_label("1:00", 26, RUN_COIN_READOUT_COLOR)</code> —— 与右下角金币读数 <code>RunLootReadout</code> <strong>同一个</strong>字号、同一个颜色常量、同一套 <code>_outline_labels</code> 描边。环本身也取同一色系（<code>EncounterCountdownRing.FILL_COLOR</code>）， 否则"金币字体"那句话只落实了一半：字是金的、圈是青的。文字由 <code>bind_label()</code> 注入， 控件自己不 <code>draw_string</code> —— 否则会出现"同一个金币体有两种描边"的漂移。</li>
+<li><strong>几何与语义</strong>：起点 12 点、顺时针，与换弹环同一角度约定（否则两个环会转反）； 线宽比 0.075（换弹环 0.13，本环更细 —— 它是背景信息，不该抢操作反馈的注意力）。 弧画的是<strong>剩余量</strong>而不是进度量：弧越短时间越少。文字秒数<strong>上取整</strong> （还剩 0.2 s 显示 <code>0:01</code> 而不是 <code>0:00</code>），否则会与环上还剩的那一小段弧互相打脸。</li>
+<li><strong>显隐与生命周期</strong>：只在「当前房有仍在跑、且配置里开了 <code>hud_countdown</code> 的事件」时显示； 事件终结（完成 / 取消 / 失败）或玩家离房立即隐藏，不留残影。玩家阵亡后事件被取消 ⇒ 环随之消失。 撤离防守（<code>completion: timer</code> + <code>external</code>）<strong>当前不开</strong>这个环，它的进度由撤离读条自己表达。</li>
+<li><strong>验收与取证</strong>：行为由 <code>verify_encounter_trigger_room_flow</code> 钉住（触发即出现、文字 = 总时长、 刚触发是整圈、读数与事件 <code>elapsed</code> 同源（容差 1 s）、事件终结即消失）。 真实渲染取证：<code>capture_encounter_countdown_ring.tscn</code>（窗口模式，两个时刻各一张） ⇒ <code>outputs/verification/encounter_countdown_ring_1.png</code> / <code>_2.png</code>， 实测亮弧 132°/28° 对 22 s/5 s 的理论值 132°/30°，外径 86.4 px （r6.1 右移后环心 x 从 <code>(1222.4…)</code> 的旧记录<strong>不再适用</strong> —— 那份实测是 2026-10-28 还在右上角时拍的，位置断言请以 <code>verify_player_hud_combat_feedback</code> 的"两者不相交"为准）。 <strong>headless 几何断言不能替代这两张图</strong>：位置与配色是"看起来对不对"的问题。</li>
+</ul>
+<a id="玩家血条战斗反馈四件ui-hud-r6-r612026-11-10"></a><h2 id="玩家血条战斗反馈四件ui-hud-r6--r612026-11-10">玩家血条战斗反馈四件（UI-HUD r6 / r6.1，2026-11-10）</h2>
+<p><strong>来源</strong>：2026-11-10 用户四条同批要求（原话逐条引用）：</p>
+<ol type="1">
+<li>「增加一个翻滚冷却的示意 hud，风格要和主界面一致，位置你找一些游戏参考，不要用文字提醒，用图形或进度条形式。」</li>
+<li>「受到攻击后，角色血条要有震动动画，很显眼。」</li>
+<li>「血条的底部是透明的，所以看不见血条总量和扣血情况。在血条底部加上斜杆半透明的带横向位移动画 的 ui，灰色 暗一点不要抢眼。」</li>
+<li>「血条扣血的时候有扣血的动画，但是加血的时候没有，补充一个，风格一致。」</li>
+</ol>
+<h3 id="共同约束视觉层不拥有任何数值">共同约束：视觉层不拥有任何数值</h3>
+<p>四件全部是 <code>Control</code> 叠加层，只吃「这一帧的初/末生命值」与「当前的冷却比例」两个输入：</p>
+<ul>
+<li><strong>真实生命值唯一真源是 <code>Player3D.current_hp</code></strong>，投影到 <code>hp_bar.value</code> 必须<strong>当帧到位</strong>。 <code>get_player_vitals_bar_snapshot().actual_ratio</code> 与低血量暗角、阵亡判定都读这条， 任何一层都不得缓动它（缓动 = 血条短暂撒谎）。</li>
+<li><strong>冷却唯一真源是 <code>Player3D.dash_cooldown_timer</code></strong>，HUD 只消费 <code>dash_cooldown_changed(cooldown_ratio)</code>，不拥有计时、不改翻滚时长/无敌帧/距离。</li>
+<li>四件都<strong>不进存档、不进战斗日志、不参与伤害判定</strong>。回滚口径 = 删 HUD 上对应一个节点。</li>
+</ul>
+<h3 id="③-血条空槽底纹hudhealthbartrack">③ 血条空槽底纹（<code>HudHealthBarTrack</code>）</h3>
+<p><strong>问题</strong>：<code>PlayerHealthBarStack</code> 里原先是两条 <code>ProgressBar</code>，<code>background</code> 都接近全透明 （白段层甚至是 <code>PRISM_HP_BG</code> alpha 0.72 的实心槽，把底下的东西整片盖掉）。 掉血后空出来的那一段<strong>没有任何图形</strong>，玩家只能看到红条变短，读不出「总共多长、这一下掉了多少」。</p>
+<p><strong>口径</strong>：</p>
+<ul>
+<li>血条槽的唯一所有者是 <code>PlayerHealthBarTrack</code>，叠放次序固定为 <strong>底纹（最底）→ 白段 <code>PlayerHealthBarDelayed</code> → 红条 <code>HPBar</code> → 回血补条 → 读数 Label</strong>。 两条 <code>ProgressBar</code> 的 <code>background</code> 一律改为全透明，否则底纹被盖掉。</li>
+<li>底色 <code>(0.070, 0.100, 0.138, 0.34)</code>：冷蓝 slate、半透，只负责托出血条总长。</li>
+<li>斜纹：45°、线宽 ÷ 条高 = <code>0.11</code>、间距 ÷ 条高 = <code>0.46</code>、颜色 <code>(0.760, 0.808, 0.886, 0.11)</code> —— 比底缘线更弱，读成「织物纹理」而不是「告警条纹」。主人要求「暗一点不要抢眼」， 实测 alpha 0.13 仍偏亮，取 0.11。</li>
+<li>横向位移：线族 <code>x + y = c</code> 整体只平移 <code>c</code>，速度 <code>0.55 × 条高 / 秒</code>（约 11 px/s）， 按斜纹间距取模。读起来是缓缓流动，不是旋转、也不是上下滚。</li>
+<li>底缘 1px 弱白线 <code>(1,1,1,0.16)</code>：本控件唯一的结构线，把血条总长与身后实景分开。</li>
+<li><strong>纹理必须完全留在血条矩形内</strong>。<code>draw_line</code> 的宽度沿法线向两侧铺开，一条 45° 线在端点处 会向外溢出约 <code>width × 0.7</code>；血条无背板，溢出就是直接画在场景上。故端点 y 区间先内缩 <code>thickness × 0.75</code> 再与矩形求交（v1 首版漏了这条，截图里血条上方能看到一排斜纹尖）。</li>
+</ul>
+<p><strong>为什么不用 shader</strong>：整片旋转矩形去画会越界，而 <code>clip_contents</code> 只裁子节点、不裁自身 <code>_draw</code>。 按直线族解出与矩形求交后的两个端点，天然不越界、也不需要新的 shader 资产。</p>
+<h3 id="④-回血补条hudhealthbarheal">④ 回血补条（<code>HudHealthBarHeal</code>）</h3>
+<p><strong>口径与扣血同族</strong>：扣血的读感来自白段「留在失去的那一截上再收回」；回血反过来 —— 白段在<strong>刚刚恢复的那一截</strong>上从旧血量位置向右生长，长到头再淡出，露出底下的红条。 同一个白色（<code>Enemy3D.HEALTH_BAR_DELAY_COLOR</code>）、同一种「白段讲差值」的语法， 不靠形状或配色区分，所以看着是一套东西。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>时长</td>
+<td><code>0.40 s</code></td>
+<td>比白段收回略短：回血是补偿感，拖长会黏</td>
+</tr>
+<tr class="even">
+<td>前沿推进</td>
+<td>前 <code>62%</code> 走完 <code>from → to</code>，<code>ease-out</code></td>
+<td>起手快、收尾慢，读成「补上去了」而不是匀速灌水</td>
+</tr>
+<tr class="odd">
+<td>淡出</td>
+<td>后 <code>38%</code> 线性淡出</td>
+<td>前沿停住后才淡，避免「还在涨就消失」</td>
+</tr>
+<tr class="even">
+<td>填充</td>
+<td><code>(1,1,1,0.82)</code></td>
+<td>与扣血白段同色，压一点 alpha 让它更柔和</td>
+</tr>
+<tr class="odd">
+<td>前沿竖线</td>
+<td><code>(1,1,1,0.98)</code>，宽 <code>0.16 × 条高</code>，外发光 <code>0.20</code></td>
+<td>唯一的「正在往这里补」信号</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>不播放条件</strong>：<code>to − from ≤ 0.004</code>（半个像素量级）。逐点回血（饰品、被动、持续恢复） 会每帧调一次，不设底噪就会一直闪。</li>
+<li>播完自行 <code>visible = false</code> 并归零，不留白线。</li>
+</ul>
+<h3 id="②-受击震动dungeon3d_tick_player_status_shake">② 受击震动（<code>Dungeon3D._tick_player_status_shake</code>）</h3>
+<ul>
+<li><strong>抖的是整个 <code>PlayerStatusBlock</code></strong>（血条 + 电芯行 + 翻滚环一起晃），不是只抖血条： 血条挂在 <code>VBoxContainer</code> 里，容器每帧会覆盖子节点 <code>position</code>，抖它等于白抖； 而状态块是 <code>_reference_hud_root</code> 下的绝对锚定控件，改 <code>position</code> 不会被抢回去。</li>
+<li>峰值位移设计 px <strong>12 / 6.5</strong>（×<code>HUD_UI_SCALE</code> ⇒ canvas 9.6 / 5.2，约块宽的 3.5%）。 v1 取 9 / 5 实拍几乎看不出来 —— 主人要的是「很显眼」，这个数按真渲染上调过。</li>
+<li>时长 <code>0.34 s</code>，包络 <code>pow(1 − t, 1.6)</code>；两个位移分量取 <code>26 Hz</code> 与 <code>26 × 1.37 Hz</code> 两个 不互为整数倍的频率，看不出规律的往复。</li>
+<li><strong>三层同时给信号</strong>，因为暗实景上单靠位移不够显眼：位移 + 冲击放大（峰值 <code>1.06</code>， 只放大不缩小 ⇒ 不构成回弹）+ 暖红染色（<code>(1,0.58,0.52)</code> 强度 <code>0.55</code>，与位移同一条包络）。 棱镜规范 §6 禁 <code>TRANS_BACK</code>/<code>TRANS_ELASTIC</code>，这里的"冲击感"全部由包络与频率给，不用回弹曲线。</li>
+<li><strong>必须精确复位</strong>：每次振动都以首帧抓到的 <code>_player_status_base_position</code> 为原点（绝不累加）， 到期把 <code>position</code> / <code>scale</code> / <code>modulate</code> 三项一起复位。不这样，长时间战斗后整块状态会慢慢漂走。</li>
+<li><strong>持续伤害有最小间隔</strong> <code>0.16 s</code>：电击 / 灼烧会高频改血，不设间隔的表现是「整场都在抖」， 反而看不出哪一下是真挨打。</li>
+<li><strong>无障碍降级</strong>：<code>accessibility/reduce_motion</code> 为真时不位移，只把状态块提亮一次再回落 （信息不减，运动量减）。</li>
+</ul>
+<h3 id="①-翻滚冷却环huddashcooldownring">① 翻滚冷却环（<code>HudDashCooldownRing</code>）</h3>
+<p><strong>位置依据（主人要求「位置你找一些游戏参考」）</strong>：参考两处成熟做法 —— ① 守望先锋 / Warframe 的能力图标：小圆环 + 环形扫描，冷却填满、就绪瞬间提亮；② 哈迪斯的冲刺标记：挂在角色资源读数 旁边而不是画面中心。</p>
+<ul>
+<li><strong>r6 首版</strong>落在左上角色状态块里（血条正下方）；<strong>r6.1 按业主原话改到屏幕左下角</strong> （「翻滚提示放在那个位置也太难看见了，放到左下角来」）。左上角离视线中心太远、 且当时直径只有 22.4 canvas px，主人直接判为"太难看见"。</li>
+<li>锚 <code>(0,1,0,1)</code> 贴左下角，设计偏移 <code>(18,-86)..(78,-26)</code>（距左 18、距底 26 设计 px）， 外径 <strong>60 设计 px</strong>（×<code>HUD_UI_SCALE</code> 0.8 ⇒ <strong>48 canvas px</strong>，是首版的 <strong>2.14 倍</strong>）。 尺寸按业主截图上的红框反推：红框在 1242×693 截图里是 <code>(11,627)..(64,676)</code>， 换算到 1280×720 canvas 是 <code>(11.3,646.2)..(66.0,696.7)</code>，直径约 50 canvas px。</li>
+<li><strong>与左下角的遭遇倒计时环不得重叠</strong>：倒计时环原设计 <code>(40,-148)..(148,-40)</code> 会在 x 32..66 / y 646..688 与翻滚环重叠 30+ px。翻滚环是<strong>常驻件</strong>、倒计时环是<strong>事件才出现的临时件</strong>， 常驻件优先占角落 ⇒ 倒计时环右移 60 设计 px 到 <code>(100,-148)..(208,-40)</code>， 与翻滚环右缘留 17.6 px。2026-11-20 为翻滚环右侧的 <code>[3]</code>、<code>[4]</code> 快捷槽留位，战斗态倒计时环再右移至 <code>(220,-148)..(328,-40)</code>；预备态居中位置与倒计时语义不变。这些控件的矩形不得相交。</li>
+<li><strong>不写字</strong>（主人明确要求）：环 + 兔子剪影两件。</li>
+<li><strong>填的是「已恢复量」</strong>（与换弹环同口径）：冷却越接近结束，弧越长；满圈 = 可翻滚。 与倒计时环（画剩余量）刻意相反 —— 倒计时的直觉是「这一圈在缩短」，冷却的直觉是「这一圈在充满」。 起点 12 点、顺时针，与另两个环同一角度约定（否则环会转反）。</li>
+<li>颜色即状态：冷却中 <code>PRISM_ACCENT</code> 天蓝（alpha 0.72），就绪切近白（alpha 0.88）。</li>
+<li>就绪瞬间起 <code>0.24 s</code> 外环提亮（是"反馈"不是"入场动画"，不做缩放与回弹）。</li>
+<li>环带线宽比 <code>0.13</code>（与换弹环同值，同为操作反馈环）；分段 64。</li>
+</ul>
+<p><strong>环心图形 = 兔子翻滚帧的白色剪影（r6.1）</strong></p>
+<p>业主原话：「图标换成兔子翻滚的其中一帧的白色剪影。」</p>
+<ul>
+<li><strong>形状来自真实角色，不是手画图标</strong>。链路：
+<ol type="1">
+<li><code>tools/_capture_dash_glyph.gd</code> 把玩家表现态钉成 <code>dashing</code>、按 <code>_update_state_motion</code> 收敛姿态、再按生产代码同一条公式 <code>rotation.x = smoothstep(0,1,p) × TAU</code> 写翻滚角； 只把角色网格抬到独立 layer、换白色 unshaded、环境与清屏色压黑，正交相机从 +X 侧拍；</li>
+<li>在 <strong>18 个相位（0°..282°）</strong> 上各出一张黑底白剪影，按 HUD 实际图标尺寸做对照表挑帧；</li>
+<li>选定 <strong><code>p = 0.18</code>（翻滚 31°）</strong>：身体已离地收腿、双耳分开、举起的手可见。 相位再往后（≥90°）耳朵与身体在剪影上糊成一团，48 px 的环里认不出是兔子； 0°~19° 又几乎是站立姿态，"在翻滚"表达不出来。</li>
+<li><code>scripts/trace_dash_glyph.py</code> 做「3× 放大 → 边界有向边行走 → RDP 简化（eps 2.4）→ 按最长边归一化到 <code>[-0.5, 0.5]</code>」，得 <strong>59 个拐点</strong>，落在 <code>src/ui/HudDashGlyph.gd</code>。</li>
+</ol></li>
+<li><strong>必须是矢量不是位图</strong>：工程里 HUD 只允许 3D 投影位图（<code>verify_reference_hud_fate_visual</code> 断言 HUD 内 <code>TextureRect</code> 数量必须等于投影图标数量），所以剪影以多边形画在 <code>_draw()</code>； 顺带好处是任意尺寸都清晰，换环直径不用重出图。断言同时钉住"环内不得出现 <code>TextureRect</code>"。</li>
+<li><strong>画法</strong>：<code>draw_colored_polygon</code> 填 + 沿同一条轮廓 <code>draw_polyline(..., antialiased = true)</code> 补一圈 1 px 同色边。<code>draw_colored_polygon</code> 没有 <code>antialiased</code> 参数，只填不描时 48 px 环里的剪影边缘是一排明显台阶（实拍确认）。</li>
+<li><strong>剪影占环直径 <code>0.66</code></strong>：环带内缘半径 = <code>0.5 × (1 − 0.13) = 0.435</code> 直径， 剪影按最长边铺满 ⇒ 留 8% 余量。断言钉住「剪影尺寸 &lt; 内缘直径」。</li>
+<li><strong>两种状态都白</strong>（业主说的是"白色剪影"）：冷却时 alpha 0.58、就绪 0.94。 状态色只由外圈那道弧承担，剪影不参与变色。</li>
+<li>重新生成：<code>godot --path . --scene res://tools/_capture_dash_glyph.tscn</code> → <code>python3 scripts/trace_dash_glyph.py outputs/verification/dash_glyph_p18.png 2.4 /tmp/g.txt 3</code>。</li>
+</ul>
+<h3 id="验收与取证">验收与取证</h3>
+<ul>
+<li>逻辑：<code>verify_player_hud_combat_feedback</code>（注册 <code>core</code>）—— 叠放次序、空槽真源唯一 （两层 <code>ProgressBar</code> 的 <code>background</code> alpha ≤ 0.02）、底纹几何与位移取模、冷却环只读 <code>Player3D</code> 计时且环内无 <code>Label</code>、<strong>贴左下角 + 直径 ≥ 40 canvas px + 不与倒计时环重叠 + 环内无 <code>TextureRect</code> + 剪影拐点 ≥ 12 + 剪影不压环带</strong>、震动包络衰减与<strong>精确复位</strong>、 补条不改真值、<code>reduce_motion</code> 不位移。时间全部手动步进（<code>set_process(false)</code> + 固定 delta）， 不靠 <code>await process_frame</code>，避免随机器帧率漂。</li>
+<li>视觉：<code>capture_player_vitals_feedback</code>（真渲染、窗口模式）出 5 张全屏图 + 5 张左上 3× 放大图
+<ul>
+<li>5 张左下冷却环 8× 特写 ⇒ <code>outputs/verification/player_vitals_feedback_*</code> （后缀 <code>_zoom</code> = 左上状态块、<code>_dash</code> = 左下冷却环）。<strong>headless 几何断言证明不了 「斜杆够不够暗、震动够不够显眼、兔子剪影认不认得出」</strong>，必须看这组图。</li>
+</ul></li>
+<li>剪影取材的中间产物归档在 <code>outputs/dash_glyph_20261110/</code>：选定帧的原始剪影与掩码、 18 个相位的横向对照表（<code>sheet44.png</code>）、5 帧在图标尺寸下的净空比对（<code>candidates.png</code>）。</li>
+<li>既有回归口：<code>verify_reference_hud_fate_visual</code>（白段仍按原契约、截图前把新增两层推到终点 以免挂半路相位；同时是"HUD 内不得出现裸位图"的守门人）、<code>verify_finite_ammo_flow</code>、 <code>verify_3d_reload_state_flow</code>、<code>verify_encounter_trigger_room_flow</code>（倒计时环右移后行为不变）。</li>
+</ul>
+<h2 id="关联记录">关联记录</h2>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-24_design_contract_backfill.md">第五项技术契约对齐</span>；<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">2026-09-29 屏幕外怪物指示箭头交付</span>；<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">2026-09-30 物品与武器 3D 图标取景交付</span>。；<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">2026-10-16 遭遇事件猎杀与右上角倒计时环</span>；<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-10_player_hud_combat_feedback.md">2026-11-10 玩家血条战斗反馈四件</span>。</p>
+</main></body></html>

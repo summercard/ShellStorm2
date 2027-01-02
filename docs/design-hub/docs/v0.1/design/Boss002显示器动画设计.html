@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boss002 显示器动画设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>Boss002 显示器动画设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（10项）</summary><ul class="toc"><li><a href="#boss002-显示器动画设计">Boss002 显示器动画设计</a></li><li><a href="#1-角色动作语言">1. 角色动作语言</a></li><li><a href="#2-动作清单">2. 动作清单</a></li><li><a href="#3-待机与移动">3. 待机与移动</a></li><li><a href="#4-两种近战">4. 两种近战</a></li><li><a href="#5-heavy_spin_slam旋转多圈后砸地">5. heavy_spin_slam：旋转多圈后砸地</a></li><li><a href="#6-特殊攻击判断插地持续抖线">6. 特殊攻击：判断、插地、持续抖线</a></li><li><a href="#7-受击击晕坐地转向">7. 受击、击晕坐地、转向</a></li><li><a href="#8-制作与状态接口契约">8. 制作与状态接口契约</a></li><li><a href="#9-验收入口与制作顺序">9. 验收入口与制作顺序</a></li></ul></details><p class="source">来源：docs/v0.1/design/Boss002显示器动画设计.md</p><h1 id="boss002-显示器动画设计">Boss002 显示器动画设计</h1>
+<p>当前重击特效风格：无勾线纯色色块；降低整体饱和度，冷蓝主体、冰蓝亮片与少量玫红点缀。旋转为断续弧带及扫描刻块，落地为错峰向外扩张的分段脉冲环、定向能量片与闪断数据碎片。禁止勾线和涂鸦；第65帧按用户参考加入无勾线的黄色锯齿地面打击形状，仅持续1帧，第66帧恢复常规脉冲。</p>
+<p>FeatureID：BOSS-STAGES / ASSET-PIPELINE。目标版本0.1.0，设计修订r28。 资产：<code>ENM-BOSS-MONITOR002-3D</code>。来源：用户2026-10-04动作要求及五官位置标注。 状态：v035双母版与正式Godot表现资产含17个剪辑，move使用原版侧翘、横移与手臂节奏；十二态、技能时间轴和伤害由Enemy3D持有。本文是动作表现主设计，玩法规则以<a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E6%8A%80%E8%83%BD%E8%AE%BE%E8%AE%A1.html">技能与运行契约</a>为主源，交付事实见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-06_boss002_runtime_import.md">正式导入记录</span>。</p>
+<p>屏幕间距修正：v035屏幕总成沿角色前向平移0.5米，外壳、代码和五官同步避开后支杆；其它骨骼姿态、时序、特效及玩法保持不变。</p>
+<h2 id="1-角色动作语言">1. 角色动作语言</h2>
+<p>竖屏显示器是沉重主体，后支撑是可弯曲的承重结构，两条弹簧电线臂有明显延迟和回弹。移动靠底座左右交替挪动，不能表现为平稳悬浮或轻快蹦跳。待机双臂形成下垂弧线，保持手套、键盘和插头离地。左手持键盘、右手持长数据线；左右按角色自身定义。</p>
+<p>五官按用户后续修订恢复下移前位置：大眼中心源坐标Z=3.055，小眼Z=2.91，嘴Z=2.015，保持既有横向位置与平面尺寸。六种表情仍是一张图集的离散状态。状态4叉眼吐舌用于受击；状态5双螺旋眼与原开口嘴用于击晕坐地。受击F1—10显示状态4，击晕进入F1—4显示状态4、F5起切状态5，起身F20恢复默认。五官中心跟随屏幕锚点，平面朝向保持角色root方向，不跟随屏幕局部旋转。屏幕代码向上滚动，重击旋转时不额外旋转五官贴图。</p>
+<p>以下时长、角度、幅度和候选接触帧是首版动画制作建议，可在预览中调节；不据此新增伤害、范围、冷却、追踪、无敌或强制打断规则。以30fps描述，F0为剪辑起点，结束帧用于接续，循环导出不重复计入首尾帧。</p>
+<h2 id="2-动作清单">2. 动作清单</h2>
+<p>新增出场剪辑 <code>activate</code>：6.4秒/192帧，单次。0–0.6秒仅黑屏显示器及地上键盘；0.6–1.5秒绿色代码向上逐行出现；1.5秒后背后三条牵制线间歇迸火。1.8–2.6秒第一次前拽与拉回，2.8–3.6秒第二次更大幅前拽并断线，均有蓄力停顿与快速释放。3.7–4.7秒肩根先动、弹簧电线臂逐节伸展，手腕滞后；5.0秒左手接触前方键盘，随后提起；5.7秒开始五官依次弹出，6.4秒精确回到原idle首帧。原16剪辑曲线及骨矩阵采样保留，新增后共17剪辑。静态键盘握持挂点校正至指下，源双母版与GLB保持同一位置；不改原走路或攻击曲线。牵制线与断裂火花为该出场附属表现，不参与碰撞或伤害。</p>
+<p>存活玩家接近Boss根节点10世界米内才触发首次出场；触发后离开范围也播完，之后才战斗。首次正式激活由Enemy3D持有的MonitorBossCombat计时；沿用alert状态承载出场，期间不发起攻击和自主追逐。休眠暂停该计时，重新激活续播；完成标记与进度进入实例续档，旧存档默认已完成避免重播。死亡可终止出场，非致死受击照常扣血但不打断出场；不增加无敌。dormant且未出场时采样activate第0帧，五官最后才出现。</p>
+<table>
+<thead>
+<tr class="header">
+<th>用户动作</th>
+<th>建议剪辑ID</th>
+<th>时长</th>
+<th>播放方式</th>
+<th>表情</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>激活出场</td>
+<td>activate</td>
+<td>6.4s / 192帧</td>
+<td>首次激活单次，支持续播</td>
+<td>末段依次出现五官</td>
+</tr>
+<tr class="even">
+<td>待机</td>
+<td>idle</td>
+<td>3.2s / 96帧</td>
+<td>循环</td>
+<td>default</td>
+</tr>
+<tr class="odd">
+<td>笨重移动</td>
+<td>move</td>
+<td>1.6s / 48帧</td>
+<td>循环，匹配真实速度</td>
+<td>suspicious</td>
+</tr>
+<tr class="even">
+<td>键盘近战砸击</td>
+<td>melee_keyboard</td>
+<td>1.8s / 54帧</td>
+<td>单次</td>
+<td>suspicious→angry→default</td>
+</tr>
+<tr class="odd">
+<td>数据线近战甩击</td>
+<td>melee_cable</td>
+<td>2.0s / 60帧</td>
+<td>单次</td>
+<td>angry→default</td>
+</tr>
+<tr class="even">
+<td>多圈旋转后砸地重击</td>
+<td>heavy_spin_slam</td>
+<td>3.2s / 96帧</td>
+<td>单次</td>
+<td>taunting→angry→default</td>
+</tr>
+<tr class="odd">
+<td>特殊攻击</td>
+<td>special_prepare / special_insert / special_channel / special_recover</td>
+<td>1.2 / 0.6 / 0.8 / 0.9s</td>
+<td>准备、插入、持续循环、收回</td>
+<td>suspicious→angry→glitched→default</td>
+</tr>
+<tr class="even">
+<td>受击</td>
+<td>hurt</td>
+<td>0.5s / 15帧</td>
+<td>单次</td>
+<td>叉眼吐舌，结束恢复原状态</td>
+</tr>
+<tr class="odd">
+<td>击晕坐地</td>
+<td>stun_enter / stun_loop / stun_exit</td>
+<td>1.4 / 1.6 / 1.0s</td>
+<td>坐下、坐地循环、起身</td>
+<td>叉眼吐舌→双螺旋眼→default</td>
+</tr>
+<tr class="even">
+<td>左转</td>
+<td>turn_left</td>
+<td>0.8s / 24帧</td>
+<td>单次，建议90°预览</td>
+<td>suspicious</td>
+</tr>
+<tr class="odd">
+<td>右转</td>
+<td>turn_right</td>
+<td>0.8s / 24帧</td>
+<td>单次，建议90°预览</td>
+<td>suspicious</td>
+</tr>
+<tr class="even">
+<td>死亡</td>
+<td>dead</td>
+<td>2.0s / 60帧</td>
+<td>单次；末姿态保持至回收</td>
+<td>失衡、倒地；无起身</td>
+</tr>
+</tbody>
+</table>
+<p>共12类动作，特殊攻击拆4段、击晕拆3段，共17个正式剪辑。左右转各自制作，道具不交换左右手。坐地循环单圈1.6秒，玩法保持2.4秒；持续通电按阶段循环2.4/3.2/4秒。</p>
+<h2 id="3-待机与移动">3. 待机与移动</h2>
+<h3 id="idle橡皮管式夸张弹性">idle：橡皮管式夸张弹性</h3>
+<p>双臂六段骨分摊连续强弧，先向外上方拱起再垂向手腕，周期中在收缩和展开之间明显变化。双手上下行程目标约0.4—0.6米，左右错拍并带逐节延迟；禁止机械同步直臂升降。左手握键盘长边中段，三指贴前面、拇指背侧对握，键盘两端在手两侧伸出；右手持续握住线身，线环自然下垂且最低点离地，插头朝下。</p>
+<p>三段后支撑弹性伸缩带动屏幕上下呼吸，显示器中心行程约0.25—0.30米；底座固定，屏幕外壳不直接缩放。眼睛和嘴在跟随屏幕的位置上叠加约±0.095米独立竖向浮动及少量横向漂移，相位错开，平面仍不跟屏幕局部旋转。宽幅动作保持重心可读，腕部和线身延迟于主动作。</p>
+<p>3.2秒循环，屏幕代码用UV持续向上滚动，每周期一张纹理高度；循环时UV按整数平移续接，不倒放、不暂停。屏幕、手臂与五官形成主次层次，握持接触不因夸张幅度而松开。各阶段需以游戏俯视及正侧近景检查接触、离地与循环。</p>
+<h3 id="move老版侧翘横移">move：老版侧翘横移</h3>
+<p>底座以约23°的左右交替侧翘完成压重，伴随46厘米横移、前后微移和11°水平转动。三段支撑承担弹性缓冲，双臂逐节延迟，手腕和五官保留原曲线；时长为1.6秒/48帧。逻辑根固定，正式位移仍由控制器持有。</p>
+<h2 id="4-两种近战">4. 两种近战</h2>
+<h3 id="melee_keyboard左手键盘往身前砸">melee_keyboard：左手键盘往身前砸</h3>
+<p>依据用户键盘攻击设计图（资产reference/keyboard_attack_design.png）。制作时间轴设计F0映射Blender第1帧，命中F32对应第33帧，结束F54对应第55帧。键盘沿用中段握持；表情怀疑F0—21、愤怒F22—39、默认F40—54。强举高与低位姿态形成超过三米的键盘高度差；宽面平行地面向下拍击，接触中心位于身前约3.2米，右手持线向后上方大幅拉开，命中后滞后继续后摆再回收。五官围绕自身中心放大22%。命中第33帧触发无勾线纯色爆裂形与贴地脉冲环；挥击和命中点缀冷蓝、冰蓝与少量玫红电子干扰，黄色高亮仅1帧。预览集合不混入角色几何；正式Godot VFX与技能时间轴同步。</p>
+<p>F0—12支撑后仰、左臂收缩蓄力，右手下垂避让；F12—22左臂沿外侧举起键盘，键盘由侧立握姿逐渐翻平、宽面朝地面，保持顶视可辨轮廓。F22—26短暂举起停顿。F26—32六段臂展开加速，把键盘砸向正前方近距离区域；F32为候选接触帧，F32—34压实，F34—40保持低位暴露，F40—54沉重收回待机。键盘始终跟左手挂点，正式握姿四指包住边框，不出现悬空握持或键盘穿掌。键盘不穿屏幕，动作路径绕左外侧后落向身前。</p>
+<h3 id="melee_cable持线手向身前弧形甩击">melee_cable：持线手向身前弧形甩击</h3>
+<p>用户称左手鞭子；沿用原持数据线手，内部骨名hand.R。v025剪辑2秒、30fps，1—61帧。双臂由靠近身体的关节领动，六段固定长度弹簧臂逐段延迟0.55帧，手腕严格继承末段变换；取消以手的位置反解臂形的方式。身体仅小幅压重，偏航-5至7度，位移跨度约0.205米；修复支撑骨初始基准混合产生的多余翻滚。5—20帧螺旋甩线，21—24停顿，25—30快速横甩，随后过冲和收回。弧带保留平滑采样。</p>
+<p>线骨保持各段原长，不用拉伸数据线制造攻击距离；主幅度来自手臂展开与鞭身解环。视觉弧带采样真实鞭梢轨迹，颜色沿用普通键盘攻击的蓝、玫红和亮色点缀，无勾线。源级241次四分之一帧检查，旧四动作曲线不变、线骨连接无断口、首尾姿态一致，线身/插头/键盘/屏幕无穿地。此弧带仅表现范围，尚未定义或接入游戏伤害判定。</p>
+<h2 id="5-heavy_spin_slam旋转多圈后砸地">5. heavy_spin_slam：旋转多圈后砸地</h2>
+<p>F0—18后支撑压低蓄力，双臂向两侧收开为屏幕留出空间，挑衅表情；F18—48显示器绕中心后轴连续转3整圈，先慢后快，本地角度累计至1080°，插值不能走最短角度导致圈数丢失。双臂根和底座不随屏幕自转，五官跟锚点位置但保持平面朝向。</p>
+<p>F48—54屏幕完成三圈后后仰约19°并抬高，F54—58保持蓄力；F58—64后支撑由下到上快速弯曲，整个显示器向前下方扑砸。F64以屏幕前框接近地面为候选落地帧，避免屏幕主体、五官或支撑穿地；F64—66压实，F66—68小幅回弹，F68—71再次压稳；双臂随身体惯性滞后甩出、再回摆，道具跟随手腕。F68—80保持砸地暴露，F80—96撑起回待机。屏幕接地不是底座跳起跺地。大范围纯色分段冲击环与黄色爆裂形在F64触发，旋转时使用冷蓝/冰蓝及少量玫红的专用弧带，不复用打击爆点；手臂随位移和加速变化，左右错拍、手腕和线尾延迟，不能固定世界落点；正式特效由技能真实时间驱动。正式制作需使用地面接触参考，不以任意降低根节点替代支撑变形。</p>
+<h2 id="6-特殊攻击判断插地持续抖线">6. 特殊攻击：判断、插地、持续抖线</h2>
+<p>用户原话“搭建判断动画”暂按“观察地面、确认插线位置”的表现前摇解释；具体搭建对象、生成物和范围尚未指定，本文不补造召唤或建筑玩法。</p>
+<ul>
+<li><code>special_prepare</code> F0—12：屏幕低头，怀疑表情，右手将插头提到屏幕前下方；F12—26：屏幕轻摆两次像检查地面，右手悬停选点，左手键盘斜举在侧；F26—36：确认后抬起插头，停顿给玩家识别。目标点由后续玩法提供，动画不自行选敌。</li>
+<li><code>special_insert</code> F0—8：右臂收短蓄力；F8—14：插头朝下扎入指定地面接触点；F14：候选插入标记；F14—18：腕部压住、线身回弹一次。插头朝向地面法线，不能整只手穿地。</li>
+<li><code>special_channel</code> F0—24循环：插头尖端锁在接触点，线身从近手端向地面端形成连续的小幅波动，每周期约两次抖动；手腕和弹簧臂轻颤，屏幕代码持续上刷，使用故障表情。抖动沿线骨传播，不抖动插入位置、不使插头反复拔出。持续长度由状态决定，不写死攻击时长。</li>
+<li><code>special_recover</code> F0—8：抖动衰减；F8—14：拔出插头，候选脱离标记；F14—27：线身收回下垂环、表情恢复、左手回待机。被打断时也先解除接触锁定，再混合进入受击/击晕，防止线尖留在原地拉穿模型。</li>
+</ul>
+<p>五类新增动作的双臂采用肩根领动的大弧线，六段弹簧臂如绳鞭般逐段传播C/S弯曲，蓄力缩短、甩出拉长，末端手腕拖后、过冲再回稳；禁止以手端目标反解手臂。上下与前后摆动均须在关键姿势上可见；左右错拍，避免两手同步摆成横杆。特殊攻击仍保留线头接触点，空闲手可扩大弧线；受击与坐地反弹时手臂先拖后再上甩。仅调整特殊攻击、受击、眩晕、左右转，既有五段idle/move/三攻击不变。</p>
+<h2 id="7-受击击晕坐地转向">7. 受击、击晕坐地、转向</h2>
+<p><code>hurt</code>：F0—3屏幕短促后仰约8°，两手滞后，F3—5压住受击姿态；F5—11支撑回稳，F11—15回原动作基准。无位移击退、无旋转数圈、无额外硬直判定。需要打断攻击还是叠加上半身受击，由玩法决定；不能因视觉剪辑重置已经结算的攻击。</p>
+<p><code>stun_enter</code>：F0—6屏幕失衡、故障表情；F6—18后支撑向后下方折弯，主体降低，屏幕下框落地并略后靠，底座留在前方，形成“坐在地上”的剪影；保留第二次落地前的甩臂反弹，F25—35双臂卸力下垂，F35后两手张开摊在两侧地面，键盘平放、线环落地，保持挂点。不得凭空长出腿或让屏幕没入地面。</p>
+<p><code>stun_loop</code>：F0—48保持螺旋眼眩晕，低频小幅摇晃；双手张开平摊在身体两侧地面，弹簧臂弯垂，键盘与数据线低放在手旁。屏幕下框、手掌与底座接触点保持。状态持续多久就循环多久，不自动站起，不等同死亡动作。</p>
+<p><code>stun_exit</code>：F0—10两手撑地或在侧收紧，F10—23后支撑伸展抬起屏幕，F23—30回到双臂下垂待机；键盘手以道具边沿支撑时避免穿地。左右手与道具接触方案在正式制作时选定并保持一致。</p>
+<p><code>turn_left/turn_right</code>：F0—6向转向侧压重，F6—18底座以一侧接地点为支点分两小次挪转，屏幕迟2—3帧追随，弹簧臂和道具拖后；F18—24回稳。建议90°展示，v026左右90度示范写入pedestal_motion及视觉骨，root保持不动；正式角度由控制器提供，接入前必须明确视觉转角与控制器转角的消费方式，避免重复旋转。右转独立调整键盘和长线的避让，不能简单负缩放镜像。小角度可缩短挪转段，不加速成轻快旋转。</p>
+<h2 id="8-制作与状态接口契约">8. 制作与状态接口契约</h2>
+<p>现有绑定：<code>support_01..03</code>承重弯曲，<code>rear_axle</code>后轴，<code>monitor_spin</code>独立自转，<code>arm_01..06.L/R</code>弯臂，<code>stretch_L/R</code>弹簧长度，<code>digit*</code>手指，<code>cable_01..16</code>数据线，<code>prop_socket.L</code>键盘。移动使用pedestal_motion独立表现控制骨，使底座局部挪动而逻辑root保持原点；idle为该骨设置中立轨道，防止动作切换残留。插线接触锁定、坐地与砸地接触也需要正式动作阶段搭建和验证。</p>
+<p>状态唯一所有者为Enemy3D；MonitorBossCombat提供schema1只读表现上下文 <code>{action_id,time,skill_id,phase,electric_active,telegraph_radius,contact_point,hit_flash}</code>，time为秒，空间为世界米。MonitorBossPresentation由AnimationPlayer索引Blender求值姿态；不根据手端位置生成程序手臂、不从美术关键帧写HP。候选接触标记按技能契约冻结到真实命中时间。</p>
+<p><strong>受击体积跟着骨走（2026-10-14）</strong>：屏幕总成前倾/扑砸/自转时整块会跑到根节点固定圆柱之外； 更关键的是那个圆柱<strong>比可见模型宽得多</strong>（半径 2.016 m vs 屏幕半宽 0.85 m）， 子弹会被它拦在屏幕<strong>前方 1.0–1.3 m</strong> 的空气里。 现在<strong>圆柱退出子弹层</strong>、接子弹职责整份交给 8 个骨局部盒子，逐帧摆到对应骨的世界姿态上 （屏幕总成 / 后轴 / 底座 / 三段弹簧支撑 / 两只手），尺寸常量与判据见 <a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E6%8A%80%E8%83%BD%E8%AE%BE%E8%AE%A1.html">技能与运行契约 §动画受击体积</a>； 重算入口 <code>scripts/probe_monitor_boss_hit_volumes.gd</code>。<strong>数据线、弹簧臂细段与手指刻意不套盒子</strong> ——它们比可视几何粗，会制造「打在空气里」的假命中。改变动作幅度后必须重跑该探针核对盒子。</p>
+<p>待机↔︎移动使用0.18秒混合；旋转、命中等关键姿态保持真实时间。特殊持续从insert进入，恢复/打断解除电流；坐地优先级和伤害规则见技能设计。表情由新状态重设，代码UV滚动相位连续。左右转抵消动作内的底座yaw，由逻辑根消费角度，避免双转。</p>
+<p>未知动作或资源加载失败明确报错，不静默显示其他Boss；未知技能拒绝并回chase。插线点采用动作接地点转世界坐标，无外部任意点输入。死亡、失活和卸载取消技能；读档危险状态退alert。正式ID boss_monitor002映射远征01 Boss房；旧Boss目录保持原映射。</p>
+<h2 id="9-验收入口与制作顺序">9. 验收入口与制作顺序</h2>
+<p>先做idle/move/左右转，确认底座重量感；再做键盘/甩线与握姿；再做重击接地；最后做特殊四段与击晕三段，补hurt与dead。正式16剪辑放动作母版，静态模型母版保持T Pose。既有QA动作使用QA前缀，不冒充正式片段。</p>
+<p>独立预览场景用地面、前/侧/后/游戏俯视相机和接触标记验收：循环首尾无跳变；底座不漂浮；手臂弧线连续；线圈伸缩不缩细；键盘跟手；插头锁地；屏幕3圈后砸地、五官不跟自转；坐地不穿地；转向不交换道具。保持低于20,000三角面、3材质。逐剪辑验证状态进入/退出/重复触发/中断/缺失资源，输出真实渲染证据。</p>
+<p>正式接入由BossContentCatalog→MonsterInjector→Enemy3D驱动，独立入口为verify_monitor_boss_flow与verify_monitor_boss_visual；源姿态、玩法判定、读档与真实渲染需分别验收。源制作历史见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-03_boss002_monitor_source.md">记录</span>，正式接入事实见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-06_boss002_runtime_import.md">开发记录</span>。</p>
+<h3 id="v027-受击及接地电流修订">v027 受击及接地电流修订</h3>
+<p><code>stun_enter</code>：受击后仰、单帧黄色闪形（F4）、F5切换螺旋眼与环绕星星，F19首次坐地，F25反弹最高点（0.48米），F31第二次坐地后稳定；双臂和手腕在反弹时错拍摆动。<code>stun_loop</code>保持眩晕；<code>stun_exit</code>在F20恢复表情并关闭星星。特效采用纯色块，无勾线。</p>
+<p>特殊攻击电流继承数据线骨骼，蓝色细电弧配流动亮芯；<code>special_insert</code> F15通电、<code>special_channel</code>持续、<code>special_recover</code> F9断电。所有正式动作显式重置特效开关，避免切换残留。<code>BOSS002_DIZZY_ELECTRIC_PREVIEW</code>为独立预览集合，不属于角色导出几何。</p>
+<p>七段动作以半帧采样检查地面、线缆骨链、锁点、分段衔接与循环，通过；真实Cycles预览和报告见 <code>previews/impact_electric_v027/</code>。仍为Blender源级交付，未导出GLB或接入Godot。</p>
+</main><script src="/world-map-return.js"></script></body></html>

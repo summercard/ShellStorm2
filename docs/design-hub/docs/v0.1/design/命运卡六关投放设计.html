@@ -1,0 +1,566 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>命运卡六关投放与初阶构筑设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>命运卡六关投放与初阶构筑设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#命运卡六关投放与初阶构筑设计">命运卡六关投放与初阶构筑设计</a></li><li><a href="#1-核心规则">1. 核心规则</a></li><li><a href="#2-六关新增清单">2. 六关新增清单</a></li><li><a href="#3-01关的21张与购卡节奏">3. 01关的21张与购卡节奏</a></li><li><a href="#4-单卡完善方向与进入教学池的条件">4. 单卡完善方向与进入教学池的条件</a></li><li><a href="#5-状态所有者数据与接入契约目标待实现">5. 状态所有者、数据与接入契约（目标，待实现）</a></li><li><a href="#6-独立验收标准">6. 独立验收标准</a></li><li><a href="#7-施工与证据">7. 施工与证据</a></li><li><a href="#8-01范围判定实施边界2026-10-18">8. 01范围判定实施边界（2026-10-18）</a></li></ul></details><p class="source">来源：docs/v0.1/design/命运卡六关投放设计.md</p><h1 id="命运卡六关投放与初阶构筑设计">命运卡六关投放与初阶构筑设计</h1>
+<p>豌豆手枪同样沿用本页的身份、品质、投放与售价，并应用原卡正逆位效果。<a href="%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树 r6</a>只消费成功装配后的进度，不参与投放与抽卡。</p>
+<p>FeatureID：FATE-RULES；关联 WORLD-PLAN、WEAPON、UI；工程版本：0.1.0；设计修订：FATE-RULES r4（投放）。 来源：2026-10-18 用户确认六关分配建议，明确01、02关无逆位。 状态：<strong>01关21身份白名单与仅正位已接入；02—06投放、逆位分级与教学保底待实现</strong>。不把已有48张预设误记为六关投放已完成。2026-11-08：命运卡专用掉落物与宝箱奖励链专项已通过，但不改变六关投放整体状态。</p>
+<blockquote>
+<p><strong>2026-11-24 当前退役覆盖</strong>：普通房间钥匙与蓝图碎片均不是实物，不进入任何关卡投放、搜索、箱子、商店或保底。教皇 <code>fate_sun_key</code> 稳定 ID保留兼容，但正位/逆位均从当前投放池移除且不发普通钥匙；其它未施工钥匙牌不自创替代效果。原章节中的钥匙仅为历史设计背景，当前规则以<a href="%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html">战斗奖励与物品流转设计 r10</a>为准。 本页是关卡投放的唯一目标规则主源；单卡完整正逆效果、实体挂点及现有事务契约继续见<a href="../14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html">塔罗牌组施工与单卡契约</a>。</p>
+</blockquote>
+<h2 id="1-核心规则">1. 核心规则</h2>
+<ul>
+<li>78张指78个稳定卡种，正逆不另算卡种。每关新增身份如下表，后关继承前关身份；累计21/33/45/57/69/78。</li>
+<li>01关主线只出指定21种正位，02关只出累计33种正位。回玩也按所在关卡，不因账号已通关06而解锁逆位或其他身份。</li>
+<li>同次三张候选按stable_card_id不重复；不同次可重复，服务叠加构筑。不是单局抽过便永久移出池。</li>
+<li>03开始少量开放简单逆位（优先已学过的魔术师、战车、权杖·侍从）；04扩大，05充分展开，06开放全部。03—05具体逆位白名单、比例及新牌加权数值待调参，不沿用全池50/50冒充教学方案。</li>
+<li>06允许全部身份和方位，不意味着每个房间均可抽到任何卡；仍检查来源、剩余兑现机会与内容实现状态。</li>
+<li>关卡内其他随机获卡入口同样经过本关规则，不能通过奖励、占卜或愚者绕过白名单。独立训练场可展示全量已实现卡，不能反写正式关卡解锁。</li>
+<li>已持有武器的历史命运不因进入低关而删除或翻正；本规则限制新获取。旧进行中局的已冻结候选保持原快照，新局才采用新版投放，迁移不得重掷或重复扣款。</li>
+<li>design_only卡不得进入正式随机池。缺执行器的关卡标为部分实现，不拿其他身份凑满目标总数。</li>
+</ul>
+<h2 id="2-六关新增清单">2. 六关新增清单</h2>
+<table>
+<thead>
+<tr class="header">
+<th>关卡</th>
+<th>新增/累计</th>
+<th>学习重点</th>
+<th>方位</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>21/21</td>
+<td>实体挂载、弹道变化、基础生存</td>
+<td>仅正位</td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>12/33</td>
+<td>返航、穿透、成长、换弹触发</td>
+<td>仅正位</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>12/45</td>
+<td>条件、配件、炮台与首次逆位</td>
+<td>少量简单逆位</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>12/57</td>
+<td>精准、冲刺、物品和血量协同</td>
+<td>扩展逆位</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>12/69</td>
+<td>风险收益、资源及路线取舍</td>
+<td>正逆位构筑</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>9/78</td>
+<td>综合构筑、整局循环和终局挑战</td>
+<td>全身份/方位开放</td>
+</tr>
+</tbody>
+</table>
+<p>以下按稳定ID落表，中文名不承担迁移键；表中只是首次开放关，不是每关独立的封闭新增池。</p>
+<h3 id="01关新增">01关新增</h3>
+<table>
+<thead>
+<tr class="header">
+<th>卡名</th>
+<th>stable_card_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>魔术师</td>
+<td><code>fate_gun_on_gun</code></td>
+</tr>
+<tr class="even">
+<td>战车</td>
+<td><code>fate_bullet_carry_gun</code></td>
+</tr>
+<tr class="odd">
+<td>力量</td>
+<td><code>fate_armor_pierce</code></td>
+</tr>
+<tr class="even">
+<td>星星</td>
+<td><code>fate_living_bullet</code></td>
+</tr>
+<tr class="odd">
+<td>命运之轮</td>
+<td><code>fate_every_seventh</code></td>
+</tr>
+<tr class="even">
+<td>权杖·王牌</td>
+<td><code>fate_scale_node</code></td>
+</tr>
+<tr class="odd">
+<td>权杖·七</td>
+<td><code>fate_chain_lightning</code></td>
+</tr>
+<tr class="even">
+<td>权杖·八</td>
+<td><code>fate_bounce_bullet</code></td>
+</tr>
+<tr class="odd">
+<td>权杖·九</td>
+<td><code>fate_barrage_copy</code></td>
+</tr>
+<tr class="even">
+<td>权杖·十</td>
+<td><code>fate_fuse_fire</code></td>
+</tr>
+<tr class="odd">
+<td>权杖·侍从</td>
+<td><code>fate_fuse_frost</code></td>
+</tr>
+<tr class="even">
+<td>权杖·王后</td>
+<td><code>fate_crit_kill</code></td>
+</tr>
+<tr class="odd">
+<td>女祭司</td>
+<td><code>fate_moon_vitality</code></td>
+</tr>
+<tr class="even">
+<td>恋人</td>
+<td><code>fate_moon_power</code></td>
+</tr>
+<tr class="odd">
+<td>隐者</td>
+<td><code>fate_moon_stride</code></td>
+</tr>
+<tr class="even">
+<td>倒吊人</td>
+<td><code>fate_moon_guard</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·王牌</td>
+<td><code>fate_moon_dash</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·二</td>
+<td><code>fate_moon_room_heal</code></td>
+</tr>
+<tr class="odd">
+<td>节制</td>
+<td><code>fate_sun_scorch</code></td>
+</tr>
+<tr class="even">
+<td>皇后</td>
+<td><code>fate_sun_extra_loot</code></td>
+</tr>
+<tr class="odd">
+<td>星币·五</td>
+<td><code>fate_sun_quality</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="02关新增">02关新增</h3>
+<table>
+<thead>
+<tr class="header">
+<th>卡名</th>
+<th>stable_card_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>死神</td>
+<td><code>fate_gluttony</code></td>
+</tr>
+<tr class="even">
+<td>高塔</td>
+<td><code>fate_explode_reload</code></td>
+</tr>
+<tr class="odd">
+<td>权杖·五</td>
+<td><code>fate_home_on_land</code></td>
+</tr>
+<tr class="even">
+<td>权杖·六</td>
+<td><code>fate_bullet_return</code></td>
+</tr>
+<tr class="odd">
+<td>权杖·骑士</td>
+<td><code>fate_fuse_poison</code></td>
+</tr>
+<tr class="even">
+<td>权杖·国王</td>
+<td><code>fate_huge_scale</code></td>
+</tr>
+<tr class="odd">
+<td>宝剑·王牌</td>
+<td><code>fate_sword_ace</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·六</td>
+<td><code>fate_sword_six</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·三</td>
+<td><code>fate_moon_elite_heal</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·四</td>
+<td><code>fate_moon_ammo</code></td>
+</tr>
+<tr class="odd">
+<td>月亮</td>
+<td><code>fate_moon_first_hit</code></td>
+</tr>
+<tr class="even">
+<td>审判</td>
+<td><code>fate_moon_last_stand</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="03关新增">03关新增</h3>
+<table>
+<thead>
+<tr class="header">
+<th>卡名</th>
+<th>stable_card_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>权杖·二</td>
+<td><code>fate_overclock</code></td>
+</tr>
+<tr class="even">
+<td>权杖·三</td>
+<td><code>fate_attachment_parasite</code></td>
+</tr>
+<tr class="odd">
+<td>权杖·四</td>
+<td><code>fate_turret_on_land</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·二</td>
+<td><code>fate_sword_two</code></td>
+</tr>
+<tr class="odd">
+<td>宝剑·三</td>
+<td><code>fate_sword_three</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·四</td>
+<td><code>fate_sword_four</code></td>
+</tr>
+<tr class="odd">
+<td>宝剑·五</td>
+<td><code>fate_sword_five</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·七</td>
+<td><code>fate_cup_seven</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·八</td>
+<td><code>fate_cup_eight</code></td>
+</tr>
+<tr class="even">
+<td>星币·六</td>
+<td><code>fate_sun_reveal</code></td>
+</tr>
+<tr class="odd">
+<td>星币·九</td>
+<td><code>fate_pentacle_nine</code></td>
+</tr>
+<tr class="even">
+<td>星币·侍从</td>
+<td><code>fate_pentacle_page</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="04关新增">04关新增</h3>
+<table>
+<thead>
+<tr class="header">
+<th>卡名</th>
+<th>stable_card_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宝剑·七</td>
+<td><code>fate_sword_seven</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·八</td>
+<td><code>fate_sword_eight</code></td>
+</tr>
+<tr class="odd">
+<td>宝剑·骑士</td>
+<td><code>fate_sword_knight</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·王后</td>
+<td><code>fate_sword_queen</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·五</td>
+<td><code>fate_bless_dead</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·六</td>
+<td><code>fate_cup_six</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·九</td>
+<td><code>fate_cup_nine</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·侍从</td>
+<td><code>fate_cup_page</code></td>
+</tr>
+<tr class="odd">
+<td>星币·二</td>
+<td><code>fate_lucky_chest</code></td>
+</tr>
+<tr class="even">
+<td>星币·三</td>
+<td><code>fate_extra_loot</code></td>
+</tr>
+<tr class="odd">
+<td>星币·七</td>
+<td><code>fate_sun_bounty</code></td>
+</tr>
+<tr class="even">
+<td>星币·八</td>
+<td><code>fate_pentacle_eight</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="05关新增">05关新增</h3>
+<table>
+<thead>
+<tr class="header">
+<th>卡名</th>
+<th>stable_card_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>正义</td>
+<td><code>fate_sun_trial</code></td>
+</tr>
+<tr class="even">
+<td>教皇</td>
+<td><code>fate_sun_key</code></td>
+</tr>
+<tr class="odd">
+<td>太阳</td>
+<td><code>fate_sun_currency</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·九</td>
+<td><code>fate_sword_nine</code></td>
+</tr>
+<tr class="odd">
+<td>宝剑·十</td>
+<td><code>fate_sword_ten</code></td>
+</tr>
+<tr class="even">
+<td>宝剑·侍从</td>
+<td><code>fate_sword_page</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·骑士</td>
+<td><code>fate_cup_knight</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·王后</td>
+<td><code>fate_cup_queen</code></td>
+</tr>
+<tr class="odd">
+<td>星币·王牌</td>
+<td><code>fate_reinforce</code></td>
+</tr>
+<tr class="even">
+<td>星币·四</td>
+<td><code>fate_curse_map</code></td>
+</tr>
+<tr class="odd">
+<td>星币·十</td>
+<td><code>fate_pentacle_ten</code></td>
+</tr>
+<tr class="even">
+<td>星币·骑士</td>
+<td><code>fate_pentacle_knight</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="06关新增">06关新增</h3>
+<table>
+<thead>
+<tr class="header">
+<th>卡名</th>
+<th>stable_card_id</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>愚者</td>
+<td><code>fate_mark_enemy</code></td>
+</tr>
+<tr class="even">
+<td>皇帝</td>
+<td><code>fate_sun_reinforce</code></td>
+</tr>
+<tr class="odd">
+<td>恶魔</td>
+<td><code>fate_out_of_control</code></td>
+</tr>
+<tr class="even">
+<td>世界</td>
+<td><code>fate_sun_extraction</code></td>
+</tr>
+<tr class="odd">
+<td>宝剑·国王</td>
+<td><code>fate_sword_king</code></td>
+</tr>
+<tr class="even">
+<td>圣杯·十</td>
+<td><code>fate_cup_ten</code></td>
+</tr>
+<tr class="odd">
+<td>圣杯·国王</td>
+<td><code>fate_cup_king</code></td>
+</tr>
+<tr class="even">
+<td>星币·王后</td>
+<td><code>fate_pentacle_queen</code></td>
+</tr>
+<tr class="odd">
+<td>星币·国王</td>
+<td><code>fate_pentacle_king</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="3-01关的21张与购卡节奏">3. 01关的21张与购卡节奏</h2>
+<p>构成固定为12张枪械卡（魔术师至权杖·王后）、6张角色卡（女祭司至圣杯·二）、3张房间/收益卡（节制、皇后、星币·五）。教学语义使用枪械/角色/房间，天体标签互换不在本次施工范围。</p>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>目标与验收</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>前1—2次购卡</td>
+<td>至少展示一次可执行且可负担的魔术师或战车；此前提供可选来源武器，包含近战教学机会</td>
+</tr>
+<tr class="even">
+<td>第3—5次</td>
+<td>出现与已有主轴兼容的尺寸、双波、燃烧或冻结卡；兼容性不足不得暗中吞掉效果</td>
+</tr>
+<tr class="odd">
+<td>第6—8次</td>
+<td>允许重复主轴卡，展示横排叠加与顺序；提供可读的构件顺序查看/调整机会（调整能力尚需核验）</td>
+</tr>
+<tr class="even">
+<td>最后两次</td>
+<td>优先立即可用于Boss战的效果，过滤没有后续容器/房间可兑现的卡</td>
+</tr>
+</tbody>
+</table>
+<p>每次仍是三张各自报价，玩家可购买或离开，不强制选择。稀有度/报价与教学保底应统一求解：现魔术师为传奇、战车为史诗，不能既用早期稀有度门槛排除它们，又声称前两次有保底。教学候选的解锁、资金来源及报价调整属于后续经济接入项，禁止简单塞进候选但维持不可支付的价格；不在本次暗改稀有度。<strong>（2026-10-18 已解决：稀有度门槛整体下线，21身份全量抽取；保底改为「三张全买不起时把最低价那张压到当前余额」。）</strong></p>
+<p>核心组合例：魔术师→重复魔术师→尺寸变化；战车→选近战来源→元素或弹道变化。先前构筑进入后续来源快照，后续修改不反写旧副本；嵌套深度限制仍生效。组合例需验证实际相容性，不能把描述当测试结果。</p>
+<p>皇后使用追加候选、择优留一的当前容器规则说明收益，不能承诺地面多掉几件。星币·五提高品质。两者只在仍有容器可兑现时提供。</p>
+<h3 id="31-首次凭据开卡对白教学2026-11-16">3.1 首次凭据/开卡对白教学（2026-11-16）</h3>
+<p>本节是<strong>操作认知教学</strong>，不同于上表尚待完成的核心牌保底、后关权重或报价经济。两段均沿原叙事链，不新增发牌/付款Owner，不强制购买、不补钱、不调池、不更改冻结报价，也不改变原有可负担报价策略。钱包足够可多买，也可一张不买；退出只放弃未购候选，已购效果保留。星改当前枪、月改本局角色、日改世界；枪刻印不可更换且不可逆。</p>
+<ul>
+<li><code>nar_tutorial_fate_drop_01</code>：仅当前房真实凭据已落稳、可见、可交互时请求；pending奖励、活拟态未兑现、失败落地、异房均不触发。绿苔在99F通过左侧全息半身像通讯，主角普通半身像在右，无正式名。不会自动拾取或打开offer。</li>
+<li><code>nar_tutorial_fate_open_01</code>：主动交互成功claim后，同一有效pickup/offer、构建板移动结束且原三张候选全部 <code>tarot_face_ready</code> 才开播。drop缺失则先补drop。教学期间独立tutorial锁禁购买/确认/退出，保留对白推进和ESC暂停；结束恢复原操作/焦点，仍由原模态裁决玩家输入。没钱、满槽不阻止看完和退出。</li>
+<li>两JSON均schema1、manual、once=run、priority20、duration0.4；0.4是虚游标基准，0.2的多句 <code>ui.dialogue wait=true</code> 等对应run真实completed才继续。中断/skip/close/替换/死亡/离房/卸载不写完成，可在有效证据重现时重试；旧档缺history补播，已完成不重播。完成只归BaseManager既有 <code>narrative_history</code>，不新schema，不借用天台tutorial_completed；完整阅读但提交失败只在当前会话暂让路，持久完成仍false。</li>
+<li>正常对白共用Galgame会话：两侧第一次发言滑入，双方出现后持续至整段共同滑出；系统不造人物，开灯自言自语仍保留头顶文字。实体对话头顶只三点、文字唯一在底栏。</li>
+<li>共享构建板已装卡页脚是按稳定ID+方位人工编写的至多五字摘要，不截取description；44条武器正逆项与未知“效果待查”见<a href="%E6%AD%A6%E5%99%A8%E6%9E%84%E5%BB%BA%E9%93%BE%E8%B7%AF%E6%96%87%E6%9C%AC%E6%9C%AC%E5%9C%B0%E5%8C%96%E8%AE%BE%E8%AE%A1.html">本地化设计</a>。候选完整功能说明维持18号、无附加枪名，作用域图标数学绘制在卡面实际矩形左上，不用emoji；“命运刻印”标题后接星图标、购卡背景alpha0.82，既有暗色空巢保留。共享Footer不修改每张卡的原description。</li>
+</ul>
+<p>台词逐字原文与16节点口径见<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">剧本</a>、<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E8%8A%82%E7%82%B9%E8%A1%A8.html">节点表</a>，不改主线key或Boss动作时序。专项 <code>tests/verification/verify_fate_tutorial_dialogue.tscn</code>为manual，必须经 <code>scripts/run_fate_tutorial_qa.py</code> 在Autoload前隔离，复用有成功导入证据的工程外副本；full/aggregate full裸扫排除，不作为零参数通用CI。验收须覆盖首次/重复/中断/恢复/无钱满槽、完整完成屏障、双侧与原输入回归。真实引擎结果待汇总、UI workbook占用未写账本；<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_fate_tutorial_galgame.md">开发记录（主代理待补）</span>，整体partial不提升。</p>
+<h2 id="4-单卡完善方向与进入教学池的条件">4. 单卡完善方向与进入教学池的条件</h2>
+<ul>
+<li>力量保留滚石和原有弹速、射速惩罚。正位改为穿过敌人并对每个压过的目标独立结算多段伤害；第二张正位把滚石放大 60%。逆位保留碎裂范围击退；单卡公式、叠加和结算边界见<a href="../14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html#%E5%8A%9B%E9%87%8F%E6%BB%9A%E7%9F%B3%E5%BC%B92026-11-24">力量·滚石弹</a>。</li>
+<li>皇帝、星币·王牌、星币·四须建立明确额外回报，不能售卖纯加难度；具体回报待设计，不撤销其目标身份。</li>
+<li>权杖·五/六明确区分返航触发条件；星币·二/五需区分正位价值，避免后关只增加同质卡。</li>
+<li>02利用走廊教穿透和返航；05涉及支路/钥匙的牌必须有实际使用目标；06世界必须与有压力的撤离段配套。</li>
+<li>后关提高新卡与已有构筑搭配卡的可见机会，不把78张完全等权混抽；具体权重待实测。</li>
+</ul>
+<h2 id="5-状态所有者数据与接入契约目标待实现">5. 状态所有者、数据与接入契约（目标，待实现）</h2>
+<ul>
+<li>唯一应用Owner仍为FateCardEngine；武器实例、角色与世界分别持有对应效果状态。投放规则采用单一只读配置，禁止门后、占卜和奖励复制白名单。</li>
+<li>建议配置schema：<code>schema_version / policy_id / policy_revision / level_id / cumulative_card_ids / reversed_allowlist / reversed_probability / tutorial_guarantees</code>。03—05未定参数不能填默认50%后标为完成。</li>
+<li>查询：<code>eligible_cards(level_id, source, runtime_context)</code>返回稳定ID、允许方位和不适用原因；生成命令使用<code>run_seed + offer_id + slot_index</code>派生独立随机流，不消耗刷怪随机数。</li>
+<li>现有Dungeon3D门事务继续拥有冻结offer；快照增加policy_id/revision并保留cards/orientation/roll/quotes/purchased。UI只展示快照；购买沿用Bridge来源重验、原支付与回滚链，不产生第二套扣费Owner。</li>
+<li>内容ID不存在/未实现/无来源/无后续目标时拒绝该候选；不足三张不得跨关补入未开放卡，可显示不足数量及可退出状态。资金不足、目标失效、取消来源选择不应用效果并按既有事务返还。</li>
+<li>正式入口：占卜屋局间预选与命运卡专用掉落物主动交互统一查询；远征门、宝箱和普通地面奖励不得直接打开购卡界面或复制白名单。训练场显式使用独立策略。保存/读档不重新抽取；关卡切换只影响之后新生成的offer。</li>
+</ul>
+<h2 id="6-独立验收标准">6. 独立验收标准</h2>
+<ol type="1">
+<li>枚举校验78身份恰好一次首次开放，21/12/12/12/12/9，无重复漏项；01作用域12/6/3。</li>
+<li>01/02跨种子、所有关内新获取入口零越界身份、零逆位；03—05仅白名单逆位；06全部身份可达且无design_only进入运行池。</li>
+<li>固定种子重入/暂停/读档offer与报价不变，已购不重买，取消/失败不丢卡不多扣款；旧快照迁移不重投。</li>
+<li>前两次有可支付且有来源的核心卡，后期无空收益卡；稀有度与资金门槛须从正式经济链验证。</li>
+<li>功能按卡单测正逆、叠加、先后顺序、生命周期与存档；视觉用实际相机和真实渲染器，不能以headless代替。</li>
+<li>视觉教学验收：不读长说明能分辨副枪挂载/携枪、滚石/普通弹、连锁连接、燃烧/冻结；计数触发可看到进度、就绪与消费，收益卡可看到待生效与兑现。</li>
+</ol>
+<h2 id="7-施工与证据">7. 施工与证据</h2>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../audits/2026-10-18_fate_readiness.md">实现与视觉审计</span>；<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-18_fate_progression.md">本次开发记录</span>。01范围接入与元素反馈见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-18_fate_elements.md">后续实施记录</span>，未实现部分仍以§8为准；历史专项不代替当前工作区验证。</p>
+<h2 id="8-01范围判定实施边界2026-10-18">8. 01范围判定实施边界（2026-10-18）</h2>
+<p>本批实施01的21身份白名单与仅正位，唯一运行数据为<code>data/fate/level_pools.json</code>，只读策略为<code>FateOfferPolicy</code>。02与03—06投放、教学保底/报价、条件兑现过滤仍待后续。</p>
+<p><strong>2026-10-18 修订（业主口径）</strong>：池子就是21张，每门随机出3张，保底至少1张买得起。</p>
+<ol type="1">
+<li>抽牌只在白名单内做无放回随机，<strong>不再按已解锁稀有度收窄候选</strong>——旧门槛会把初期池子压到2张普通卡，直接违背"每门3张"。</li>
+<li>门后保底：三张全部买不起时，把报价最低的那张压到当前余额（只降不升、只动一张；余额被花到0时该卡价为0）。压价写进冻结报价，随快照恢复，不重算。</li>
+<li><code>FateEconomyService.max_unlocked_rarity()</code> 与解锁阈值仅保留为统计快照，不再参与抽取或定价。</li>
+<li><strong>门位置（业主订正）</strong>：安全屋→<code>room_01</code> 是入口交通门，不弹命运卡；第1次抽卡点在<strong>清完 <code>room_01</code> 之后</strong>开门时。门序号<code>k</code>对应"清完<code>room_k</code>"的收益作为报价基准；旧的"第1门=安全屋出门"假设已修正，此前报价整体错位一间房。</li>
+<li><strong>加怪不加价（业主口径「可以加怪，但不要影响卡片价格和本身逻辑」）</strong>：怪<strong>不写进关卡编成</strong>——编成收益就是卡价的分母，加编成怪会让卡价同比例上涨（实测 ×1.25/×1.5 时全程仍只买到 10 张，与不加怪完全相同）。改为在第一波刷出后按差额补齐：<code>room_01</code> 固定 <strong>15 只</strong>、<code>room_02</code> 固定 <strong>12 只</strong>（2026-10-19 业主指定），其余战斗房按 <code>现有 + clamp(round(现有 × 0.25), 1, 8)</code>。卡价、抽牌、冻结报价零变化，玩家实际多赚金币。Boss 与交通房不加。见<a href="../14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html#711-%E7%BC%96%E6%88%90%E5%A4%96%E5%A2%9E%E6%8F%B42026-10-18%E4%B8%9A%E4%B8%BB%E5%8F%A3%E5%BE%84%E5%8F%AF%E4%BB%A5%E5%8A%A0%E6%80%AA%E4%BD%86%E4%B8%8D%E8%A6%81%E5%BD%B1%E5%93%8D%E5%8D%A1%E7%89%87%E4%BB%B7%E6%A0%BC%E5%92%8C%E6%9C%AC%E8%BA%AB%E9%80%BB%E8%BE%91">命运塔罗 §7.1.1</a>。</li>
+</ol>
+<p><strong>2026-11-07 修订（业主口径：门、宝箱与购卡拆分）</strong>：01 的门全部 <code>triggers_fate=false</code>，上面第 4 条「门位置」作废。命运卡的正式运行入口收口为<strong>占卜屋局间预选</strong>与<strong>命运卡专用掉落物的主动交互</strong>；宝箱不直接打开命运卡购买界面。</p>
+<p><strong>2026-11-20 修订（业主确认定价）：售价改为按稀有度固定价，上面第 2、4、5 条的价格部分作废。</strong></p>
+<ul>
+<li>五档固定售价（本局金币）：普通 30 / 稀有 60 / 史诗 110 / 传说 180 / 禁忌 270；同稀有度同价，正逆位同价。</li>
+<li>正式远征拾取入口<strong>不叠加</strong>房间、参考编成收益、门序号、种子、卡片特判封顶或余额保底降价；展示报价与实际扣款取同一个固定值。</li>
+<li>第 2 条「门后保底压价」<strong>整体下线</strong>：余额不足只是拒绝购买，不会降价。因此「每门至少一张买得起」不再是保证。</li>
+<li>第 3 条的稀有度解锁统计、第 1 条的抽牌规则保持不变；购买事务、失败退款、余额不足禁购、已购不重买等规则也不变。</li>
+<li>现行口径的完整边界见<a href="../14_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%91%BD%E8%BF%90%E5%A1%94%E7%BD%97%E7%89%8C%E7%BB%84.html">命运塔罗 §7.1.0</a>。 远征01/03的宝箱只负责散落奖励：普通宝箱有30%概率生成命运卡专用掉落物并另掉2—3件消耗品；高级宝箱100%生成命运卡专用掉落物，并另掉5—8件其他物品及1把枪。玩家必须主动点击/按键交互命运卡掉落物，才进入统一三选一购买事务。</li>
+</ul>
+<h3 id="81-宝箱与专用掉落物的施工契约">8.1 宝箱与专用掉落物的施工契约</h3>
+<ul>
+<li>奖励解析唯一所有者为 <code>ChestRewardService</code>；输入宝箱档位、局种子、房间/宝箱稳定ID，输出标准 <code>item</code> grants。普通档固定30%独立掷骰与2—3件消耗品，高级档固定1枚命运卡掉落物、5—8件非枪普通物品与1把枪。品质只影响物品品质，不把普通箱随机变成高级奖励档；Boss箱显式使用高级档。各分支使用独立确定性随机流，不消费刷怪随机数。</li>
+<li><code>item_fate_card_drop</code> 是世界交互凭据，不进背包、不直接应用卡、不自动拾取。<code>FateCardDropPickup3D</code> 复用普通落地/回收动画，但只经统一交互控制器主动请求。请求携带唯一 <code>fate_pickup_id</code>；重复、距离不符、界面忙碌、非所属房间或无法生成候选时拒绝，原物保留。当前生产表现为悬浮卡片：离地展示、缓慢持续旋转、叠加科技感流光/扫描高光，并使用 <code>1.45</code> 倍视觉放大；落地稳定后开启无阴影紫色局部光和 12 个、寿命约 <code>0.95s</code> 的上升发光方块粒子，成功认领立即关闭。Forward+ 真实窗口已验证生产模型和特效生命周期；固定构图夹具不等同于全部真实关卡布局验收。</li>
+<li>宝箱系统独立维护，宝箱表现/开箱状态由 <code>TreasureChest3D</code> 持有，奖励解析由 <code>ChestRewardService</code> 持有，地面命运卡凭据由 <code>FateCardDropPickup3D</code> 持有；三者通过标准奖励 grant 和主动交互协议连接。宝箱系统不得直接持有命运卡候选、价格、支付或应用效果，也不得复用普通物品的靠近自动拾取规则。</li>
+<li><code>Dungeon3D</code> 继续唯一持有购卡候选、冻结报价、已购状态和支付回滚。掉落物请求成功后，同一同步事务内完成凭据认领与offer创建，然后排自动存档；失败不消耗凭据。关闭界面意味着放弃未购候选，已购保留，凭据不重生。旧 <code>_door_fate_*</code> 内部字段可保留兼容，新增快照明确 <code>source/pickup_id</code>；旧档只恢复已冻结候选，不从空候选或门目标重新抽取。</li>
+<li>宝箱在认领前冻结奖励，并将待散落奖励记入房间账；动画途中保存/流送卸载后从该账补发，已落地后清账。地面凭据随 <code>ground_items</code> 保存，恢复时必须按专用类型重建，已认领凭据不得被快照再次记录。拟态箱沿用同份冻结奖励，击杀只落地，不直接发卡或购卡。</li>
+<li>普通容器开启仅记统计，不能自动授予命运卡；已持有角色卡的二级奖励也须先产出专用交互凭据，禁止绕过主动交互直接应用。占卜屋预选的原有存储语义保持不变，下一局消费时机没有冻结设计，不在本批擅自改成免费赠卡。</li>
+<li>验收分别覆盖两档数量/类型/跨种子稳定性、不污染主随机流、开箱不弹窗、靠近不弹窗、主动交互、重复拒绝、支付失败退款、取消/读档冻结、动画中断补发、拟态兑现与普通物品拾取回归。真实渲染验收独立记录，不以无头逻辑结果代替。</li>
+<li>2026-11-08 专项证据：<code>tests/verification/verify_fate_pickup_runtime</code> 已覆盖角色正式敌人生成夹具、角色生产信号链、普通/高级宝箱 pending 与拟态恢复、专用凭据主动交互及失败保留；结果 <code>FATE_PICKUP_PROBE_RESULT exit_code=0 failures=0 injected_faults=8 unexecuted=["无"]</code>。另有独立 <code>verify_chest_reward_service</code> 场景通过，覆盖双档数量/类型、稳定随机流与主 RNG 隔离。专项通过不等于六关投放、完整远征回归或整个工程门禁完成，详见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-08_fate_pickup_chest_closure.md">独立开发记录</span>。</li>
+</ul>
+<p>连带两条口径变化：</p>
+<ul>
+<li><strong>报价序号</strong>不再由宝箱开箱直接触发：命运卡专用掉落物主动交互时，沿用「已清内容房数」作为报价基准（<code>Dungeon3D._fate_offer_price_index</code>）。旧档无此字段时按既有兼容回退，冻结报价本身不变。宝箱出现在哪一间房，不等于购卡次数。</li>
+<li>普通房间钥匙全局退役（历史 <code>economy.room_keys_enabled=false</code> 仅兼容读取）⇒ 「太阳钥印」这类<strong>只发房间钥匙</strong>的卡不再进任何报价池（<code>_card_grants_room_key</code> 过滤）；不得把其它未施工钥匙牌自创为替代效果。</li>
+</ul>
+<p>策略输入level_id/pool/roll，过滤后才无放回抽牌；门、工作台、占卜、愚者随机奖励共用。运行地图从Bridge已绑定玩家的祖先宿主解析，不能从后台残留场景猜测。无关卡策略的基地/训练及其他图保持原规则。门快照记录policy_id/revision，旧已冻结候选保留，不重抽；下一门应用新策略。此迁移例外不允许新局生成越界牌。</p>
+</main></body></html>

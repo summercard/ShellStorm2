@@ -1,0 +1,17 @@
+{
+  "version": "V015",
+  "title": "05桥减怪、四塔及中心动线",
+  "status": "historical_preview",
+  "source_html_sha256": "382515a7abbe1f45009632669f4768e7c751b1a13680f1311d7c508ef9783ef2",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

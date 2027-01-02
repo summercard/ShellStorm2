@@ -1,0 +1,192 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征 03 房间动线重排</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征 03 房间动线重排</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（6项）</summary><ul class="toc"><li><a href="#远征-03-房间动线重排">远征 03 房间动线重排</a></li><li><a href="#当前批准的工坊施工范围">当前批准的工坊施工范围</a></li><li><a href="#从关卡出口倒推房间分工">从关卡出口倒推房间分工</a></li><li><a href="#四张原型施工图">四张原型施工图</a></li><li><a href="#特殊房施工">特殊房施工</a></li><li><a href="#普通房试跑通过条件">普通房试跑通过条件</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征03房间动线重排.md</p><h1 id="远征-03-房间动线重排">远征 03 房间动线重排</h1>
+<p>当前逐房制作分配见<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E7%B1%BB%E5%9E%8B%E5%88%B6%E4%BD%9C%E8%AE%A1%E5%88%92.html">房间类型制作计划</a>，该表按用户最新指定的正式房型维护；早期 n03/n06/hub_01/n04 节点草案不再充当施工清单。</p>
+<p>关联 <code>WORLD-PLAN</code>。本稿以 2026-11-06 的正式房间池和六张 flow 为基准。当前已批准的工坊房型施工见下表；下方早期节点安排为目标草案。普通房的新刷怪、限时生存和零击杀离房仍是设计目标。</p>
+<h2 id="当前批准的工坊施工范围">当前批准的工坊施工范围</h2>
+<p>用户最新红框优先于下方早期节点草案。正式 TSCN 是布局真源，直接维护场景工坊登记的组件实例，不从旧 Blender/JSON 重生成陈设。验证使用命令行和离屏渲染，不操作用户电脑界面。</p>
+<table>
+<thead>
+<tr class="header">
+<th>工坊正式房型</th>
+<th>当前空间要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>储藏房40×30m·储藏间</td>
+<td>C；书柜闭合围住中央档案区，外圈双向通行，原设施保留。</td>
+</tr>
+<tr class="even">
+<td>商店20×15m·铺面</td>
+<td>补齐保存文件中的墙和地板，保留装修。编辑器预览壳体不与运行时实际门位壳体重复。</td>
+</tr>
+<tr class="odd">
+<td>商店30×40m·铺面</td>
+<td>D；四个柜组岛保留中央十字与外圈，按红框补双门衣柜，柜门朝所在岛外侧；底边柜组避让本局真实门。</td>
+</tr>
+<tr class="even">
+<td>战斗房45×40m·大回廊</td>
+<td>C；外围护墙围住中央设施，原中央摆设保留；单一入口内的书柜可击倒。围岛内<strong>不放宝箱</strong>（2026-11-08 撤除），通道/大回廊房不承担奖励投放。大堂为另一正式房型，不随本次改动。</td>
+</tr>
+<tr class="odd">
+<td>搜索房40×30m·操作间</td>
+<td>B；以截图文件尺寸为准。中央主带约4m、净宽不超过7m，两侧支路有尽头；红框用护墙封闭，墙边补少量原风格陈设，外围原物件保留。</td>
+</tr>
+<tr class="even">
+<td>撤离房25×25m·撤离舱</td>
+<td>B；中央保留通行与撤离交互空间，不放中央大块家具；两侧候车陈设分隔成端口接入段，真实侧门连到中央通道。撤离机制及其所有者不变。</td>
+</tr>
+<tr class="odd">
+<td>陷阱房40×30m·陷阱厅</td>
+<td>用沙发、书柜和倒柜封闭图示两个区域，保留其余原设施及交互。</td>
+</tr>
+</tbody>
+</table>
+<p>内部护墙标记 <code>authored_interior_structure</code>，由正式房间拥有；运行时仅按真实端口重建外围壳体，不删除内部作者围挡。新增边缘柜组中只有标记为端口避让候选的实例可按真实门前净空禁用，不移动原陈设。原可交互组件保留脚本、受击、倒塌与持久化行为。导航可走面以碰撞为依据，倒塌/破碎后复用已有刷新能力。作者美术<strong>可以</strong>携带宝箱标记（<code>metadata/treasure_chest_config</code>，由 <code>DungeonRoom3D._build_treasure_chests()</code> 认领，只提供布局、稳定 ID 与现有奖励配置，奖励和开箱状态继续归现有房间/地牢协议）；但 2026-11-08 起大回廊不再使用该标记，通道/大回廊房不放宝箱。</p>
+<h2 id="从关卡出口倒推房间分工">从关卡出口倒推房间分工</h2>
+<p>玩家进房先辨认能去哪里，再决定抢近路、拉开距离，还是花时间打掉堵路的怪。房间大小给路线留空间，家具决定什么时候需要转向，刷怪决定哪条路眼下代价更高。Boss 与撤离的先后仍由关卡图表达。宝箱支路和商店的回报应能从门口读懂。</p>
+<p>现行 flow 的 <code>NORMAL</code> 通常从四种壳体抽取，<code>n03</code> 固定 40×30 m、<code>n06</code> 固定 30×40 m，<code>HUB</code> 固定 45×40 m。敌群按节点选择，进房后在同一波生成。一个节点换了尺寸仍可能拿到同组敌人，房间陈设也没有对应不同出门目标。清怪才放行的规则让现有绕路只用于走位，无法直接穿房。重排时应把空间、敌群和出门规则放进同一个房间变体契约。</p>
+<table>
+<thead>
+<tr class="header">
+<th>位置</th>
+<th>当前</th>
+<th>重排分工</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>room_01</code>（首战，原 <code>n01</code>）</td>
+<td>多尺寸模板池，先教清怪</td>
+<td>优先 25×25 m 教直穿。短直线和一个可看到汇合点的掩体绕路，出口可达即通过。</td>
+</tr>
+<tr class="even">
+<td><code>hub_01</code></td>
+<td>45×40 m 多门大堂</td>
+<td>环形枢纽。玩家沿入口灯带看到两翼，绕中央展岛后可转到不同房间。</td>
+</tr>
+<tr class="odd">
+<td><code>hub_02</code></td>
+<td>45×40 m 重编成枢纽</td>
+<td>大厅生存原型。每条必经路线最多一间生存房，开局先给玩家辨方向的时间，结束后开向下一段的门。</td>
+</tr>
+<tr class="even">
+<td><code>n02</code>、<code>n03</code>、<code>n06</code></td>
+<td>规格随池抽取，现有霰弹/冲撞编成有正面压力</td>
+<td><code>n02</code> 保持 25×25 m 短穿越。<code>n03</code>、<code>n06</code> 已固定为 40×30 m / 30×40 m 穿越陈设。把冲撞朝向对准快线，把两次折返和侧翼视线让给绕行路线。</td>
+</tr>
+<tr class="odd">
+<td><code>n04</code>、<code>n05</code></td>
+<td>爆炸与法术编成，部分尺寸共用布局</td>
+<td><code>n04</code> 40×30 m 田字房承接爆炸区封一条边的选择。<code>n05</code> 25×25 m 作为压力回落，布一组掩体，保两条短线。</td>
+</tr>
+<tr class="even">
+<td><code>n07</code>、<code>n08</code></td>
+<td>商店前辅助班、部分 flow 才有的书怪战斗</td>
+<td><code>n07</code> 45×40 m 环形书廊，短侧有护卫，长侧绕过。<code>n08</code> 40×30 m 田字档案室，远程和陷阱分开布。</td>
+</tr>
+<tr class="odd">
+<td><code>conn_*</code>、注入房</td>
+<td>窄长过道与秘密/壁炉房</td>
+<td>连接房继续负责换方向和预告。秘密房和壁炉保留各自的发现价值，出口可在当前房间内辨认。</td>
+</tr>
+<tr class="even">
+<td><code>boss_foyer → boss → exit</code></td>
+<td>整备、首领、撤离</td>
+<td>25×25 m 前厅收束路线，金门成为唯一视觉焦点。Boss 50×40 m，出口舱 25×25 m。</td>
+</tr>
+</tbody>
+</table>
+<p>每张 flow 先标最短合法撤离路径和一条可选搜刮路径。把生存压力放在长时间停留有意义的位置，其余节点用绕行耗时、遭遇角度和回报形成取舍。若 <code>hub_02</code> 位于可选翼，生存目标随这间房留在可选翼。图中从下进、向上出用于说明原型。实际端口随 flow 变动，各原型均须接通自己使用的门位。</p>
+<p>现有大堂 <code>hub_01</code> 的接待柜、中央档案柜及两侧圆桌各有独立阻挡。环形版先把接待柜和书柜并成中央展岛，把两侧圆桌撤到不穿越的角落。<code>hub_02</code> 把长柜和零碎小件退到外围，在中场边缘布四组短掩体。<code>n03</code> 和 <code>n06</code> 的穿越版沿用公馆的圆桌对座、沙发会客、地毯和边柜台灯组合，以中央背靠背书架与四处阅览角组织路线。家具按正常使用关系摆放，书架背部与沙发背部参与阻挡，地毯只表达区域。</p>
+<h2 id="四张原型施工图">四张原型施工图</h2>
+<p><span class="local-ref">图片保留在原工程：refs/expedition03/房间动线重排.svg</span></p>
+<p>坐标以房心为原点，X 向右、Z 向下，范围为碰撞包络，单位 m。家具组可用多个可复用组件围出同一边界。路线净宽以实际碰撞面计，通行主带至少 3 m，外围绕行带至少 4 m。每个门位从洞口向内留 3 m 深的汇合区。首版秒数和怪物数量是白盒测试起点。</p>
+<table>
+<thead>
+<tr class="header">
+<th>原型</th>
+<th>阻挡与动线</th>
+<th>刷新、离房和失败条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A 开厅生存 · 45×40</td>
+<td>中场保留约 25×18 m 连续走位面。四个 4×2 m 短掩体中心设在 <code>(±15, ±10)</code>，边缘始终能转向。</td>
+<td>进房后 3 秒起从左右错开施压，首批 3 只、第二批 3 只、末段 2 只。按 30 秒生存起测，计时到即可离开，存活怪仍构成撤出压力。门灯显示倒计时阶段。若只需贴边无伤绕圈，先改刷新角度。</td>
+</tr>
+<tr class="even">
+<td>B 折线穿越 · 40×30</td>
+<td>中央背靠背书架分成两翼，四边用带装修的柜组封闭，真实门口由 5 m 接入段连到内侧路线。连续外圈和中央横穿均截断，沿两翼转折通过。局部通行净宽上限 7 m。</td>
+<td>两只近战从右侧压快线，一只远程在北半区斜射。绕线保留硬遮挡和观察停点。目标为零击杀可到门，追击在门边收束。</td>
+</tr>
+<tr class="odd">
+<td>C 环形书廊 · 45×40</td>
+<td>中央书架展岛 X=−9…9、Z=−6…6，封住穿心捷径。四边贯通，两个方向都能从入口开始，背侧重新汇合。</td>
+<td>快侧放两只追击怪，慢侧只放一只巡逻。陷阱占一段内圈短边，旁边保留旁通；同一时刻不同时切断两翼。两个方向都能抵达任一出口。</td>
+</tr>
+<tr class="even">
+<td>D 田字档案室 · 40×30</td>
+<td>四组实体岛，各为 10×7 m，中心 <code>(±8, ±5.5)</code>。中央竖道净宽 6 m、横道 4 m，外围净宽 6 m。入口看得到中央十字和至少一个侧路口。</td>
+<td>两只远程分居对角；陷阱压外侧一段或中央一臂。首次触发在玩家看得到预警的位置，始终留一条通向目标门的走法。书柜能被打掉的情况下，仍需保留固定底座表达四岛。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b-型家具与端口尺寸">B 型家具与端口尺寸</h3>
+<ul>
+<li>穿越房与田字房的区别：穿越房由中央连续书架截断横穿，墙边的完整绕行圈用装饰柜组封住，门口只按本局真实端口留接入段；田字房保留中央十字与外围互通，允许在四组岛之间自由换线。</li>
+<li><code>n03</code> 固定 40×30 m，<code>n06</code> 固定 30×40 m，后者为前者旋转版。原有四处公馆会客组合、中央双面书架与灯光保留。四边改为贴墙的藏书陈列区，使用书柜、储柜、边柜、台灯、文件与绿植形成成组装修，家具的可见轮廓负责封堵。</li>
+<li>四边采用 5 m 门槽对应的作者柜组变体。本局有门的接入区域开启，其余柜组保持封闭。角落端口同时检查相邻墙的柜组包络，门前至少 3 m 深接入通道。禁止把所有候选门槽同时留空，也不允许四角重新连成外圈。</li>
+<li>只选择正式 TSCN 中已摆好的柜组实例，不临时生成新模型。柜组开口由通用的按端口选择能力处理，不修改门的状态与关卡拓扑。导航按实际保留的单件家具碰撞更新，房间归属保持完整矩形。</li>
+<li>通行宽度上限 7 m。逐局检查真实门口净空、所有真实门的连通、四角封闭、外圈断开和怪物落点。图中的刷怪压力与零击杀离房仍是后续玩法目标；当前继续沿用原清怪放行规则。</li>
+</ul>
+<h2 id="特殊房施工">特殊房施工</h2>
+<table>
+<thead>
+<tr class="header">
+<th>房间</th>
+<th>尺寸与布置</th>
+<th>验收</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宝箱房 ×2</td>
+<td>15×15 m。复制当前入口安全房的固定陈设与墙边柜组，拿掉沙发，把客厅地毯收成居中一块，中央摆单箱与暖光。</td>
+<td>六张 flow 的两个 <code>REWARD</code> 都加载这套陈设。箱可接近，各合法门位保留净空。</td>
+</tr>
+<tr class="even">
+<td>小商店</td>
+<td>20×15 m。中央偏北是交易终端，左右用柜台围出交易区，北面配置货架和储柜，两侧设陈列台，南侧设等候长凳。中央地毯引向终端。</td>
+<td><code>flow_02</code>、<code>flow_04</code> 使用 30×40 m 大店，其余用小店。每局一个商店，终端可从门口接近并交互。</td>
+</tr>
+<tr class="odd">
+<td>Boss 门</td>
+<td>5 m 墙槽内做加宽金门。立柱、分层门楣和冠饰固定在墙上，深色铆接金属双扇向两侧滑开。两侧用同一开口规格，门扇只由共享边的一端生成。</td>
+<td>对照普通门的比例和材质，分别检查关闭阻挡、打开净空、从前厅识别、Boss 房侧无第二扇门。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="普通房试跑通过条件">普通房试跑通过条件</h2>
+<ol type="1">
+<li>同一 seed 记录入口视角、门位、家具碰撞和每次刷怪位置。刷新点离当前入口和出口各至少 4 m，避开主线最窄段、陷阱与固定碰撞。先以 24 个种子检验不同门向。</li>
+<li>穿越、环形、田字房各完成一次零击杀通行，再走一次主动战斗线。记录门是否可用、实际走时、受击数和第一次看清出口的位置。堵一条替代路线后仍可用另一条。</li>
+<li>生存房试跑时计时到点有怪存活，出口仍可打开。提前清场也要验证计时和状态只结算一次。危险提示在进房前后都能认出来。</li>
+<li>导航与可通行性以实际碰撞和玩家体积检查。主路门、Boss 前厅与撤离之间做整关回归。普通房的通行判定、延时刷怪和陷阱施工需有独立的实现与验收记录。</li>
+</ol>
+</main><script src="/world-map-return.js"></script></body></html>

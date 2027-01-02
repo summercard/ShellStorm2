@@ -1,0 +1,937 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>关卡设计与制作流程</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>关卡设计与制作流程</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（14项）</summary><ul class="toc"><li><a href="#关卡设计与制作流程">关卡设计与制作流程</a></li><li><a href="#1-文档定位适用范围与规范入口">1. 文档定位、适用范围与规范入口</a></li><li><a href="#2-battle-与-expedition-分支边界">2. battle 与 expedition 分支边界</a></li><li><a href="#3-设计前置表单与人工确认">3. 设计前置表单与人工确认</a></li><li><a href="#4-主设计意图层与-l1l2l3-结构层">4. 主设计意图层与 L1/L2/L3 结构层</a></li><li><a href="#5-从设计到交付的完整步骤">5. 从设计到交付的完整步骤</a></li><li><a href="#6-编辑权与事实源边界">6. 编辑权与事实源边界</a></li><li><a href="#7-新资产5035与历史例外">7. 新资产50/3/5与历史例外</a></li><li><a href="#8-组件更新房间手改与回滚">8. 组件更新、房间手改与回滚</a></li><li><a href="#9-验证门禁与失败回退">9. 验证门禁与失败回退</a></li><li><a href="#10-工具与-skill-路由">10. 工具与 Skill 路由</a></li><li><a href="#11-当前已知实现限制与暂缓项">11. 当前已知实现限制与暂缓项</a></li><li><a href="#12-交付模板与检查清单">12. 交付模板与检查清单</a></li><li><a href="#13-明确不在本文范围的事项">13. 明确不在本文范围的事项</a></li></ul></details><p class="source">来源：docs/v0.1/design/关卡设计与制作流程.md</p><h1 id="关卡设计与制作流程">关卡设计与制作流程</h1>
+<blockquote>
+<p><strong>状态：新关卡结构与美术交接，r3；流程要求已整理，不代表工具全链路已实现或关卡已验收。</strong></p>
+<p><strong>适用版本：ShellStorm2 <code>0.1.0</code>。</strong> 版本以 <span class="local-ref" title="原工程路径（本次未同步）：../../../project.godot"><code>project.godot</code></span> 为准。美术交接更新：2026-12-16。关联功能：<code>WORLD-PLAN</code>、<code>WORLD-BLOCKS</code>、<code>ASSET-PIPELINE</code>；本文不新增玩法 FeatureID。</p>
+<p><strong>维护规则：</strong> 本文只维护通用制作顺序、所有权、交接和门禁。关卡意图写入各自主设计；结构 schema 与公式归 05.2；美术制作归 10.1，场景放行归 10.3；实现状态与交付证据另存索引、账本及开发记录。规则变更先修权威规范，再同步本文引用。历史通过不代表当前通过，暂缓不等于验收。遵守 <span class="local-ref" title="原工程路径（本次未同步）：../../../AGENTS.md">AGENTS.md</span> 与 <a href="../../DOCUMENTATION_STANDARD.html">文档驱动开发规范</a>。新 Markdown 使用 UTF-8、CRLF。</p>
+</blockquote>
+<h2 id="1-文档定位适用范围与规范入口">1. 文档定位、适用范围与规范入口</h2>
+<p>本文回答“下一张新关卡从设计到正式交付应怎样制作”。不是某一关的实例设计，不提供默认房表，不复制既有关卡的房号、资产完成状态或历史通过数。</p>
+<p>适用对象为 <code>battle</code> 战局与 <code>expedition</code> 远征的关卡结构、白盒、房型组件、房间变体、具体房间和接入交接。既有房间的小范围维护直接按第 8 节分流，不必重走全部步骤。其他区块可引用公共美术流程，但不能套用两分支的拓扑与推进规则。</p>
+<table>
+<thead>
+<tr class="header">
+<th>规范入口</th>
+<th>本文引用的权威内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="../../README.html">工程文档入口</a>、<a href="../MODULE_INDEX.html">功能索引</a></td>
+<td>当前版本、功能所有者、主设计与验收入口</td>
+</tr>
+<tr class="even">
+<td><a href="../../DOCUMENTATION_STANDARD.html">文档驱动开发规范</a></td>
+<td>设计、实现、状态、交付日志的分离规则</td>
+</tr>
+<tr class="odd">
+<td><a href="../05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html">05.1 关卡区块设计</a></td>
+<td><code>block_id</code>、区块归属、稳定身份和追溯</td>
+</tr>
+<tr class="even">
+<td><a href="../05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html">05.2 关卡版图白盒与生成规范</a></td>
+<td>L1/L2/L3、端口、模板可拼性、生成与兼容契约</td>
+</tr>
+<tr class="odd">
+<td><a href="../10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">10.1 新关卡场景制作</a> / <a href="../10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">10.3 验收</a></td>
+<td><code>shellstorm2-level-scene</code>：设计与白盒、带色整房 Blender、导入与全关拼装、整关实机验收</td>
+</tr>
+<tr class="even">
+<td><a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a></td>
+<td>人工填写入口；不在本文复制第二套表单</td>
+</tr>
+<tr class="odd">
+<td><a href="%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html">触发器刷怪设计</a>、<a href="#53-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%BD%92%E6%A1%A3%E8%A7%84%E8%8C%83">本流程 §5.3 怪物刷新图</a></td>
+<td>刷怪数据契约、真实房间顶视标注、图鉴维护与查阅入口</td>
+</tr>
+<tr class="even">
+<td><a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05 关卡生成与爬楼</a></td>
+<td>塔楼分支的玩法、门、楼层与当前开放边界</td>
+</tr>
+<tr class="odd">
+<td><a href="../10_%E8%B5%84%E4%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%A7%84%E8%8C%83.html">资产与内容规范</a>、<span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/3D模型资产目录与命名规范.md">3D资产目录与命名</span></td>
+<td>单位、材质、AssetID、目录与稳定运行路径</td>
+</tr>
+<tr class="even">
+<td><span class="local-ref" title="原工程路径（本次未同步）：../../../assets/registry/ledger_index.json">场景账本索引</span></td>
+<td>分账本及分页定位；不写死账本文件名</td>
+</tr>
+<tr class="odd">
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a>第 8 节</td>
+<td>本文流程整理和工具限制的参考来源；不是新关卡房表</td>
+</tr>
+</tbody>
+</table>
+<p>执行时先读目标关卡主设计，再读对应技术规范。旧示例、历史取证和 Skill 中过时的说明不能覆盖较新的明确裁定。冲突不能通过猜测消解；记录冲突点并暂停依赖该决定的步骤。</p>
+<h2 id="2-battle-与-expedition-分支边界">2. battle 与 expedition 分支边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>battle 战局</th>
+<th>expedition 远征</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡身份</td>
+<td>塔楼战斗区，使用自己的 <code>level_id</code></td>
+<td>独立关卡，使用自己的 <code>level_id</code> 与运行身份</td>
+</tr>
+<tr class="even">
+<td>场景归属</td>
+<td>塔楼场景的 <code>Blocks/Battle</code>；垂直连接归 <code>Blocks/Stairs</code></td>
+<td>独立场景的 <code>Blocks/Expedition</code>；不加载塔楼四区块游玩内容</td>
+</tr>
+<tr class="odd">
+<td>楼层</td>
+<td>按塔楼层号、物理层序和推进契约执行</td>
+<td>当前单层契约：<code>floor_number / floor_index / sequence_index</code> 为 0</td>
+</tr>
+<tr class="even">
+<td>拓扑与推进</td>
+<td>按塔楼主设计决定楼梯、到达门、区段等；不擅自重开冻结范围</td>
+<td>按本关主设计决定主路、支线、终点与撤离；不继承塔楼下行规则</td>
+</tr>
+<tr class="odd">
+<td>模板和内容</td>
+<td>只读取本分支批准的房表、模板和策略</td>
+<td>只读取本关批准的房表、模板和策略；不复制旧关的尺寸与数量</td>
+</tr>
+<tr class="even">
+<td>结构保留区</td>
+<td>读取塔楼核心筒及楼梯约束</td>
+<td>单层无塔楼核心筒、无楼梯保留区；不得因层序 0 套用天台轮廓</td>
+</tr>
+<tr class="odd">
+<td>正式入口</td>
+<td>由塔楼接入负责人核对已有入口及开放边界</td>
+<td>由远征接入负责人核对关卡登记、独立场景、读取与返回路径</td>
+</tr>
+<tr class="even">
+<td>可复用内容</td>
+<td>已验收组件、稳定 Prefab、公共实现</td>
+<td>同左；记录来源 AssetID、路径与版本</td>
+</tr>
+</tbody>
+</table>
+<p>复用安全房、墙体或家具，不等于复用来源关卡的楼层、拓扑、房间身份或推进规则。跨分支资源引用必须显式登记，不改资产路径来伪装归属。</p>
+<p><code>authored</code> 表示采用已确认版图；<code>constrained</code> 表示在已确认约束内生成。两者都不决定房内变体必须随机。房型、变体、内容类型、整房摆位分别声明固定或随机，不以一个模式名代替全部设计决定。</p>
+<h2 id="3-设计前置表单与人工确认">3. 设计前置表单与人工确认</h2>
+<h3 id="31-开始条件">3.1 开始条件</h3>
+<ol type="1">
+<li>新关卡先建立主设计意图，填写<a href="%E6%96%B0%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E8%A1%A8.html">新关卡设计表</a>。实际收集需求时使用原表，不另造简化版，不擅自添加样例。</li>
+<li>第一部分由负责人填写；可调项采用默认前，必须核对是否适用于目标分支。固定几何基准不得在关卡任务中修改。</li>
+<li>每个待决定项写明问题、责任人、影响步骤和状态。关键拓扑、坐标或端口未确认，不落正式设计源。</li>
+<li>每批携带 <code>block_id / level_id / floor_range / design_scope / scene_design_docs / asset_ledger</code>。美术产物再携带稳定 AssetID、源版本和来源关系。</li>
+</ol>
+<h3 id="32-人工输入与工具派生分工">3.2 人工输入与工具派生分工</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>必须由人工决定或确认</th>
+<th>工具职责与禁止项</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>目标定位</td>
+<td>关卡身份、用途、目标平台、进出路径、体验目标、禁止项</td>
+<td>不从目录名或旧关卡推定新关卡意图</td>
+</tr>
+<tr class="even">
+<td>楼层与模式</td>
+<td>所属分支、层清单、<code>authored / constrained</code>、允许随机项</td>
+<td>按选定分支检查层号关系，不混用两套规则</td>
+</tr>
+<tr class="odd">
+<td>房表与主路</td>
+<td><code>key / role / parent_key / template_id</code>、尺寸、旋转、主路、支线及共墙例外</td>
+<td>检查引用、连通、尺寸和主路计数；不补猜父子边</td>
+</tr>
+<tr class="even">
+<td>默认坐标</td>
+<td><code>center_m</code> 与手绘默认图；受约束模式还要确认约束及回退默认图</td>
+<td>未给坐标时可提出网格草案，但须确认后才能定稿；不能静默代填</td>
+</tr>
+<tr class="odd">
+<td>显式端口</td>
+<td>真实局部门洞锚点、朝外向量、稳定端口号及配对关系；来自模板/白盒的作者结构输入</td>
+<td>检查成对连接、局部坐标和旋转；不能用矩形中心猜真实门洞</td>
+</tr>
+<tr class="even">
+<td>旧式中心门槽</td>
+<td>选择兼容旧式门槽路径，确认模板可开门面与连接意图</td>
+<td>从唯一实现取合法槽及端口结果；不得手算、目测或跨语言复刻</td>
+</tr>
+<tr class="odd">
+<td>内容与固定覆盖</td>
+<td>内容池、固定内容及确有要求的刷怪、首领或奖励引用</td>
+<td>可选覆盖默认不填；不猜波数、不造内容ID、不修改数值公式</td>
+</tr>
+<tr class="even">
+<td>运行身份</td>
+<td>人工确认分支映射和既有兼容限制</td>
+<td>生成 <code>room_id / layout_id</code> 并检查契约；不要求作者手写指纹或擅改旧ID</td>
+</tr>
+<tr class="odd">
+<td>统计与派生量</td>
+<td>审阅结果，决定是否调整设计</td>
+<td>派生世界方位、走廊记录、面积和包络；不复制成第二套人工几何源</td>
+</tr>
+<tr class="even">
+<td>正式接入</td>
+<td>是否接入游戏、测试集范围、旧档影响与授权</td>
+<td>校验通过不自动开启运行时数据驱动，也不自动完成菜单/场景注册</td>
+</tr>
+</tbody>
+</table>
+<h3 id="33-表单旧口径的使用边界">3.3 表单旧口径的使用边界</h3>
+<ul>
+<li>结构执行以 05.2 的现行条款为准。场地边界与总面积目前只供参照、统计，不作为准入上限；不因此免除重叠、端口、净空和性能检查。</li>
+<li>新关卡优先核对显式 <code>connection_ports</code>。一条边任一端使用显式端口，两端都须声明；不得与旧 <code>ports[].lane_m</code> 混合决定同一边。</li>
+<li>旧式门槽读取 <code>RoomDoorLane</code> 的结果。需要固化时用设计源校验器的 <code>--emit-ports</code> 取数；不能在 Python 等语言复制公式。</li>
+<li>平面 <code>+y</code> 对应世界 <code>+z</code>，即南。Blender/Godot 的上轴与正面转换另按资产规范核验，不能把平面坐标直接当 Blender 高度。</li>
+<li>模板ID集合锁定。旋转用 <code>template_rotation_deg</code> 表达，不新增转置模板；支线是角色，不新增同物异名模板。修改集合须明确授权并同步主设计、L1引用、L2引用、校验及美术链。</li>
+<li>表单中“数据驱动全关”“自动兼容旧档”等历史概括，不作为新关卡承诺。开关逐关核对；存档影响另评估。单层与多层的恢复路径不同，不能一律写成整档失效或完全无影响。</li>
+</ul>
+<h2 id="4-主设计意图层与-l1l2l3-结构层">4. 主设计意图层与 L1/L2/L3 结构层</h2>
+<table>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>回答的问题</th>
+<th>应维护内容</th>
+<th>不应拥有的内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡主设计</td>
+<td>为什么做、希望玩家经历什么</td>
+<td>定位、流程、节奏、房间构成、随机边界、内容引用、禁止项、待裁决项</td>
+<td>不复制算法，不把工具现状自动提升为目标规则</td>
+</tr>
+<tr class="even">
+<td>设计表</td>
+<td>作者确认哪些结构输入</td>
+<td>已确认房表、主路、模板选择、默认坐标和例外</td>
+<td>不成为第二套运行时配置或资产台账</td>
+</tr>
+<tr class="odd">
+<td>L1 <code>level_plan.json</code></td>
+<td>这张关卡有哪些层、采用何种策略</td>
+<td>层清单、模板池、生成策略及规则版本</td>
+<td>不写具体房间坐标和组件陈设</td>
+</tr>
+<tr class="even">
+<td>L2 <code>floors/floor_&lt;NN&gt;.json</code></td>
+<td>本层哪些房间、怎样连接</td>
+<td>房间身份、角色、主路、默认坐标、旋转、连接、保留区与合法覆盖</td>
+<td>不写组件ID、材质或房内视觉布局</td>
+</tr>
+<tr class="odd">
+<td>L3 <code>room_templates/&lt;template_id&gt;.json</code></td>
+<td>房型能怎样拼接</td>
+<td>尺寸、轮廓、结构端口/合法门槽、净空与模板接口</td>
+<td>不写层号、层内世界坐标或连接目标</td>
+</tr>
+<tr class="even">
+<td>运行时计划</td>
+<td>本次实际生成了什么</td>
+<td>由结构源与种子得到的房间/边/方位/包络/指纹</td>
+<td>不反向改写设计意图或房内美术布局</td>
+</tr>
+</tbody>
+</table>
+<p>结构源落在 <code>art_source/design/whitebox/tower_zones/&lt;level_id&gt;/&lt;version&gt;/data/</code>。默认版本目录按加载器约定使用 <code>v001</code>；非默认目录必须核对 <code>LevelPlanLoader.DATA_ROOT_OVERRIDES</code>。白盒同版本配套 <code>blender/</code>、<code>renders/</code>、<code>validation/</code>，不把白盒 Blend 当正式美术。</p>
+<p>L1/L2/L3 是结构数据分层；“房型 → 房间变体 → 具体房间”是美术复用分层。两者不是一一对应的三个文件。L3 中的历史 <code>variants</code> 示例不证明通用注册器已经完成。</p>
+<p>当主设计被特定出图脚本解析时，明确被解析章节、表头和字段。图纸只是同源视图，不再抄一份坐标。改动解析范围须验证派生结果；图注方位也应由坐标推导。</p>
+<h2 id="5-从设计到交付的完整步骤">5. 从设计到交付的完整步骤</h2>
+<p>对外交付按 <a href="../10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html#%E6%B5%81%E7%A8%8B">10.1 的四步</a>。下表为内部作业编号，不新增交付点。01–04 合并为 S1，交主设计和可走查白盒；05–07 为 S2，交首图已贴好的整间 Blender 文件及全部组件；08–12 为 S3，直接按白盒拼装全关并更新主设计；13–14 为 S4，交整关实机验收。未通过不得放行依赖它的下一步。</p>
+<table>
+<thead>
+<tr class="header">
+<th>步骤</th>
+<th>输入</th>
+<th>操作与产物</th>
+<th>编辑权及工具路由</th>
+<th>放行条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01 目标与分支定位</td>
+<td>用户目标、目标主设计、规范</td>
+<td>冻结关卡身份、进出路径、范围、平台、禁止项及追溯字段</td>
+<td>关卡负责人；09；场景交接给 <code>shellstorm2-level-scene</code></td>
+<td>分支明确；不套用旧关拓扑；依赖决策已确认</td>
+</tr>
+<tr class="even">
+<td>02 房表与主路</td>
+<td>主设计、原设计表、批准模板</td>
+<td>确认房号、角色、父子边、尺寸、默认坐标、主路、例外和允许随机项</td>
+<td>关卡设计；09</td>
+<td>表单关键项完整；不猜坐标、内容或门位</td>
+</tr>
+<tr class="odd">
+<td>03 L1/L2/L3</td>
+<td>已确认表单、模板结构接口</td>
+<td>按现存 schema 落三层源；显式端口配对，或从唯一实现取旧式门槽</td>
+<td>结构设计源；09、05.2</td>
+<td>引用及版本明确；房型旋转与实际尺寸相符</td>
+</tr>
+<tr class="even">
+<td>04 白盒验证</td>
+<td>三层源、白盒、候选摆位</td>
+<td>交付同版关卡设计文档、白盒源与走查入口。验证网格、轮廓、连接、墙顶、桥跨、净空、碰撞、导航和镜头空间</td>
+<td>结构/白盒负责人；结构专项</td>
+<td>两条结构判据齐全；白盒可拼、可走；失败回结构源</td>
+</tr>
+<tr class="odd">
+<td>05–06 概念图与拆件</td>
+<td>已过白盒、概念图、结构复用表</td>
+<td>拆分公共结构、装饰、表面和玩法接口，按图编号、给定预算</td>
+<td><code>shellstorm2-level-scene</code>，10.1 S2</td>
+<td>50/3/5、接口与最重视角可核对</td>
+</tr>
+<tr class="even">
+<td>07 带色整房</td>
+<td>拆件表和固定分区</td>
+<td>逐件建模、展 UV，绑定 Nano Banana 3 整关颜色图，一间完整通用房间与每个组件同在一个可编辑 <code>.blend</code></td>
+<td>10.1 S2</td>
+<td>只复制主文件即可重开，核对实物与首图，非零件堆</td>
+</tr>
+<tr class="odd">
+<td>08–09 材质与模型导入</td>
+<td>已确认的整房、组件与首图</td>
+<td>同格补 Nano Banana 3 法线、金属度；优化另存重开，独立 GLB、稳定预制件和分段碰撞</td>
+<td>10.1 S3</td>
+<td>10.3 A04–A06；GLB 不嵌图，不整屋焊死、不缩放凑高</td>
+</tr>
+<tr class="even">
+<td>10–11 全关拼装</td>
+<td>正式组件、现有 TSCN 与白盒</td>
+<td>直接按白盒拼装全关，交实际房间 TSCN，回填主设计与房号映射，按 §5.3 同步受影响图鉴</td>
+<td>10.1 S3</td>
+<td>10.3 A07–A09；逐一核对正式引用、候选门、借壳、变体和手调</td>
+</tr>
+<tr class="odd">
+<td>12 玩法、门与导航交接</td>
+<td>正式房间、端口、身份、既有内容配置</td>
+<td>交接门/走廊所有权、净空、导航、刷怪接口、入口及撤离绑定；核对正式注册</td>
+<td>关卡/玩法负责人；09接入部分</td>
+<td>场景引用真正生效；不只验证生成计划；玩法变更另立任务</td>
+</tr>
+<tr class="even">
+<td>13 运行验收</td>
+<td>正式入口、可复现种子、隔离测试数据</td>
+<td>验证加载、实际组件、手改保留、通行、导航、主路、返回、性能与真实画面</td>
+<td>对应专项；按需运行探针</td>
+<td>日志、退出码和样本有效；无头结果不代替画面验收</td>
+</tr>
+<tr class="odd">
+<td>14 登记交付</td>
+<td>分阶段产物、证据、遗留项及回滚基线</td>
+<td>核对源完成/组件转正/房间接入，登记稳定引用、版本、哈希和验收范围</td>
+<td>导入规范、账本登记及关卡负责人</td>
+<td>缺项如实标未执行；账本与正式引用一致；回滚可定位</td>
+</tr>
+</tbody>
+</table>
+<h3 id="51-玩法门导航交接单">5.1 玩法、门、导航交接单</h3>
+<table>
+<thead>
+<tr class="header">
+<th>交接对象</th>
+<th>必须提供</th>
+<th>接收方核验</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡入口</td>
+<td><code>level_id</code>、运行身份、主场景路径、结构源版本、区块归属</td>
+<td>菜单/读取/续局/返回路径引用同一登记源；新增远征核对 <code>GameDesignConfig.EXPEDITION_LEVELS</code></td>
+</tr>
+<tr class="even">
+<td>房间身份</td>
+<td>设计 <code>key</code> 与运行时 <code>room_id</code> 的明确映射</td>
+<td>远征入口运行ID <code>start</code>、撤离ID <code>extraction</code> 的现有硬依赖；其他房号按本关约定，不复制实例清单</td>
+</tr>
+<tr class="odd">
+<td>房间场景</td>
+<td>房型/变体标识、稳定正式TSCN、组件清单和覆写</td>
+<td>正式入口真正加载该场景；初始化清单不冒充实际节点树</td>
+</tr>
+<tr class="even">
+<td>门与走廊</td>
+<td>两端真实端口、方向、旋转、共墙边、门洞净空、碰撞归属</td>
+<td>共墙连接只由一个端点持有门墙、门扇、碰撞和门状态机；另一端共享引用；闲置候选端口保持封墙</td>
+</tr>
+<tr class="odd">
+<td>导航与落点</td>
+<td>可走面、洞口、桥面、障碍、刷怪/交互净空</td>
+<td>美术只交接几何条件；导航构建、运行更新及刷怪安全由功能所有者验收</td>
+</tr>
+<tr class="even">
+<td>内容接口</td>
+<td>已批准的内容ID、触发位置、可选覆盖字段及默认行为；按 §5.3 提供正式怪物刷新图及数据来源</td>
+<td>验证字段到真实房实例的透传，不只检查JSON或FloorPlan；无样本不能算覆盖通过，图鉴不替代运行验证</td>
+</tr>
+<tr class="odd">
+<td>开关与存档</td>
+<td>本次是否修改运行开关、身份、拓扑、指纹及旧档影响</td>
+<td>逐关授权；当前塔楼冻结路径不擅自打开；兼容方案未定不代做迁移</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-房型变体与具体房间的选择记录">5.2 房型、变体与具体房间的选择记录</h3>
+<table>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>职责</th>
+<th>选择与交付要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房型</td>
+<td>定义结构接口、组件集合和默认实例布局</td>
+<td>复用批准的模板与组件；接口变化不能伪装成纯布局变体</td>
+</tr>
+<tr class="even">
+<td>房间变体</td>
+<td>复用房型组件，保存允许的布局、灯光、启用和参数差异</td>
+<td>可直接继承默认，也可维护独立Godot场景；不强制每房Blender差异源，不因变体重复造组件</td>
+</tr>
+<tr class="odd">
+<td>具体房间</td>
+<td>在目标关卡中承担稳定身份，并选择正式场景</td>
+<td>记录房型/变体/正式TSCN映射；世界摆位与连接由结构计划决定</td>
+</tr>
+</tbody>
+</table>
+<p>固定选择与明确声明的按种子选择均合法。当前映射先按既有接入能力逐项核实；本表是交接记录要求，不声明已经存在新的JSON字段、通用注册表或解析器。</p>
+<p>新关卡还须明确是否加入 <code>verify_level_plan_design_source.gd</code> 的 <code>TARGET_LEVELS</code>，以及专属门禁的套件归属。只用 <code>--level=&lt;level_id&gt;</code> 单次通过，不等于进入后续默认回归。正式登记与验证注册按已授权工程任务完成，不在仅美术或仅文档任务中顺手改代码。</p>
+<h3 id="53-怪物刷新图制作与归档规范">5.3 怪物刷新图制作与归档规范</h3>
+<p><strong>自 2026-12-09 起，怪物刷新图是关卡主设计的正式配套文档，不是一次性的验收截图。</strong> 适用于需审阅房间编成、预置刷怪盒、踩点区域、遭遇波次和首领增援的关卡。系统规则由<a href="%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html">触发器刷怪设计</a>持有，本节只定义出图和维护方式，不新增游戏机制。</p>
+<h4 id="目录文件名与查阅入口">目录、文件名与查阅入口</h4>
+<p>沿用各关已有的 <code>design/refs/&lt;关卡目录&gt;/</code>（与该关平面图集同级），不另建脱离主设计的图鉴库。命名使用稳定关卡编号及 L2 房间 <code>key</code>，不使用会话日期、临时序号或美术显示名作为文件身份。</p>
+<table>
+<thead>
+<tr class="header">
+<th>内容</th>
+<th>固定位置 / 命名</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>正式网页（唯一查阅入口）</td>
+<td><code>refs/expedition01/远征关卡01怪物刷新图.html</code>；其他远征按编号类推</td>
+</tr>
+<tr class="even">
+<td>每层图像和可重建资料</td>
+<td>同级 <code>spawn_atlas/floor_00/</code>，多层按真实楼层索引 <code>floor_&lt;NN&gt;/</code> 分目录</td>
+</tr>
+<tr class="odd">
+<td>无标注底图</td>
+<td><code>&lt;room_key&gt;_topdown.png</code>（如 <code>room_03_topdown.png</code>）</td>
+</tr>
+<tr class="even">
+<td>已标注高清图</td>
+<td><code>&lt;room_key&gt;_spawn.jpg</code>（如 <code>room_03_spawn.jpg</code>）</td>
+</tr>
+<tr class="odd">
+<td>相机与底图来源</td>
+<td><code>capture_manifest.json</code>：场景、像素宽高、正交视域、中心、朝向、捕获批次与图像哈希；迁移历史底图时明确记录快照时点及未重截事实</td>
+</tr>
+<tr class="even">
+<td>编成及图表摘要</td>
+<td><code>spawn_summary.json</code>：关卡ID、楼层、来源哈希、逐房盒位/触发区/波次/特殊增援、图像引用；是只读派生物，不是第二份设计源</td>
+</tr>
+</tbody>
+</table>
+<p>主设计首页及刷怪章节都应链接到正式网页；房间可用 <code>#s-&lt;room_key&gt;</code> 直达（多层页面须消除重名房间锚点）。<a href="README.html">设计区索引</a>登记已具备的图鉴。用户要求「打开怪物刷新图／刷怪图鉴／刷怪示意图」时，优先打开该关的已登记 HTML，不重新手绘、不翻旧 <code>outputs/</code>。尚无正式图鉴的关卡明确标为待制作，不借用其他关的编成。网页支持离线打开，图片、文本数据内嵌；主设计回链与单张高清图位于同一文档树。</p>
+<h4 id="底图与标注方式">底图与标注方式</h4>
+<ol type="1">
+<li><strong>先取真实房间顶视图，再在图上标注。</strong> 读取该关当前正式场景或可复现的运行装配快照，用正交相机垂直俯拍；不是手绘矩形或概念美术。仅在截图实例隐藏遮挡视线的屋顶/吊顶和无关表现，补均匀照明，保留地砖、墙、门位、家具、桥/井及阻挡结构；不保存这些预览变换到正式 TSCN，不读取或写入正式存档。真渲染不得用 <code>--headless</code> 冒充。</li>
+<li>图以所选设计坐标帧为准，<code>x</code> 向右、<code>z</code> 向下。必须记录房间原点与镜头中心；美术烘焙朝向、本局房间旋转和作者帧不是同一概念，须对照真实门槽与轮廓确认转换，不能仅凭房间长宽猜 180° 朝向。旋转的房间，其端口、触发区与刷怪盒必须同帧呈现，90°/270° 时核对长宽互换。随机布局按种子或已确认模板/变体标注范围，不把一个样本当所有布局。</li>
+<li>正交相机 <code>KEEP_HEIGHT</code> 时，每米像素 <code>p=H/span</code>；房间局部点 <code>(x,z)</code> 的图像位置 <code>u=W/2+(x-cx)×p</code>、<code>v=H/2+(z-cz)×p</code>，<code>(cx,cz)</code> 为同帧相机投影中心。远征00/01取景默认 <code>span=max(设计宽,设计深)+2×15m</code>，不拿门外附属物撑大的 AABB 当房间尺寸。用同一投影绘制门、盒和区（需要比例尺时同口径绘制），再统一裁剪、等比缩放。标注烘焙在图片上，网页不另叠会漂移的 SVG 坐标层。</li>
+<li>图例统一：蓝色端口标记门号/连接目标，灰色为未连接端口；彩色刷怪盒用白底 <code>#实例下标 ×数量/区间</code> 标签，虚线表示实例覆盖（清单、尺寸、数量等）；橙色区域表示实际配置的触发范围，按单区/数组逐项标形状及入口，不把多区并成包围大框。方向箭头只解释配置中的出怪侧，不表示实际固定出生点或保证区域无法绕过。首领特殊增援用独立点位/行列标记。多标高房不能仅凭顶视判定同层或可走性。</li>
+<li>网页沿用「总览/主路导航 + 每房一屏，左图右表」：右侧给出稳定房号、尺寸、每盒中心与尺寸、怪种及数量、触发参数、阶段顺序、窗口/容量/循环规则和特殊增援；无配置的项明确写未配置或不适用。有限批次、随机区间、计时循环、Boss 增援分开说明。保持文字可读、门标签完整，支持滚动/键盘翻页及房号直达。</li>
+</ol>
+<h4 id="批注转回设计数据">批注转回设计数据</h4>
+<ul>
+<li>优先在正式网页中的高清标注图或无标注底图上批注，注明关卡、楼层、房号及所指的盒号/触发区；颜色表示什么以本轮明确批示为准。</li>
+<li>批注在原图上的像素坐标可用 <code>x=cx+(u-W/2)/p</code>、<code>z=cz+(v-H/2)/p</code> 反算。若来自网页截图，先根据图像实际显示边界或已知的门位/地砖锚点恢复裁剪、缩放与平移；不得把整个网页宽高或白墙视觉外框直接当作房间尺度。将拟定区域反投影回批注图核对，再修改作者数据。</li>
+<li>区分预置盒位置调整与触发区调整：前者按刷怪盒中心约束和合法落点规则核对，后者按实际形状、范围、命中规则核对。多区域保留每个区域的形状，未经确认不合成一个大框；移动盒位不自动修改怪种、数量、时序或体积。</li>
+</ul>
+<h4 id="数据同步更新与放行">数据同步、更新与放行</h4>
+<ul>
+<li>编成、盒位、端口和触发区优先读 <code>art_source/design/whitebox/tower_zones/&lt;level_id&gt;/&lt;version&gt;/data/floors/floor_&lt;NN&gt;.json</code>，盒资产读 <code>data/spawn_boxes/</code>。先核实权威源与运行投影，再从同一份有效数据生成图、右侧表、数量和波次，不在 HTML 手抄第二张房表。普通盒有效数量按运行契约：普通条目 <code>n'=n×count_multiplier</code>，首条非身份条目再加 <code>count_bonus</code>（身份条目不参与）；<code>spawn_overrides</code> 优先，随机数量显示区间；预置延迟按有效规则展示。模板数量、同屏上限、实际入场数是不同概念。</li>
+<li>只要刷怪参数、盒资产、端口或相关房间美术改变，就在同一任务刷新配套文档。几何不变可复用已对齐的底图；墙、家具、门、尺寸、朝向或底图来源改变须重拍或明确把旧图标为历史快照。禁止拿旧图和新坐标悄悄拼接。修改配置先改设计源，再同步对应投影与清单；发现投影漂移先核对用户已确认的修改，禁止盲目全量覆盖。</li>
+<li>正式图鉴放文档树并使用 Git 跟踪；渲染中间图、失败截图和日志通过 <code>workspace_paths.work_path()</code> 落工程外，正式配套图像目录用 <code>.gdignore</code> 隔离 Godot 导入，随 <code>docs/*</code> 排除发行。仅完整的成套产物才替换正式入口，失败保留上一可用版。</li>
+<li>至少核对图像可打开、全部目标房间覆盖、数据源/摘要/网页内容一致、方位与门洞对应、触发区和点位未误画、标注无裁切；做真实游戏落点/通行验证仍须走原专项，不能由示意图代签。图鉴的状态不提升关卡整体验收状态。</li>
+</ul>
+<p><strong>共享场景的复用边界：</strong> 若正式装配契约明确两个关卡共用同一静态房图，可在关卡几何、端口配准、场景依赖及原图哈希全部一致时复用无标注底图。<code>capture_manifest.json</code> 记录共享来源、原捕获时间及校验信息；各关仍须从自己的权威编成生成标注、表格和摘要。共享美术变更时，刷新所有引用关卡的正式附件。<code>type_pool</code> 按实际选取规则展示候选集合和总只数，不把候选成员逐个加到怪物总量中；动态首领阶段与普通预置盒分开统计。</p>
+<p>当前维护实例：<a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征00怪物刷新图</a> · <a href="refs/expedition01/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征01怪物刷新图</a>。两关共用 <code>scripts/embed_exp01_atlas_images.py</code>；用 <code>--level expedition_00</code> 或 <code>--level expedition_01</code> 显式指定目标（省略时兼容原01入口）。生成、重拍和检查命令见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E8%AE%BE%E8%AE%A1.html#%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE">远征00主设计</a>与<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html#4501-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE">远征01主设计</a>。其他关可复用本规范和网页样式，但不得照搬已有房号、取景校正或编成。</p>
+<h2 id="6-编辑权与事实源边界">6. 编辑权与事实源边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>对象</th>
+<th>唯一编辑权/事实源</th>
+<th>允许操作</th>
+<th>禁止替代</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>设计目标</td>
+<td>对应关卡主设计</td>
+<td>确认目标、范围和待裁决项</td>
+<td>用代码现状抹去未实现设计</td>
+</tr>
+<tr class="even">
+<td>关卡结构</td>
+<td>已确认的 L1/L2/L3</td>
+<td>房间身份、拓扑、世界摆位策略、尺寸、结构端口与保留区</td>
+<td>由房内陈设、效果图或旧模型反推正式结构</td>
+</tr>
+<tr class="odd">
+<td>组件几何与材质</td>
+<td>Blender源</td>
+<td>几何、材质、UV、原点、方向与资产接口</td>
+<td>用Godot临时缩放修复上游尺寸错误</td>
+</tr>
+<tr class="even">
+<td>组件运行包装</td>
+<td>稳定PackedScene/Prefab</td>
+<td>组件碰撞、挂点、交互接口、标签与元数据</td>
+<td>把视觉GLB当整套交互逻辑，或在每间房复制内部网格</td>
+</tr>
+<tr class="odd">
+<td>房内作者布局</td>
+<td>正式Godot房间/变体TSCN</td>
+<td>模块实例增删、变换、灯光、初始启用状态与实例参数</td>
+<td>用默认JSON、Blender参考布局或生成器覆盖已手改场景</td>
+</tr>
+<tr class="even">
+<td>初始化与追溯</td>
+<td><code>component_instances.json / room_layout.json</code>及导出清单</td>
+<td>首次初始化、记录来源；经授权审查后再导入</td>
+<td>宣称它们是唯一运行布局源或自动双向同步源</td>
+</tr>
+<tr class="odd">
+<td>运行状态</td>
+<td>对应玩法模块</td>
+<td>门状态、灯开关状态、刷怪、导航、流送、存档、结算</td>
+<td>把运行状态写进美术源并绕过功能所有者</td>
+</tr>
+<tr class="even">
+<td>资产状态</td>
+<td>索引指向的分账本</td>
+<td>分阶段状态、版本、路径、哈希及证据</td>
+<td>在本文或catalog另造一份资产状态权威</td>
+</tr>
+</tbody>
+</table>
+<p>房间根在关卡中的世界摆位受结构计划约束；房间根以下模块的局部摆位由正式TSCN维护。局部编辑一旦改变外轮廓、门位或跨房净空，必须回到结构接口审查，不能以“房间可手改”绕过结构契约。</p>
+<p>组件升级定点替换稳定 <code>components/</code>、<code>runtime/</code> 资源。版本放在源文件、manifest、账本和根节点 <code>metadata/asset_version</code>，不在运行路径派生版本目录。保留正式房间的实例变换与覆写；共享组件变化仍须核查所有使用房间。</p>
+<h3 id="61-远征内容房初始灯态2026-11-24">6.1 远征内容房初始灯态（2026-11-24）</h3>
+<p><code>WORLD-PLAN</code>：远征普通内容房的可控灯组按房间整组取初始值。<code>SHA256("room_light:&lt;关卡ID&gt;:&lt;行动种子&gt;:&lt;房间ID&gt;")[0] &lt; 128</code> 时开灯，否则关灯；单房开灯概率为 <code>128 / 256 = 50%</code>，不保证每局恰好一半。相同关卡、种子与房间复算结果不变，不消费刷怪、家具或掉落的随机流。</p>
+<p><code>TowerDescent3D</code> 把结果交给现有初始灯态配置，房间继续用原墙面开关和流送逻辑；已保存的 <code>room_light_on</code> 优先于初始值，未激活的房间不因细节尚未构建而被写成关灯。入口安全屋、Boss 房、撤离房、作者显式指定灯态或无开关常亮房保持原规则；基地、塔楼、环境底光、事件控灯与怪物受光规则不改。无需调整灯具资源或存档格式。</p>
+<h2 id="7-新资产5035与历史例外">7. 新资产50/3/5与历史例外</h2>
+<table>
+<thead>
+<tr class="header">
+<th>规则</th>
+<th>计数与执行方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>50</td>
+<td>新房型计划中，自有和引用的唯一组件定义合计不超过50。一个组件放多次只算一个定义；实例数量另记</td>
+</tr>
+<tr class="even">
+<td>3</td>
+<td>同族常规变体最多3个。族按功能、轮廓与接口归并，不靠改名拆族绕过</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>有明确状态轴的同族最多5个。计划中写清状态轴与每项差异；不能把任意外观堆叠称为状态轴</td>
+</tr>
+<tr class="even">
+<td>规划时机</td>
+<td>正式建模前按 10.1 S2 冻结。新房型、新增组件/组件变体或新增几何定义均先审核新生产范围</td>
+</tr>
+<tr class="odd">
+<td>历史基线</td>
+<td>以具体既有路径、AssetID、源版本和组件集合界定。保留原资产，不追溯删件、归并、改名、重导或重生成</td>
+</tr>
+<tr class="even">
+<td>例外记录</td>
+<td>写明实际超限事实与基线；不能记为预算门禁已通过，不豁免资源完整性、碰撞或通行检查</td>
+</tr>
+<tr class="odd">
+<td>不得扩大例外</td>
+<td>旧目录、新版本、改名复制或“历史”标签不能豁免新增定义；范围不清先确认</td>
+</tr>
+<tr class="even">
+<td>既有房间维护</td>
+<td>只调实例、灯光、启用或参数，不触发旧库归并；不新增几何的Godot布局差异不按新增组件定义计数</td>
+</tr>
+</tbody>
+</table>
+<p>超限时先减项、复用或澄清范围；不得拆成多个文件规避计数。确需改变规则，应另行申请裁定，不能在制作过程中自行放宽。</p>
+<h2 id="8-组件更新房间手改与回滚">8. 组件更新、房间手改与回滚</h2>
+<h3 id="81-更新分流">8.1 更新分流</h3>
+<table>
+<thead>
+<tr class="header">
+<th>改动类型</th>
+<th>正确编辑位置与动作</th>
+<th>必须保留</th>
+<th>复验范围</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>仅布局/灯光/启用/参数</td>
+<td>直接修改正式Godot房间或变体TSCN</td>
+<td>其他实例和作者覆写；不反写JSON要求重建</td>
+<td>本房端口净空、碰撞、导航与真实画面</td>
+</tr>
+<tr class="even">
+<td>组件几何/材质</td>
+<td>Blender源定点修改、美术验收后重导稳定资源</td>
+<td>稳定路径、AssetID、房间变换与覆写；新几何先审计划</td>
+<td>所有引用房间的视觉、尺寸与碰撞</td>
+</tr>
+<tr class="odd">
+<td>组件碰撞/挂点</td>
+<td>在Prefab修复，并同步其生成定义以防再生丢失</td>
+<td>既有房间布局；避免同slug误命中其他组件</td>
+<td>独立碰撞、交互射线、门口与导航</td>
+</tr>
+<tr class="even">
+<td>原点/包络/接口</td>
+<td>先核对Blender和结构契约；列出受影响房间再实施</td>
+<td>已有摆位与连接意图；不靠缩放或挪门掩盖</td>
+<td>所有使用处的世界位置、端口、通行与玩法接入</td>
+</tr>
+<tr class="odd">
+<td>拓扑/尺寸/门洞/路线</td>
+<td>回主设计、设计表及L1/L2/L3，重做相关白盒门禁</td>
+<td>房内手改快照；运行身份和旧档影响单独评估</td>
+<td>结构、多种子、正式场景、门/导航及兼容性</td>
+</tr>
+<tr class="even">
+<td>确需重建房间</td>
+<td>按8.2保全、审阅候选并人工合并</td>
+<td>原正式TSCN及全部已确认手改</td>
+<td>差异保留、组件引用、结构与运行全链</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-正式房间重建的强制保护步骤">8.2 正式房间重建的强制保护步骤</h3>
+<ol type="1">
+<li>先记录工作区状态。保存正式TSCN、相关依赖版本、哈希、当前实例/灯光/启用/参数差异。包括未提交手改。</li>
+<li>列出“保留、回填、放弃、待确认”四类差异。明确目标房间和资源范围，取得重建授权。</li>
+<li>在隔离副本或已核实不会写正式路径的候选环境生成。现有静态生成器会写回原路径，不能凭筛选房号当保护措施。</li>
+<li>对比旧初始化基线、当前正式场景和新候选。此处是人工审查要求，不是已有自动三方合并功能。</li>
+<li>只把已批准差异合入正式TSCN。保留稳定组件引用，不展开内部网格，不顺手覆盖其他房间。</li>
+<li>复验实际实例、覆写、端口、碰撞、导航与真实画面，再更新阶段状态。出现未解释丢件或覆写丢失即停止交付。</li>
+</ol>
+<h3 id="83-失败回滚">8.3 失败回滚</h3>
+<p>回滚以本次改动前的文件和依赖版本为基线，不以Git HEAD代替用户未提交手改。按失败所有者恢复：结构恢复对应设计源；组件恢复同稳定路径的上一可用资源；房间恢复已保全TSCN及手改差异。</p>
+<p>回滚后复验受影响引用，并记录失败原因、恢复版本、哈希、结果及剩余问题。禁止全仓重置、批量接受哈希漂移或删除失败断言来掩盖问题。回滚成功只说明回到已知状态，不等于新版本验收成功。</p>
+<h2 id="9-验证门禁与失败回退">9. 验证门禁与失败回退</h2>
+<table>
+<thead>
+<tr class="header">
+<th>门禁</th>
+<th>最低验收内容</th>
+<th>失败回退</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>G0 设计冻结</td>
+<td>分支、身份、房表、主路、端口来源、坐标/约束及待决项完整</td>
+<td>回主设计和表单；不替作者猜测</td>
+</tr>
+<tr class="even">
+<td>G1 结构自洽与产出</td>
+<td>同时取得 <code>LEVEL_PLAN_VALIDATE_OK</code>、<code>LEVEL_PLAN_RUNTIME_GUARD_OK</code>；核对功能房类型、尺寸、计数和可选字段样本</td>
+<td>回L1/L2/L3或派生链；不能只看静态绿灯</td>
+</tr>
+<tr class="odd">
+<td>G2 白盒可玩</td>
+<td>网格、真实轮廓、桥跨、两端门、共墙唯一性、碰撞、导航、镜头净空</td>
+<td>回结构/白盒；不以陈设遮住错误</td>
+</tr>
+<tr class="even">
+<td>G3–G5 图集、组件、房间</td>
+<td><a href="../10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">10.3</a> A03–A09，含带色整房、三图真实来源、正式房间与白盒及主设计一致性、手改保护</td>
+<td>按图集、组件、房间各自的编辑权退回</td>
+</tr>
+<tr class="odd">
+<td>G6 正式运行</td>
+<td>A10，检查结构到实际装配、灯态、交互、恢复和结算</td>
+<td>回结构、注册或玩法所有者</td>
+</tr>
+<tr class="even">
+<td>G7–G8 性能和交付</td>
+<td>A11–A12；同屏场景目标 15 万、超过 20 万不通过；真实帧时独立验收</td>
+<td>附最重机位、证据和回退，未测不转正</td>
+</tr>
+</tbody>
+</table>
+<h3 id="91-结构验收入口">9.1 结构验收入口</h3>
+<p>以下为未来制作任务的执行入口，不表示编写本文时已运行。先按项目验收规范隔离用户数据目录；不能只依赖场景里的 <code>test_mode</code>。</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 在项目根目录执行；替换为目标关卡ID与已配置的Godot可执行文件。</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">Godot_v4.6.3-stable_win64_console.exe</span> <span class="at">--headless</span> <span class="at">--path</span> . res://tests/verification/verify_level_plan_design_source.tscn <span class="at">--</span> <span class="at">--level</span><span class="op">=&lt;</span>level_id<span class="op">&gt;</span></span></code></pre></div>
+<p>该校验场景会调用生成器检查产出，不是单纯JSON静态检查。取旧式门槽时才增加 <code>--emit-ports</code>；显式端口不通过这一步猜测门洞。受约束模式另测固定种子可复现、多种子合法性、重试及回退标记。不得为避免生成失败擅自减房、换模板或移动作者门洞。</p>
+<p>结构门禁只验证到计划层，不证明真实房实例收到字段。已填写的可选字段必须核对日志样本计数；无样本则标明缺口，必要时用独立正反例验证，不把0样本当成功覆盖。正常关卡用例的 <code>SCRIPT ERROR</code>、非预期 <code>ERROR:</code> 不能被成功标记抵消。</p>
+<h3 id="92-结果记录要求">9.2 结果记录要求</h3>
+<p>每次验收分别记录：代码/数据/资产基线、命令、种子、退出码、关键判据、实际样本数、预期故障、非预期错误、真实渲染证据、未执行项。失败用例的预期错误不得混入正常流程通过数。</p>
+<p>结构通过、组件加载、壳体接入和整关验收是四种不同结论。未执行真实渲染、性能或兼容测试时，只能报告已覆盖范围。具体专项从<a href="../MODULE_INDEX.html">功能索引</a>及目标关卡登记选择，不把某一关脚本的固定房表直接用作新关卡判据。</p>
+<h2 id="10-工具与-skill-路由">10. 工具与 Skill 路由</h2>
+<table>
+<thead>
+<tr class="header">
+<th>任务</th>
+<th>路由</th>
+<th>使用边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>填表、结构源与新关卡接入</td>
+<td><code>09-level-plan-authoring</code></td>
+<td>先确认设计；读取现行05.2；不按旧口径猜坐标、门槽或开启旧关开关</td>
+</tr>
+<tr class="even">
+<td>新关卡场景美术、拆件、建模、装配和验收</td>
+<td><code>shellstorm2-level-scene</code></td>
+<td>唯一场景生产入口；按 10.1 和 10.3 交付。旧公共色盘和半幅图规则只用于存量维护</td>
+</tr>
+<tr class="odd">
+<td>工程外开工单与资料预检</td>
+<td><code>python scripts/level_scene.py</code></td>
+<td><code>init</code> / <code>guide</code> / <code>hashes</code> / <code>check</code>；不调用生成服务，不能代替真机验收</td>
+</tr>
+<tr class="even">
+<td>白盒编辑</td>
+<td><code>tools/blender_addons/shellstorm_level_builder/</code></td>
+<td>源编辑及目录同步；不等于正式导出或验收</td>
+</tr>
+<tr class="odd">
+<td>旧白盒读取</td>
+<td><code>tools/3Dgame-design/</code></td>
+<td>只作兼容与迁移，不另建结构真源</td>
+</tr>
+<tr class="even">
+<td>效果图与三图</td>
+<td>经批准的效果图工具；正式三图只用 Nano Banana 3</td>
+<td>核对原始生成回执、同格对位和真实运行材质</td>
+</tr>
+<tr class="odd">
+<td>实际装配取证</td>
+<td><code>godot-runtime-probe</code></td>
+<td>读真实节点、Transform、碰撞和分组；不拿源文件推断运行结果</td>
+</tr>
+<tr class="even">
+<td>凹口/门洞碰撞分段</td>
+<td><code>godot-collision-proxy-segmentation</code></td>
+<td>定点修Prefab及生成定义；不扩大为自动修全部组件</td>
+</tr>
+<tr class="odd">
+<td>资产账本登记</td>
+<td><code>shellstorm2-asset-ledger-row-authoring</code></td>
+<td>按ledger_index定位分账本；不写总目录资产行</td>
+</tr>
+<tr class="even">
+<td>Godot验收失败诊断</td>
+<td><code>godot-verification-suite-triage</code></td>
+<td>区分编译、运行、引擎错误与泄漏；不删断言凑绿</td>
+</tr>
+</tbody>
+</table>
+<p>Skill是执行入口，不是新授权。缺少通用注册、解析或合并能力时，列出工程任务；不得在美术任务里偷改玩法或基础设施。</p>
+<h2 id="11-当前已知实现限制与暂缓项">11. 当前已知实现限制与暂缓项</h2>
+<p>本节为2026-09-30的实现边界，后续改动须凭代码和独立验收更新。只列影响通用流程的能力，不复制具体关卡资产状态。</p>
+<table>
+<thead>
+<tr class="header">
+<th>能力/事项</th>
+<th>当前事实</th>
+<th>本流程如何处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>通用房间注册与三层解析</td>
+<td>房型→变体→具体房间的统一数据登记/解析尚未完成；<code>FloorPlanGenerator.ROOM_INSTANCE_LAYOUT_SOURCES</code> 仍存在房间特例硬编码</td>
+<td>显式核查现有正式引用；需要通用注册时另立工程任务，不能只填JSON就称接入</td>
+</tr>
+<tr class="even">
+<td>JSON轻量覆写</td>
+<td><code>base_layout + instance_overrides</code> 路径只支持 <code>remove</code>；未知操作被拒绝</td>
+<td>不承诺JSON增件、改变换、灯光或启用；这些作者编辑可在正式TSCN维护。扩展暂缓，须先解释范围再裁决</td>
+</tr>
+<tr class="odd">
+<td>静态场景生成器</td>
+<td><code>generate_expedition01_room_static_scenes.gd</code> 会关闭静态加载，动态重建后直接保存同路径；没有自动合并或手改保护</td>
+<td>未授权不得重生成正式TSCN。<code>SS_STATIC_ROOMS</code> 只限定覆盖范围；仍会覆盖选中房间手改，必须执行8.2</td>
+</tr>
+<tr class="even">
+<td>原审计第9项：工作台双盒</td>
+<td><code>generate_expedition_room_type_prefabs.py</code> 已按 <code>db_room</code> 与 <code>ENV-EXPEDITION-L01-DB-WORKBENCH_A</code> 联合键精确保留双盒定义</td>
+<td>只代表该组件生成逻辑已有定点修复；不表示所有碰撞自动分段、房间手改保护完成或本轮运行已验收</td>
+</tr>
+<tr class="odd">
+<td>人工差异与待判断项</td>
+<td>未裁决的端口、轮廓、计数或布局差异不能自动修成初始化值；原审计暂缓项仍需单独判断</td>
+<td>保留作者修改与未决状态，不补件凑数、不改备注消除差异，不把暂缓当永久豁免</td>
+</tr>
+<tr class="even">
+<td>历史资产预算</td>
+<td>已有超限集合不追溯整改，但不记为50/3/5通过</td>
+<td>按具体基线保留；后续新增生产仍受现行规则约束</td>
+</tr>
+<tr class="odd">
+<td>旧表单/方案描述</td>
+<td>部分历史文字仍描述旧门槽、全关运行开关或旧存档后果</td>
+<td>按第3节、现行权威规范和目标分支核对；不宣称表单生成后自动解决这些问题</td>
+</tr>
+</tbody>
+</table>
+<p>实现定位：<span class="local-ref" title="原工程路径（本次未同步）：../../../src/map/FloorPlanGenerator.gd">FloorPlanGenerator.gd</span>、<span class="local-ref" title="原工程路径（本次未同步）：../../../scripts/generate_expedition01_room_static_scenes.gd">静态房间生成器</span>、<span class="local-ref" title="原工程路径（本次未同步）：../../../scripts/generate_expedition_room_type_prefabs.py">房型Prefab生成器</span>。这里只供阅读和追溯，不授权运行生成器。</p>
+<h2 id="12-交付模板与检查清单">12. 交付模板与检查清单</h2>
+<h3 id="121-每次制作交付模板">12.1 每次制作交付模板</h3>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>填写要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>任务与范围</td>
+<td>目标、负责人、授权边界、关联FeatureID；明确新增或维护</td>
+</tr>
+<tr class="even">
+<td>关卡定位</td>
+<td><code>block_id / level_id / floor_range / design_scope</code>；正式入口与主设计路径</td>
+</tr>
+<tr class="odd">
+<td>版本与基线</td>
+<td>工程版本、设计修订、结构源版本、代码基线、源资产版本；不可混为一个版本号</td>
+</tr>
+<tr class="even">
+<td>已确认输入</td>
+<td>表单、房表/主路、坐标/约束、模板集合、端口来源、随机边界及未决项</td>
+</tr>
+<tr class="odd">
+<td>结构产物</td>
+<td>S1 关卡设计文档、L1/L2/L3 路径、白盒源/走查入口与图纸版本；未生成则明示</td>
+</tr>
+<tr class="even">
+<td>整房主文件</td>
+<td>S2 含整房及全部组件的单个 <code>.blend</code>、UV 分区、同一首图绑定、空目录重开结果</td>
+</tr>
+<tr class="odd">
+<td>逐房交接</td>
+<td>S3 白盒房号、变体、端口、游戏内正式 TSCN 与入口；同步关卡设计文档并列出章节及复现证据</td>
+</tr>
+<tr class="even">
+<td>组件计划</td>
+<td>唯一定义数、同族计数、状态轴、实例数、复用来源、历史例外</td>
+</tr>
+<tr class="odd">
+<td>整关图集与同屏</td>
+<td>绑定并集、三份来源、UV r1、每房各方向峰值与最重机位；按 10.3 验收</td>
+</tr>
+<tr class="even">
+<td>资产链</td>
+<td>AssetID→Blender源→稳定GLB→Prefab→正式房间TSCN；账本由索引定位</td>
+</tr>
+<tr class="odd">
+<td>房间选择</td>
+<td>房型、变体、具体房间及正式场景映射；注明现有代码绑定或待登记</td>
+</tr>
+<tr class="even">
+<td>手改保护</td>
+<td>更新分流、保留/回填差异、授权记录、候选审查、合并与回滚位置</td>
+</tr>
+<tr class="odd">
+<td>验收证据</td>
+<td>命令、退出码、种子、判据、样本数、错误分类、截图与日志路径</td>
+</tr>
+<tr class="even">
+<td>阶段状态</td>
+<td>源完成、组件转正、房间接入、整关验收分别填写，不互相代替</td>
+</tr>
+<tr class="odd">
+<td>遗留与未执行</td>
+<td>失败、暂缓、待判断、待授权逐项写明影响及下一责任人</td>
+</tr>
+<tr class="even">
+<td>回滚</td>
+<td>文件快照、依赖版本、SHA-256、恢复步骤及恢复后复验要求</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-交付前检查清单">12.2 交付前检查清单</h3>
+<ul class="task-list">
+<li><label><input type="checkbox">已确认目标分支与主设计，没有复制旧关房号、尺寸或推进规则。</label></li>
+<li><label><input type="checkbox">表单关键项由人工确认；未猜坐标、父子边、内容和真实门洞。</label></li>
+<li><label><input type="checkbox">主设计、结构源、房内布局、组件源和运行状态所有权清楚。</label></li>
+<li><label><input type="checkbox">L1/L2/L3引用完整；显式端口与旧式门槽不混用，模板旋转未另造ID。</label></li>
+<li><label><input type="checkbox">白盒和风格稿同源；结构变更未用缩放、挪门或陈设掩盖。</label></li>
+<li><label><input type="checkbox">新资产在建模前通过50/3/5；历史超限按基线记录，未伪装通过。</label></li>
+<li><label><input type="checkbox">已按 10.3 检查三图来源、固定 UV、带色整房、正式房间与白盒一致性、箱架密度、同屏红线、真机帧时及验收视频。</label></li>
+<li><label><input type="checkbox">Blender组件可维护；GLB/Prefab稳定路径正确；没有整屋GLB或内部网格复制。</label></li>
+<li><label><input type="checkbox">正式房间TSCN的实例、灯光、启用和参数覆写保留；没有未授权重生成。</label></li>
+<li><label><input type="checkbox">组件更新核对全部使用房间；原点、包络、接口变化完成影响审查。</label></li>
+<li><label><input type="checkbox">关卡登记、真实场景引用、门/导航/玩法交接完成；缺少能力已单列任务。</label></li>
+<li><label><input type="checkbox">怪物刷新图已按 §5.3 登记正式网页、底图、标注图与来源清单；编成、图表和作者坐标一致。尚未具备正式图鉴的关卡明确登记缺口。</label></li>
+<li><label><input type="checkbox">两条结构判据齐全；真实房实例字段、组件和手改差异已检查；无0样本伪通过。</label></li>
+<li><label><input type="checkbox">正式运行、真实渲染、性能及需要的恢复路径有证据；未执行项明确。</label></li>
+<li><label><input type="checkbox">源完成/组件转正/房间接入/整关验收分列；暂缓与回滚未记为通过。</label></li>
+<li><label><input type="checkbox">账本、catalog、引用、版本、哈希和回滚源一致；未批量接受不明漂移。</label></li>
+<li><label><input type="checkbox">文档链接、围栏、表格列数、CRLF和 <code>git diff --check</code> 已检查；按授权范围运行文档契约检查。</label></li>
+</ul>
+<p>具体任务通常还需同步开发记录、功能状态与台账。若授权仅限一份文档，则只交付该文档并报告未同步项，不以流程要求扩大写入范围。</p>
+<h2 id="13-明确不在本文范围的事项">13. 明确不在本文范围的事项</h2>
+<ul>
+<li>不设计或修改战斗规则、怪物强度、波次算法、掉落概率、经济公式与数值平衡。只交接已批准内容引用和已有可选字段。</li>
+<li>不修改存档schema、旧档迁移、结算事务、复活、保险或数据隔离实现。结构改动的兼容影响交给其所有者裁决。</li>
+<li>不实现门状态机、导航算法、流送生命周期、剧情系统或关卡通用注册器。本文要求交接与验证，不宣称这些能力已自动完成。</li>
+<li>不重开冻结塔楼路线，不改变当前开放范围，不把远征改成塔楼分支。</li>
+<li>不覆盖角色、敌人、武器、可拾取道具、VFX、音频和UI的资产生产；它们各走专用流程。</li>
+<li>不因编写或更新本文执行Godot、Blender、导出或生成器，不自动修改资产、账本、运行开关和正式TSCN。</li>
+</ul>
+<p>制作任务应明确停在哪一阶段。“设计源交付”“组件转正”“房间接入”和“完整关卡可用”必须分别签收，不能用一份文档或一个成功标记替代全链路证据。</p>
+</main></body></html>

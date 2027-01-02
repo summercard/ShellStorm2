@@ -1,0 +1,38 @@
+{
+  "asset_id": "VFX-VAULT-BURST-3D",
+  "source_number": "FX01-59",
+  "asset_version": "v001",
+  "asset_ledger": "assets/registry/ledgers/ShellStorm2_特效账本_v001.xlsx#3D-特效",
+  "source_type": "Godot PackedScene, procedural shader and pooled GDScript. No external model or texture.",
+  "prefab": "assets/art/vfx/combat_3d/vfx_vault_burst_root_top3d.tscn",
+  "script": "src/vfx/VfxVaultBurst3D.gd",
+  "shader": "assets/art/vfx/combat_3d/vault_burst.gdshader",
+  "sha256": {
+    "assets/art/vfx/combat_3d/vfx_vault_burst_root_top3d.tscn": "6014c6b267bec738e37424d5ac7b783d7d641f831635456ad719f57861798125",
+    "src/vfx/VfxVaultBurst3D.gd": "b2b5177e162f4b1c84e2a2ed86745bf6cc27a7cb7a686206a19807251cda1d95",
+    "assets/art/vfx/combat_3d/vault_burst.gdshader": "2510370baf63c9ae8ff6790ce9a5643f5dd7d967a640f1329f45282943c86a79"
+  },
+  "owner": "VfxPool3D.FX01_VAULT_BURST",
+  "caller": "src/world3d/ReactiveVaultProp3D.gd",
+  "lifetime_s": {
+    "locker_bank": 0.86,
+    "data_core": 0.86,
+    "cargo": 0.59
+  },
+  "particle_budget_per_effect": 26,
+  "cargo_amount_ratio": 0.46,
+  "light": {
+    "type": "OmniLight3D",
+    "shadow": false,
+    "fade_s": 0.18,
+    "max_concurrent": 3
+  },
+  "collision": false,
+  "damage": false,
+  "runtime_integrated": true,
+  "verification": {
+    "scene": "tests/verification/verify_reactive_vault_props.tscn",
+    "design": "docs/v0.1/design/远征关卡00设计.md",
+    "record": "docs/v0.1/development/2026-12-28_exp00_reactive_registry.md"
+  }
+}

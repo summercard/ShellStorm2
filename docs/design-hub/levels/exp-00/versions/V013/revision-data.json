@@ -1,0 +1,131 @@
+{
+  "version": "V013",
+  "status": "superseded_color_scope",
+  "source_hash": "b433bd5d0971d80739615e591b1d7f765051b875c06478340463722889c71305",
+  "baseline_file": "baseline-layout.json",
+  "room_revisions": {
+    "room_04": {
+      "closed": [
+        [
+          -20,
+          -22.5
+        ],
+        [
+          -5,
+          7.5
+        ]
+      ],
+      "new_wall": [
+        -12.5,
+        7.5
+      ],
+      "chest2_new": [
+        -17,
+        10.5
+      ],
+      "old_color_scope": "entire room"
+    }
+  },
+  "boss": {
+    "route_local_xz": [
+      [
+        0,
+        -22.5
+      ],
+      [
+        -25,
+        -22.5
+      ],
+      [
+        -25,
+        7.5
+      ],
+      [
+        -15,
+        7.5
+      ],
+      [
+        -15,
+        22.5
+      ],
+      [
+        -30,
+        22.5
+      ],
+      [
+        -30,
+        37.5
+      ],
+      [
+        0,
+        37.5
+      ],
+      [
+        0,
+        12.5
+      ],
+      [
+        15,
+        12.5
+      ],
+      [
+        15,
+        32.5
+      ],
+      [
+        30,
+        32.5
+      ],
+      [
+        30,
+        2.5
+      ],
+      [
+        10,
+        2.5
+      ],
+      [
+        10,
+        -12.5
+      ],
+      [
+        10,
+        -17.5
+      ],
+      [
+        2,
+        -20
+      ]
+    ],
+    "route_length_m": 293.3815,
+    "preview_phase_times": {
+      "first": 15,
+      "loop": 29,
+      "loopEnd": 140,
+      "armEnd": 162,
+      "riseEnd": 167,
+      "finish": 179,
+      "duration": 188
+    },
+    "marked_side_bridge_retraction": true,
+    "grid_m": 5,
+    "display_retreat_z": {
+      "center": -47,
+      "sides": -44
+    },
+    "shaft_depth_m": 36,
+    "outer_ring_collapse": {
+      "outer_tiles": 16,
+      "core_tiles": 9
+    },
+    "engagement_beats": 6,
+    "rise_sec": 0.42,
+    "fall_sec": 2
+  },
+  "visual_features": [
+    "hit_feedback",
+    "awareness_states",
+    "radar_pulse"
+  ],
+  "source": "Historical runnable HTML + preserved baseline; reconstructed design summary."
+}

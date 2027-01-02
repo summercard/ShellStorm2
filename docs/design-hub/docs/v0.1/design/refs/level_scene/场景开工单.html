@@ -1,0 +1,347 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>新关卡场景开工单与验收记录</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>新关卡场景开工单与验收记录</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#新关卡场景开工单与验收记录">新关卡场景开工单与验收记录</a></li><li><a href="#阶段交付记录--r8">阶段交付记录 · r8</a></li><li><a href="#a-身份与边界">A. 身份与边界</a></li><li><a href="#b-拆件同一编号贯穿全程">B. 拆件（同一编号贯穿全程）</a></li><li><a href="#c-整关三图">C. 整关三图</a></li><li><a href="#d-s3-游戏内全关装配与设计回填">D. S3 游戏内全关装配与设计回填</a></li><li><a href="#e-使用机器预检">E. 使用机器预检</a></li><li><a href="#f-签收">F. 签收</a></li></ul></details><p class="source">来源：docs/v0.1/design/refs/level_scene/场景开工单.md</p><h1 id="新关卡场景开工单与验收记录">新关卡场景开工单与验收记录</h1>
+<p>填一份管整关，不是每房建一套贴图。只读准备时就可以填写；不填本关实物证据的地方写“未测”。</p>
+<a id="阶段交付记录-r8"></a><h2 id="阶段交付记录--r8">阶段交付记录 · r8</h2>
+<p>制作方填写。输入版本与 SHA、实物、技术结果、人工决定分开登记；没有实物不预填通过。旧批次注明原版本，勿仅按编号沿用确认。</p>
+<ul>
+<li>关卡 / 批次 / 范围 / 起止阶段（只交 Blender 停在 S2）/ 制作方 / 确认人：</li>
+<li>本次交付日期 / 输入版本、确认出处 / 沿用依据 / 变更后重测范围：</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>必交实物</th>
+<th>对应检查</th>
+<th>实物路径、版本与签名</th>
+<th>技术状态与缺项</th>
+<th>谁决定 / 结论与日期</th>
+<th>退回或下一步</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S1 设计文档与关卡白盒</td>
+<td>关卡设计文档 + 可走查的整关白盒</td>
+<td>A01–A02</td>
+<td></td>
+<td>未测</td>
+<td>① 确认设计与动线</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>S2 概念图到 Blender 整房</td>
+<td>一个带颜色贴图的整房 .blend，含全部组件</td>
+<td>A03 · A04 颜色 · A05 源件</td>
+<td></td>
+<td>未测</td>
+<td>② 确认房间与组件</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>S3 模型导入与全关拼装</td>
+<td>全关正式房间 .tscn + 更新后的关卡设计文档</td>
+<td>A04–A09 · A11 初测</td>
+<td></td>
+<td>未测</td>
+<td>制作方逐房自检</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>S4 整关实机验收与移交</td>
+<td>可运行版本 + 实机视频、性能与验收报告</td>
+<td>A10–A12 · 复核 A01–A09</td>
+<td></td>
+<td>未测</td>
+<td>③ 最终签收</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p><strong>每阶段发给用户的交付卡</strong>（复制一份，方括号替换成真实内容）：</p>
+<blockquote>
+<p>[关卡 / 批次 / 阶段 / 日期]　结论：[已交付范围；通过、预警、失败、未测、阻塞或不适用及依据] 先看：[图、视频时间点、视角或可运行入口]　文件：[源文件、清单、证据相对路径与签名] 你需要提供或决定：[具体问题；无需决定时写明]　未过项：[影响对象、退回步骤、复测方式] 下一步：[负责人、允许继续的范围或停止位置]　确认：[待确认 / 通过 / 退回 / 已有同版确认及出处 / 无需确认]</p>
+</blockquote>
+<p>确认 ① 同版设计与白盒，② 带色整房和各组件，③ 整关签收。S3 直接检查正式房间，不设独立样房。技术不合格、缺必要确认或越出授权时不能继续相应工作。确认不代替文件、实测或费用授权。</p>
+<h2 id="a-身份与边界">A. 身份与边界</h2>
+<ul>
+<li>关卡 ID / 分支 / 层 / 设计范围 / 主设计 / 版本：</li>
+<li>授权：仅方案 / 设计与白盒 / 整房 Blender / 游戏内全关拼装 / 整关验收 / 既有布局维护；可改和禁改文件：</li>
+<li>入口 / 出口 / 读档方向 / 真实消费场景 / 资产族 / 设备与画质：</li>
+<li>S1 关卡设计文档版本与路径 / 房表、顺序与功能 / 必保留项及同版依据：</li>
+<li>可编辑白盒与 L1 / L2 / L3 路径 / 走查入口与复现方式 / 校验回执、标注图、无字顶视与通行视频：</li>
+<li>新通用墙 12.9 m（直墙、L 两臂、门墙）/ 完成面与顶线 / 门洞、门扇、碰撞、楼层净空 / 与旧件差异和处理依据：</li>
+<li>门位交接：逐端登记房间、端口号、局部 [X,Z] 米、朝外向量、对端房间与端口。未接则封墙，只有旧式 lane 才用工具从中心关系推导。</li>
+<li>旧版签名、未提交手调、共享关卡/支线、回退目录和已知失败：</li>
+<li>效果图与版本、色调、主焦点、不能照抄的元素、图像来源与使用范围：</li>
+</ul>
+<h2 id="b-拆件同一编号贯穿全程">B. 拆件（同一编号贯穿全程）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>图上编号</th>
+<th>用途与出现位置</th>
+<th>复用/新件/表面/玩法接口</th>
+<th>AssetID、稳定路径与源版本</th>
+<th>尺寸与坐标轴、接口、挂点</th>
+<th>UV 格与方向</th>
+<th>优化前→后、同屏份数</th>
+<th>碰撞与责任方</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>示例 A01</td>
+<td>资料室收角</td>
+<td>复用接口；换关卡外观</td>
+<td>先核对目录，不新造重复 ID</td>
+<td>4.4×3.96×2.9 m，XYZ；底面中心，+Z；局部偏航 45°</td>
+<td>正面、侧面和钢边分岛</td>
+<td>1,126→1,054；两件 2,108 面</td>
+<td>每件 5 盒，跟随预制件</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>建模前：按房型列唯一组件数 / 同族数 / 状态轴 / 最重机位余量。上述示例不是每关必须做的内容。</li>
+</ul>
+<h3 id="s2-单文件检查">S2 单文件检查</h3>
+<ul>
+<li>整房 <code>.blend</code> 路径 / 版本 / SHA / 白盒房号与朝向 / 概念图 / 同视角对照：</li>
+<li>整房与组件两个视图的切换方式 / 编号 → AssetID → 集合或对象 → UV 格 / 应有、实有和缺失件：</li>
+<li>实测直墙、L 两臂、门墙高度 / 3×3 地板、四角、门框与独立扇体正反开闭 / 装饰支承与四向图：</li>
+<li>空目录仅复制该 <code>.blend</code>，新进程重开 / 缺失外链 / 逐件可编辑 / 全部表面 UV、切线与贴图抽查 / 嵌入颜色图与原图 SHA：</li>
+<li>第 1 张颜色图回执填 C 表。此时不要求法线、金属度和导入证据；没有颜色图只算过程稿。</li>
+</ul>
+<h2 id="c-整关三图">C. 整关三图</h2>
+<table>
+<thead>
+<tr class="header">
+<th>角色</th>
+<th>实际模型 ID / 生成回执 / 批次</th>
+<th>原件及 SHA / 参考图</th>
+<th>校正过程 / 版面摘要</th>
+<th>母图及 SHA / 运行图及 SHA</th>
+<th>材质、缓存、动态绑定证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S2 albedo · sRGB</td>
+<td>未出</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>S3 normal_gl · 线性 +Y</td>
+<td>未出</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>S3 metallic · 线性灰度 R</td>
+<td>未出</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>复核三张同版面、门及墙格方向、下墙段法线、边缘保护、几何 UV0 读回。列玩法域排除项和依据；有第四张场景表面贴图则退回。不要填令牌、连接密钥、私人 URL。</p>
+<h2 id="d-s3-游戏内全关装配与设计回填">D. S3 游戏内全关装配与设计回填</h2>
+<ul>
+<li>正式入口与运行方式 / 更新前后主设计路径、修订与 SHA / 白盒版本 / 受影响的刷新图与编号：</li>
+<li>应交房间及变体数 / 设计已映射数 / 实际可加载数 / 唯一文件数 / 共享说明 / 缺失及待修清单：</li>
+</ul>
+<table>
+<thead>
+<tr class="header">
+<th>设计房号/变体</th>
+<th>白盒房号、朝向、端口</th>
+<th>正式 res://…tscn</th>
+<th>复用关系与组件版本</th>
+<th>实际入口、加载与实拍</th>
+<th>主设计回填章节、变更及依据</th>
+<th>差项与复测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>待填</td>
+<td></td>
+<td></td>
+<td></td>
+<td>未测</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="逐房与过门">逐房与过门</h3>
+<table>
+<thead>
+<tr class="header">
+<th>房间/变体与用途</th>
+<th>主线/封区/交互与禁摆区</th>
+<th>落地件/箱架/最长连排/管线</th>
+<th>碰撞/空隙/开关/所有门/借壳</th>
+<th>刷新盒及真实落点</th>
+<th>实机种子与版本</th>
+<th>峰值、机位、邻房贡献</th>
+<th>截图/视频时间</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>示例 01</td>
+<td>右下 45°、主线直通、背面封闭</td>
+<td>15 / 4 / 2 / 11</td>
+<td>按实例路径记录</td>
+<td>不改编成</td>
+<td>未测</td>
+<td>未测</td>
+<td>未测</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>逐关记录首入、离开重建、反向、读档、最重战斗、折返、撤离、功能点拒绝与恢复。门的编号与实际连接端点、装饰作用面、碰撞层和形状、邻房交叠候选、是否实测都列明。</li>
+<li>帧时表：设备 / 画质 / 分辨率 / API / 输入 / 暖冷状态 / 稳态 CPU 与 GPU P95 / 各窗口样本数与 P99、最大值 / 流送主线程 P95 与峰值 / 十次往返回收。</li>
+</ul>
+<h2 id="e-使用机器预检">E. 使用机器预检</h2>
+<p>在工程根运行 <code>python scripts/level_scene.py init --level expedition_XX --run art01</code>。用真实 ID 和批次替换示例。输出目录里 <code>atlas.json</code> 是本关分格，只改 <code>decor</code>，未用格保留或改名。变更后运行 <code>python scripts/level_scene.py guide --job "任务目录"</code>，把输出的版面摘要随三份回执留存。不要把标注图、模板线或哈希数字画进纹理。<code>guide</code> 只在任务目录生成按摘要命名的指导图，不改提交记录。</p>
+<p>S2 先留存颜色图、版面、模型及其证据，不运行整关判定来替代单文件复核。S3 补齐三图，S4 做整关预检。把三张定稿母图和对应的三张运行候选副本分别放在 <code>source/</code>、<code>runtime/</code>。这两个目录只放 <code>albedo.png</code>、<code>normal_gl.png</code>、<code>metallic.png</code>，不放原回图、导入缓存或其他图片。它们是同三图在两个阶段的副本，<strong>不是六张运行图</strong>。原始回图与回执放 <code>evidence/</code>，使用任务相对路径。填写 <code>review.json</code>：</p>
+<ul>
+<li><code>rooms</code> 取自批准房表，包含入口、内容房、支线、首领环境与撤离。每行写 <code>id</code>、<code>variants</code>（本次需要测试的朝向/变体标识，非空）。不得用样例删减真实覆盖。</li>
+<li><code>maps</code> 每项按模板填 <code>model</code>（Nano Banana 3 实际标识）、<code>receipt</code>（能定位图的独立生成回执标识）、<code>raw</code>（原回图相对路径）、<code>raw_sha256</code>、<code>source_sha256</code>、<code>runtime_sha256</code>、<code>layout_sha256</code>。<code>python scripts/level_scene.py hashes --job "任务目录"</code> 只打印本地摘要，不补造来源。</li>
+<li><code>runtime_bindings</code> 用 Godot 实物审计得到的<strong>所有场景表面贴图</strong>填写，每项 <code>path</code>（真实的完整 res:// 路径）、<code>sha256</code>；按路径去重。不要手工只截取 3 条，多一张就要被发现。<code>bindings_evidence</code> 填运行依赖报告的相对路径。脚本校验提交的清单与文件，不代替现场核实遍历范围。</li>
+<li><code>samples</code> 每项 <code>room</code>、<code>variant</code>、<code>view</code>（不同机位 ID）、<code>triangles</code>（场景三角形总数，正整数）；每房每变体至少 12 个不同机位。相同机位允许多帧，保留全部峰值。<code>samples_evidence</code> 填完整采样记录路径。<code>accents</code> 按每种装配填 <code>room</code>、<code>variant</code>、<code>count</code>、<code>longest_run</code>；无箱架也要填 0/0。两类箱及同等抢眼的架子混排，最近实物间距 ≤2 m 视为同组。</li>
+<li><code>python scripts/level_scene.py check --job "任务目录"</code>。退出 0 表示记录预检不含阻断项；预警仍须人工复核。缺项、错格、超线、重名、漏测均退回。<code>source/</code> 与 <code>runtime/</code> 上传工程前复核正式文件 SHA，不允许用候选目录冒充最终运行证据。</li>
+</ul>
+<p><strong>行格式示例</strong>（仅示范一条机位，单独使用不会通过；实测必须包含完整房表及所有采样）：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"rooms"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"id"</span><span class="fu">:</span> <span class="st">"hall"</span><span class="fu">,</span> <span class="dt">"variants"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"turn_0"</span><span class="ot">,</span> <span class="st">"turn_180"</span><span class="ot">]</span><span class="fu">}</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"accents"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"room"</span><span class="fu">:</span> <span class="st">"hall"</span><span class="fu">,</span> <span class="dt">"variant"</span><span class="fu">:</span> <span class="st">"turn_0"</span><span class="fu">,</span> <span class="dt">"count"</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span> <span class="dt">"longest_run"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">}</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"samples"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">"room"</span><span class="fu">:</span> <span class="st">"hall"</span><span class="fu">,</span> <span class="dt">"variant"</span><span class="fu">:</span> <span class="st">"turn_0"</span><span class="fu">,</span> <span class="dt">"view"</span><span class="fu">:</span> <span class="st">"east_door_01"</span><span class="fu">,</span> <span class="dt">"triangles"</span><span class="fu">:</span> <span class="dv">147200</span><span class="fu">}</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"samples_evidence"</span><span class="fu">:</span> <span class="st">"evidence/camera_samples.json"</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"bindings_evidence"</span><span class="fu">:</span> <span class="st">"evidence/material_bindings.json"</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h2 id="f-签收">F. 签收</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>通过/预警/失败/未测/阻塞/不适用</th>
+<th>实际命令、退出码、预期与非预期错误</th>
+<th>样本与证据</th>
+<th>退回步骤、责任人和复测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A01 范围</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A02 白盒</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A03 拆件</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A04 三图与 UV</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A05 模型源与导出</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A06 导入</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A07 正式房间与白盒、主设计一致性</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A08 逐房实例</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A09 通行与交互</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A10 运行与恢复</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>A11 性能</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>A12 交付与回退</td>
+<td>未测</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>结论分开填写：设计与白盒 / 带色整房与组件 / 图集合格 / 组件转正 / 全关装配与主设计回填 / 性能通过 / 整关验收。提交物清单、未通过和未执行项、批准例外、修改前备份、交付哈希和恢复步骤：</p>
+</main></body></html>

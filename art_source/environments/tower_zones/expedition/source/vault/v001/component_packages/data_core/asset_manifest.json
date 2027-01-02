@@ -109,5 +109,65 @@
     "extraction"
   ],
   "instance_count": 35,
-  "authored_rotation_note": "45° 是 00/01 共用 room_01、room_03 两处机柜斜列的房间局部 Y 轴角度；每处两件。其余沿用正交摆放。"
+  "authored_rotation_note": "45° 是 00/01 共用 room_01、room_03 两处机柜斜列的房间局部 Y 轴角度；每处两件。其余沿用正交摆放。",
+  "runtime_interaction": {
+    "design_revision": "V002",
+    "plan": "data/level_plans/expedition_00/level_plan.json",
+    "capability": "furnishing.reactive_vault",
+    "profile": "data_core",
+    "owner": "src/world3d/ReactiveVaultProp3D.gd",
+    "mesh_adapter": "src/world3d/ReactivePropParts3D.gd",
+    "debris": "src/world3d/ReactivePropDebris3D.gd",
+    "instance_count_by_room": {
+      "room_01": 4,
+      "room_02": 4,
+      "room_03": 6,
+      "room_04": 6,
+      "room_05": 2,
+      "room_06": 4,
+      "room_07": 1,
+      "room_08": 2,
+      "room_09": 3,
+      "room_10": 1
+    },
+    "parts": {
+      "base": 1,
+      "shard": 9
+    },
+    "vfx": [
+      "VFX-METAL-SPARK-HIT-3D",
+      "VFX-FATE-LIGHTNING-3D",
+      "VFX-BOOKCASE-LANDING-DUST-3D",
+      "VFX-VAULT-BURST-3D"
+    ],
+    "audio_events": [
+      "combat.projectile.impact",
+      "combat.melee.heavy_impact",
+      "enemy.explosion"
+    ],
+    "verification": {
+      "scene": "tests/verification/verify_reactive_vault_props.tscn",
+      "design": "docs/v0.1/design/远征关卡00设计.md",
+      "record": "docs/v0.1/development/2026-12-28_exp00_reactive_registry.md"
+    },
+    "profile_overrides": {
+      "server_matrix_rack": {
+        "instances": [
+          "room_04_Vault_01_data_core",
+          "room_04_Vault_02_data_core"
+        ],
+        "parts": {},
+        "vfx": [
+          "VFX-METAL-SPARK-HIT-3D",
+          "VFX-FATE-LIGHTNING-3D",
+          "VFX-BOOKCASE-LANDING-DUST-3D"
+        ],
+        "audio_events": [
+          "combat.projectile.impact"
+        ],
+        "collision": "unchanged",
+        "burst": false
+      }
+    }
+  }
 }

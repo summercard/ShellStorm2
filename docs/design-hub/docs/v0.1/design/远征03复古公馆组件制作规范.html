@@ -1,0 +1,715 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征03复古公馆组件制作规范</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征03复古公馆组件制作规范</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（13项）</summary><ul class="toc"><li><a href="#远征03复古公馆组件制作规范">远征03复古公馆组件制作规范</a></li><li><a href="#当前运行批次">当前运行批次</a></li><li><a href="#历史批次范围与状态">历史批次范围与状态</a></li><li><a href="#尺度与接口">尺度与接口</a></li><li><a href="#美术与所有权">美术与所有权</a></li><li><a href="#源与派生">源与派生</a></li><li><a href="#组件清单">组件清单</a></li><li><a href="#在远征03-拼装房间">在远征03 拼装房间</a></li><li><a href="#boss-房前门组件v0202026-11-06">Boss 房前门组件（v020，2026-11-06）</a></li><li><a href="#验收与后续使用">验收与后续使用</a></li><li><a href="#共享墙面的显示所有权">共享墙面的显示所有权</a></li><li><a href="#穿越与特殊房的陈设复用">穿越与特殊房的陈设复用</a></li><li><a href="#工坊内部围挡与验证契约">工坊内部围挡与验证契约</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征03复古公馆组件制作规范.md</p><h1 id="远征03复古公馆组件制作规范">远征03复古公馆组件制作规范</h1>
+<p>功能：WORLD-PLAN。资产域：scenes。区块：expedition。关卡关联：expedition_03。来源：用户提供的复古公馆顶视参考图与本次明确尺寸要求。</p>
+<h2 id="当前运行批次">当前运行批次</h2>
+<p>v024 使用 48 件视觉模型与颜色、法线、金属度三图。按功能选件，不与旧件逐一配对。正式房间、抽图条件与组件见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html#v024-%E6%AD%A3%E5%BC%8F%E6%88%BF%E5%9E%8B%E4%B8%8E%E5%AE%9E%E6%8B%8D%E7%B4%A2%E5%BC%95">关卡设计</a>。以下旧批次的数量、墙高和色盘不适用于 v024。</p>
+<h2 id="历史批次范围与状态">历史批次范围与状态</h2>
+<p>制作可维护Blender组件母版、独立源包、独立优化文件、视觉GLB和稳定组件PackedScene。40个唯一定义，同族最多3个。组件注册供浏览和后续人工摆放；本次没有创建或覆盖任何正式房间TSCN，没有修改玩法、存档、门状态机或导航。</p>
+<p>Blender总文件中的140个Collection Instance仅是参考对照，不是正式场景装配。实例JSON仅供初始化追溯与隔离验收，不持续支配Godot手改。后续房间必须引用组件Prefab，禁止整屋GLB。</p>
+<p><strong>2026-10-31 追加：本套组件可在远征03 场景工坊里拼装房间，含 6 件结构件。</strong> 默认规则是「结构件不进美术层」（墙、地板、门墙由程序化按本局门位重建）， 远征03 是唯一例外 —— 护墙 / 门墙 / 5m 地砖就是这套美术的主体，剥掉等于把公馆做没了。 放行范围、接管条件与代价见本文《在远征03 拼装房间》一节。</p>
+<h2 id="尺度与接口">尺度与接口</h2>
+<p>用户已选定保留5m建筑模数，将约22×18m参考调整为25×20m。参考构图分为15m大堂、5m交通带及5m套间带；交通带的2.4m地毯保留窄走廊视觉。家具以床垫2×1.8m、浴缸1.7m校准。比例调整是用户确认的模数折中，不作为原图实测尺寸。</p>
+<ul>
+<li>墙高2.8m、结构核心厚0.30m；木裙板、檐线等装饰可外凸，视觉厚度以逐件manifest实测为准。</li>
+<li>本套组件必须携带并核对：<code>level_id=expedition_03</code>、<code>asset_family=manor_h28</code>、<code>floor_spacing_m=12.0</code>、<code>logic_wall_height_m=2.8</code>、<code>visual_wall_height_m=2.8</code>。<code>floor_spacing_m</code>只表示关卡垂直标高间隔；11.9m/12m塔楼墙族不得作为本套普通结构件输入。</li>
+<li>三类墙组件长度5m；三类地面组件5×5m，厚0.10m。</li>
+<li>门墙净空宽2.2m，上沿2.8m，与墙顶齐平；无零高度过梁。普通木门门扇高2.8m，与墙顶齐平；门芯厚0.32m，含双面木饰/黄铜把手的包络厚约0.627m。两面都有高差0.085m的凸起木饰框/凹板与有厚度的黄铜菱花，主色取地毯暗红系的更暗色格（#29070E），凹板再暗一档（#240310）。独立导入，不附带门状态机。</li>
+<li>墙两面保留装饰。结构碰撞在Godot包装内：普通墙单盒，门墙双门垛，地面单承重盒。原可交互家具与灯具由正式Prefab脚本拥有受击、破碎及倒塌；衣柜、座椅等原visual_only件沿用既有布局碰撞。不得在新房间中清空原组件脚本。</li>
+<li>Blender平面XY、向上+Z、正面-Y；导出映射(bx,by,bz)→(bx,bz,-by)，Godot正面+Z。原点为包络XY中心及底面，ROOT和子网格局部变换为恒等，集合实例偏移为0。</li>
+</ul>
+<h2 id="美术与所有权">美术与所有权</h2>
+<p>参考图是外形、颜色和构图的视觉依据。采用深木色护墙、暗红织物、黄铜饰边、暖色灯具、人字拼木地板、深色石材和黑白卫浴砖；以共享色盘和实际几何表达纹样、拼缝、五金、叶片、镂空浴缸及双台盆。没有为本套资产新增贴图或色盘副本。</p>
+<p>材质只使用四个规范角色。所有面使用有面积且不跨格的PaletteUV面岛，公共色盘外链、Closest采样。自发光灯罩与主体分网格。固定文件与烛台是不可拾取的展示组件，椅子不焊入前台或桌子。实际房间灯光不随视觉GLB导出。</p>
+<h2 id="源与派生">源与派生</h2>
+<p>源目录：<code>art_source/environments/tower_zones/expedition/source/common_components/v017/</code>。</p>
+<ul>
+<li><code>component_plan.json</code>：建模前冻结的40件计划、族、预算和引用范围。</li>
+<li><code>复古公馆_模块化组件母版_v017.blend</code>：可编辑母版及集合实例参考。</li>
+<li><code>component_packages/&lt;slug&gt;/&lt;slug&gt;_source_v017.blend</code>：可单独打开的组件源。</li>
+<li><code>export/v017/复古公馆_组件优化输出_v017.blend</code>：独立保留的优化文件；从重开的该文件逐件导出。</li>
+<li><code>component_catalog.json</code>、<code>component_instances.json</code>、每包<code>asset_manifest.json</code>：尺寸、原点、旋转、哈希、来源与状态。</li>
+</ul>
+<p>普通木门的当前制作源为 <code>v019/component_packages/manor_door_double/manor_door_double_source_v019.blend</code>，独立优化源为 <code>v019/export/v019/manor_door_double_optimized_v019.blend</code>，总母版为 <code>v019/复古公馆_模块化组件母版_v019.blend</code>（均相对 <code>common_components/</code>）。现有40件目录的门条目指向该版本；v017总母版/优化包保留为其余组件的既有生产依赖，门的旧manifest显式指向v019后继。</p>
+<p>优化执行修改器求值、合并重复顶点、清理零面积面和孤立点、法线校正与底面中心归一。保留可能从其他视角看到的内部、底部和背面；没有以统一Decimate比例损伤门洞或家具轮廓。逐件三角面统计及零变化原因在<code>export/v017/optimization_report.json</code>，预算未由用户提供的条目明确为空。</p>
+<h2 id="组件清单">组件清单</h2>
+<p>版本与制作状态转述自场景账本。表末四项为后续门组件和房间资产，原始设计批次共 40 件。</p>
+<table>
+<thead>
+<tr class="header">
+<th>AssetID</th>
+<th>名称</th>
+<th>语义族</th>
+<th>制作和装配说明</th>
+<th>版本</th>
+<th>账本制作状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-WALL-STANDARD</td>
+<td>实木护墙模块5m</td>
+<td>wall</td>
+<td>独立导入验收完成；已在正式房间实例化（远征03 美术层放行）</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-WALL-DOOR</td>
+<td>通顶门墙模块5m</td>
+<td>wall</td>
+<td>独立导入验收完成；已在正式房间实例化（远征03 美术层放行）</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-WALL-WINDOW</td>
+<td>铅条窗护墙模块5m</td>
+<td>wall</td>
+<td>独立导入验收完成；已在正式房间实例化（远征03 美术层放行）</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-FLOOR-WOOD</td>
+<td>人字拼木地板5m</td>
+<td>floor</td>
+<td>独立导入验收完成；已在正式房间实例化（远征03 美术层放行）</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-FLOOR-STONE</td>
+<td>深灰石材地板5m</td>
+<td>floor</td>
+<td>独立导入验收完成；已在正式房间实例化（远征03 美术层放行）</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-FLOOR-BATH</td>
+<td>黑白瓷砖地板5m</td>
+<td>floor</td>
+<td>独立导入验收完成；<strong>可取用于拼装</strong>（远征03 美术层放行）</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-DOOR-DOUBLE</td>
+<td>黄铜双开实木门</td>
+<td>door</td>
+<td>v019通顶加厚、暗红双面花纹；同路径正式双滑门，见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-06_expedition03_wood_door.md">更新与验收</span></td>
+<td>v019</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-DOOR-ARCH</td>
+<td>拱形装饰实木门</td>
+<td>door</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-RUG-LOUNGE</td>
+<td>金边会客地毯8x10m</td>
+<td>rug</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v021</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-RUG-RUNNER</td>
+<td>金纹走廊地毯2.4x5m</td>
+<td>rug</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v021</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-RUG-BEDROOM</td>
+<td>卧室地毯3x4m</td>
+<td>rug</td>
+<td>外围深咖底、中心金纹；已在正式房间实例化</td>
+<td>v022</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-ENTRANCE-MAT</td>
+<td>半圆入口地垫</td>
+<td>entrance_mat</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-SOFA</td>
+<td>三人红丝绒沙发3m</td>
+<td>seating</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-ARMCHAIR</td>
+<td>红丝绒扶手椅</td>
+<td>seating</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-OFFICE-CHAIR</td>
+<td>前台办公椅</td>
+<td>seating</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-COFFEE-TABLE</td>
+<td>黑石圆形花几2m</td>
+<td>table</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-SIDE-TABLE</td>
+<td>黄铜圆边几0.6m</td>
+<td>table</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-CONSOLE</td>
+<td>实木窄边桌</td>
+<td>table</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-RECEPTION-DESK</td>
+<td>弧形格栅接待台</td>
+<td>reception_desk</td>
+<td>已优化，沿用正式房间引用及受击脚本</td>
+<td>v021</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-BED</td>
+<td>标准双人床2x1.8m</td>
+<td>bed</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-BENCH</td>
+<td>红绒床尾凳</td>
+<td>bench</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-NIGHTSTAND</td>
+<td>实木床头柜</td>
+<td>cabinet</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-WARDROBE</td>
+<td>嵌入式衣柜</td>
+<td>cabinet</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-BOOKCASE</td>
+<td>开放式书架</td>
+<td>cabinet</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-LUGGAGE-CART</td>
+<td>黄铜行李车</td>
+<td>luggage_cart</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-PAINTING</td>
+<td>黄铜框风景画</td>
+<td>painting</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-WALL-GRILLE</td>
+<td>接待区装饰格栅</td>
+<td>wall_grille</td>
+<td>独立导入验收完成；<strong>可取用于拼装</strong>（陈设，本就留在美术层）</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-WALL-LAMP</td>
+<td>暖光黄铜壁灯</td>
+<td>lamp</td>
+<td>独立导入验收完成；已在正式房间实例化（陈设，本就留在美术层）</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-TABLE-LAMP</td>
+<td>暖光黄铜台灯</td>
+<td>lamp</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-PLANT-LARGE</td>
+<td>大型常绿盆栽</td>
+<td>plant</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-PLANT-COMPACT</td>
+<td>小型常绿盆栽</td>
+<td>plant</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-FLOWER-ARRANGEMENT</td>
+<td>红花插花摆件</td>
+<td>plant</td>
+<td>已优化，沿用正式房间引用及受击脚本</td>
+<td>v021</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-BATHTUB</td>
+<td>独立铸铁浴缸1.7m</td>
+<td>bathtub</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-VANITY</td>
+<td>双台盆洗手台2m</td>
+<td>vanity</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-MIRROR</td>
+<td>圆形黄铜梳妆镜</td>
+<td>mirror</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-TOILET</td>
+<td>陶瓷马桶</td>
+<td>toilet</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-TOWEL-RAIL</td>
+<td>黄铜毛巾架</td>
+<td>towel_rail</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-CANDELABRA</td>
+<td>三头烛台</td>
+<td>candelabra</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-MANOR-DESK-DOCUMENTS</td>
+<td>前台文件陈设</td>
+<td>desk_documents</td>
+<td>独立导入验收完成；已在正式房间实例化</td>
+<td>v017</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-BATH-SCREEN</td>
+<td>卫浴独立木隔断</td>
+<td>bath_screen</td>
+<td>独立导入验收完成；未场景装配</td>
+<td>v017</td>
+<td>已导入；优化完成</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-BOSS-DOOR-RITUAL</td>
+<td>Boss房金框钢门·门扇</td>
+<td>门组件</td>
+<td>远征03设计登记</td>
+<td>v020</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-MANOR-WALL-DOOR-BOSS</td>
+<td>Boss房鎏金冠饰门墙5m</td>
+<td>门组件</td>
+<td>远征03设计登记</td>
+<td>v020</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="odd">
+<td>ENV-EXP03-ROOM-REWARD-15X15</td>
+<td>远征03·紧凑宝库</td>
+<td>房间</td>
+<td>远征03设计登记</td>
+<td>v003</td>
+<td>正式美术已接入</td>
+</tr>
+<tr class="even">
+<td>ENV-EXP03-ROOM-SHOP-20X15</td>
+<td>远征03·紧凑商店</td>
+<td>房间</td>
+<td>远征03设计登记</td>
+<td>v003</td>
+<td>正式美术已接入</td>
+</tr>
+</tbody>
+</table>
+<h2 id="在远征03-拼装房间">在远征03 拼装房间</h2>
+<h3 id="怎么用">怎么用</h3>
+<ol type="1">
+<li>打开场景工坊，「读取关卡」选<strong>种子 77003244</strong>（远征03 的 layout 随种子变，房间尺寸与门位都不同；美术按<strong>模板</strong>复用，但快照要先有一份当前的）。</li>
+<li>打开任意一间房，在 <code>ArtComponents</code> 下摆公馆组件（5m 网格，房间尺寸都是 5 的整数倍：25×25 / 40×30 / 30×40 / 45×40 / 50×40）。</li>
+<li><strong>保存</strong>（不是「另存为变体」）→ 生成 <code>runtime_rooms/&lt;模板&gt;_&lt;复用键&gt;_&lt;门位指纹&gt;.tscn</code>。</li>
+<li>同一模板、同一门位的房间自动套用这一份。</li>
+</ol>
+<p>组件在工坊面板里分两栏：<strong>远征03 / 复古公馆·建筑模块</strong>（6 件：护墙、门墙、铅条窗、三种地砖）与<strong>远征03 / 复古公馆·陈设</strong>（34 件）。</p>
+<h3 id="已落地的铺装五种空间原型">已落地的铺装：五种空间原型</h3>
+<p>2026-10-31 已用这套组件给 17 间房铺完墙与地板（<code>tools/_exp03_manor_shell_builder.gd</code>）。风格不是逐间随意定的，而是按<strong>光</strong>与<strong>尺度</strong>两条轴分档 ——</p>
+<blockquote>
+<p><strong>亮度 = 逃生希望，尺度 = 呼吸空间。</strong></p>
+</blockquote>
+<p>一个人在公馆里转，靠"光多不多、地方多大"判断这里危不危险。所以小房暗而逼仄、大房亮而开阔、枢纽最亮、Boss 无窗但有中央台。</p>
+<table>
+<thead>
+<tr class="header">
+<th>原型</th>
+<th>房型 / 尺寸</th>
+<th>地板</th>
+<th style="text-align: right;">开窗节奏</th>
+<th style="text-align: right;">窗数</th>
+<th>意图</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>逼仄空厅</td>
+<td>COMBAT 25×25（n02/n04/n05/n06/fireplace）</td>
+<td>深灰石材满铺</td>
+<td style="text-align: right;"><code>blind</code> 全实心</td>
+<td style="text-align: right;">0</td>
+<td>压迫，只想快走</td>
+</tr>
+<tr class="even">
+<td>中庭回廊</td>
+<td>COMBAT 40×30 / 30×40（n03/room_01）</td>
+<td>深灰石材满铺</td>
+<td style="text-align: right;"><code>pair</code> 每面一对</td>
+<td style="text-align: right;">8</td>
+<td>光斑落地，能读方向</td>
+</tr>
+<tr class="odd">
+<td>大回廊</td>
+<td>COMBAT 45×40（n07）</td>
+<td>深灰石材满铺</td>
+<td style="text-align: right;"><code>double_pair</code> 每面两对</td>
+<td style="text-align: right;">16</td>
+<td>空得能听见脚步</td>
+</tr>
+<tr class="even">
+<td>大堂</td>
+<td>枢纽 hub_01/hub_02 45×40</td>
+<td>石材沿廊 + 木质中庭</td>
+<td style="text-align: right;"><code>clerestory</code> 除门垛全开</td>
+<td style="text-align: right;">25</td>
+<td>唯一"可以停下"的地方</td>
+</tr>
+<tr class="odd">
+<td>王座间</td>
+<td>BOSS 50×40</td>
+<td>木质围廊 + 中央石台</td>
+<td style="text-align: right;"><code>blind</code> 全实心</td>
+<td style="text-align: right;">0</td>
+<td>把玩家逼到光下的舞台中央</td>
+</tr>
+<tr class="even">
+<td>陈列室</td>
+<td>EVENT 40×30（reward_01）</td>
+<td>木地板满铺</td>
+<td style="text-align: right;"><code>single_side</code> 仅北面一对</td>
+<td style="text-align: right;">2</td>
+<td>单向采光，视线引导</td>
+</tr>
+<tr class="odd">
+<td>操作间</td>
+<td>SCAVENGE 40×30（reward_02）</td>
+<td>石材沿廊 + 木质中庭</td>
+<td style="text-align: right;"><code>pair</code></td>
+<td style="text-align: right;">8</td>
+<td>工作台感</td>
+</tr>
+<tr class="even">
+<td>更衣前厅</td>
+<td>UPGRADE 25×25（boss_foyer）</td>
+<td>木地板满铺</td>
+<td style="text-align: right;"><code>pair</code></td>
+<td style="text-align: right;">8</td>
+<td>暖、有归属感</td>
+</tr>
+<tr class="odd">
+<td>铺面 / 撤离 / 陷阱</td>
+<td>MERCHANT / EXTRACTION / TRAP</td>
+<td>木 / 木 / 石</td>
+<td style="text-align: right;"><code>pair</code> / <code>blind</code> / <code>blind</code></td>
+<td style="text-align: right;">8 / 0 / 0</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>地板分区（沿廊 + 中庭）用的<strong>全是现有 6 件资产</strong>，不需要新件：外圈换另一种地砖即可。5×5 及更小的房间外圈会吃掉全部格子，此时自动退化为满铺。</p>
+<p>开窗节奏的取舍：<strong><code>clerestory</code>（通窗）与 <code>double_pair</code>（两对）必须区分开</strong>。45×40 的 n07 与 hub 同尺寸，若都用通窗，两者除地板外完全一样 —— 现在 n07 是 16 窗、hub 是 25 窗，墙面节奏明显不同。</p>
+<h3 id="各房型能拼多少">各房型能拼多少</h3>
+<p>实测（种子 77003244，<code>tools/_exp03_manor_geom_verify.tscn</code>）：运行时房间地板恒为一整块矩形，尺寸精确等于房间尺寸，全部 5 的整数倍 —— <strong>17 间真房间全部能铺满</strong>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>尺寸</th>
+<th style="text-align: right;">地砖数</th>
+<th style="text-align: right;">墙件数（四面）</th>
+<th>对应房型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>25×25</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">20</td>
+<td>战斗房 / 升级房 / 撤离房 / 陷阱</td>
+</tr>
+<tr class="even">
+<td>40×30</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">28</td>
+<td>数据库 / 事件 / 可探索</td>
+</tr>
+<tr class="odd">
+<td>30×40</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">28</td>
+<td>办公室 / 商店</td>
+</tr>
+<tr class="even">
+<td>45×40</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">34</td>
+<td>大回廊 / 枢纽</td>
+</tr>
+<tr class="odd">
+<td>50×40</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">36</td>
+<td>Boss 房</td>
+</tr>
+</tbody>
+</table>
+<p>铺装已由生成器批量完成，不再需要手刷（见 <code>_exp03_manor_shell_builder.gd</code>）。</p>
+<h3 id="资产已知缺陷manor_floor_bath-不要用来铺地面">资产已知缺陷：<code>manor_floor_bath</code> 不要用来铺地面</h3>
+<p><code>manor_floor_bath</code>（黑白瓷砖）在目录里登记为"黑白瓷砖地板5m"，但<strong>铺出来是一块白板</strong>。</p>
+<p>实测数据（按 5m 网格铺 2×2 后在中心区取样 200×200，<code>tools/_exp03_floor_seam_probe.tscn</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>地砖</th>
+<th style="text-align: right;">亮度 p05</th>
+<th style="text-align: right;">p50</th>
+<th style="text-align: right;">p95</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>manor_floor_wood</code></td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">29</td>
+<td>人字拼清楚</td>
+</tr>
+<tr class="even">
+<td><code>manor_floor_stone</code></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">17</td>
+<td>板缝清楚</td>
+</tr>
+<tr class="odd">
+<td><code>manor_floor_bath</code></td>
+<td style="text-align: right;"><strong>205</strong></td>
+<td style="text-align: right;"><strong>217</strong></td>
+<td style="text-align: right;"><strong>218</strong></td>
+<td>95% 像素挤在窄条里，只剩零星黑点</td>
+</tr>
+</tbody>
+</table>
+<p>棋盘格没有出来，远处看就是一块白板。成因在资产侧（UV 把 5m 铺面映射到色盘上一小块偏白区域，格纹被压成噪点），<strong>打光修不了</strong> —— 调暗只会得到"灰板"。修好资产前不要拿它铺地面。</p>
+<p>另注：<code>manor_floor_stone</code> 实测包围盒是 <strong>5.0655 × 5.2845</strong>，不是 5×5（木地板与瓷砖都是精确 5.0000）。按网格铺装时相邻两块会重叠最多 0.2845m，但两者顶面只差 4.6mm 且同色，<strong>实测无可见接缝</strong>，可以接受。</p>
+<h3 id="结构件放行规则">结构件放行规则</h3>
+<p>只有<strong>结构件</strong>（<code>slot_role</code> 为 <code>solid_wall</code> / <code>door_wall</code> / <code>floor</code> / <code>floor_tile</code>）在远征03 被允许留在美术层，且限定 <code>manor_</code> 名字族。程序化壳体自带的 <code>prp_room_floor</code> / <code>prp_room_wall_segment</code> / <code>prp_room_corner_post</code> 等<strong>永远不放行</strong> —— 它们是引擎每次重建的白盒，留着必然重叠。</p>
+<h3 id="接管按实际覆盖判定不是有结构件就整套接管">接管按实际覆盖判定，不是「有结构件就整套接管」</h3>
+<table>
+<thead>
+<tr class="header">
+<th>美术层摆了</th>
+<th>运行时行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>地砖铺满整间（每个 5m 格中心都被压住）</td>
+<td>跳过程序化地板（<code>Floor</code> / <code>FloorInset</code> / <code>FloorSeam</code>）</td>
+</tr>
+<tr class="even">
+<td>某一面每个 5m 槽位都有墙件</td>
+<td>跳过该面的程序化墙；<strong>门扇照旧生成</strong></td>
+</tr>
+<tr class="odd">
+<td>四面都覆盖</td>
+<td>另跳过四角角柱</td>
+</tr>
+<tr class="even">
+<td>没铺满</td>
+<td>程序化照旧补齐，美术件压在它上面</td>
+</tr>
+</tbody>
+</table>
+<p>这条「摆不满就不接管」是硬约束：只摆一面墙就整套接管，房间会漏风。实测见探针 <code>tools/_exp03_manor_art_probe.tscn</code>（铺满 45 件 → 地板与四面墙全部让位、门扇仍在；只摆 1 件 → 程序化壳体原样保留）。</p>
+<h3 id="装配规则">装配规则</h3>
+<ul>
+<li>普通门位置放 <code>manor_wall_door</code>。Boss 入口位置放 <code>manor_wall_door_boss</code>，在 5 m 模块中留 3.0×2.5 m 净口。普通护墙带碰撞，门位需要避开实墙。门扇由 <code>RoomDoor3D</code> 按端口生成。</li>
+<li>Boss 专件源为 <code>common_components/v020</code>。<code>ENV-EXP03-MANOR-WALL-DOOR-BOSS</code> 是双面黄铜冠饰和固定门墙碰撞，<code>ENV-EXP03-BOSS-DOOR-RITUAL</code> 是双面钢板视觉。两件各有独立的源与优化 Blend，PaletteUV 共用设施色盘。</li>
+<li>墙模块按 5 m 网格对齐，墙顶通常为 2.8 m。<code>ManorShellPlan</code> 按本局端口铺墙并选择对应门墙。</li>
+<li>文件名使用 <code>&lt;模板&gt;_&lt;签名12&gt;_&lt;原型指纹6&gt;</code>。门位指纹记录样本端口，供诊断与追溯。</li>
+</ul>
+<h3 id="跨局复用">跨局复用</h3>
+<p>正式房间 TSCN 保存装饰、陈设、灯和材质。运行时按端口重建墙面与地板，陈设需为该规格全部合法端口保留净空。</p>
+<h3 id="端到端已验证">端到端已验证</h3>
+<p><code>tools/_exp03_manor_e2e_probe.tscn</code> 复刻工坊真实保存动作并跑通全链：读真实快照 → 在 <code>ArtComponents</code> 下按 5m 网格摆 45 件结构 + 5 件陈设（正确设 <code>owner</code>）→ <code>PackedScene.pack()</code> + <code>ResourceSaver.save()</code> 落到 <code>CONTRACT.art_path()</code> → 重新实例化关卡。</p>
+<pre><code>E2E_ROOM  boss_foyer art_layer=true  kept=45  floor_skip=true  sides=[north,south,west,east]
+E2E_NODES total=50 in_tree=50 visible=50 with_mesh=50
+E2E_AABB  local_center=(0.00, 1.40, 0.00) size=(25.50, 2.80, 25.50)
+E2E_DOORS 2
+E2E_OK    failures=0</code></pre>
+<p>50 件全部在场景树里、可见、有网格；整体局部中心 (0, 1.40, 0)、尺寸 25.50×2.80×25.50，正好贴合 25×25 房间（墙高 2.8）；门扇 2 扇仍在。<strong>即：工坊里摆的公馆件，游戏内会呈现。</strong></p>
+<h2 id="boss-房前门组件v0202026-11-06">Boss 房前门组件（v020，2026-11-06）</h2>
+<p>Boss 入口由两件独立组件构成。双面黄铜冠饰保持静止，深色钢板左右滑移，开门时仍可看见两侧门扇。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>契约</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>AssetID</td>
+<td><code>ENV-EXP03-BOSS-DOOR-RITUAL</code> 门扇，<code>ENV-EXP03-MANOR-WALL-DOOR-BOSS</code> 门墙</td>
+</tr>
+<tr class="even">
+<td>用途</td>
+<td>前厅路径进入 Boss 竞技场的共享边。连接经走廊时，落在走廊与竞技场的交界</td>
+</tr>
+<tr class="odd">
+<td>几何</td>
+<td>净口 3.0×2.5 m。门扇模板 3.0×2.5×0.2408 m，门墙 5.0×3.67×1.09 m。尺寸顺序为 Godot XYZ</td>
+</tr>
+<tr class="even">
+<td>原点 / 朝向</td>
+<td>底面中心；Godot 正面 +Z；允许 Y 旋转 0/90/180/270°</td>
+</tr>
+<tr class="odd">
+<td>碰撞 / 逻辑</td>
+<td><code>RoomDoor3D</code> 持有移动门扇的碰撞与状态。门墙 Prefab 持有固定翼墙、立柱和门楣碰撞</td>
+</tr>
+<tr class="even">
+<td>产物</td>
+<td><code>art_source/.../common_components/v020/</code> 源包、优化 Blend、manifest、GLB、Godot PackedScene</td>
+</tr>
+<tr class="odd">
+<td>接入</td>
+<td><code>FloorPlanGenerator</code> 标记共享边两端的门宽与门扇视觉。<code>ManorShellPlan</code> 选金框墙槽，<code>DungeonRoom3D</code> 只在拥有该边的一端建门扇</td>
+</tr>
+</tbody>
+</table>
+<p>独立组件状态与哈希以 <code>asset_manifest.json</code> 和场景账本为准。</p>
+<h2 id="验收与后续使用">验收与后续使用</h2>
+<p>独立源逐件重开并执行材质/UV校验；Godot使用独立项目隔离正式存档，对40件Prefab逐件加载，核对材质、尺寸、底面、单位缩放和门墙净空。参考JSON的140条实例只在隔离进程中重放并截图，不落正式房间。</p>
+<p>批次体检（2026-10-31 复核）：40 件全部网格非空、声明尺寸与实测包围盒逐件吻合（容差 0.12m）、<code>origin_contract = bottom_center</code> 成立、6 件结构件带碰撞而 34 件陈设为 <code>visual_only</code>。见 <code>tools/_manor_batch_probe.gd</code>（206 条断言 0 失败）。</p>
+<p>美术层放行与接管实测见 <code>tools/_exp03_manor_art_probe.tscn</code>：铺满时保留 45 件结构、地板与四面墙全部让位、门扇仍在；只摆 1 件时程序化壳体原样保留。放行边界另有 12 条断言钉在 <code>tools/_struct_classify_probe.gd</code>（公馆结构件必须放行、公馆陈设不得误判、<code>prp_room_*</code> 永不放行）。</p>
+<p>全链端到端见 <code>tools/_exp03_manor_e2e_probe.tscn</code>（复刻工坊保存动作，50 件全部在树/可见/有网格，0 失败）；房型适配见 <code>tools/_exp03_manor_fit_probe.tscn</code>（17 间真房间全部矩形、全部 5 整数倍）。</p>
+<p><strong>几何验收（这一条最重要，别再退回只核对 meta）</strong>：<code>tools/_exp03_manor_geom_verify.tscn</code> 直接量网格包围盒，<strong>五把尺子</strong>——周界封闭（沿四面墙每 0.25m 采样，17 间合计 8920 个点）、门位正确（是否门墙模块 + 是否对准 lane）、地面满铺（每格必须有地砖）、无整段重叠、层高一致。实测 <code>ok=17/17 gaps=0</code>。</p>
+<p>这个验收器<strong>做过反向测试自证</strong>：把 n06 北墙一段从 x=-10 平移 1.6m（仍盖住格心，能骗过覆盖判定），立刻被抓出 <code>周界有 5 个采样点没有墙（north@-12.13…）</code>，其余 16 间照旧通过 —— 说明它抓的是真缝隙，不是靠生成器的自我声明。</p>
+<p><strong>两条探针自身的坑，写下来防重犯</strong>：</p>
+<ul>
+<li><strong>别用物理射线判墙</strong>。射线要穿出墙线 0.8m 才算"没墙"，而墙外就是走廊，走廊自己的墙常常就在 0.8m 内 —— 真缝隙会被判成有墙。第一版就是这么漏掉 1.6m 缺口的。同理，门位 1.2m 高度有 <code>RoomDoor3D</code> 门扇，射线一打就命中，会把每扇门都误报成"堵路"。</li>
+<li><strong>房间不在世界原点</strong>（<code>boss_foyer</code> 在 x=104.75 z=-55.25）。所有探针坐标都是房间局部的，射线/包围盒必须过 <code>room.global_transform</code> 换算，否则全部假失败（第一版报"17 间房各 700 处空洞"）。</li>
+</ul>
+<p><strong>未做</strong>：家具陈设（只做了墙与地板）；工坊内按网格批量刷的交互；装饰跨门位复用（当前结构层与装饰层同文件，膨胀比 1.55）；视觉验收标准。</p>
+<p>交付证据见<span class="local-ref" title="原工程路径（本次未同步）：../../art/expedition03_manor_components/">组件验收图与报告</span>及开发记录：<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-31_expedition03_manor_components.md">组件交付</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-31_expedition03_manor_art_layer.md">美术层放行</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-31_expedition03_manor_shell_build.md">壳体铺装</span>。</p>
+<p>铺装实际效果图在 <code>outputs/expedition03_manor_shell_20261031/</code>（七种原型 × 顶视/斜视/室内三视角，共 21 张）。<strong>出图不能直接用完整关卡渲染</strong> —— 关卡自带雾、HUD CanvasLayer 压屏、相机有跟随逻辑，拍出来是"雾里一片白"。用隔离场景（单份 TSCN + 打光 + 独立相机）才拿到可用图。另注：公馆资产共用一份"低亮多巴胺色盘"，按常规 0.6 环境光出图时地板还看得出砖缝、<strong>墙面全黑</strong>（墙法线水平，而主光俯角 52° 几乎打不到垂直面），评审用光要抬到 1.15 并配三向浅俯角补光。</p>
+<p>正式房间灯光、交互及实际游戏入口验证属于后续场景装配范围。</p>
+<h2 id="共享墙面的显示所有权">共享墙面的显示所有权</h2>
+<p>相邻房间可能各自持有同一5m边界墙。远征03表现节点 <code>Expedition03IndoorLightEnvelope</code> 按世界位置（1mm量化）及墙轴归组，每组只显示一份 <code>Visual</code>，避免共面闪烁。门墙优先，其次窗墙、实墙；同类按稳定节点路径选择。隐藏或卸载当前显示者后，从仍可见的房间组件中重新选择；组件根、碰撞、门洞、房间TSCN摆位和流送所有权保持原归属。</p>
+<h2 id="穿越与特殊房的陈设复用">穿越与特殊房的陈设复用</h2>
+<p>现行穿越房、紧凑宝库与小商店继续复用本组件库的稳定 Prefab。具体房间只调整组件实例、家具碰撞和灯光，不新增房间专用几何。宝库从正式安全房复用墙边柜组和迎宾陈设，移除沙发、保留中央单块地毯和宝箱；小店配置柜台、陈列、后部库存和等候座椅。</p>
+<p>穿越房采用圆桌对座、沙发会客、背柜和边柜台灯的原有组合。中央双面书架组织左右动线，四处会客角及绿植收住局部空地，不以密集重复柜台或整圈柜墙填满房间。单件碰撞随实际家具包络，地毯只表达装修区域。坐标与通行规格以<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E5%8A%A8%E7%BA%BF%E9%87%8D%E6%8E%92.html#b-%E5%9E%8B%E5%AE%B6%E5%85%B7%E4%B8%8E%E7%AB%AF%E5%8F%A3%E5%B0%BA%E5%AF%B8">房间动线重排</a>为准；正式 TSCN、哈希和组件数登记于场景账本《房间运行登记》。</p>
+<h2 id="工坊内部围挡与验证契约">工坊内部围挡与验证契约</h2>
+<p>正式 TSCN 保存内部墙、书柜、衣柜、沙发等稳定组件实例。内部建筑件标记 <code>authored_interior_structure</code>，外围壳体重建不能删除它们。端口避让只作用于显式标记的新作者变体，原陈设不随端口移动。编辑器用的完整墙地板预览与运行时外围壳体不重复。衣柜面向以组件 <code>forward_axis=+Z</code> 和实例 Basis 实测，不凭序列化矩阵的行列猜方向。</p>
+<p>原受击件沿用唯一碰撞/受击所有者；旧 <code>LayoutCollision</code> 代理按原 ReactiveProp3D 契约退役，不得同时留下两份活动碰撞。倒塌/破碎后的可走面从实际碰撞刷新。运行时宝箱使用场景中的 Marker3D 布局标记，接同一开箱、掉落与存档协议。验证允许命令行离屏渲染，不要求接管用户桌面。当前指定房型见<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E7%B1%BB%E5%9E%8B%E5%88%B6%E4%BD%9C%E8%AE%A1%E5%88%92.html">制作执行表</a>。</p>
+</main><script src="/world-map-return.js"></script></body></html>

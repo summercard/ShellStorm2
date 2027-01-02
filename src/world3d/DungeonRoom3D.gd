@@ -696,6 +696,7 @@ var search_facilities_enabled := true
 ## 这个是**整批不生成**。业主 2026-10-30 要的是后者的效果（房间里别再出现那些柜子箱子）。
 ## 只认数据段 `furnishing`（见 `_record` 透传），不认关卡 ID。
 var procedural_furniture_enabled := true
+var reactive_vault: Dictionary = {}
 ## 本房**初始灯就亮**（不经玩家按开关、不播启动序列）。给「开局第一间房」用 ——
 ## 玩家一睁眼不该是黑的。默认 false = 老行为（只有 STAIR_LOBBY / BOSS 默认亮）。
 var authored_room_light_on := false
@@ -725,6 +726,7 @@ var authored_room_light_removed := false
 ## 房间归属仍兼容无清单的旧矩形房；刷怪对 authored_layout_shell 空地板则拒绝回退。
 var _authored_tile_cells: Array[Vector3] = []
 var _spawn_tile_buckets: Dictionary = {}
+var _static_spawn_floor: Array[Vector3] = []
 var _box_floor_samples: Dictionary = {}
 ## 仅缓存资源局部faces/bounds；弱身份引用防止卸载保活和instance id复用。
 ## changed同步失效，每次扫描仍实时读取所有碰撞状态与变换。
@@ -845,6 +847,7 @@ func configure(config: Dictionary) -> void:
 	room_ceiling_light_only = bool(config.get("room_ceiling_light_only", false))
 	require_entry_reachable_spawn = bool(config.get("require_entry_reachable_spawn", false))
 	static_layout_scene_path = str(config.get("static_layout_scene_path", static_layout_scene_path))
+	reactive_vault = config.get("reactive_vault", {})
 	template_id = str(config.get("template_id", template_id))
 	procedural_shell = bool(config.get("procedural_shell", procedural_shell))
 	art_layer_keep_structure = bool(config.get("art_layer_keep_structure", art_layer_keep_structure))
@@ -1419,6 +1422,9 @@ func apply_runtime_detail_state(state: Dictionary) -> void:
 	_detail_state.merge(state)
 	if _detail_built:
 		_apply_pending_detail_runtime_state()
+	elif _shell_built and not reactive_vault.is_empty() and state.has("reactive_props"):
+		# Adjacent shells are already visible and can be hit through a door.
+		_restore_reactive_props()
 
 
 func _apply_pending_detail_runtime_state() -> void:
@@ -1454,6 +1460,10 @@ func _apply_pending_detail_runtime_state() -> void:
 ## detail 已卸载时那些组里一件都没有，扫出来是空表，会把这本账洗白。
 func get_persistent_detail_state(key: String) -> Dictionary:
 	return _detail_state.section(key)
+
+
+func has_changed_shell_props() -> bool:
+	return not reactive_vault.is_empty() and _detail_state.has_records("reactive_props")
 
 
 func get_pending_chest_grants() -> Dictionary:
@@ -3698,10 +3708,17 @@ func _build_shell() -> void:
 				_align_static_layout_to_room(static_layout)
 				if static_layout != null:
 					_filter_optional_room_roof(static_layout)
+					if not reactive_vault.is_empty() and room_type != "BOSS":
+						preload("res://src/world3d/ReactiveVaultProp3D.gd").bind_layout(static_layout, reactive_vault)
+						var fx_pool := get_tree().get_first_node_in_group("vfx_pool_3d") as VfxPool3D
+						if fx_pool != null:
+							fx_pool.prewarm([VfxPool3D.FX01_VAULT_BURST, VfxPool3D.FX01_FATE_LIGHTNING,
+								VfxPool3D.FX01_BOOKCASE_LANDING_DUST, VfxPool3D.FX01_METAL_SPARK_HIT], true)
 					static_layout.name = (
 						"SafeRoomArtRoot" if room_id == "start" else "AuthoredLayoutArtRoot"
 					)
 					add_child(static_layout)
+					_index_static_spawn_floor(static_layout)
 					_index_authored_service_station_specs()
 					_restore_static_layout_camera_wall_contract(static_layout)
 					for child in static_layout.get_children():
@@ -7374,7 +7391,8 @@ func capture_reactive_prop_states() -> void:
 	for node in get_tree().get_nodes_in_group("reactive_prop_3d"):
 		var prop := node as ReactiveProp3D
 		if is_instance_valid(prop) and prop.is_inside_tree() and not prop.is_queued_for_deletion() and is_ancestor_of(prop) and prop.has_meta("reactive_prop_id"):
-			states[str(prop.get_meta("reactive_prop_id"))] = prop.export_prop_state()
+			if prop.state != "intact" or not prop.has_meta("vault_reaction"):
+				states[str(prop.get_meta("reactive_prop_id"))] = prop.export_prop_state()
 	# Initial DATA_ONLY rooms have no instances or history to capture.
 	if not states.is_empty():
 		_detail_state.merge({"reactive_props": states})
@@ -8452,6 +8470,44 @@ func _build_trigger() -> void:
 	area.body_entered.connect(_on_room_body_entered)
 
 
+# 旧模板可能只记录了最初的异形走廊。仅当真实主层砖恰好铺满房间时，
+# 用装配、转向后的整层地砖校验刷怪连通性。墙体仍由真实碰撞阻断。
+# 不改地图、门、灯与物资查询共用的 _authored_tile_cells，也不填补桥坑。
+func _index_static_spawn_floor(layout: Node3D) -> void:
+	if not require_entry_reachable_spawn or encounter.get("authored_box_direct", false):
+		return
+	var size := get_dimensions()
+	var columns := roundi(size.x / SPAWN_BOX_TILE_M)
+	var rows := roundi(size.y / SPAWN_BOX_TILE_M)
+	var total := columns * rows
+	if total <= _authored_tile_cells.size() or int(layout.get_meta("authored_layout_floor_tile_count", 0)) != total:
+		return
+	var cells: Dictionary[Vector3, bool] = {}
+	for node in layout.get_children():
+		if not node is Node3D or not node.has_meta("walk_plane_snap_y"):
+			continue
+		var bounds: Vector3 = node.get_meta("bounds_size_m", Vector3.ZERO)
+		if not Vector2(bounds.x, bounds.z).is_equal_approx(Vector2.ONE * SPAWN_BOX_TILE_M):
+			continue
+		var local: Transform3D = layout.transform * (node as Node3D).transform
+		if not local.basis.get_scale().is_equal_approx(Vector3.ONE) or absf(local.origin.y + bounds.y) > 0.01:
+			continue
+		var center := Vector2(local.origin.x, local.origin.z) + size * 0.5
+		var aligned := (center / SPAWN_BOX_TILE_M).floor() * SPAWN_BOX_TILE_M + Vector2.ONE * SPAWN_BOX_TILE_M * 0.5
+		if not Rect2(Vector2.ZERO, size).has_point(center) or aligned.distance_to(center) > 0.01:
+			continue
+		aligned -= size * 0.5
+		var cell := Vector3(aligned.x, 0.0, aligned.y)
+		cells[cell] = true
+	if cells.size() == total:
+		_static_spawn_floor.assign(cells.keys())
+		_build_spawn_points()
+
+
+func _spawn_floor_cells() -> Array[Vector3]:
+	return _authored_tile_cells if _static_spawn_floor.is_empty() else _static_spawn_floor
+
+
 ## floor_tile 的源槽位可能带原始高度，但装配函数把顶面吸到 Y=0。
 ## 坑底保留 -12m 且 slot_role=multi_level_component，不得混入主通行层。
 func _build_spawn_points() -> void:
@@ -8461,12 +8517,16 @@ func _build_spawn_points() -> void:
 	_authored_tile_cells.clear()
 	_spawn_candidates.clear()
 	_spawn_edge_candidates.clear()
+	var indexed: Dictionary[Vector3, bool] = {}
 	for value in authored_layout_instances:
 		var instance := value as Dictionary
 		if str(instance.get("slot_role", "")) != "floor_tile":
 			continue
 		var cell := instance.get("position", Vector3.ZERO) as Vector3
 		cell.y = 0.0
+		indexed[cell] = true
+	_authored_tile_cells.assign(indexed.keys())
+	for cell in _spawn_floor_cells():
 		var center := Vector2(cell.x, cell.z)
 		var bucket := Vector2i((center / SPAWN_BOX_TILE_M).floor())
 		if not _spawn_tile_buckets.has(bucket):
@@ -8474,11 +8534,10 @@ func _build_spawn_points() -> void:
 		var centers: Array = _spawn_tile_buckets[bucket]
 		if not centers.has(center):
 			centers.append(center)
-			_authored_tile_cells.append(cell)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = room_seed ^ room_id.hash() ^ 0x53504157
 	var dimensions := get_dimensions()
-	var cells: Array[Vector3] = _authored_tile_cells.duplicate()
+	var cells: Array[Vector3] = _spawn_floor_cells().duplicate()
 	# 🔴 没有地砖清单就退回**包围盒网格**（原先只对「非授权壳」兜底，锚定房会因此
 	# **一个落点都没有**）。为什么锚定房会没有清单：`anchor_policy = static_port_layout`
 	# 的房（Boss 房深井 / 撤离房）在生成器里被整体跳过 `authored_layout_instances`，
@@ -8858,7 +8917,7 @@ func _tile_footprint_covered(footprint: Rect2) -> bool:
 	# 没有地砖清单 ⇒ 唯一可用的口径就是房间包围盒（与 `_build_spawn_points` 的兜底同源）。
 	# 判据只看「清单是否为空」，**不看是不是授权壳**：授权锚定房（Boss 房深井 / 撤离房）
 	# 的美术由静态场景独占、清单恒空，按旧条件会对**每个点**都返回 false ⇒ 零落点。
-	if _authored_tile_cells.is_empty():
+	if _spawn_floor_cells().is_empty():
 		return true
 	var covered := 0.0
 	var tile_size := Vector2.ONE * SPAWN_BOX_TILE_M
@@ -9331,6 +9390,32 @@ func is_safe_spawn_position_valid(
 	)
 
 
+## 暗室锚点以东西向拼接后的房间为坐标系。一次性预选全组，避免中途生成一半。
+func secret_guard_positions(anchors: Array, player_world: Vector3) -> Array[Vector3]:
+	_prepare_safe_spawn_selection()
+	var available: Array[Vector3] = []
+	for local in _spawn_candidates:
+		var world := to_global(local)
+		if _safe_spawn_geometry_valid(world) and _safe_spawn_distances_valid(world, player_world, 4.0, []):
+			available.append(world)
+	var points: Array[Vector3] = []
+	for anchor in anchors:
+		if not anchor is Array or anchor.size() != 2:
+			return []
+		var target := to_global(Vector3(anchor[0], 0, anchor[1]))
+		var best := Vector3.INF
+		var distance := INF
+		for candidate in available:
+			var d := candidate.distance_squared_to(target)
+			if d < distance and _safe_spawn_distances_valid(candidate, player_world, 4.0, points):
+				best = candidate
+				distance = d
+		if not best.is_finite():
+			return []
+		points.append(best)
+	return points
+
+
 func _prepare_safe_spawn_selection() -> void:
 	if _spawn_candidates.is_empty():
 		_build_spawn_points()
@@ -9717,7 +9802,7 @@ func resolve_spawn_box_center_local(
 ## 一部分砖（`_authored_tile_cells` = 本局**真实存在**的砖心）。声明坐标只能在运行时落到
 ## 本局确实存在、且离墙够远的砖上。找不到满足内缩的砖时退到「最近的砖」，绝不返回房外点。
 func snap_box_center_to_tile(declared: Vector2, recess_tiles: int) -> Vector2:
-	if _authored_tile_cells.is_empty():
+	if _spawn_floor_cells().is_empty():
 		return declared
 	var want := maxi(0, recess_tiles)
 	# 内缩 want 圈 ⇔ 要求该砖心到地砖并集边界的 L∞ 距离 ≥ 5*want。
@@ -9728,7 +9813,7 @@ func snap_box_center_to_tile(declared: Vector2, recess_tiles: int) -> Vector2:
 	var best_distance := INF
 	var nearest := declared
 	var nearest_distance := INF
-	for cell in _authored_tile_cells:
+	for cell in _spawn_floor_cells():
 		var candidate := Vector2(cell.x, cell.z)
 		var distance := candidate.distance_to(declared)
 		if distance < nearest_distance:
@@ -9890,7 +9975,7 @@ func _keep_structural_physics_active(root: Node) -> void:
 	# RuntimeDetail 由流送状态独立管理；这里只固定房间壳体的墙、门框、门和
 	# 楼板碰撞。PROCESS_MODE_ALWAYS 使它们在房间父节点停用脚本时仍参与物理
 	# 查询，保证渲染阴影、角色通行和怪物受光使用同一套几何。
-	if root == _detail_root or root.name == "RuntimeDetail":
+	if root == _detail_root or root.name == "RuntimeDetail" or root.has_meta("streamed_debris"):
 		return
 	if root is PhysicsBody3D:
 		(root as PhysicsBody3D).process_mode = Node.PROCESS_MODE_ALWAYS

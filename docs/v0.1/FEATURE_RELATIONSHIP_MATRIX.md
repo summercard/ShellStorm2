@@ -6,6 +6,7 @@
 
 | FeatureID | 上游 → Owner → 下游/交接 | 解耦跟踪 | 设计文档与事实状态 | 待补的关系/文档工作 | 优先级 | 跟进状态 |
 |---|---|---|---|---|---|---|
+| WORLD-INTERACTIVE-CLUTTER | 弹体表面接触 → ReactiveProp3D → DungeonRoom3D 细节账与分段快照 | 物理件上报真实接触，陈设持单次命中记录，VfxPool3D 和音频只读结果 | [远征00 设施](design/远征关卡00设计.md)与[房间契约](05_技术施工_关卡生成与爬楼.md#设施受击与残骸)已接入 | [实渲与验收](development/2026-12-28_exp00_reactive.md)跟踪并发峰值和正式布局与沙盘的差异 | P1 | 核对中 |
 | TALENT-PROGRESSION | 行动事实 → `RunExperienceLedger` → `ProgressionService` → 原结算事务或基地加点命令 | `BaseManager` 持长档，行动桥冻结效果；Y 键角色页只读投影并发确认意图 | [角色经验与天赋 r11](design/经验与天赋系统设计.md) · 156 节点／171 条有向边；Lv.100/99点；三主题15项主动技能，当前14项已实装、1项design_only（回声分身）；中央滚动全息，外围统一棱镜；M 键为大地图 | [2026-12-07 正式玩法及结算验收](development/2026-12-07_progression_completion.md)；[r9 外围 GUI 与输入回归](development/2026-12-08_character_talent_prism.md)双分辨率各 716 项通过；[r11 运行化](development/2026-12-09_character_talent_r11.md)领域295项、特殊技能186项、集成87项通过 | P1 | 核对中 |
 | PLAYER-STATE | 输入/伤害 → Player3D状态 → Avatar/HUD/存档 | 局部独立 | 独立设计待补/待审；03主设计已定位；原因码待补 | 写清状态变化原因、动作采样与快照字段 | P2 | 待处理 |
 | PLAYER-INTERACT | 玩家输入/空间查询 → InteractionController → 门/设施命令 | 链路清楚 | 独立设计待补/待审；03主设计已定位；正式仲裁已实装 | 列设施拒绝码与 Tower 适配边界 | P1 | 待处理 |

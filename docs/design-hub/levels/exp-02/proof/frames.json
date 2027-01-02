@@ -1,0 +1,370 @@
+[
+  {
+    "file": "01-station.png",
+    "title": "17 号护士站 · 东闸首访",
+    "index": 2,
+    "floor": 3,
+    "playing": false,
+    "time": 0,
+    "duration": 16.102103092783505,
+    "old": false,
+    "view": "follow",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 87
+  },
+  {
+    "file": "02-before.png",
+    "title": "W016 · 原封墙与原陈设",
+    "index": 2,
+    "floor": 3,
+    "playing": false,
+    "time": 0,
+    "duration": 16.102103092783505,
+    "old": true,
+    "view": "follow",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 87
+  },
+  {
+    "file": "03-network.png",
+    "title": "3F · 连通路网",
+    "index": 2,
+    "floor": 3,
+    "playing": false,
+    "time": 0,
+    "duration": 16.102103092783505,
+    "old": false,
+    "view": "top",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 380
+  },
+  {
+    "file": "04-section.png",
+    "title": "三层剖面 · 楼梯交接",
+    "index": 2,
+    "floor": 3,
+    "playing": false,
+    "time": 0,
+    "duration": 16.102103092783505,
+    "old": false,
+    "view": "section",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 628
+  },
+  {
+    "file": "05-call.png",
+    "title": "第二次叫号 · 换向预警",
+    "index": 3,
+    "floor": 3,
+    "playing": false,
+    "time": 2.1001040775,
+    "duration": 19.682325000000002,
+    "old": false,
+    "view": "follow",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 67
+  },
+  {
+    "file": "06-south.png",
+    "title": "东闸关闭 · 南闸放行",
+    "index": 3,
+    "floor": 3,
+    "playing": false,
+    "time": 6.050346705000001,
+    "duration": 19.682325000000002,
+    "old": false,
+    "view": "follow",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      0,
+      1
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 65
+  },
+  {
+    "file": "07-flash.png",
+    "title": "照门 · 护士回望",
+    "index": 0,
+    "floor": 3,
+    "playing": false,
+    "time": 11.4006725443299,
+    "duration": 26.500865979381448,
+    "old": false,
+    "view": "follow",
+    "player": [
+      132.00462310204296,
+      0,
+      85.36625135508646
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 70
+  },
+  {
+    "file": "08-return.png",
+    "title": "穿越观察室 · 近身预警",
+    "index": 2,
+    "floor": 3,
+    "playing": false,
+    "time": 4.50053781443299,
+    "duration": 16.102103092783505,
+    "old": false,
+    "view": "follow",
+    "player": [
+      60.494995718359306,
+      0,
+      88.3665141294143
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 69
+  },
+  {
+    "file": "09-front.png",
+    "title": "南侧正视 · 护士站",
+    "index": 2,
+    "floor": 3,
+    "playing": false,
+    "time": 0,
+    "duration": 16.102103092783505,
+    "old": false,
+    "view": "front",
+    "player": [
+      40,
+      0,
+      90
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 113
+  },
+  {
+    "file": "10-inpatient.png",
+    "title": "2F · 住院双线与换道",
+    "index": 5,
+    "floor": 2,
+    "playing": false,
+    "time": 0,
+    "duration": 23.63758762886598,
+    "old": false,
+    "view": "iso",
+    "player": [
+      37.5,
+      0,
+      62.5
+    ],
+    "gates": [
+      0,
+      1
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 121
+  },
+  {
+    "file": "11-theatre.png",
+    "title": "1F · 手术室封锁",
+    "index": 7,
+    "floor": 1,
+    "playing": false,
+    "time": 6.7999024948453615,
+    "duration": 21.006804123711344,
+    "old": false,
+    "view": "follow",
+    "player": [
+      102.5,
+      0,
+      70.99996896887384
+    ],
+    "gates": [
+      0,
+      1
+    ],
+    "hp": 1,
+    "scope": "one",
+    "draws": 85
+  },
+  {
+    "file": "12-crossfire.png",
+    "title": "断灯回廊 · 横向射击",
+    "index": 10,
+    "floor": 0,
+    "playing": false,
+    "time": 5.3903,
+    "duration": 19,
+    "old": false,
+    "view": "follow",
+    "player": [
+      23,
+      0.11,
+      -11.5
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 0.7864071428571429,
+    "scope": "one",
+    "draws": 78
+  },
+  {
+    "file": "13-arena.png",
+    "title": "独立试战 · 六隔间全貌",
+    "index": 10,
+    "floor": 0,
+    "playing": false,
+    "time": 5.3903,
+    "duration": 19,
+    "old": false,
+    "view": "top",
+    "player": [
+      23,
+      0.11,
+      -11.5
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 0.7864071428571429,
+    "scope": "one",
+    "draws": 87
+  },
+  {
+    "file": "14-ride.png",
+    "title": "蛇背 · 打断抽取",
+    "index": 12,
+    "floor": 0,
+    "playing": false,
+    "time": 6.4498,
+    "duration": 14,
+    "old": false,
+    "view": "follow",
+    "player": [
+      -0.9133903501086559,
+      6.011397044178526,
+      -0.42585185185185104
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 0.55,
+    "scope": "one",
+    "draws": 68
+  },
+  {
+    "file": "15-beam.png",
+    "title": "撞断东柱 · 躲开落梁",
+    "index": 13,
+    "floor": 0,
+    "playing": false,
+    "time": 3.0995999999999997,
+    "duration": 12,
+    "old": false,
+    "view": "follow",
+    "player": [
+      -2.0610697609181816,
+      6.075955819245006,
+      -0.7330666666666872
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 0.25,
+    "scope": "one",
+    "draws": 85
+  },
+  {
+    "file": "16-exit.png",
+    "title": "地下十字廊 · 反噬",
+    "index": 14,
+    "floor": 0,
+    "playing": false,
+    "time": 1.8396,
+    "duration": 12,
+    "old": false,
+    "view": "follow",
+    "player": [
+      -4.19,
+      0.1,
+      -0.2676705882353405
+    ],
+    "gates": [
+      1,
+      0
+    ],
+    "hp": 0,
+    "scope": "one",
+    "draws": 25
+  }
+]

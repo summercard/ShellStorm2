@@ -1,0 +1,17 @@
+{
+  "version": "V001",
+  "title": "真实房型与Boss四阶段",
+  "status": "historical_preview",
+  "source_html_sha256": "41492fe5b8990a3cc0989f4a335242920221efef400a674173fb93d557b506f1",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

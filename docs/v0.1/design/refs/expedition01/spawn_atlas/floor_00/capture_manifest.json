@@ -4,7 +4,7 @@
   "floor_index": 0,
   "coordinate_frame": "L2_author_x_right_z_down",
   "capture_kind": "isolated_real_render_of_static_packed_scenes",
-  "captured_at": "2026-12-16T08:38:10+08:00",
+  "captured_at": "2026-12-30T09:42:06+08:00",
   "geometry_sha256": "fa9103f1486bfa26873ed6856cfc66625363de51fc81c3bc66d759688ee1d148",
   "scene_dependencies": {
     "assets/art/environments/tower_descent_3d/components/env_tower_corner_l_5m_top3d.glb": "934e772d79416d04316c8ea5a95a3aa3a31740ed29d28d7b978b74377f406bf2",
@@ -221,7 +221,7 @@
     "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_08_static_layout.tscn": "681c184f7f3ae54b9af8792e03c28b21d1c811aa67a8e6af284f01c1d52c0b13",
     "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_09_static_layout.tscn": "7701a4ee0f84e23b3135cd5826e5aeab5054405f3787da04b809e9ffe10288e3",
     "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_10_static_layout.tscn": "b9c171c606be76b87b9746c2da41134acc8a185ddd02f65dede521df3e495b48",
-    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_start_static_layout.tscn": "6f8c5317dd8d7e10bb4b3aad2ab6bc91e08ab015b780acd5a18ad3590ccb57b5",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_start_static_layout.tscn": "f8481f1823db7e125871d7fdf61d6270550417388b850dd158513d5736a00d8f",
     "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/abutment_bracket/env_boss_room02_abutment_bracket_root_top3d.tscn": "55011f329f106d6fcca5e073f6642e16e35eedf97d89594b24b7221e970328cd",
     "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_belly_5m/env_boss_room02_bridge_belly_5m_root_top3d.tscn": "05925e72b7ead7d5c9f5b1b7c6de55a47749e97c0053e8d7150ac10cf869211e",
     "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_deck_5m/env_boss_room02_bridge_deck_5m_root_top3d.tscn": "576f29228c9e3a44b6f97851c3f19136f9254675d41a91fd43e8b84fcce79005",
@@ -333,7 +333,7 @@
     "assets/art/shared/textures/general/exp_vault_albedo.png": "27829635f64c7389706e60ddaa35d96231f3067badc55f9dc10148b0f0df40c4",
     "assets/art/shared/textures/general/exp_vault_albedo.png.import": "f5eea601415674d5b88141b898837b35c23ec03ffc7aa125dbb60537ae75f862",
     "assets/art/shared/textures/general/exp_vault_normal_gl.png": "05621d16f43de75e662d13190755bad579144f812394aac6c2b16f87883c7732",
-    "assets/art/shared/textures/general/exp_vault_normal_gl.png.import": "1659f3381e6574c21d6a08218f5499cbac7ad04a63b9cd921b1279d2d8dd1fb9",
+    "assets/art/shared/textures/general/exp_vault_normal_gl.png.import": "43e9835320da0b0954ca0b08fdb2ac5736a87a31375aee6e54b687131aacb955",
     "assets/art/shared/textures/general/exp_vault_orm.png": "f3f05dd30535ef141ebdecde88df05b7e309970fb1e67c113431f73083056678",
     "assets/art/shared/textures/general/exp_vault_orm.png.import": "567cba2a75fa09182698b6b8ce136145bfaccc89aa99750dea60899c89841f0e",
     "assets/art/vfx/environment_3d/void_erosion/runtime/vfx_env_void_erosion_root_top3d.tscn": "89e0a82915a0be4436019b1915d1ff3e32a38fb867b727b3384938cd3bd0a7e8",
@@ -345,7 +345,7 @@
     "src/world3d/RewardChestVisual3D.gd": "58dc55897d0c0d0d824781c07ee342d5d2ff1e624b6daecf3a601fb37eea015b",
     "src/world3d/RoomLightSwitch3D.gd": "6d45319a928f5169524621a01dd7804e4836c143d9682565d722abf8e0e966b1",
     "src/world3d/SecretDoor3D.gd": "bc79dea246f93fadf8ea8df67e1f18ae572f7908c56dabf315f11d2f4c65ef50",
-    "src/world3d/WastelandLight3D.gd": "7b75760bf8171bf825e19a961289ea668d241f55d046f59eeb3e68eeb4c82ce9"
+    "src/world3d/WastelandLight3D.gd": "4ed04e4294513aec3ba385d57b2aeb670ea98d5c81c4777c27336eb91856bed8"
   },
   "rooms": [
     {
@@ -372,7 +372,7 @@
         15.0,
         15.0
       ],
-      "image_sha256": "125ce8e1974bb31f8f2cfbbb04b2665bbde5337def2b4ef174d2ee5e603f7505"
+      "image_sha256": "0a58a330bdcdf3063e39245205383d5d96b38561ca27c65cf5fee25f07238742"
     },
     {
       "alignment": {
@@ -398,7 +398,7 @@
         45.0,
         40.0
       ],
-      "image_sha256": "3537f3af25347a9ce913b0be02c122bf98910ef1210653794e46c7825529d64e"
+      "image_sha256": "a398f2a02a2e8c9f92311aa30d2e04b2b7805122dbbbce13f74245a3ed88d755"
     },
     {
       "alignment": {
@@ -424,7 +424,7 @@
         40.0,
         30.0
       ],
-      "image_sha256": "ad27925407805384583fdba7bdecdf221059374f46468e955a9002a8bca4c882"
+      "image_sha256": "3942aa3c66f407efc4f1a35de468b70f8e3ca393b998178f5ab4cb5f3ba08f98"
     },
     {
       "alignment": {
@@ -450,7 +450,7 @@
         30.0,
         40.0
       ],
-      "image_sha256": "e8fa3ba935f529f3b7a0b5275c241be22ab12686bd7052db3c122d9c251651f9"
+      "image_sha256": "1c3a8ddaf9c2e77ca28e2963179408e75bd28dc76c1009521f29a64e70de3d40"
     },
     {
       "alignment": {
@@ -476,7 +476,7 @@
         45.0,
         40.0
       ],
-      "image_sha256": "aad4fbec8acc20abbd61157f6067ddea3910b03af62c84114b1f51deacdffdb5"
+      "image_sha256": "f2db48b371a556d09bb9edce42e96cdfa349bb7daf30d26158ebc3d7026310d8"
     },
     {
       "alignment": {
@@ -502,7 +502,7 @@
         30.0,
         60.0
       ],
-      "image_sha256": "aa8f58368b711c6bba20887d62138bf6d4b0f0f2deb4622a173232783369d39b"
+      "image_sha256": "6ee5e64f6fef0f077436fcc45e57b12389af5dc108ad6bb715bc0d69f3a0ac2e"
     },
     {
       "alignment": {
@@ -528,7 +528,7 @@
         40.0,
         30.0
       ],
-      "image_sha256": "4e9e28e4eb1c0db86a4e19dc8000b778503a7e0f2f49055d3e3321d5a07b27f7"
+      "image_sha256": "3cb17facc9940b33dc283c06087eb588fbb6ee5e779a13e79633f8c8558afbcd"
     },
     {
       "alignment": {
@@ -554,7 +554,7 @@
         25.0,
         25.0
       ],
-      "image_sha256": "53d09fd8107173a77bf1266635f5f04936b2fefd0baa0e32249f686cab599dad"
+      "image_sha256": "cf793bb306d18669c05bb3754eee57e094d72cef1e1c11656ce6a6e85f292d3a"
     },
     {
       "alignment": {
@@ -580,7 +580,7 @@
         45.0,
         40.0
       ],
-      "image_sha256": "efe714f189b641b2049621b11dd75490060c3c25af11bf515d361e9b20af0aa3"
+      "image_sha256": "99eca7efc4ee789a7815d62621d3acdd120ae671c4bf6e742e0ab82e2c0e65c2"
     },
     {
       "alignment": {
@@ -606,7 +606,7 @@
         30.0,
         40.0
       ],
-      "image_sha256": "f23f5419f91acff194647e57a0ab66261f78e2feb5047905a76293b2195e5ba0"
+      "image_sha256": "36a61ba0883b3e345968d33568450be919677f76d7248636fc3da29ddf497d4f"
     },
     {
       "alignment": {
@@ -632,7 +632,7 @@
         40.0,
         30.0
       ],
-      "image_sha256": "83d53ff69a037b1a9962757a4b6abb7f89a4364157e1b5ca5378e342c7379f3a"
+      "image_sha256": "d346eed4cf283a5cebb349a7033a701042e6b7705a7feabb354b49d9cdad8073"
     },
     {
       "alignment": {
@@ -658,7 +658,7 @@
         80.0,
         100.0
       ],
-      "image_sha256": "7bb38ae1c373a98d57936888fdfeb6e56214e1421f1df7de66e18bb1ab7b875f"
+      "image_sha256": "3e05ab2565ba26f628018e9df564680f6e43582e8830ff2b1e54b78cb30d3378"
     },
     {
       "alignment": {
@@ -684,7 +684,7 @@
         25.0,
         25.0
       ],
-      "image_sha256": "6e38ae064bd8452813c253f25c3224a304c5f6d3cc049668bc7c14d2510b92f7"
+      "image_sha256": "d437fa0ae62e4de95d687c4cd4b3905282f3e46e07db1163201863f38ddeddeb"
     }
   ]
 }

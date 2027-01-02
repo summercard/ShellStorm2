@@ -1,0 +1,783 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜UI 与对话系统 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜UI 与对话系统 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（14项）</summary><ul class="toc"><li><a href="#技术施工ui-与对话系统-v01">技术施工｜UI 与对话系统 v0.1</a></li><li><a href="#1-职责与边界">1. 职责与边界</a></li><li><a href="#2-当前能力与缺口">2. 当前能力与缺口</a></li><li><a href="#3-与既有-ui-规范的关系不重复定义">3. 与既有 UI 规范的关系（不重复定义）</a></li><li><a href="#4-数据模型">4. 数据模型</a></li><li><a href="#5-接口契约">5. 接口契约</a></li><li><a href="#6-层级与输入">6. 层级与输入</a></li><li><a href="#7-失败收口">7. 失败收口</a></li><li><a href="#8-施工阶段">8. 施工阶段</a></li><li><a href="#9-验收标准">9. 验收标准</a></li><li><a href="#10-与剧情触发系统的连接">10. 与剧情触发系统的连接</a></li><li><a href="#11-3d-头顶气泡实现口径已实装-2026-09-21">11. 3D 头顶气泡实现口径（已实装 2026-09-21）</a></li><li><a href="#12-底栏对话系统实现口径已实装-2026-09-21">12. 底栏对话系统实现口径（已实装 2026-09-21）</a></li><li><a href="#13-参考">13. 参考</a></li></ul></details><p class="source">来源：docs/v0.1/18_技术施工_UI与对话系统.md</p><h1 id="技术施工ui-与对话系统-v01">技术施工｜UI 与对话系统 v0.1</h1>
+<p><code>DIALOGUE-UI</code> 的双载体与播放结果目标规则、<code>UI-HUD</code> 的只读投影原则先读<a href="design/%E5%AF%B9%E8%AF%9D%E4%B8%8E%E6%88%98%E6%96%97%E4%BF%A1%E6%81%AF%E5%91%88%E7%8E%B0%E8%AE%BE%E8%AE%A1.html">对话与战斗信息呈现设计</a>；本页只维护当前UI接口、实现细节与未完成项。</p>
+<p>系统编号：8（UI / 表现域） 上级设计：<a href="README.html">游戏设计文档</a> 相关系统：<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发</a>（时间轴调用方；NPC/救援等亦可调用共用底栏）、<a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a>（主 HUD 所有者）、<a href="16_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E4%B8%BB%E9%A1%B5%E9%9D%A2%E4%B8%8E%E8%A7%92%E8%89%B2%E6%8D%A2%E8%A3%85.html">主页面与角色换装</a> 功能ID：<code>DIALOGUE-UI</code>；工程版本：<code>0.1.0</code>；设计修订：r4.3（2026-11-18同步3.2八镜＋还镜停顿；r4.2同步方式A/B当前事实、3.2九镜及两段新增B剧情；r4.1为2026-11-17仅区分方式A/B术语与共用实现事实，不改运行；r4为2026-11-16同步DIALOGUE-UI r9双侧立绘/全息通讯与wait完成屏障，2026-11-17补三阶段调用契约）；来源：用户确认设计与正式运行代码对照。状态：<strong>部分完成</strong>。底栏、头顶示意及双侧临时会话已接线，抢占旧run回执、独立跳过键仍缺，本轮真实渲染结果待汇总；其余 UI（主 HUD、背包、各类菜单）仍由各自所有者文档维护，本文不接管。</p>
+<h2 id="1-职责与边界">1. 职责与边界</h2>
+<p>本模块只拥有<strong>一件事</strong>：屏幕上"谁在说话、说了什么、说到哪了"。</p>
+<table>
+<thead>
+<tr class="header">
+<th>拥有</th>
+<th>不拥有</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>当前对话行的显示与打字进度</td>
+<td>该不该说话（<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发</a> 判定）</td>
+</tr>
+<tr class="even">
+<td>对话框的布局、层级、输入消费</td>
+<td>文本内容与台词（内容数据，见 §4）</td>
+</tr>
+<tr class="odd">
+<td>当前单路播放与推进/整场跳过/关闭的生命周期；多请求排队未实现</td>
+<td>发奖励、开门、改数值（<a href="02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">架构总则 §8</a> 明确禁止 UI 做这些）</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 对话 UI 必须独立成系统，能被任何系统调用，不只是剧情系统的私有组件。</span></p>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 三条硬边界：① 不持有剧情状态，不查询剧情进度；② 不 import 剧情系统的任何类；③ 调用方向单向 —— 剧情 → 对话 UI，反向依赖即为架构错误。</span></p>
+<h3 id="11-两种对话载体2026-09-21-用户确认">1.1 两种对话载体（2026-09-21 用户确认）</h3>
+<p>本系统的对话<strong>不是一种表现，是三种形态</strong>，分工明确：</p>
+<table>
+<thead>
+<tr class="header">
+<th>形态</th>
+<th>说话人</th>
+<th>呈现方式</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>屏幕底栏对话框</strong></td>
+<td><strong>所有对话 + 系统 / 画外音</strong></td>
+<td>2D <code>CanvasLayer</code> 底部字幕条，带署名</td>
+<td><strong>已实装</strong>（<code>src/ui/dialogue/DialogueUI.gd</code>，autoload）</td>
+</tr>
+<tr class="even">
+<td><strong>3D 头顶示意框</strong></td>
+<td><strong>正在说话的角色</strong>（对话时）</td>
+<td>固定 0.86×0.46 m 小框 + 三点跳动，<strong>不含文字</strong></td>
+<td><strong>已实装</strong>（<code>SpeechBubble3D.say_indicator()</code>，2026-11-10）</td>
+</tr>
+<tr class="odd">
+<td><strong>3D 头顶文字气泡</strong></td>
+<td><strong>自言自语</strong>（开灯、拾取等 bark 短句）</td>
+<td>随字数自适应的漫画式气泡，打字机</td>
+<td><strong>已实装</strong>（<code>SpeechBubble3D.say()</code>）</td>
+</tr>
+</tbody>
+</table>
+<p>选哪种由<strong>调用方按语义</strong>决定，对话 UI 不自作主张：</p>
+<ul>
+<li><strong>实体对话的基础载体</strong>（剧情台词、节拍提醒、按 E 交谈、死亡归航）→ 头顶<strong>三点示意框</strong> + 底栏<strong>唯一文字</strong>。按<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-modes">剧情方式A/B定义</a>，纯A不带侧边立绘，B采用侧边半身像；当前共用实现却会按人物身份自动叠加立绘，属于需要分开登记的混用现状，不是A必选能力。3.2八镜与中段 <code>camera.restore</code> 还镜仍归现场A基础；<code>nar_main_032_key_return_call</code> 与 <code>nar_tutorial_run_vending_01</code> 为当前明确B段，旧主线若叠加立绘仍标A+B。主角右/NPC左，首次发言滑入，双方出现后留到整段共同滑出；纯系统句不新增人物，已有slot可能继续留场</li>
+<li><strong>自言自语</strong>（玩家/NPC 的 bark 短句，如开灯）→ 头顶<strong>文字气泡</strong>，不进底栏</li>
+<li>说话人<strong>无实体</strong>（旁白、系统提示、区域播报）→ 屏幕底栏</li>
+</ul>
+<p><strong>[当前实现事实｜2026-11-10]</strong> 对话的<strong>文字只有一个载体</strong>：底栏 <code>DialogueUI.show_dialogue_line(text, speaker, auto, metadata={})</code>，走既有 <code>show_lines()</code> 核心五字段行及纯表现元数据与 <code>dialogue_shown/line_finished/dialogue_finished</code> 事件。头顶示意框只持有几何与三点动画，<code>get_bubble_text()</code> 在示意态返回空串，不持有第二份文字进度。自言自语仍走 <code>CharacterBark3D.say_text()/say_bark()</code> 的旧路。<strong>[未实现]</strong> 仍没有 <code>DialogueRequest.carrier</code> 路由器；示意框没有自己的完成事件（它跟随底栏 run 收尾，另有超时兜底）。</p>
+<h2 id="2-当前能力与缺口">2. 当前能力与缺口</h2>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 项目已有统一的纯代码 UI 体系：颜色 token <code>src/ui/UIPalette.gd</code>、控件工厂 <code>src/ui/UIStyleFactory.gd</code>（<code>make_tactical_panel</code> L198、<code>make_outline_label</code> L267、<code>make_progress_fill</code> L182、<code>apply_button_style</code> L85）。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 模态 UI 的既定写法：<code>_unhandled_input</code> + <code>get_viewport().set_input_as_handled()</code>（先例 <code>VaultMenu.gd:27</code>、<code>BaseRecoveryMenu.gd:27</code>、<code>WardrobeMenu3D.gd:68</code>）。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 世界内文字用 <code>Label3D</code>（<code>ThemedNPC3D.gd:154</code>、<code>Enemy3D.gd:354</code>、<code>RoomDoor3D.gd:245</code>）。</span></li>
+<li><span style="color:#2E7D32"><strong>[当前事实]</strong> 打字机在两种载体上都已实装（2026-11-08 补齐气泡侧）：底栏使用 <code>Label.visible_characters</code>，不是 <code>RichTextLabel</code>；<strong>3D 气泡没有这个属性</strong>（<code>Label3D</code> 不支持部分可见），改为逐字重写 <code>text</code> 前缀并补偿垂直居中，见 §11.6。底栏可查询当前说话人，<code>skip()</code> API 结束整场，但尚无独立跳过键。</span></li>
+<li><span style="color:#EF6C00"><strong>[未实现]</strong> 多请求排队、逐行 <code>skippable</code>、语音和 BBCode 未进入当前底栏能力；双侧立绘已按主设计r9增量接入，不能继续列为未实现，也不据此冒充上述缺口闭环。</span></li>
+<li><span style="color:#2E7D32"><strong>[当前事实]</strong> 对话 UI 已注册为跨场景 autoload；其他模态 UI 仍多由场景自行装配，不能据此宣称已有统一 UI 管理器。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-09-21]</strong> <strong>3D 头顶气泡</strong>：<code>SpeechBubble3D</code>（气泡本体）+ <code>CharacterBark3D</code>（角色说话挂载点）+ <code>BarkCatalog</code>（短句目录），位于 <code>src/ui/bubble/</code>。程序生成圆角矩形几何，不用贴图也不用自定义 shader；随文字自适应大小；硬边倒角；面向摄像机且不随角色转动。逻辑验收 <code>verify_speech_bubble_3d</code>（53 项断言，已注册 <code>core</code>），视觉预览 <code>preview_speech_bubble_3d</code>。实现口径见 §11。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-09-21]</strong> 房间侧新增上行信号 <code>DungeonRoom3D.light_toggled(room, is_on)</code>；<code>Dungeon3D</code> 与 <code>TowerDescent3D</code> 的<strong>两处房间装配路径</strong>均已接线。首个接入功能 = 玩家按灯开关时自语（3 套随机文案，不连续重复）。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-09-21]</strong> <strong>2D 屏幕底栏对话框</strong>：<code>DialogueUI</code>（autoload，<code>src/ui/dialogue/</code>），<code>layer = 100</code>。含打字机、推进、自动推进、<code>close()</code> 中断与三态 outcome。验收 <code>verify_dialogue_ui_flow</code>（21 项断言，已注册 <code>core</code>），视觉预览 <code>preview_dialogue_ui</code>。首个接入功能 = 基地两侧门关上时播报"欢迎回到基地。"。实现口径见 §12。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-09-21]</strong> <code>RoomDoor3D</code> 新增上行信号 <code>motion_finished(is_open)</code> —— 门不是 Area3D、交互靠距离判定，<strong>"门关上了"此前无法被上层观察</strong>。<code>TowerDescent3D</code> 据此订阅 <code>facility</code> 房间的 west / east 两扇门。</span></li>
+</ul>
+<h2 id="3-与既有-ui-规范的关系不重复定义">3. 与既有 UI 规范的关系（不重复定义）</h2>
+<div style="color:#0C447C;background:#E6F1FB;padding:8px 12px;border-radius:8px">
+
+<p><strong>本文不重新定义视觉规范。</strong> 所有者是：</p>
+<ul>
+<li>视觉总则与 1280×720 基准 — <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长 §20.3 纯代码视觉规范</a></li>
+<li>可感知性与 UI 对应矩阵 — <a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长 §12 / §14</a></li>
+<li>颜色 token — <code>src/ui/UIPalette.gd</code></li>
+<li>控件构造 — <code>src/ui/UIStyleFactory.gd</code></li>
+</ul>
+</div>
+
+<p>本文只声明对话 UI <strong>用到的</strong>既有件，以及<strong>自己独有的</strong>部分：</p>
+<table>
+<thead>
+<tr class="header">
+<th>类别</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>复用</td>
+<td><code>UIPalette</code> 取色；<code>UIStyleFactory.make_tactical_panel</code> 做对话框底板；<code>make_outline_label</code> 做描边文字；<code>UIFX.fade_in</code> 做淡入</td>
+</tr>
+<tr class="even">
+<td>独有</td>
+<td>逐字显示（打字机）；说话人名牌；推进/整场跳过API/自动播放；多请求队列未实现</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-数据模型">4. 数据模型</h2>
+<p>目标是让正式剧情台词由内容数据提供，不在 UI 内硬编码；当前 <code>show_message()</code> / <code>announce()</code> 也接受调用方的即时字符串（例如基地提示），不能把“全项目无台词字面量”写成已实现事实。内容来源与台词ID由调用方负责，详见<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发</a>。</p>
+<h3 id="41-底栏当前行字段旧稿称-dialogueline">4.1 底栏当前行字段（旧稿称 <code>DialogueLine</code>）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>line_id</code></td>
+<td>字符串</td>
+<td>当前仅用于 <code>dialogue_shown/line_finished</code> 关联；缺省为 <code>inline</code>，UI 不保证全局唯一。正式剧情台词的稳定 ID 由内容侧保证</td>
+</tr>
+<tr class="even">
+<td><code>speaker</code></td>
+<td>字符串</td>
+<td>当前署名显示字符串；主角未命名，显示“主角”，不把显示名当持久演员ID</td>
+</tr>
+<tr class="odd">
+<td><code>speaker_id / portrait_mode / expression / focus_target</code></td>
+<td>字符串等表现元数据</td>
+<td><code>_normalize_line</code>深拷贝保留；主角<code>player</code>固定右侧，NPC左侧；<code>focus_target</code>当前仅保留、不等于已实现自动高亮</td>
+</tr>
+<tr class="even">
+<td><code>text</code></td>
+<td>字符串</td>
+<td>正文，以普通 <code>Label</code> 显示；<strong>不解析 BBCode</strong></td>
+</tr>
+<tr class="odd">
+<td><code>chars_per_sec</code></td>
+<td>浮点</td>
+<td>打字速度；0 = 立即全显</td>
+</tr>
+<tr class="even">
+<td><code>auto_advance_sec</code></td>
+<td>浮点</td>
+<td>0 = 等玩家推进；&gt;0 = 打完字后自动进下一行</td>
+</tr>
+</tbody>
+</table>
+<p>核心五项继续归一，<code>_normalize_line()</code>同时深拷贝保留纯表现元数据；已实现的身份/模式/表情见上表，不等同于原稿 <code>portrait_id</code> 协议。<code>role_tag / portrait_id / voice_id / locale</code> 仍未形成运行消费契约；<code>skippable</code> 与当前整场 <code>skip()</code> 语义冲突，原逐行跳过规则不再是 v0.1 当前契约。正式剧情时间轴的内容载体由剧情系统管理；即时系统提示仍可由调用方提供文字。</p>
+<h3 id="42-播放请求-dialoguerequest">4.2 播放请求 <code>DialogueRequest</code></h3>
+<p>调用方（剧情/教程/提示）构造一次播放请求：</p>
+<pre class="gdscript"><code>{
+  "lines": Array,            # DialogueLine 数组，按序播放
+  "interrupt": bool,         # true/缺省 = 替换当前播放；false 且当前活跃 = 返回空 run_id
+  "presentation_id": String, # 临时整段表现会话，不是剧情ID或持久完成事实
+  "participants": Array,     # 演员纯表现元数据
+  "presentation_options": Dictionary # left_mode/hologram、portrait_scale、reduce_motion
+}</code></pre>
+<p>旧稿的 <code>queue_id</code>、<code>on_finished</code> 当前未使用，不是幂等键或回执字段。若调用方需要关联一次播放，必须保存返回的临时 <code>run_id</code> 并与 <code>dialogue_finished(run_id,outcome)</code> 比对；当前 <code>NarrativeAdapter3D.ui.dialogue</code> 已检查空返回、同步替换及会话归属，并用 <code>dialogue_wait_state()</code>区分playing/completed/aborted。<code>run_id</code>、<code>presentation_id</code>和Tween代际均不进存档。当前 <code>interrupt=true</code> 替换播放时<strong>不会给被替换的旧 run 发 <code>aborted</code></strong>，这是待补的生命周期缺口，不能把抢占回执写成已实现。</p>
+<h2 id="5-接口契约">5. 接口契约</h2>
+<h3 id="51-命令">5.1 命令</h3>
+<table>
+<thead>
+<tr class="header">
+<th>命令</th>
+<th>参数</th>
+<th>返回</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>show_lines(request)</code></td>
+<td><code>DialogueRequest</code></td>
+<td><code>String</code> run_id</td>
+<td>空 <code>lines</code> 返回空串；当前活跃且 <code>interrupt=false</code> 也返回空串，<strong>不排队</strong></td>
+</tr>
+<tr class="even">
+<td><code>advance()</code></td>
+<td>无</td>
+<td><code>bool</code></td>
+<td>打字中 → 立即全显；已全显 → 下一行；无活跃播放返回 <code>false</code></td>
+</tr>
+<tr class="odd">
+<td><code>skip()</code></td>
+<td>无</td>
+<td><code>bool</code></td>
+<td>结束<strong>整场</strong>并发 <code>skipped</code>；无活跃播放返回 <code>false</code></td>
+</tr>
+<tr class="even">
+<td><code>close()</code></td>
+<td>无</td>
+<td><code>void</code></td>
+<td>结束整场并发 <code>aborted</code>；无活跃播放无动作</td>
+</tr>
+<tr class="odd">
+<td><code>is_active()</code></td>
+<td>—</td>
+<td><code>bool</code></td>
+<td>查询：是否有对话在播</td>
+</tr>
+<tr class="even">
+<td><code>current_speaker()</code></td>
+<td>—</td>
+<td><code>String</code></td>
+<td>查询：当前 <code>speaker</code> 显示字符串，非独立演员 ID</td>
+</tr>
+<tr class="odd">
+<td><code>set_paused(paused)</code> / <code>is_paused()</code></td>
+<td>布尔/无</td>
+<td><code>void</code>/<code>bool</code></td>
+<td>显式冻结打字、自动推进和输入；树暂停也直接冻结</td>
+</tr>
+<tr class="even">
+<td><code>reveal_all()</code> / <code>has_next_line()</code> / <code>current_line_index()</code></td>
+<td>无</td>
+<td><code>void/bool/int</code></td>
+<td>当前载体揭字与只读行进度，不读取剧情</td>
+</tr>
+<tr class="odd">
+<td><code>finish_current_hold()</code></td>
+<td>无</td>
+<td><code>bool</code></td>
+<td>已全显时正常完成本行停留，不发送skipped/aborted</td>
+</tr>
+<tr class="even">
+<td><code>set_advance_input_handler(handler)</code></td>
+<td>Callable</td>
+<td><code>void</code></td>
+<td>拥有者注入推进处理，返回true表示消费；UI不反向依赖剧情</td>
+</tr>
+<tr class="odd">
+<td><code>begin_presentation(session_id, participants=[], options={})</code></td>
+<td>临时会话ID与表现数据</td>
+<td><code>String</code></td>
+<td>显式整段会话；返回实际session，不写剧情历史</td>
+</tr>
+<tr class="even">
+<td><code>end_presentation(session_id, immediate=false)</code></td>
+<td>自己持有的session</td>
+<td><code>void</code></td>
+<td>匹配当前session才清理；正常共同滑出，中断可立即收口；旧结束不能关新会话</td>
+</tr>
+<tr class="odd">
+<td><code>get_presentation_snapshot()</code></td>
+<td>无</td>
+<td><code>Dictionary</code></td>
+<td>session_id/active_speaker/exit_running、left/right可见性/模式/几何及viewport_count，只读表现</td>
+</tr>
+</tbody>
+</table>
+<h3 id="52-事件">5.2 事件</h3>
+<table>
+<thead>
+<tr class="header">
+<th>事件</th>
+<th>payload</th>
+<th>产生时机</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dialogue_shown(run_id, line_id)</code></td>
+<td>—</td>
+<td>一行开始显示</td>
+</tr>
+<tr class="even">
+<td><code>line_finished(run_id, line_id)</code></td>
+<td>—</td>
+<td>打字完成（全显）</td>
+</tr>
+<tr class="odd">
+<td><code>dialogue_finished(run_id, outcome)</code></td>
+<td><code>outcome ∈ completed / skipped / aborted</code></td>
+<td>当前播放自然播完、<code>skip()</code> 或 <code>close()</code>；<code>show_lines(interrupt=true)</code> 替换旧 run 不发旧回执</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 调用方通过 <code>dialogue_finished</code> 的 <code>outcome</code> 判断下一步，<strong>不得</strong>靠轮询节点状态猜测。<code>aborted</code> 与 <code>completed</code> 必须区分：剧情被中断时不能当成正常播完。</span></p>
+<h2 id="6-层级与输入">6. 层级与输入</h2>
+<h3 id="61-层级">6.1 层级</h3>
+<p>现有 CanvasLayer 层级分配（实测）：主 HUD <code>20</code>、<code>PostfxOverlay</code> <code>90</code>、设施菜单 <code>100</code>、<code>MainEntryScreen3D</code> <code>110</code>、<code>MobileInput</code> <code>128</code>。</p>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 对话 UI 取 <strong><code>layer = 100</code></strong>（模态层，与设施菜单同档，低于移动端输入层 128，保证触屏按钮仍可见可点）。数值集中在本文定义，不得在场景里另写一个。</span></p>
+<h3 id="62-输入">6.2 输入</h3>
+<table>
+<thead>
+<tr class="header">
+<th>行为</th>
+<th>键位</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>推进 / 立即全显</td>
+<td>本地Space + 原<code>ui_accept</code></td>
+<td>回车 / 小键盘回车不变，不向全局<code>ui_accept</code>补绑Space</td>
+</tr>
+<tr class="even">
+<td>整场跳过</td>
+<td>仅<code>skip()</code> API，未绑定按键</td>
+<td>Space不是整场跳过</td>
+</tr>
+</tbody>
+</table>
+<div style="color:#633806;background:#FAEEDA;padding:8px 12px;border-radius:8px">
+
+<p><strong>⚠️ 跳过键不能复用 <code>ui_cancel</code>。</strong> <code>project.godot</code> L102 的 <code>ui_cancel</code> 绑定 ESC / 退格，而 ESC 是暂停菜单键（<code>PauseMenu3D.try_consume_pause_input()</code> L64）。若对话用 ESC 跳过，玩家会在"跳过对话"和"打开暂停"之间二选一，必然打架。</p>
+<p><strong>Space仅在对白输入口识别</strong>，不改变全局InputMap，其他菜单确认行为保持原状。对白激活时先消费输入，再判断按下/echo/同帧守卫；重复事件不推进，也不穿透交互。暂停时不响应，ESC保留暂停。</p>
+</div>
+
+<p>对话激活期间由<code>consume_advance_input(event)</code>在<code>_input</code>阶段优先消费Space和确认键，<code>_unhandled_input</code>复用同一入口与同帧守卫，阻止其穿透玩法交互。注入的<code>set_advance_input_handler(Callable)</code>允许拥有该底栏run的导演处理推进，UI不import或查询剧情。独立场景无处理者时直接<code>advance()</code>。按下/echo/同帧检查只影响用户输入，不改变既有程序化<code>advance()</code>接口。</p>
+<h2 id="7-失败收口">7. 失败收口</h2>
+<table>
+<thead>
+<tr class="header">
+<th>情况</th>
+<th>收口</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>show_message</code> 文本为空白 / <code>show_lines</code> 空数组</td>
+<td>返回空 <code>run_id</code>，不开始播放；数组内空行当前可显示为空，尚无占位错误诊断</td>
+</tr>
+<tr class="even">
+<td><code>text</code> 含 BBCode</td>
+<td>作为普通文字呈现，不解析标签；若需要富文本另立修订</td>
+</tr>
+<tr class="odd">
+<td>活跃时 <code>interrupt=false</code></td>
+<td>拒绝新请求并返回空串，不排队；<code>interrupt=true</code> 替换当前播放但旧 run 不发回执</td>
+</tr>
+<tr class="even">
+<td>播放中场景卸载</td>
+<td>autoload 自身跨场景；调用方需要主动 <code>close()</code> 才得到 <code>aborted</code>，自动卸载收口未实现</td>
+</tr>
+<tr class="odd">
+<td>调用方在播完后才订阅事件</td>
+<td>事件为一次性；调用方须在 <code>show_lines</code> 前完成订阅</td>
+</tr>
+<tr class="even">
+<td>立绘资产缺失 / 未知人物源</td>
+<td>当前立绘configure失败时停掉对应slot渲染，文字继续；不以任意图标冒充角色，不制造假completed。语音仍未实现</td>
+</tr>
+</tbody>
+</table>
+<p><strong>总原则</strong>：对话 UI 的失败不得阻断玩法。最坏情况是"这句话没显示好"，绝不能是"游戏卡住"。</p>
+<h2 id="8-施工阶段">8. 施工阶段</h2>
+<ol type="1">
+<li>建 <code>DialogueUI</code>（CanvasLayer + 面板 + 说话人 + 逐字），用静态文本跑通显示与推进。</li>
+<li>接 <code>DialogueLine</code> 数据，支持立绘占位与自动播放。</li>
+<li>当前单路播放、<code>interrupt</code>、整场 <code>skip</code> 与三种 <code>outcome</code>；多请求队列若需要另立修订。</li>
+<li>输入仲裁与层级接入正式 HUD。</li>
+<li>补 <code>dialogue_shown / line_finished / dialogue_finished</code> 事件与调用方对接。</li>
+</ol>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 本系统可<strong>完全独立施工与验证</strong>：它不认识剧情系统，验收场景里手动构造 <code>DialogueRequest</code> 即可跑通全部用例。这正是它被切出来的价值。</span></p>
+<h2 id="9-验收标准">9. 验收标准</h2>
+<ul class="task-list">
+<li><label><input type="checkbox">不加载剧情系统时，直接调用 <code>show_lines()</code> 能正常显示、打字、推进、关闭。</label></li>
+<li><label><input type="checkbox">打字机按 <code>chars_per_sec</code> 逐字，<code>chars_per_sec=0</code> 时立即全显。</label></li>
+<li><label><input type="checkbox"><code>advance()</code> 在打字中立即全显，已全显时进入下一行。</label></li>
+<li><label><input type="checkbox"><code>skip()</code> 整场结束并产生 <code>skipped</code>；独立跳过键仍未实现，不把逐行 <code>skippable</code> 当作当前验收目标。</label></li>
+<li><label><input type="checkbox"><code>dialogue_finished</code> 的 <code>outcome</code> 能区分 <code>completed / skipped / aborted</code>。</label></li>
+<li><label><input type="checkbox">对话激活时推进键不穿透到玩法（不触发射击/交互）。</label></li>
+<li><label><input type="checkbox">对话关闭后输入恢复正常，无残留的输入吞噬。</label></li>
+<li><label><input type="checkbox">场景卸载时无节点泄漏（退出码 4 类检查）。</label></li>
+<li><label><input type="checkbox">文字可见性用<strong>真实渲染 A/B 像素差</strong>判定，不用"节点存在"冒充渲染成功。</label></li>
+<li><label><input type="checkbox">双侧立绘需核验首次进场、双方持续保留、换句不重进退、共同退场、缺资源退化文字、减少动效与暂停；语音仍是未来扩展，不冒充已验。</label></li>
+<li><label><input type="checkbox">正式剧情台词来源可追溯；即时系统提示可由调用方传入，不能以“代码内零字面量”误判现状。</label></li>
+<li><label><input type="checkbox"><strong>用户数据一致</strong>：使用 <code>scripts/run_verification_suite.sh</code> 时，runner 在 Autoload 启动前建立独立项目与 <code>user://</code>；直接手工启动测试场景不具备该隔离保证，必须另设隔离目录，不能污染正式档。</label></li>
+</ul>
+<h2 id="10-与剧情触发系统的连接">10. 与剧情触发系统的连接</h2>
+<div style="color:#04342C;background:#E1F5EE;padding:8px 12px;border-radius:8px">
+
+<p><strong>连接方式：剧情系统持有对话 UI 的引用并按 §5.1 发命令，对话 UI 不反向认识剧情系统。</strong></p>
+<p>剧情脚本中的等待型对白cue（schema1）：</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">"at"</span><span class="fu">:</span> <span class="dv">0</span><span class="er">.</span><span class="dv">2</span><span class="fu">,</span> <span class="dt">"do"</span><span class="fu">:</span> <span class="st">"ui.dialogue"</span><span class="fu">,</span> <span class="dt">"wait"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">"lines"</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span> <span class="dt">"speaker_id"</span><span class="fu">:</span> <span class="st">"player"</span><span class="fu">,</span> <span class="dt">"speaker"</span><span class="fu">:</span> <span class="st">"主角"</span><span class="fu">,</span> <span class="dt">"text"</span><span class="fu">:</span> <span class="st">"明白。"</span><span class="fu">,</span> <span class="dt">"auto_advance_sec"</span><span class="fu">:</span> <span class="fl">2.0</span> <span class="fu">}</span><span class="ot">]</span> <span class="fu">}</span></span></code></pre></div>
+<p>展开为一次调用：</p>
+<pre class="text"><code>NarrativeAdapter3D.ui.dialogue → DialogueUI.show_lines({lines: [完整行数据], interrupt: true})
+对话 UI → 显示 / 打字 / 等推进
+对话 UI → dialogue_finished(run_id, "completed")
+剧情系统 → 收到后执行下一步</code></pre>
+<p>契约要点：</p>
+<ol type="1">
+<li>当前适配器传入 <code>lines</code> 完整行数据；对话 UI 不按 <code>line_id</code> 自行查内容。稳定台词来源和时间轴等待语义由<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发</a>管理。</li>
+<li><code>ui.subtitle</code>调<code>show_message(text,speaker,auto,line_id,metadata)</code>，<code>ui.hint</code>调<code>announce(text,auto)</code>；<code>ui.dialogue</code>调<code>show_lines({lines,interrupt,presentation_id,participants,presentation_options})</code>。适配器已检查返回run、同步结果及session归属；<code>wait=true</code>拒收时导演中止，不再报告假接受。旧run被抢占无aborted回执的缺口仍在，等待侧用唯一run/session变化判aborted，不能借此写成UI通用抢占回执已实现。</li>
+<li>剧情中断要调用无参 <code>close()</code> 才会发当前 run 的 <code>aborted</code>；不能把场景卸载等同于自动关闭。<code>DialogueUI</code> 不感知剧情进度，也不写剧情历史。</li>
+</ol>
+</div>
+
+<h2 id="11-3d-头顶气泡实现口径已实装-2026-09-21">11. 3D 头顶气泡实现口径（已实装 2026-09-21）</h2>
+<h3 id="111-为什么不使用贴图与自定义-shader">11.1 为什么不使用贴图与自定义 shader</h3>
+<p>本段是2026-09-21气泡方案的历史依据：当时全仓<code>.gdshader/ShaderMaterial</code>零命中；2026-11-16新增全息立绘shader后，不能继续将其写成全仓现状。气泡尺寸必须随文字变化，固定贴图会把圆角拉变形，因此气泡底板仍<strong>程序生成几何</strong>：圆角矩形是<strong>凸多边形</strong>，从中心做三角扇即可精确三角化，零贴图、零拉伸、形状可任意缩放。</p>
+<h3 id="112-对着摄像机且不随角色转动的两条保证">11.2 "对着摄像机且不随角色转动"的两条保证</h3>
+<table>
+<thead>
+<tr class="header">
+<th>侧面</th>
+<th>保证方式</th>
+<th>验收判据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>朝向</strong></td>
+<td>气泡节点每帧把 <code>global_transform.basis</code> 覆盖为<strong>相机的 basis</strong>；底板与文字都用默认朝向，<strong>必须关闭 <code>BILLBOARD_ENABLED</code></strong></td>
+<td>用真实 <code>Camera3D</code> 断言气泡 basis 等于相机 basis；并断言两个材质的 billboard 是 <code>DISABLED</code></td>
+</tr>
+<tr class="even">
+<td><strong>位置</strong></td>
+<td>挂载偏移<strong>只含垂直分量</strong>（<code>head_height</code>）。因偏移无水平分量，角色绕 Y 轴转身不产生位移</td>
+<td>断言角色转 90° 前后气泡 <code>global_position</code> 不变</td>
+</tr>
+</tbody>
+</table>
+<div style="color:#791F1F;background:#FCEBEB;padding:8px 12px;border-radius:8px">
+
+<p><strong>⛔ 为什么不能用 <code>BILLBOARD_ENABLED</code>（2026-09-21 实拍踩坑）</strong></p>
+<p>初版让底板材质与 <code>Label3D</code> <strong>各自</strong>开 billboard。结果<strong>玩家走路时文字与底板重影</strong>。</p>
+<p>成因：<code>Label3D</code> 的内置 billboard 与 <code>StandardMaterial3D</code> 的 billboard 在<strong>不同阶段</strong>求解，物体移动时两者差一帧 —— 静止时看不出来，一动就错位。</p>
+<p>修正：<strong>朝向改由气泡节点这一个变换统一驱动</strong>（每帧复制相机 basis），底板与文字必然同步；又因为直接覆盖为相机 basis，依然不继承角色旋转。</p>
+<p><strong>朝向必须在局部空间折算</strong>：<code>wanted = 父节点basis.inverse() * 相机basis</code>，然后<strong>只覆盖 <code>transform.basis</code>，<code>origin</code> 绝不动</strong>。若写成 <code>global_transform = Transform3D(basis, global_position)</code>，会因读 <code>global_position</code> 的时机早于父节点变换刷新，而每帧把气泡反算回旧位置 —— 等于自己抵消掉父节点位移。</p>
+</div>
+
+<div style="color:#791F1F;background:#FCEBEB;padding:8px 12px;border-radius:8px">
+
+<p><strong>历史与现行方案：透明气泡的移动残影</strong></p>
+<p>2026-09-21 曾用实心底板和 <code>Label3D.ALPHA_CUT_DISCARD</code> 缓解 TAA 拖影。2026-11-02 改为业主确认的半透明底板后，文字必须随底板走透明排序：填充优先级 0、文字 2。把文字单独改回裁剪会让底板叠在字上，不是现行修法。</p>
+<p>2026-12-05 真渲染复现：透明世界空间 UI 未提供匹配自身运动的运动矢量，TAA 重用历史帧时会在旧位置留下残影。正式桌面默认改为 MSAA 2×，不重写气泡的透明、面向相机、深度或动画。底栏仍是独立 <code>CanvasLayer</code>，不混入 3D 时域合成；手动启用 TAA 时仍有世界空间残影风险。画质与验收见 <a href="13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">13.1</a>。</p>
+</div>
+
+<h3 id="113-描边必须是环带不能是垫在下面的整块">11.3 描边必须是"环带"，不能是"垫在下面的整块"</h3>
+<p><span style="color:#791F1F"><strong>这是一次实拍踩坑的结论，必须保留：</strong></span></p>
+<p>初版把描边做成"放大一圈的实心圆角矩形 + 缩小一圈的填充 + Z 偏移分层"。实拍结果：<strong>青色描边整块盖住深色填充，气泡变成一团纯色块</strong>。原因不是偏移量不够，而是 —— 两个 surface 在<strong>同一 mesh、同一 AABB</strong>，透明材质的渲染顺序在距离相等时并不可靠，<code>render_priority</code> 也救不了同 mesh 内部的 surface 顺序。</p>
+<p>修正：描边改为<strong>外轮廓与内轮廓之间的环带</strong>，与填充<strong>在几何上互不重叠</strong>。于是任何渲染顺序都得到正确结果。两者共享内轮廓顶点（同源计算），不会出现接缝。</p>
+<h3 id="114-关键参数">11.4 关键参数</h3>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>font_size</code> / <code>pixel_size</code></td>
+<td>48 / 0.0055</td>
+<td>文字像素尺寸 → 世界尺寸（1px ≈ 5.5mm）</td>
+</tr>
+<tr class="even">
+<td><code>TEXT_PAD_X</code> / <code>TEXT_PAD_Y</code></td>
+<td>34 / 24</td>
+<td>文本与内轮廓的间距（像素）</td>
+</tr>
+<tr class="odd">
+<td><code>CORNER_RADIUS</code></td>
+<td>22</td>
+<td>倒角半径（像素）</td>
+</tr>
+<tr class="even">
+<td><code>BORDER_WIDTH</code></td>
+<td>2.5</td>
+<td>描边宽度（像素）。<strong>必须小</strong> —— 描边是硬边轮廓不是色块，过粗会在短句气泡上把填充整块吃掉</td>
+</tr>
+<tr class="odd">
+<td><code>CORNER_SEGMENTS</code></td>
+<td>6</td>
+<td>每角细分段数（每角 7 点，共 28 点）</td>
+</tr>
+<tr class="even">
+<td><code>fill_color</code></td>
+<td><code>(0.012, 0.018, 0.026, 0.55)</code></td>
+<td>半透明黑；保留对场景和角色的透视，不为规避 TAA 改成实心板</td>
+</tr>
+<tr class="odd">
+<td><code>border_color</code></td>
+<td><code>(0.12, 0.66, 0.76, 1.0)</code></td>
+<td><code>UIPalette.BORDER_NORMAL</code>（霓虹青）</td>
+</tr>
+<tr class="even">
+<td><code>hold_seconds</code></td>
+<td>3.4</td>
+<td>自动消失时长</td>
+</tr>
+</tbody>
+</table>
+<p>底板材质统一 <code>SHADING_MODE_UNSHADED</code>（叙事 UI 不该随房间灯光明暗）+ <code>TRANSPARENCY_ALPHA</code> + <code>CULL_DISABLED</code>；文字保持 <code>ALPHA_CUT_DISABLED</code>，优先级高于底板。</p>
+<h3 id="115-短句目录的纪律">11.5 短句目录的纪律</h3>
+<p>台词集中在 <code>BarkCatalog</code>（本工程既有的"内容目录"写法，与 <code>MusicCatalog</code> / <code>EliteContentCatalog</code> 同规格）。调用方只传 <code>bark_id</code>，<strong>逻辑侧不出现文本字面量</strong>。随机抽取带"不连续重复"策略，并另提供 <code>pick_at(bark_id, index)</code> 确定性取句给验收用（避免随机导致断言不稳定）。</p>
+<blockquote>
+<p>迁移标记：<code>BarkCatalog</code> 当前是内容表的代码投影，尚未与 xlsx 对表。</p>
+</blockquote>
+<h3 id="116-打字机2026-11-08">11.6 打字机（2026-11-08）</h3>
+<p>业主要求：「对话文字要打字机一样的顺序出现」。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>实现</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开关与速度</td>
+<td><code>typewriter_enabled</code> / <code>chars_per_sec</code>（默认 30，与底栏 <code>DialogueUI.DEFAULT_CHARS_PER_SEC</code> 同值）；<code>chars_per_sec &lt;= 0</code> 或关掉 ⇒ 一次全显</td>
+</tr>
+<tr class="even">
+<td>逐字方式</td>
+<td><strong>重写 <code>_label.text</code> 为整句前缀</strong>。<code>Label3D</code> 没有 <code>visible_characters</code>（那是 2D <code>Label</code> 的属性），只能换文本</td>
+</tr>
+<tr class="odd">
+<td>尺寸</td>
+<td><code>_relayout()</code> 仍按<strong>整句</strong>算，底板一次到位；显示过程中气泡宽度不跳变</td>
+</tr>
+<tr class="even">
+<td>垂直补偿</td>
+<td>Label 垂直居中 ⇒ 只显示第一行时会贴在框中间。按 <code>(整句高 − 当前高)/2</code> 上移文字，等价顶对齐；打完位移归零，终态与改动前一致</td>
+</tr>
+<tr class="odd">
+<td>停留计时</td>
+<td>打字期间<strong>不递减</strong>；打完才开始算 <code>hold</code>，否则长句会中途消失</td>
+</tr>
+<tr class="even">
+<td>进度浮点</td>
+<td><code>_typed_chars</code> 用浮点累加再取整，避免低速档每次 <code>int(delta × speed)</code> 都舍成 0、永远打不完</td>
+</tr>
+<tr class="odd">
+<td>全显与推进</td>
+<td><code>reveal_all()</code>先全显；<code>current_sentence_id()</code>每次say递增标识当前句，<code>compress_hold_to_next()</code>只提前结束本句停留。主线Space由导演持有句柄，不推进NPC自由对话指针；自由交谈仍走既有interact（E/Space）</td>
+</tr>
+<tr class="even">
+<td>身份文本</td>
+<td><code>get_bubble_text()</code> 返回<strong>整句</strong>（不是当前前缀）—— 台词指针、节拍判定与既有验收都按整句比对；已显示字数另有 <code>get_visible_char_count()</code></td>
+</tr>
+</tbody>
+</table>
+<p>验收：<code>verify_speech_bubble_3d</code> 新增 <code>_check_typewriter</code>，<strong>手动步进 <code>_process(delta)</code></strong>（<code>set_process(false)</code> 关掉引擎自动步进）精确断言"20 字/秒下 0.1s 出 2 字、0.2s 出 4 字、0.4s 打完"，以及宽度不变、打字期间停留不计时、<code>reveal_all()</code>、关开关/速度为 0 三种退化。反向对照：把 <code>_typing</code> 恒置 false ⇒ 该段 6 条断言变红。</p>
+<h3 id="117-说话示意框已实装-2026-11-10">11.7 说话示意框（已实装 2026-11-10）</h3>
+<p>业主原话与规则见<a href="design/%E5%AF%B9%E8%AF%9D%E4%B8%8E%E6%88%98%E6%96%97%E4%BF%A1%E6%81%AF%E5%91%88%E7%8E%B0%E8%AE%BE%E8%AE%A1.html#%E5%AF%B9%E8%AF%9D%E6%96%87%E5%AD%97%E7%BB%9F%E4%B8%80%E5%BA%95%E6%A0%8Fdialogue-ui-r7">对话与战斗信息呈现设计 r7</a>。实现口径：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>入口</td>
+<td><code>SpeechBubble3D.say_indicator(hold)</code>；<code>CharacterBark3D.say_indicator(hold, height)</code></td>
+</tr>
+<tr class="even">
+<td>几何</td>
+<td>固定 0.86×0.46 m 圆角框 + 底边小三角；复用既有 <code>_border_band_arrays/_fill_arrays</code>，不新增贴图/shader</td>
+</tr>
+<tr class="odd">
+<td>三点</td>
+<td>三个低面数 <code>SphereMesh</code>（半径 0.05 m），相位差 0.72 rad，正弦上下 0.03 m，波谷时变暗</td>
+</tr>
+<tr class="even">
+<td>文字</td>
+<td><strong>不写 Label3D</strong>：<code>_label.visible=false</code>、<code>_full_text=""</code>、<code>get_bubble_text()</code> 返回空串</td>
+</tr>
+<tr class="odd">
+<td>挂高</td>
+<td><code>CharacterBark3D.indicator_head_height</code>，默认 1.86 m（1.215 m 高的绿苔）；玩家由 <code>Dungeon3D._ensure_player_bark()</code> 设为 2.55 m</td>
+</tr>
+<tr class="even">
+<td>切换</td>
+<td><code>say()</code> 会先 <code>_set_indicator_off()</code> 恢复文字形态；<code>say_indicator()</code> 会隐藏 Label3D —— 两态互斥，不叠着显示</td>
+</tr>
+<tr class="odd">
+<td>收尾</td>
+<td>底栏 <code>dialogue_finished</code> → <code>NpcCharacter3D._on_dialogue_finished()</code> 只收<strong>自己那条 run</strong> 的框；另有 <code>打字时长 + 停留 + 0.5s</code> 超时兜底（底栏 interrupt 不发旧 run 的 aborted）</td>
+</tr>
+<tr class="even">
+<td>快照</td>
+<td><code>get_indicator_snapshot()</code>：<code>dot_count / dot_radius_m / panel_width_m / panel_height_m / label_visible / text_chars</code></td>
+</tr>
+</tbody>
+</table>
+<p>验收：<code>verify_speech_bubble_3d</code> 加示意断言（小尺寸、无文字、三点数量与位置、<code>say()</code> 回来时 Label 恢复可见）；<code>verify_base99_rescue</code> R15/R17 同时断言「气泡无文字」与「底栏有文字且署名正确」。</p>
+<h3 id="118-已知影响面">11.8 已知影响面</h3>
+<ul>
+<li>玩家侧新增 <code>CharacterBark3D</code> + <code>SpeechBubble</code> 共 4 个节点（惰性挂载，首次说话时才建），需留意 <code>verify_3d_performance_budget</code> 的节点余量。</li>
+<li>验收会触发autoload写<code>user://</code>（GameTimeManager定时刷档），必须在Autoload前隔离APPDATA/LOCALAPPDATA及custom_user_dir；“先跑正式档、再快照还原”不是隔离替代，见§9。</li>
+</ul>
+<h2 id="12-底栏对话系统实现口径已实装-2026-09-21">12. 底栏对话系统实现口径（已实装 2026-09-21）</h2>
+<h3 id="121-为什么做成-autoload">12.1 为什么做成 autoload</h3>
+<p>对话是<strong>跨场景</strong>能力（基地 / 塔楼 / 远征 / 训练场都要用）。项目现有 UI 都是"各场景自行 <code>instantiate()</code>"，没有一个能在三处都部署的宿主，所以注册为 autoload <code>DialogueUI</code>。</p>
+<p>注意：该脚本<strong>不声明 <code>class_name</code></strong> —— Godot 中 autoload 单例名与同类名会冲突。</p>
+<h3 id="122-层级与输入">12.2 层级与输入</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>取值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>layer</code></td>
+<td><strong>100</strong></td>
+<td>与设施菜单同档（模态层）；<code>MobileInput</code> 是 128，必须在其<strong>下方</strong>，否则触屏按钮会被底栏盖住点不到</td>
+</tr>
+<tr class="even">
+<td>面板宽度</td>
+<td>视口 <strong>70%</strong>（<code>PANEL_SIDE_RATIO=0.15</code>，左右各 15%）</td>
+<td>2026-11-10 按业主给的参考范围收窄；原来是固定 <code>MARGIN_SIDE=96</code>（1080 下占 82%，像通栏横幅）。用 anchor 比例而非像素边距，换分辨率不变形</td>
+</tr>
+<tr class="odd">
+<td>面板高度 / 底距</td>
+<td>118 px / 24 px</td>
+<td>字号不动（正文 19 / 署名 15 / 提示 13），只收窄宽度、贴底</td>
+</tr>
+<tr class="even">
+<td>对话句入口</td>
+<td><code>show_dialogue_line(text, speaker, auto=-1)</code></td>
+<td>对话专用；<code>auto&lt;0</code> 时用 <code>line_hold_for_text()</code> 按字数估停留（1.4 + 字数/12，夹在 1.8~5.0 s）</td>
+</tr>
+<tr class="odd">
+<td>输入消费</td>
+<td><code>_input</code>优先消费；<code>_unhandled_input</code>复用同一守卫</td>
+<td>防止Space先被场景<code>interact</code>接走；同帧最多一次</td>
+</tr>
+<tr class="even">
+<td>推进键</td>
+<td>本地Space + 原<code>ui_accept</code></td>
+<td>独立场景保留回车 / 小键盘回车，不改全局InputMap</td>
+</tr>
+</tbody>
+</table>
+<div style="color:#633806;background:#FAEEDA;padding:8px 12px;border-radius:8px">
+
+<p><strong>整场跳过键仍未实现。</strong> <code>ui_cancel</code>/ESC保留暂停，不复用；Space是当前句全显/下一句，不调用<code>skip()</code>或<code>close()</code>冒充推进。</p>
+</div>
+
+<h3 id="123-推进语义">12.3 推进语义</h3>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>打字中按推进</td>
+<td><strong>立即全显</strong>（不跳过本行）</td>
+</tr>
+<tr class="even">
+<td>已全显按推进</td>
+<td>独立底栏进入下一行；最后一行正常completed。剧情所属run交给导演，仅压缩当前对白等待到下一文字cue；无下一句只结束当前文字停留</td>
+</tr>
+<tr class="odd">
+<td><code>auto_advance_sec &gt; 0</code></td>
+<td>打字完成后倒计时自动进下一行（系统提示用，不打断玩家）</td>
+</tr>
+<tr class="even">
+<td><code>auto_advance_sec == 0</code></td>
+<td>停在屏幕上等玩家推进，右下角显示提示</td>
+</tr>
+<tr class="odd">
+<td><code>close()</code></td>
+<td>立即结束，<code>outcome = aborted</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="1231-鼠标左键生命周期2026-11-10用户追加">12.3.1 鼠标左键生命周期（2026-11-10用户追加）</h3>
+<p>左键pressed与Space/Enter共享先全显后下一句；只在活跃对白时消费，release不推进。<code>set_mouse_advance_handlers(available, advance_handler)</code>注入导演双载体/自由NPC的窄查询与推进，不让UI反向import剧情。没有底栏且回调无对白时，鼠标不消费、不启动NPC/设施交互。</p>
+<p>DialogueUI记录左键是否已按住、最近pressed事件ID及消费帧，只有释放后的新pressed能再次推进，拒绝echo、同事件重发与持续按住；同帧共用键鼠守卫。暂停期间不处理鼠标。被消费的按压持有至释放：即使末句关闭仍阻止开火，释放当帧也隔离蓄力击发；下一次新点击恢复正常。<code>set_input_as_handled()</code>不能阻止Input轮询，故Player在开火输入前只读<code>is_dialogue_mouse_fire_blocked()</code>，过滤鼠标held/press/release后照常合并触屏/手柄信号，不整段return吞掉reload/自动射击。当前InputMap的shoot仅左键；不改移动。</p>
+<p>专项<code>verify_dialogue_mouse_fast_forward.gd</code>由既有底栏场景设置<code>SHELLSTORM_DIALOGUE_MOUSE_TEST=1</code>加载，必须用真实<code>InputEventMouseButton</code>及真实Player有限弹药枪验证“不消费时真能开火、消费时不掉弹、不发射”，并覆盖Director双载体、纯UI、自由NPC、实体屏障、失败history和暂停。先前空格44项报告保持不动。</p>
+<p>失焦通过窗口/应用focus通知显式清hold，focus-in隔离恢复当帧；暂停中release同样记录消费帧，避免恢复时蓄力迟发。<code>_sync_mouse_release()</code>在ALWAYS process和开火窄查询时对齐<code>Input.is_mouse_button_pressed</code>：只有曾轮询确认down的生命周期才允许由up自动清hold，直接合成输入不误清。纠偏当帧仍隔离，随后不残留锁。恢复专项通过<code>SHELLSTORM_DIALOGUE_MOUSE_RECOVERY_TEST=1</code>追加反向状态与E/Space/left混合验收，旧raw51/raw44独立保存。多NPC策略本轮不改。</p>
+<h3 id="1232-基地救援演出的推进接缝2026-11-10用户追加">12.3.2 基地救援演出的推进接缝（2026-11-10用户追加）</h3>
+<p>死亡归航的绿苔台词由<code>Base99Rescue3D</code>协程按<code>LINE_HOLD_SECONDS</code>铺开，<strong>不是时间轴cue</strong>，导演手里没有载体；改前<code>can_advance_mouse_dialogue()</code>在该状态下返回false，左键不消费也不推进，Space则被<code>_input</code>里<code>_active.is_empty()</code>直接挡掉。接法：</p>
+<ul>
+<li><code>Base99Rescue3D</code>在<code>_ready</code>加入<code>rescue_cutscene_3d</code>组，公开<code>can_advance_rescue_line()/advance_rescue_line()</code>；只在CUTSCENE且NPC自己的底栏run可推进时放行，不看交互距离。句子指针、顺序、停留、起身时机仍归救援协程；2026-11-16整段包<code>begin/end_presentation</code>，只结束自己新建的session，借用导演会话时不认领结束权。</li>
+<li><code>NpcCharacter3D.is_scripted_line_progressable()/advance_scripted_line()</code>与自由交谈接口分开：打字进度只归DialogueUI，打字中<code>reveal_all()</code>、全显后<code>finish_current_hold()</code>；<code>_wait_until_line_done()</code>仍等待NPC自己的说话状态。头顶只三点示意，不用气泡正文猜底栏进度。</li>
+<li><code>NarrativeDirector</code>按组发现节点（不写节点路径），<strong>只在<code>_active</code>为空时</strong>查；Space与左键统一走<code>_advance_rescue_dialogue()</code>，复用<code>_space_press_frame</code>做同帧去重，空格+左键同帧按下不会一次跨两句。演出离开<code>cutscene</code>阶段后<code>can_advance_rescue_line()</code>必须重新返回false。</li>
+<li>验收是<code>verify_base99_rescue</code>的<strong>R17</strong>（独立起一次真实归航）：真实<code>InputEventMouseButton</code>与<code>InputEventKey</code>各一次，断言可推进、打字中全显且不换句、空格收句只前进一句、玩家相位仍1.0且<code>input_locked</code>仍真、演出30秒内正常结束、结束后不可推进；并同帧读<code>is_dialogue_mouse_fire_blocked()</code>证明这次点击被底栏认领、不会漏给开火。</li>
+</ul>
+<h3 id="124-outcome-三态必须区分">12.4 outcome 三态必须区分</h3>
+<p><code>completed</code> / <code>skipped</code> / <code>aborted</code>。调用方据此判断"是否真的播完"——<strong>被中断的绝不能当成正常播完</strong>，否则剧情会在没演完时记成已完成。</p>
+<h3 id="125-首个接入基地欢迎语">12.5 首个接入：基地欢迎语</h3>
+<pre class="text"><code>玩家从基地两侧门进来（门关的那一刻玩家在基地内侧）
+→ RoomDoor3D.motion_finished(false)          # 门扇动画真正落到底
+→ TowerDescent3D._on_facility_door_motion_finished(is_open = false)
+→ 校验：facility.contains_world_position(player) —— 不在基地内则直接返回
+→ DialogueUI.announce(BARK_BASE_WELCOME 对应文案)   # 3.2s 后自动消失</code></pre>
+<p>三个设计取舍：</p>
+<ol type="1">
+<li><strong>触发时刻取"动画结束"而不是"开始关闭"</strong> —— 门是缓缓降下的，玩家走进来之后门才关；等门真正关上再播报，节奏才对。</li>
+<li><strong>用 <code>announce()</code> 自动消失，而不是等按键</strong> —— 系统提示不该打断玩家操作。玩家可能正在跑去设施，卡一个"请按回车"是负体验。</li>
+<li><strong>必须校验"玩家在基地内侧"</strong> —— <span style="color:#791F1F">出门时门同样会自动关上</span>，不校验就会在离开基地时误报"欢迎回到基地"（2026-09-21 主人实测反馈）。判据用 <code>DungeonRoom3D.contains_world_position()</code>，y 范围与 <code>_build_trigger</code> 对 FACILITY 的口径一致。 配套：<code>TowerDescent3D</code> 用局部常量 <code>BARK_BASE_WELCOME</code> 持有短句 ID（ID 是调用方与内容目录之间的契约），并由 <code>verify_speech_bubble_3d</code> 断言该条目确实存在。</li>
+</ol>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong></span> 气泡挂高常量在 <code>Dungeon3D.PLAYER_BARK_HEIGHT_M</code>。2026-09-21 主人反馈"太低、挡住角色"后从 <code>1.95</code> 提到 <strong><code>2.55</code></strong>：俯视角下原高度让气泡底边压在角色身上。</p>
+<h3 id="126-与其它系统的关系">12.6 与其它系统的关系</h3>
+<ul>
+<li><strong>调用方向单向</strong>：任何系统 → <code>DialogueUI</code>，它不认识调用方。</li>
+<li><strong>越权保护</strong>：<code>TowerDescent3D</code> 的订阅里用 <code>DialogueUI.has_method("announce")</code> 做存在性检查 —— <strong>对话 UI 缺失时静默跳过，绝不因播报失败影响玩法</strong>。</li>
+<li><strong>零持久化</strong>：本系统不写任何存档字段。</li>
+</ul>
+<h3 id="127-文档对齐结论2026-09-24">12.7 文档对齐结论（2026-09-24）</h3>
+<p>原稿六处口径差异已在 §1、§4、§5、§7、§8、§9 按正式 <code>DialogueUI.gd</code> 收敛：不排队；<code>advance/skip/close</code> 无参；整场跳过；当时只保留五项行字段；普通 <code>Label</code> 无 BBCode；<code>queue_id/on_finished</code> 不生效。该段是2026-09-24时点对齐；2026-11-16起核心五字段以外已保留纯表现元数据并接入双侧立绘，见§12.8。语音、多语言等仍保留为<strong>未实现扩展</strong>，不因当前代码缺失而删除未来可能性。</p>
+<p><code>set_paused(paused)</code> 已存在并会冻结打字、自动推进和输入处理，但暂停调用方接线须按剧情链单独验收。当前仍需明确修复/验收的生命周期缺口：抢占旧 run 不发 <code>aborted</code>、场景卸载不自动 <code>close()</code>、跳过键未绑定；真实渲染文字、层级与输入穿透也不能由纯逻辑测试代签。文档补齐只校正契约，不表示这些缺口已经修复。</p>
+<h3 id="128-双侧立绘整段会话与教程完成屏障2026-11-16">12.8 双侧立绘、整段会话与教程完成屏障（2026-11-16）</h3>
+<p>目标规则只引用<a href="design/%E5%AF%B9%E8%AF%9D%E4%B8%8E%E6%88%98%E6%96%97%E4%BF%A1%E6%81%AF%E5%91%88%E7%8E%B0%E8%AE%BE%E8%AE%A1.html">对话呈现r9.1</a>，表达术语只引用<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-modes">主线剧本·方式A/B</a>；本节记录真实落地接口，不另造播放器。<strong>当前尚无A/B显式选择与隔离开关</strong>：旧JSON缺少 <code>presentation</code> 不会自动禁用立绘；不能把文档分类或 <code>portrait_mode</code> 的normal/hologram效果选择当成已实现的模式开关。旧主线混用范围见<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-current-audit">核对表</a>，本次不改代码与JSON。</p>
+<table>
+<thead>
+<tr class="header">
+<th>所有者</th>
+<th>当前接口与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>DialogueUI</code></td>
+<td>唯一文字/打字/run与输入消费；<code>begin_presentation/end_presentation/get_presentation_snapshot</code>管理纯表现会话；显式session跨逐句run，未声明时一次show_lines自动包session</td>
+</tr>
+<tr class="even">
+<td><code>DialoguePortraitStage</code></td>
+<td><code>begin_presentation/present_line/end_presentation/set_paused</code>；主角右、NPC左，第一次发言才滑入，换句只切焦点/表情，双方已出现后持续到共同滑出；generation拒绝旧Tween收新会话</td>
+</tr>
+<tr class="odd">
+<td><code>DialoguePortraitCatalog/DialoguePortrait3D</code></td>
+<td>解析speaker_id与正式视觉源；独立透明SubViewport半身取景；主角普通、绿苔可hologram。正式Player视觉树抽出后、进树前清脚本/分组/物理/相机/音频等玩法壳，不生成第二个玩家/NPC逻辑。未知人物无源则只保留文字</td>
+</tr>
+<tr class="even">
+<td><code>NarrativeDirector3D/NarrativeAdapter3D</code></td>
+<td><code>begin_dialogue_presentation/end_dialogue_presentation</code>包整段；<code>ui.dialogue wait=true</code>以唯一run/session和<code>dialogue_wait_state()</code>冻结虚游标至completed。close/skipped/被替换/丢失判中止，不能由duration或首句全显代签。非wait旧cue不改节奏</td>
+</tr>
+<tr class="odd">
+<td><code>NpcCharacter3D</code></td>
+<td><code>get_dialogue_metadata()</code>、<code>say_scripted_line(text,hold,metadata={})</code>、<code>get_dialogue_run_id()</code>；talk/beat/scripted按整段建/借会话，元数据附真实皮肤。只结束自己新建的session，不关闭主线/救援借用会话；头顶三点跟自己run收尾</td>
+</tr>
+<tr class="even">
+<td><code>Base99Rescue3D</code></td>
+<td>协程整段包表现session，<code>can_advance_rescue_line/advance_rescue_line</code>仍只借NPC窄接口；文字进度归底栏，救援起身/箱子/事务不交给立绘</td>
+</tr>
+<tr class="odd">
+<td><code>FateTutorial3D</code> / <code>Dungeon3D</code></td>
+<td>controller只持真实凭据、claim offer与真实星卡刻印/原主动退场证据、弱引用/代际；host <code>set_fate_tutorial_locked()</code>独占教学表现锁，不能复用交易busy或直接解除原模态输入锁</td>
+</tr>
+</tbody>
+</table>
+<p>主角尚无正式名，沿<code>player/主角</code>；系统/旁白不能虚构人物。显示器Boss虽保持旧署名“系统”，其对白cue显式带 <code>speaker_id=boss_monitor002</code>，左侧从正式Boss PackedScene的Model借纯几何；不改台词、时刻、字幕署名或激活事务。<strong>当前实现事实，非方式A的设计要求</strong>：旧对白沿共用链路显示实体头顶三点+底栏文字+立绘，导致原A现场基础叠加B；28条 <code>actor.say</code> 与上述11条Boss字幕共39条直接请求人物立绘。普通系统句不会新建人物，但不会自动收走同段已出现slot。开灯等自言自语头顶正文例外保留。教程绿苔仍在99F，左侧为全息通讯，不在远征刷本体。立绘slot正常进场0.3s、共同退场0.25s，减少动效改短淡入/出；最多两slot，隐藏时停渲染。上述是表现时长，不是剧情完成时长。底栏、立绘不应挡候选说明、购买价及唯一金币读数，需真实窗口核验。</p>
+<p>教程三阶段完整ID为 <code>nar_tutorial_fate_drop_01 / nar_tutorial_fate_open_01 / nar_tutorial_fate_assembled_01</code>；内容JSON均schema1、manual、once=run、priority20、duration0.4。drop仅当前房实际可用凭据，pending/活拟态/失败落地不触发；open仅成功claim原offer、board移动结束且三卡全部flip-ready；assembled仅首次星卡真实成功result，instance/slot/stable_id/方位/事务与持有实例一致，玩家主动退出原offer并完成投影收拢后才待播。恢复只用已购offer交叉持有实例，硬close不签exit、不扫描所有旧牌枪。八句原文见<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">主线剧本</a>，提示独一无二/组合功能差异/保护好别乱丢/按K查看构筑，不强制购买、不成功关页、不改多买规则，月/日不占巢。0.2处wait=true多句真实completed后才可解锁和正常收口；失败/skip/close/中断/离房/死亡/卸载不写history，恢复证据可重试，旧档缺项补播。完成沿BaseManager既有history，无新schema。原主线key、Boss实体屏障和非wait动作时序不改。</p>
+<p>专项登记：<code>verify_fate_tutorial_dialogue.tscn</code>与新增<code>verify_pistol_fate_capacity.tscn</code>只属manual，均入renderer排除表，full/aggregate full不裸扫。容量专项唯一入口为 <code>scripts/run_fate_tutorial_qa.py --scene tests/verification/verify_pistol_fate_capacity.tscn --logic</code>，Autoload前隔离并设置 <code>SHELLSTORM_FATE_TUTORIAL_ISOLATED=1</code>，禁止裸跑guard，原<code>verify_weapon_drop_grade</code>注册不变。必须由 <code>scripts/run_fate_tutorial_qa.py --reuse-isolated-project &lt;已有已导入工程外project&gt; --scene fate_tutorial_dialogue --resolution 1280x720 1920x1080</code>启动；路径需人工指定已授权副本且其父级result.json有成功import证据、缓存与custom_user_dir匹配。runner在Autoload前隔离APPDATA/LOCALAPPDATA等，场景要求 <code>SHELLSTORM_FATE_TUTORIAL_ISOLATED=1</code>；不重导全项目、不回退主工程，不登记零参数通用CI。<code>--logic</code>仅逻辑、不能代签真渲染；<code>--record-motion</code>用于真实连续帧，前置不足须停止而非绕过。</p>
+<p>验收边界包括首次/重复、落地未稳/pending/异房、claim失败/三卡未就绪、中断恢复/无钱满槽、completed前不落history、会话替换/双侧持续/共同滑出/缺资源退化与原Space/左键/Enter/暂停/防开火穿透；候选18号无枪名、左上数学图标、标题后星、alpha0.82及卡巢44条摘要亦须核对。测试存在不等于已通过，NPC/救援接线静态守卫不能冒充两条完整业务链动态验收。上一轮逻辑/真实渲染、普通对白/NPC与救援边界见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-16_fate_tutorial_galgame.md">2026-11-16记录</span>，本次枪线/局部impact/护枪及最终回归见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-17_weapon_link_aftercare.md">开发记录</span>，UI/VFX账本状态不在本页代签；不宣称资产登记或全工程门禁完成。</p>
+<h2 id="13-参考">13. 参考</h2>
+<ul>
+<li>契约索引行：<a href="MODULE_INDEX.html">MODULE_INDEX</a> 的 <code>DIALOGUE-UI</code></li>
+<li>调用方设计：<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">剧情触发</a></li>
+<li>视觉规范：<a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长 §20.3</a></li>
+<li>全局架构：<a href="02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">技术架构总则</a> §4 五层、§5 模块契约、§8 依赖方向</li>
+</ul>
+</main></body></html>

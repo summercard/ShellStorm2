@@ -1,0 +1,748 @@
+{
+  "schema": "exp00.godot-frames/1",
+  "source": "res://tests/verification/verify_reactive_vault_props.tscn",
+  "renderer": "Godot 4.7.2 Windows Vulkan Forward+",
+  "capture_log": "reactive_vault_props_a35621e59763.log",
+  "capture_log_sha256": "6f5c703a19c7dd007ebf689628e8801f218646d0a51868ee2bf37357833566ca",
+  "report": "vault_Windows.json",
+  "report_sha256": "11edcf48b9fc83475a1ec46906509fcf0329c0012325c7ca9956804c94ca27f6",
+  "checks": 264,
+  "failures": [
+    "server_matrix_rack/11 stopped emitting before fade",
+    "server_matrix_rack/29 stopped emitting before fade",
+    "server_matrix_rack/53 stopped emitting before fade"
+  ],
+  "format": "WebP",
+  "dimensions": [
+    960,
+    540
+  ],
+  "frames": [
+    {
+      "basename": "locker_bank_11_0",
+      "seed": 11,
+      "tick": 0,
+      "stage": "完整",
+      "source_sha256": "799c6b0487356509c6e3146572990bc17c5d606234888566921cde5517a827ac",
+      "webp_sha256": "6ba577b3ea7fe9c05d1651fe71d3b89245c38e526bddfa70d1abdd76d76ff175"
+    },
+    {
+      "basename": "locker_bank_11_1",
+      "seed": 11,
+      "tick": 10,
+      "stage": "局部凹陷",
+      "source_sha256": "05f3d1032a03110c52486dd3ae3a19fdeefd923c18927cd5991ae364066c9fac",
+      "webp_sha256": "ca856e36d284f3ad8133982b8f2d7d9aa27e3109bfaf9a4ee3459bb004cb39fb"
+    },
+    {
+      "basename": "locker_bank_11_2",
+      "seed": 11,
+      "tick": 22,
+      "stage": "上段爆开",
+      "source_sha256": "ce853168b600963d53fd349b75cead3a82d78b80fb7f32c9f4e66a3c50129137",
+      "webp_sha256": "63cd1c29eef639660c61c8557da0e8eea49c459c379a9d1ed4367fd719890039"
+    },
+    {
+      "basename": "locker_bank_11_3",
+      "seed": 11,
+      "tick": 37,
+      "stage": "高抛",
+      "source_sha256": "ab9358c43f6c948508f44493874517fc05b085fb70a71f21c5576483763692b1",
+      "webp_sha256": "b9186ca23226c31269e4d71ed95a1fa27cf77337f63a964afee0f4df161ceffe"
+    },
+    {
+      "basename": "locker_bank_11_4",
+      "seed": 11,
+      "tick": 74,
+      "stage": "翻滚",
+      "source_sha256": "9c1666aa519b231fd06d87e27246d99cbfdb079ae9090e63a1988f162696f5ff",
+      "webp_sha256": "2b2d9b5ecb77c347d682bd34358a7391995c57bbffae00e52b51a0da49534a2f"
+    },
+    {
+      "basename": "locker_bank_11_5",
+      "seed": 11,
+      "tick": 300,
+      "stage": "下段留存",
+      "source_sha256": "8c070c69c1b3ddc2e9a28a97c0e42e78f6a8486b50efe31187ff5250a6265b1e",
+      "webp_sha256": "5ab4a95e53bbb80919c9674a9dbc7572870d4ed50c79358dd2d79c882100619e"
+    },
+    {
+      "basename": "locker_bank_29_0",
+      "seed": 29,
+      "tick": 0,
+      "stage": "完整",
+      "source_sha256": "529e5e491b2b0cb0c39d799111a9cbe2db5b2c37bd7a099f23f7ce9ecb3357af",
+      "webp_sha256": "098cf0c37f2a0ff64df0b42c5619116ec17310fb20d62a4f7467af374c2c2c00"
+    },
+    {
+      "basename": "locker_bank_29_1",
+      "seed": 29,
+      "tick": 10,
+      "stage": "局部凹陷",
+      "source_sha256": "526d7b579dba9a0d5f55748414bc77395fd9d1ba320700b03143e39be39663ad",
+      "webp_sha256": "a4efb48ce475e5d8bf1bb3b0077945fe2fd75848ed12cd12ab3948a459d293ca"
+    },
+    {
+      "basename": "locker_bank_29_2",
+      "seed": 29,
+      "tick": 22,
+      "stage": "上段爆开",
+      "source_sha256": "bc5180906da31c19118a192440ab5f845c8cb67fb427bad25bd1093557977327",
+      "webp_sha256": "d2fcb7ed646ebffaf742a471f8cc1793bee0d33d4ccc22af580f24ff7bd86248"
+    },
+    {
+      "basename": "locker_bank_29_3",
+      "seed": 29,
+      "tick": 37,
+      "stage": "高抛",
+      "source_sha256": "872faaabd816cf8e8bf6897d62ed03b6f520be39ede5ed98ea3f08a1b6da681b",
+      "webp_sha256": "6476f8cc0ca352f233b8a3f9e63e4d761e0efab4b11e40854c6b47bc8a3f2afb"
+    },
+    {
+      "basename": "locker_bank_29_4",
+      "seed": 29,
+      "tick": 74,
+      "stage": "翻滚",
+      "source_sha256": "1b77f4f91e6976647c3f5b02802e98ef5234aaeb04760847039f7ad391d73f3f",
+      "webp_sha256": "410f839b0ae0dc8f6b8be92046ee18b70e2ff5d9554cd973fa4d3d00b90c2898"
+    },
+    {
+      "basename": "locker_bank_29_5",
+      "seed": 29,
+      "tick": 300,
+      "stage": "下段留存",
+      "source_sha256": "a81541648b9e23b754cbf336a4b80f246cac8b68e0e7194691903ea459c4045b",
+      "webp_sha256": "1c82134608dd6d4e52cfe49af863b874d0857702e965fc54db0bef2f886ac2f8"
+    },
+    {
+      "basename": "locker_bank_53_0",
+      "seed": 53,
+      "tick": 0,
+      "stage": "完整",
+      "source_sha256": "529e5e491b2b0cb0c39d799111a9cbe2db5b2c37bd7a099f23f7ce9ecb3357af",
+      "webp_sha256": "098cf0c37f2a0ff64df0b42c5619116ec17310fb20d62a4f7467af374c2c2c00"
+    },
+    {
+      "basename": "locker_bank_53_1",
+      "seed": 53,
+      "tick": 10,
+      "stage": "局部凹陷",
+      "source_sha256": "b7a66202660be003d6621a232ae624d442bd743345d260f48adcf51bfa69f58a",
+      "webp_sha256": "031063a48c27e4cd9c9a8e08ded3fa9a7c03f01fb44d57e875629367c91ea5b4"
+    },
+    {
+      "basename": "locker_bank_53_2",
+      "seed": 53,
+      "tick": 22,
+      "stage": "上段爆开",
+      "source_sha256": "fc236eb2192d49911c5eab73ebce4b9402192c95e75953c77635e89e0f8c03d0",
+      "webp_sha256": "16b4415e3ed66f6a9577312001c5073b24f1a40ea55aa5982c4cdf5bc5c7239a"
+    },
+    {
+      "basename": "locker_bank_53_3",
+      "seed": 53,
+      "tick": 37,
+      "stage": "高抛",
+      "source_sha256": "e2c9752fd9337ede2ef6c9ba1be62b35d8f00f1c7aadd716689093b18d9894f5",
+      "webp_sha256": "1018c78df68ad69f0a6b08dfa63ebded2b02fe4c3cf1a9341653e07ab95d69aa"
+    },
+    {
+      "basename": "locker_bank_53_4",
+      "seed": 53,
+      "tick": 74,
+      "stage": "翻滚",
+      "source_sha256": "798830241f4eb427b9c23aea1e96b6eaff6487b58fc971ebc8b0acfdd0182671",
+      "webp_sha256": "70dd36cc7f2cce91ada271096148a5a500570aadf88da3f1a69e630ca957c086"
+    },
+    {
+      "basename": "locker_bank_53_5",
+      "seed": 53,
+      "tick": 300,
+      "stage": "下段留存",
+      "source_sha256": "f7959cb8357da5d7cc009e3efa07cea91e0456895709913ea0c64b21651e9a96",
+      "webp_sha256": "eb9717503ea37798db4c1d816f77b71d29bc4d886b4730ca6f9c0d2b22c45824"
+    },
+    {
+      "basename": "server_matrix_rack_11_0",
+      "seed": 11,
+      "tick": 0,
+      "stage": "正常运转",
+      "source_sha256": "95ee595e9cdfeeeafdc13b3623736c47f22d15bd112780d24fc3cd16ca2c63f7",
+      "webp_sha256": "4dfe3b56ee5a65d3ce9b4ede52d71e893b479286481c1e6680668e35e0461587"
+    },
+    {
+      "basename": "server_matrix_rack_11_1",
+      "seed": 11,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "12d967062d5fd5e7695a4ff9fd4a0dd59a7c7e722294b2994e3dd6594deb18a1",
+      "webp_sha256": "10334f5262075aa1cd2d6b909092e3ac6f1c8911696b33757654f405932ab19b"
+    },
+    {
+      "basename": "server_matrix_rack_11_2",
+      "seed": 11,
+      "tick": 39,
+      "stage": "冒烟",
+      "source_sha256": "18aa3361d3ad9f7ae574563f3eb030d80636bbd8832168e73f24d91f427a7d5c",
+      "webp_sha256": "8bf4cf66529e438bca60eedb8a497190fc2fd52a6ec58ef1e49aa782be192826"
+    },
+    {
+      "basename": "server_matrix_rack_11_3",
+      "seed": 11,
+      "tick": 95,
+      "stage": "故障",
+      "source_sha256": "85a987b25b3c82d8b933dbf8b75a15c83e16afa354be026637ab9f1c7bc18b9f",
+      "webp_sha256": "0e36601be19740023caeb6d19249d54bc9621448c82d7fa4488afebaa153d07d"
+    },
+    {
+      "basename": "server_matrix_rack_11_4",
+      "seed": 11,
+      "tick": 129,
+      "stage": "停发",
+      "source_sha256": "75f79cc33ddd31a4a07bce86ab07aa18ee890c49e18300968622e98374c94009",
+      "webp_sha256": "925a1d68bc9154251f1e30ace688a1b4f38d9dd3e06b738c84e5b1c37e3bcadc"
+    },
+    {
+      "basename": "server_matrix_rack_11_5",
+      "seed": 11,
+      "tick": 300,
+      "stage": "烟散",
+      "source_sha256": "c8490dd575810d0d6eea745fa2cf0a255cba51da63236ab3f7679493176de54a",
+      "webp_sha256": "13a98ed19dec4422bbb0fae3245ff096e060a498d53d259b74b4465c5d92a62e"
+    },
+    {
+      "basename": "server_matrix_rack_29_0",
+      "seed": 29,
+      "tick": 0,
+      "stage": "正常运转",
+      "source_sha256": "95ee595e9cdfeeeafdc13b3623736c47f22d15bd112780d24fc3cd16ca2c63f7",
+      "webp_sha256": "4dfe3b56ee5a65d3ce9b4ede52d71e893b479286481c1e6680668e35e0461587"
+    },
+    {
+      "basename": "server_matrix_rack_29_1",
+      "seed": 29,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "1bdeb667f47d245688d51b1bdbea80c8ad8fbb0a2615c958b9515c8dd6fff6c5",
+      "webp_sha256": "fdb78bb44a3ab156c26fa59e4b0422ef40bfb8d4d67fe7864c0b54e0ee68e814"
+    },
+    {
+      "basename": "server_matrix_rack_29_2",
+      "seed": 29,
+      "tick": 39,
+      "stage": "冒烟",
+      "source_sha256": "4a18770c9e44f034ebf833ee1acbbde7c894a420c53ba6320b78ea57cd890f6b",
+      "webp_sha256": "1ee15b26b02113adc92fe776c22d2b65a6a7e5bf7ab76f566f997f4aea6818b2"
+    },
+    {
+      "basename": "server_matrix_rack_29_3",
+      "seed": 29,
+      "tick": 95,
+      "stage": "故障",
+      "source_sha256": "2e90fc24bda2a97f297fe5a73a2f682db0369b7dffc3abd024870785f1752d92",
+      "webp_sha256": "118ee69639bf8769cac8c2cfb0b376f2ca59a17ca51548a8ca7829571795d16b"
+    },
+    {
+      "basename": "server_matrix_rack_29_4",
+      "seed": 29,
+      "tick": 129,
+      "stage": "停发",
+      "source_sha256": "c4c839b25a49bf75a27a14624146a30a4315e9e0162f67cbc6f37606ad64917c",
+      "webp_sha256": "07fda5ae06f6791f0dfdfd1d7f9bea263690f102ae6df273c28284a4348af653"
+    },
+    {
+      "basename": "server_matrix_rack_29_5",
+      "seed": 29,
+      "tick": 300,
+      "stage": "烟散",
+      "source_sha256": "c8490dd575810d0d6eea745fa2cf0a255cba51da63236ab3f7679493176de54a",
+      "webp_sha256": "13a98ed19dec4422bbb0fae3245ff096e060a498d53d259b74b4465c5d92a62e"
+    },
+    {
+      "basename": "server_matrix_rack_53_0",
+      "seed": 53,
+      "tick": 0,
+      "stage": "正常运转",
+      "source_sha256": "95ee595e9cdfeeeafdc13b3623736c47f22d15bd112780d24fc3cd16ca2c63f7",
+      "webp_sha256": "4dfe3b56ee5a65d3ce9b4ede52d71e893b479286481c1e6680668e35e0461587"
+    },
+    {
+      "basename": "server_matrix_rack_53_1",
+      "seed": 53,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "a74da472676d15e46640c72aea8c9830b19491a1ba9391b862f107c280433aae",
+      "webp_sha256": "faab6c79b115f1cc401d12295fb13e28d2ca8a2be5cc4d7a2fa91d1166582fa4"
+    },
+    {
+      "basename": "server_matrix_rack_53_2",
+      "seed": 53,
+      "tick": 39,
+      "stage": "冒烟",
+      "source_sha256": "6908b98b1342a35b41ac1d53319f879b88e4fb5058777622b5b5316406fe9adc",
+      "webp_sha256": "2d8cca1d32f6452b6b163607cd9fea49620e3a0e2df855a0f9dd94e46ca6d543"
+    },
+    {
+      "basename": "server_matrix_rack_53_3",
+      "seed": 53,
+      "tick": 95,
+      "stage": "故障",
+      "source_sha256": "f9c93e1a6a82ddb33db4b24fce258319c1a99678318ed7459c80c1cbce73e18c",
+      "webp_sha256": "4dcf67f0a8b5104ad56786cd3f63ced22be093ca0d6adfee33034f1bedeb8fa7"
+    },
+    {
+      "basename": "server_matrix_rack_53_4",
+      "seed": 53,
+      "tick": 129,
+      "stage": "停发",
+      "source_sha256": "1d3a214b9f70235a47b2f097d3ee4363ae99b0728fa99d535d3c7512c4be4131",
+      "webp_sha256": "bd8d8c739e07e156f3c954aedf92478838d87646e14d83a4d38a4811ec6d2feb"
+    },
+    {
+      "basename": "server_matrix_rack_53_5",
+      "seed": 53,
+      "tick": 300,
+      "stage": "烟散",
+      "source_sha256": "c8490dd575810d0d6eea745fa2cf0a255cba51da63236ab3f7679493176de54a",
+      "webp_sha256": "13a98ed19dec4422bbb0fae3245ff096e060a498d53d259b74b4465c5d92a62e"
+    },
+    {
+      "basename": "data_core_11_0",
+      "seed": 11,
+      "tick": 0,
+      "stage": "正常运转",
+      "source_sha256": "ee435fee8dc5c60802b343a1f18c5f3382a032f84ff985a331ec00d2798e6662",
+      "webp_sha256": "1eddada8de5537d0b72c4f218df6740f539ecd5e88ca6386016c622fd8a6786d"
+    },
+    {
+      "basename": "data_core_11_1",
+      "seed": 11,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "a6642ea2833aa65749de1045c03e24f1d5501c3d0c3d9ed89be3b6aa5fa02aab",
+      "webp_sha256": "d6d3088b815f156fc9b3d66518b7f0d8d1690aeef5d0a7b600008028aac41db9"
+    },
+    {
+      "basename": "data_core_11_2",
+      "seed": 11,
+      "tick": 43,
+      "stage": "冒烟",
+      "source_sha256": "0306ce823453395dfc11e244e068112af5f4165d4eabca7aa46e01ee090f1bc2",
+      "webp_sha256": "c309cbc5713a5212020e4eb3efa45c962396ddfcc7c5e8c08e46fd1d6bacc7e0"
+    },
+    {
+      "basename": "data_core_11_3",
+      "seed": 11,
+      "tick": 64,
+      "stage": "爆炸",
+      "source_sha256": "5448d1dcae2f1431aa61bda5cecc2a97fbb4f9bfc06466a29c8839001886550b",
+      "webp_sha256": "f8b7c06141806d1f2aed6f8aa4a328316a8d63542ce5b989e58f143d60cb1c0f"
+    },
+    {
+      "basename": "data_core_11_4",
+      "seed": 11,
+      "tick": 112,
+      "stage": "部件高抛",
+      "source_sha256": "bba07f807ab3a1e5f79b346aadb4d03614d480d79df1e723c6a0e0f56f0f877c",
+      "webp_sha256": "c44c62c287abfa755fb3e6bd6ccd7fd42c30c219f55af975a50d494a7a63179b"
+    },
+    {
+      "basename": "data_core_11_5",
+      "seed": 11,
+      "tick": 300,
+      "stage": "基座留存",
+      "source_sha256": "681ae764a7eed01ddd39f48a406b14b3764aec825352192d6a6af6f8e909174f",
+      "webp_sha256": "901b7fee4555437e91ddae21ecef4dc9136f4f08e29010187bfdd210ec94e12b"
+    },
+    {
+      "basename": "data_core_29_0",
+      "seed": 29,
+      "tick": 0,
+      "stage": "正常运转",
+      "source_sha256": "ee435fee8dc5c60802b343a1f18c5f3382a032f84ff985a331ec00d2798e6662",
+      "webp_sha256": "1eddada8de5537d0b72c4f218df6740f539ecd5e88ca6386016c622fd8a6786d"
+    },
+    {
+      "basename": "data_core_29_1",
+      "seed": 29,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "1a2769ec9cb1b7f9d60f3079c58d6a09bc552eec5ed9b142b172fd79a50b8a2e",
+      "webp_sha256": "0680f66cc93ec51556af981554da31c089e567f0626bc4c0c6cf9dc7c52196c7"
+    },
+    {
+      "basename": "data_core_29_2",
+      "seed": 29,
+      "tick": 43,
+      "stage": "冒烟",
+      "source_sha256": "12ad50d93c37d2e9b5042f87c62a70f9515d045d4279a49a879cc8a7824afd4e",
+      "webp_sha256": "7984516c9d90cfc1f51bcc2e20c68a694ee543f1b10c733e5b569827067a89d0"
+    },
+    {
+      "basename": "data_core_29_3",
+      "seed": 29,
+      "tick": 64,
+      "stage": "爆炸",
+      "source_sha256": "8cd97390334bd8aab525ec411364f13a6954fda98e41032275c1ff97a6f6cdb5",
+      "webp_sha256": "5da0d4101e717d25d8d2e1266d459b059a573859aa2cdcaca0e3bdbe6aec9372"
+    },
+    {
+      "basename": "data_core_29_4",
+      "seed": 29,
+      "tick": 112,
+      "stage": "部件高抛",
+      "source_sha256": "bbf384ca516e885abed0f794556f98bb91adbbcd3cb854ef706f5ce2285e6d42",
+      "webp_sha256": "c679d70e1270b415c8e0af9a49a394945b95fc0b0172ddd993b5870509b87f4b"
+    },
+    {
+      "basename": "data_core_29_5",
+      "seed": 29,
+      "tick": 300,
+      "stage": "基座留存",
+      "source_sha256": "1b10aa254e31e8e2fd3d86f52784cfad7bb62c020cb443b0e93e863dfcc6d490",
+      "webp_sha256": "7c04d4d8770c22971aafafb39535739d2f9b82ed60f2e60693cbbc435715b9dc"
+    },
+    {
+      "basename": "data_core_53_0",
+      "seed": 53,
+      "tick": 0,
+      "stage": "正常运转",
+      "source_sha256": "ee435fee8dc5c60802b343a1f18c5f3382a032f84ff985a331ec00d2798e6662",
+      "webp_sha256": "1eddada8de5537d0b72c4f218df6740f539ecd5e88ca6386016c622fd8a6786d"
+    },
+    {
+      "basename": "data_core_53_1",
+      "seed": 53,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "c54600bc39f9bcd2b8860d8467146d4f289069c048f8030ea17211d7cc493722",
+      "webp_sha256": "f25f3f426e0996fed8ecb96bc4f28c3edde29dcc87e065ec6b0108c49daae3d0"
+    },
+    {
+      "basename": "data_core_53_2",
+      "seed": 53,
+      "tick": 43,
+      "stage": "冒烟",
+      "source_sha256": "098374d011e4d15be026e2a2080dd978a7adf2f8b80e856a84f0ae2648902692",
+      "webp_sha256": "53eeefc2dfb67535446d42bc2011d3702add6e7959c7ba1a503d388dcec7911f"
+    },
+    {
+      "basename": "data_core_53_3",
+      "seed": 53,
+      "tick": 64,
+      "stage": "爆炸",
+      "source_sha256": "0bb9125c3511f94605ccca9b78bb1f304b7c303155bd22098e618c6338a33dee",
+      "webp_sha256": "a5e8ea31efe8df47e3c4db89de1cf5146cdfa002983f51c2bbc220322f52d679"
+    },
+    {
+      "basename": "data_core_53_4",
+      "seed": 53,
+      "tick": 112,
+      "stage": "部件高抛",
+      "source_sha256": "197c2c09d81785029059f5c92c682f0a8b5cb3e987bc1ea58b5114cff58cbf98",
+      "webp_sha256": "a28ed64d9b7d7b869bad3abb544645f72da5e57d71244f565423402546d220f6"
+    },
+    {
+      "basename": "data_core_53_5",
+      "seed": 53,
+      "tick": 300,
+      "stage": "基座留存",
+      "source_sha256": "141be0e0ed16276902349831d55c326a9634f73c4418f65478b100d0a4d7f944",
+      "webp_sha256": "9637d769ca8901d7f4b7dcddc87cc2570b16bf10b876c04245cc5e6568335054"
+    },
+    {
+      "basename": "cargo_rack_11_0",
+      "seed": 11,
+      "tick": 0,
+      "stage": "完整",
+      "source_sha256": "3da5a310a8faad85044a664498faf181f4eb394ffca7367189325936451bd341",
+      "webp_sha256": "314b4eb9bf755d9100a290daedeefd53e26618cf0298b9eea0e3a4d34d1f92a9"
+    },
+    {
+      "basename": "cargo_rack_11_1",
+      "seed": 11,
+      "tick": 5,
+      "stage": "松动",
+      "source_sha256": "490bc4511f2f552b303e9ad3e499df6bc133b8d5bc2efeb4f216aab878b2054e",
+      "webp_sha256": "e6e99dea225a6f9c1538c89815067053d56668a4a231e5376b6fa3146f777e14"
+    },
+    {
+      "basename": "cargo_rack_11_2",
+      "seed": 11,
+      "tick": 22,
+      "stage": "结构失稳",
+      "source_sha256": "864424cce3ff80ec43651f8e080da29c5600b42d0eced2065bb73a4eac141e21",
+      "webp_sha256": "54374df90051dd448d06e6acdedee85b2e6451907223230ae00bdde2d998c16f"
+    },
+    {
+      "basename": "cargo_rack_11_3",
+      "seed": 11,
+      "tick": 42,
+      "stage": "货物脱落",
+      "source_sha256": "1036cca5392d6e1384279782e21beb6011abbd301808c44bd4a5969173d56fb4",
+      "webp_sha256": "04beefbfcbaa42f4b223355dbe0f6ecfb703d6c0def2406780059561960ec2d1"
+    },
+    {
+      "basename": "cargo_rack_11_4",
+      "seed": 11,
+      "tick": 74,
+      "stage": "撞击",
+      "source_sha256": "785881c8377bcf78e118ada8f1592cb6155bad807980b1a7a5e36ce938dd924f",
+      "webp_sha256": "53b096e437febc4449c08386e5e0c26a8eccea77d004bc2b882b3a85cce5aca5"
+    },
+    {
+      "basename": "cargo_rack_11_5",
+      "seed": 11,
+      "tick": 300,
+      "stage": "倒架残骸",
+      "source_sha256": "af8d9bbc94020d0b7cd659878055b9aa7f5ff55a99e9aae95eab988830fec6ed",
+      "webp_sha256": "6d670bfa7062712455b2e5034aebbaa9c714ad809b927d40c9570ac713179d31"
+    },
+    {
+      "basename": "cargo_rack_29_0",
+      "seed": 29,
+      "tick": 0,
+      "stage": "完整",
+      "source_sha256": "3da5a310a8faad85044a664498faf181f4eb394ffca7367189325936451bd341",
+      "webp_sha256": "314b4eb9bf755d9100a290daedeefd53e26618cf0298b9eea0e3a4d34d1f92a9"
+    },
+    {
+      "basename": "cargo_rack_29_1",
+      "seed": 29,
+      "tick": 5,
+      "stage": "松动",
+      "source_sha256": "c9925e13906f632cd5ab0054adde97e70d3c4fe9c1d74e4b35178314858d6bac",
+      "webp_sha256": "fa55a1dfd8ef52a8ea0a1466f9a894936e371ea246c76b9cb1da4869485621dc"
+    },
+    {
+      "basename": "cargo_rack_29_2",
+      "seed": 29,
+      "tick": 22,
+      "stage": "结构失稳",
+      "source_sha256": "fd11f02e8e09006fa20da162564c2edc3cc6cf054411ac36b1c682b13983642d",
+      "webp_sha256": "0606238e05d22ef13c777a8c0f3ca6a378c4732714749bd742ba6fa88b12ac79"
+    },
+    {
+      "basename": "cargo_rack_29_3",
+      "seed": 29,
+      "tick": 42,
+      "stage": "货物脱落",
+      "source_sha256": "ccd5f62182f32167834572ac7b2e5849be6a54270f3a6daae091b9ac25948e8e",
+      "webp_sha256": "b2bffdd5dcbfbd0e574f2f861a68c29ee5f4a9cab567c06dce45f9db6c711a0f"
+    },
+    {
+      "basename": "cargo_rack_29_4",
+      "seed": 29,
+      "tick": 74,
+      "stage": "撞击",
+      "source_sha256": "453df6710425303a6c0b15e76f4bb5bb1e5853b033c905e5ebca416c0e54169c",
+      "webp_sha256": "448693159b7bd2a5092ce21a18cc3b5473206eb78053ed63e29316f598ffc0f4"
+    },
+    {
+      "basename": "cargo_rack_29_5",
+      "seed": 29,
+      "tick": 300,
+      "stage": "倒架残骸",
+      "source_sha256": "6097d09b8755a74ff3f219e2f444956f418460751e70ea2a70a3ef2aceb6ab56",
+      "webp_sha256": "d7b862bed8b1aca28b1bf4c3023a57fbb2222b73abf34508aa797fb6b5ddaeb0"
+    },
+    {
+      "basename": "cargo_rack_53_0",
+      "seed": 53,
+      "tick": 0,
+      "stage": "完整",
+      "source_sha256": "3da5a310a8faad85044a664498faf181f4eb394ffca7367189325936451bd341",
+      "webp_sha256": "314b4eb9bf755d9100a290daedeefd53e26618cf0298b9eea0e3a4d34d1f92a9"
+    },
+    {
+      "basename": "cargo_rack_53_1",
+      "seed": 53,
+      "tick": 5,
+      "stage": "松动",
+      "source_sha256": "d02464ecc370cd60b2c11bd2aaecf0d3532f64146d5702d4fa96f824d7d2ad0b",
+      "webp_sha256": "1abbe07ed0158666fce9f25a8c88f431de3d9e18960354333e500ce3e2377a27"
+    },
+    {
+      "basename": "cargo_rack_53_2",
+      "seed": 53,
+      "tick": 22,
+      "stage": "结构失稳",
+      "source_sha256": "9ea4b0a512a3a34d4bcf74f53d932ce03658cf2e7c9bbfc1d24db9a5a754ec24",
+      "webp_sha256": "8e600c189197ca162d8523b7cda98efe52d0560a7314dea58045cea603d20068"
+    },
+    {
+      "basename": "cargo_rack_53_3",
+      "seed": 53,
+      "tick": 42,
+      "stage": "货物脱落",
+      "source_sha256": "f923ef30053e26fc050c61831e36d205abd74e00ba64b758e40127358f57239b",
+      "webp_sha256": "32065416aa756c3a82f66d7a2e813db67f21afb5dc659df1ddf004a983888bb2"
+    },
+    {
+      "basename": "cargo_rack_53_4",
+      "seed": 53,
+      "tick": 74,
+      "stage": "撞击",
+      "source_sha256": "0aa3daf0570359493664004b75ba2c9feb9b0c08adcbdaedbf241088036b6cab",
+      "webp_sha256": "28f3e5f6a6894b92b657a9e0f1e9dca0468aa454587f965d5568ec3dacba2c52"
+    },
+    {
+      "basename": "cargo_rack_53_5",
+      "seed": 53,
+      "tick": 300,
+      "stage": "倒架残骸",
+      "source_sha256": "0f8fb581f43ec02d3a0fbea30b3627ca2b4664ac24cb7e158417e7a140e0c120",
+      "webp_sha256": "06119f3f09b6e1b39622f0fea7f6f4e3d55e55169a1f5de085151eb95cf7f128"
+    },
+    {
+      "basename": "robot_arm_11_0",
+      "seed": 11,
+      "tick": 0,
+      "stage": "待机",
+      "source_sha256": "02685142a3bb890fdd06a2a9c32419454593cda3d4297baf3fd957fabf3f9b68",
+      "webp_sha256": "a177aeeea3c67d999ad3ed3d0c2132892be9ff049575e0ece54a8b09cf3f9693"
+    },
+    {
+      "basename": "robot_arm_11_1",
+      "seed": 11,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "5b3fd3fb75b752bfa059910ddb154cf75221bc5f8e50daabf8d67a8eea56895a",
+      "webp_sha256": "b5d1e139e5126c804d56d3ce7e49bbbac98bf2775682816d9319d03dbaacae3a"
+    },
+    {
+      "basename": "robot_arm_11_2",
+      "seed": 11,
+      "tick": 43,
+      "stage": "冒烟",
+      "source_sha256": "fa34629b6f82c8c9b0a2bb765475c1abf20717aca2a6a954a9e0ef0a33043dc9",
+      "webp_sha256": "7127d156210be7b1ab7fa8f5ce6824c94ac419f839b28b5cdab671a8600090f3"
+    },
+    {
+      "basename": "robot_arm_11_3",
+      "seed": 11,
+      "tick": 76,
+      "stage": "关节下垂",
+      "source_sha256": "e6e188b0a6b91dace5221d3bbe1853495ad908e16506683c2370dc02b11da42b",
+      "webp_sha256": "66ac006e04d67751b3855eb34b594a7b87349cf45edb50535b1150320f978745"
+    },
+    {
+      "basename": "robot_arm_11_4",
+      "seed": 11,
+      "tick": 98,
+      "stage": "下砸",
+      "source_sha256": "a39eb1c9f8c33029e0a12776aad772996c19ad8a882ffaac638eff27071f231a",
+      "webp_sha256": "a86a10e722d29b76eb12790e8313dc1c989cac57b97d964fe58d4b6a4326d5cc"
+    },
+    {
+      "basename": "robot_arm_11_5",
+      "seed": 11,
+      "tick": 300,
+      "stage": "落定",
+      "source_sha256": "008a26eaf248b35f44c93d5ae8954d9e0d62704a2cbc543ebaa912b729457578",
+      "webp_sha256": "585e424279beb2eaf320e01c7b18965ebafec9c3ddbd36e5bef6e4071fc3a8b7"
+    },
+    {
+      "basename": "robot_arm_29_0",
+      "seed": 29,
+      "tick": 0,
+      "stage": "待机",
+      "source_sha256": "02685142a3bb890fdd06a2a9c32419454593cda3d4297baf3fd957fabf3f9b68",
+      "webp_sha256": "a177aeeea3c67d999ad3ed3d0c2132892be9ff049575e0ece54a8b09cf3f9693"
+    },
+    {
+      "basename": "robot_arm_29_1",
+      "seed": 29,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "dc435051a8af23f598644f2551d8117c7feb891db7c1dbb0af0e4b00b54de6fc",
+      "webp_sha256": "09c5a73b7edf5f668156041c230ea835e0b318ee65c4dc82a17f09401bcc4f22"
+    },
+    {
+      "basename": "robot_arm_29_2",
+      "seed": 29,
+      "tick": 43,
+      "stage": "冒烟",
+      "source_sha256": "0f5bd267e4cd7ea390b60258da28e9aa8777fb762a83e463ebdb504c3f24f47d",
+      "webp_sha256": "9bd468580800d2f75adde6d643c71dc5f806e98a6892df6eb0b9545ac59f4507"
+    },
+    {
+      "basename": "robot_arm_29_3",
+      "seed": 29,
+      "tick": 76,
+      "stage": "关节下垂",
+      "source_sha256": "dc1bf6c74d6b71cecaac1093e4481ecbd615e37e082195d9298e9585e3fed95f",
+      "webp_sha256": "b1814696812a73553c088eab200903455f240d4ae9941d79f9390de4b547c8ac"
+    },
+    {
+      "basename": "robot_arm_29_4",
+      "seed": 29,
+      "tick": 98,
+      "stage": "下砸",
+      "source_sha256": "3035ec463afaed0a16d7db48ab14e3c275a2edb993e07de1940141e032b63d9c",
+      "webp_sha256": "c3a2fc614b30044febe83899c3c48de1f1e14a738a7bc86962b69cd008b01987"
+    },
+    {
+      "basename": "robot_arm_29_5",
+      "seed": 29,
+      "tick": 300,
+      "stage": "落定",
+      "source_sha256": "183b38df9d2bce0da635fd2a65ee21f4a070726bdf34b9a9add5888e938f1c0f",
+      "webp_sha256": "56d0e853e3954de6f5818fb941ee79e2589f525cb19c4b3c2f9b8fdd91eb15b5"
+    },
+    {
+      "basename": "robot_arm_53_0",
+      "seed": 53,
+      "tick": 0,
+      "stage": "待机",
+      "source_sha256": "02685142a3bb890fdd06a2a9c32419454593cda3d4297baf3fd957fabf3f9b68",
+      "webp_sha256": "a177aeeea3c67d999ad3ed3d0c2132892be9ff049575e0ece54a8b09cf3f9693"
+    },
+    {
+      "basename": "robot_arm_53_1",
+      "seed": 53,
+      "tick": 4,
+      "stage": "电光",
+      "source_sha256": "5cb5e62253238a890612d0b91a35f4b14bcdf50dc0650b6309e154a9f3a584e8",
+      "webp_sha256": "c9bd02dca66e9b2a377ba9c5cc4fc44b5437f724ddee093049696dcffff6a78e"
+    },
+    {
+      "basename": "robot_arm_53_2",
+      "seed": 53,
+      "tick": 43,
+      "stage": "冒烟",
+      "source_sha256": "fde5caca6212bdcf84102ebe769d9c35a3d985699a06fb467f45fad35a259740",
+      "webp_sha256": "1141b48b3986c622f0feef822210d628b532be19dc1a920e12da1338d499a92e"
+    },
+    {
+      "basename": "robot_arm_53_3",
+      "seed": 53,
+      "tick": 76,
+      "stage": "关节下垂",
+      "source_sha256": "1507002b0429a84a457e99199a01935259fa703b61b28d3a4e79802b16a32e1f",
+      "webp_sha256": "3e69a61e17bde5f43b6ef32d7c549bbc7c5915cf520bdf6318d13b4311d7ecb1"
+    },
+    {
+      "basename": "robot_arm_53_4",
+      "seed": 53,
+      "tick": 98,
+      "stage": "下砸",
+      "source_sha256": "09bc541a24b12d249b07db0f9c3ac7d9705f66de1b60a2e5617447868c2673be",
+      "webp_sha256": "e47d8e275b1926dcc2ad7b6546bdef350b3f4bc5b6d5fed3556f5db114e8de01"
+    },
+    {
+      "basename": "robot_arm_53_5",
+      "seed": 53,
+      "tick": 300,
+      "stage": "落定",
+      "source_sha256": "dfc01439c7dd46d59d6b71c39a216d46bf5053d48868ede24973436eef82ae92",
+      "webp_sha256": "c4b622ce36834f151fa7c1b94bda7a4c078b0a93c1b7158211fa9e73093b3bac"
+    }
+  ],
+  "corrected_pool_headless": {
+    "log": "reactive_vault_props_4296505e0da3.log",
+    "sha256": "e9948ca90d2e87b1f0c95704be4c85d9142a8b7c1ec5c90b4186fe6d94a0a81e",
+    "checks": 175,
+    "failures": 0
+  }
+}

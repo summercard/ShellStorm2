@@ -192,6 +192,11 @@ func _exercise(events: Array, reverse: bool) -> void:
 	if reverse:
 		# 两条折返廊任选先后；踩过第一条不应屏蔽另一条的独立事件。
 		order.reverse()
+		# 倒走房间顺序，房内仍按前置关系验收。
+		for event in events:
+			if not event.requires.is_empty():
+				order.erase(event)
+				order.insert(order.find(_controller._events[event.requires[0]]) + 1, event)
 	var current_key := ""
 	var total := 0
 	for event in order:
@@ -213,6 +218,7 @@ func _exercise(events: Array, reverse: bool) -> void:
 	_check(snap.spawned.size() == ids.size() and snap.cleared.size() == ids.size(), "all batches complete")
 	_check(snap.failed.is_empty() and snap.sealed.is_empty(), "no failed batches or residual seals")
 	_check(snap.visible_rings.is_empty(), "trigger rings consumed")
+	_check(total == (66 if _floor_no == 2 else 87), "authored patient and nurse totals")
 	print("EXP02_LOWER floor=%d reverse=%s events=%d enemies=%d" % [_floor_no, reverse, ids.size(), total])
 
 
@@ -290,11 +296,14 @@ func _check_event(room: DungeonRoom3D, event: Dictionary, groups: Dictionary) ->
 		_check(not snap.visible_rings.has(id), "%s ring consumed" % id)
 	_check(snap.spawned.has(id), "%s started" % id)
 	var enemies := _living(room, id)
+	for next in _controller._events.values():
+		if id in next.requires:
+			_check(not snap.spawned.has(next.id) and _living(room, next.id).is_empty(), "%s holds reinforcements until clear" % id)
 	if id == "last":
 		var shadow := _controller.get_node("NurseShadow") as Node3D
-		_check(shadow.visible and enemies.size() == 3, "one projected shadow with original three combatants")
+		_check(shadow.visible and enemies.size() == 5, "one projected shadow with five initial combatants")
 		for actor in enemies:
-			if actor.enemy_kind != "ranged_caster":
+			if actor != shadow.get("_nurse"):
 				continue
 			var distance := shadow.global_position.distance_to(actor.global_position)
 			_controller.tick_for_test(0.45)
@@ -302,6 +311,7 @@ func _check_event(room: DungeonRoom3D, event: Dictionary, groups: Dictionary) ->
 				"projection returns to the living nurse")
 			_controller.tick_for_test(0.5)
 			_check(not shadow.visible and actor.is_runtime_ai_active(), "projection ends while nurse keeps fighting")
+			break
 	var expected := {"nurse": 0, "zombie": 0}
 	var actual := {"nurse": 0, "zombie": 0}
 	for pack in event.packs:

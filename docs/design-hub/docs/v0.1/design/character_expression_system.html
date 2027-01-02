@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>独立角色表情系统</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>独立角色表情系统</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（6项）</summary><ul class="toc"><li><a href="#独立角色表情系统">独立角色表情系统</a></li><li><a href="#目标与所有者">目标与所有者</a></li><li><a href="#数据与接口">数据与接口</a></li><li><a href="#网格美术约束">网格美术约束</a></li><li><a href="#生命周期与拒绝">生命周期与拒绝</a></li><li><a href="#接入与验收">接入与验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/character_expression_system.md</p><h1 id="独立角色表情系统">独立角色表情系统</h1>
+<p>FeatureID：ENTRY-AVATAR、ASSET-PIPELINE；ModuleID：CHARACTER-EXPRESSION；工程0.1.0；设计修订r3；来源：2026-10-01用户要求网格情绪/符号表情8种、逐项入账、先随机调用、状态机调用独立系统。</p>
+<h2 id="目标与所有者">目标与所有者</h2>
+<p><code>CharacterExpressionSystem</code> 是每个角色独立的表情事实所有者，持有当前expression_id、随机生成器、随机间隔和命令保持时间。它不引用玩家、战斗、衣柜、存档或角色动作库，不拥有HP/碰撞/玩法状态。<code>ElectronicMaskExpression3D</code>只订阅表情事件并呈现网格、颜色、现有Blender眨眼/闪烁剪辑。<code>PlayerExpressionStateAdapter</code>是玩法表现状态事件到表情命令的单向适配器；不把玩家状态机装进面具Prefab。</p>
+<h2 id="数据与接口">数据与接口</h2>
+<p>目录JSON schema1记录8个稳定expression_id、独立AssetID、名称、情绪/符号类别、颜色、blink_enabled和稳定PackedScene路径。首批neutral平静、happy开心、sad难过、angry生气（红色）、surprised惊讶、love爱心、question疑问（?）、alert警示（!）；每种由实际方块网格组成，逐项登记角色账本。</p>
+<ul>
+<li><code>request_expression(id, hold_seconds=2)</code>：有效ID与有限非负时长才接受；拒绝时返回false且不改变当前状态。</li>
+<li><code>request_random(hold_seconds=2)</code>：从目录中抽取，8种均可选，避免连续重复；保持时间期间暂停背景随机。</li>
+<li><code>set_random_enabled(enabled)</code>：开关背景随机；默认开启，首次4秒后切换，此后间隔3–6秒。不改变当前表情。</li>
+<li><code>get_snapshot()</code>：schema1，expression_id、random_enabled、hold_remaining、remaining_to_random、change_count。</li>
+<li>事件<code>expression_changed(expression_id)</code>：有效变更后发出；再次选中同一ID只刷新保持时长，不重复变更事件。</li>
+</ul>
+<p>初版状态调用策略为随机：<code>Player3D.presentation_state_changed</code>经适配器在状态ID变化时调用一次request_random(2)，初始状态不立即随机。重复同状态/进度事件不重复抽取；没有随机情绪与伤害、武器、输入或存档的混用。状态机和其他授权调用者可显式请求指定表情，显示保持结束后恢复背景随机。此版不持久化表情；面饰换装仍由原框架负责。</p>
+<h2 id="网格美术约束">网格美术约束</h2>
+<p>2026-10-01用户追加要求：六种情绪只保留眼部/爱心，不设置嘴巴或嘴部网格。保持左右眼各自完整的形状，加宽加厚轮廓和发光颗粒，保留方块间隙；难过的泪光属于眼部。问号、感叹号保留符号本身的点。生气仍使用红色。8种稳定ID、独立系统接口、随机与状态调用不变，局部眨眼/闪烁继续沿用。表情材质默认自发光强度1.25（原5的25%），降低颗粒周围光晕；8种材质使用同一强度，仍保留各自颜色。闪烁曲线继续按相对亮度采样，在新强度下恢复；网格形状不变。每次视觉修订保留旧双母版，新版本覆盖稳定运行路径，逐项更新角色账本规格及中转哈希。</p>
+<h2 id="生命周期与拒绝">生命周期与拒绝</h2>
+<p>系统可单独实例化，无Autoload依赖。Actor卸载时销毁它及信号订阅。面具绑定时立即读取快照；换装隐藏期间保留系统状态，重新可见时显示最新表情。资源加载失败保持当前有效网格并返回false，未知ID不替换显示。每实例独立材质；符号表情不参与闭眼压缩，保持符号可读，仍可闪烁。默认平静及原眨眼/闪烁保留。</p>
+<h2 id="接入与验收">接入与验收</h2>
+<p>Player3D创建独立系统并绑定面具显示；完成既有状态机初始化后连接表现事件。独立逻辑专项验证8种资源、红色生气、符号、非法命令原子拒绝、随机不重复/全部可达、保持/恢复、实例隔离、状态机实际调用且玩法/动作/换装不变。Forward+逐种真实渲染并归档总览。源与动画双母版保持原骨架签名和原角色几何；各表情独立稳定Prefab/GLB，账本主表、组件、3D分页及中转同步。</p>
+</main></body></html>

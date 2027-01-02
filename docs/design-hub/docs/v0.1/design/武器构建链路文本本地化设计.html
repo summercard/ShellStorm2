@@ -1,0 +1,197 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>武器构建链路文本本地化设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>武器构建链路文本本地化设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#武器构建链路文本本地化设计">武器构建链路文本本地化设计</a></li><li><a href="#1-玩家目标与范围">1. 玩家目标与范围</a></li><li><a href="#2-所有者与依赖">2. 所有者与依赖</a></li><li><a href="#3-命令查询与事件">3. 命令、查询与事件</a></li><li><a href="#4-数据与生命周期">4. 数据与生命周期</a></li><li><a href="#5-拒绝与回滚">5. 拒绝与回滚</a></li><li><a href="#6-验收标准">6. 验收标准</a></li><li><a href="#7-关联记录">7. 关联记录</a></li></ul></details><p class="source">来源：docs/v0.1/design/武器构建链路文本本地化设计.md</p><h1 id="武器构建链路文本本地化设计">武器构建链路文本本地化设计</h1>
+<p>功能ID：<code>UI-LOCALE-TEXT</code>（<strong>跨功能横切模块，不单独占用 MODULE_INDEX 的 37 项 FeatureID</strong>）；模块ID：<code>PRESENTATION</code>；工程版本：<code>0.1.0</code>；设计修订：r2（2026-11-16，已装卡五字摘要）。 设计来源：业主 2026-10-14 指示（「把 K 键的枪械构建链路用中文，后面的构建链路全部显示中文，可以切换语言，预留空间，单独一个模块，更新设计文档」）；状态：<strong>已实现（中文实装）· 英文预留</strong>；主设计位置：本页。</p>
+<h2 id="1-玩家目标与范围">1. 玩家目标与范围</h2>
+<p>玩家在正式 3D 战局按 <code>K</code> 打开<strong>武器表现页</strong>，在基地走<strong>工作台</strong>与<strong>枪械工坊</strong>时，看到的武器装配信息必须是可读中文，不允许出现内部 ID（<code>GunBody_Pistol</code>）、英文枚举键（<code>MOUNT</code>/<code>MUZZLE</code>）、裸属性键（<code>damage</code>/<code>fire_rate</code>）或英文稀有度（<code>COMMON</code>）。</p>
+<p>范围（本轮）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>界面</th>
+<th>入口</th>
+<th>覆盖内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>武器表现页</td>
+<td>战局内按 <code>K</code></td>
+<td>标题、身份行、命运轨道、属性总览、装配树节点行、空槽位、节点详情弹窗</td>
+</tr>
+<tr class="even">
+<td>工作台（武器改造）</td>
+<td>基地工作台交互</td>
+<td>当前武器装配串、枪身/子弹/命运卡分区标题、选择反馈</td>
+</tr>
+<tr class="odd">
+<td>枪械工坊</td>
+<td>基地 <code>weapon_workshop</code> 设施</td>
+<td>蓝图类别标题与说明、Tier 进度、解锁/失败文案</td>
+</tr>
+</tbody>
+</table>
+<p><strong>不可破坏的已有规则</strong>：</p>
+<ul>
+<li>内部稳定 ID（内容 ID、节点名、槽位键、属性键、存档字段）<strong>一律不改</strong>：本地化只发生在「显示层」，不触碰 <code>WeaponInstance</code> / <code>assembly_snapshot</code> / <code>BaseData</code>。</li>
+<li>调试与日志口径不变：<code>WeaponAssemblyTree.get_assembly_tree_string()</code> 与 <code>get_weapon_info()["tree_string"]</code> 继续输出内部英文 ID，<strong>不被语言切换影响</strong>；玩家可见串另走 <code>get_localized_assembly_tree_string()</code>。</li>
+<li>r1原范围不接管命运卡、HUD、背包全文；r2仅扩展共享构建板已装武器命运卡的作用摘要，单卡原description/short_description与效果规则仍归原所有者，不逐张改写。</li>
+</ul>
+<h2 id="2-所有者与依赖">2. 所有者与依赖</h2>
+<ul>
+<li><strong>唯一文案所有者</strong>：<code>src/i18n/GameText.gd</code>（静态类，<code>class_name GameText</code>）+ 语言包 <code>GameTextPackZhCN.gd</code> / <code>GameTextPackEn.gd</code>。</li>
+<li><strong>只读消费者</strong>：<code>WeaponAssemblyTreePanel</code>（K 页）、<code>WorkbenchPanel</code>、<code>WorkshopMenu</code>、<code>WeaponAssemblyTree.get_localized_assembly_tree_string()</code>。</li>
+<li><strong>依赖方向</strong>：<code>UI / weapons → i18n</code>。<code>GameText</code> <strong>不依赖任何 autoload、玩法类或场景</strong>，可在纯脚本上下文调用。</li>
+<li><strong>内容名权威来源</strong>：<code>ItemRegistry</code>（物品 <code>name</code>）与 <code>BlueprintRegistry.ASSEMBLY_NODE_ITEM_IDS</code>（节点名 → 内容 ID）。<code>GameText.node</code> 表是它们的显示层镜像，一致性由探针钉住。</li>
+<li>独立入口：<code>tests/verification/probe_localization_contract.tscn</code>（单跑探针，不占注册表名额）。</li>
+</ul>
+<h2 id="3-命令查询与事件">3. 命令、查询与事件</h2>
+<p>全部为<strong>静态方法</strong>，无实例、无信号。</p>
+<table>
+<thead>
+<tr class="header">
+<th>类别</th>
+<th>接口</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>语言</td>
+<td><code>get_locale() -&gt; String</code></td>
+<td>当前语言 id</td>
+</tr>
+<tr class="even">
+<td>语言</td>
+<td><code>set_locale(id) -&gt; bool</code></td>
+<td>切换；未知 id 返回 <code>false</code> 且<strong>不改状态</strong>；同 id 幂等成功</td>
+</tr>
+<tr class="odd">
+<td>语言</td>
+<td><code>all_locales() -&gt; Array[Dictionary]</code></td>
+<td>全部已登记语言（含预留位），元素 <code>{id,label,ready,code}</code></td>
+</tr>
+<tr class="even">
+<td>语言</td>
+<td><code>ready_locales() -&gt; Array[Dictionary]</code></td>
+<td>仅已实装语言（供玩家选择控件）</td>
+</tr>
+<tr class="odd">
+<td>语言</td>
+<td><code>locale_meta(id = "") -&gt; Dictionary</code></td>
+<td>单条语言元数据</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>text(key, args = []) -&gt; String</code></td>
+<td>UI 语义键；<code>args</code> 用于 <code>%s/%d</code> 模板</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>node_name(raw) / node_type_key_name(k) / slot_key_name(k) / stat_key(k) / stat_value(v) / rarity_name(id) / location_name(id) / tag_name(raw)</code></td>
+<td>各分域查表</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>node_path_text(nodes) -&gt; String</code></td>
+<td>装配路径拼接（<code>"A / B"</code>）</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>fate_effect_brief(stable_card_id, reversed=false) -&gt; String</code></td>
+<td>以稳定ID+<code>.upright/.reversed</code>查询人工作用摘要；未知项返回本地化“效果待查”，不返回裸ID</td>
+</tr>
+</tbody>
+</table>
+<p><strong>错误码语义（失败即稳定、可断言）</strong>：</p>
+<ul>
+<li>未知语言 id → 拒绝（<code>false</code>），当前语言不变，不产生任何副作用。</li>
+<li>未知键 → <strong>回退到键本身</strong>（<code>text("__x__") == "__x__"</code>），绝不返回空串；UI 宁可显示内部 ID，也不出现空白。</li>
+</ul>
+<h2 id="4-数据与生命周期">4. 数据与生命周期</h2>
+<p>语言包是<strong>只读常量字典</strong>，分 9 个分区：<code>ui</code> / <code>node_type</code> / <code>slot</code> / <code>stat</code> / <code>stat_value</code> / <code>rarity</code> / <code>location</code> / <code>node</code> / <code>tag</code>，另加 <code>node_prefix</code> / <code>tag_prefix</code> 前缀规则（如 <code>FateAttachment_*</code> → <code>命运配件·</code>）。</p>
+<p><strong>回退链（唯一规则，三选一即定）</strong>：</p>
+<pre class="text"><code>查询 → 当前语言包该分区
+      → 默认语言包(zh_CN)该分区
+      → 原始键本身</code></pre>
+<ul>
+<li><code>zh_CN</code>：<code>meta.ready = true</code>，全量实装。</li>
+<li><code>en</code>：<code>meta.ready = false</code>，<strong>预留位</strong> —— 条目留空，因此查表回退中文。启用步骤（日后）：① 把 <code>meta.ready</code> 改 <code>true</code>；② 按 <code>zh_CN</code> 同名键补文案。不填任何键也不会让 UI 空白，回退链会兜住。</li>
+</ul>
+<p><strong>生命周期</strong>：语言选择是<strong>进程内状态</strong>（静态变量），不写存档、不参与版本迁移；新语言 = 新增一个 pack 脚本 + 在 <code>LOCALE_ORDER</code> 登记，不改任何调用点。</p>
+<p><strong>预留空间（排版约束）</strong>：</p>
+<ul>
+<li>语言按钮由 <code>all_locales()</code> 驱动渲染：新增语言自动多一个按钮，行高固定、按钮定宽（52×22），不挤压下方内容 —— 这就是「预留空间」。</li>
+<li>未实装语言渲染为<strong>禁用灰按钮</strong>并占位（tooltip「预留语言（结构就绪，文案待实装）」）。</li>
+<li>节点行内属性标签沿用既有固定列宽位移；跨语言等宽变动由容器承载，禁止依赖文本像素宽度拼接。</li>
+</ul>
+<h2 id="5-拒绝与回滚">5. 拒绝与回滚</h2>
+<table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>可观察结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>语言 id 不存在</td>
+<td><code>set_locale</code> 返回 <code>false</code>，当前语言与所有 UI 不变</td>
+</tr>
+<tr class="even">
+<td>语言包某键未填</td>
+<td>回退中文 → 仍未填则回退键本身；不抛错、不空白</td>
+</tr>
+<tr class="odd">
+<td>内容节点未登记</td>
+<td>回退到内部节点名（如 <code>GunBody_New</code>），并由探针报告契约缺口</td>
+</tr>
+<tr class="even">
+<td>语言切换时面板已打开</td>
+<td>调用方切换后自行 <code>_refresh()</code>；K 页在面板内切换即原地重绘</td>
+</tr>
+<tr class="odd">
+<td>面板不可见</td>
+<td>下次 <code>toggle()</code> 时按当前语言重建，无残留旧语言文本</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-验收标准">6. 验收标准</h2>
+<p><code>tests/verification/probe_localization_contract.tscn</code> 断言四组：</p>
+<ol type="1">
+<li><strong>内容节点契约</strong>：<code>ASSEMBLY_NODE_ITEM_IDS</code> 覆盖的每个节点名，<code>GameText.node_name</code> 必须非原样、且与 <code>ItemRegistry</code> 的物品名逐字相等（漂移即红）。</li>
+<li><strong>枚举键契约</strong>：<code>AssemblyNode.NodeType</code> / <code>SlotType</code> 全部键必须有中文；未知键回退到键本身。</li>
+<li><strong>面板不泄漏内部 ID</strong>：实例化武器表现页、绑定 <code>bp_rifle + mod_bullet_piercing</code>、展开后遍历全部 Label，文本中不得含 <code>GunBody_</code>/<code>Bullet_</code>/<code>Att_</code>/<code>Melee_</code>，也不得含 <code>MUZZLE</code>/<code>MAGAZINE</code>/<code>GUN_BODY</code> 等英文枚举键。</li>
+<li><strong>切换与回退</strong>：<code>en</code> 必须仍是 <code>ready=false</code>；切到 <code>en</code> 时 chrome 与节点名都回退中文；未知语言 id 被拒绝；能切回 <code>zh_CN</code>。</li>
+</ol>
+<p><strong>反向对照（已验证）</strong>：把 <code>GunBody_Rifle</code> 的中文改成「步枪X」→ 探针 <code>exit 1</code>，报 <code>文案漂移：GameText=步枪X / ItemRegistry=步枪</code>；还原后重跑 <code>exit 0</code>。即断言真的会红，不是摆设。</p>
+<p>跑法（工程内，隔离 <code>user://</code>）：</p>
+<pre class="text"><code>独享 APPDATA + 项目根临时 override.cfg（config/use_custom_user_dir=true）
+--headless --path . --scene res://tests/verification/probe_localization_contract.tscn</code></pre>
+<h3 id="61-共享卡巢页脚摘要r2">6.1 共享卡巢页脚摘要（r2）</h3>
+<ul>
+<li>语言包新增只读 <code>fate_effect_brief</code> 分区，当前22个武器稳定ID×正逆位，共44条；每条1—5字，是按效果语义人工写的摘要，不从description机械取前五字，不将78目标牌或角色/世界牌冒充覆盖。未知ID或缺失方位显示 <code>ui.fate.effect_brief_unknown</code>对应的“效果待查”。既有语言回退链、英文ready=false和进程内语言状态不变。</li>
+<li><code>WeaponBuildSocket</code>的共享Footer（<code>EffectBrief</code>）只在已装卡下显示，给出独立20px页脚，不参与逆位旋转；空巢/同步中不假造作用。K页与付费/训练/预选的共享构建板复用同一摘要口；完整效果、代价和正逆位仍由悬停/聚焦说明读取原description，不能拿摘要替代支付或应用条件。</li>
+<li>本地化扩展不改任一单卡的description/short_description、稳定ID、方位、费用、效果、槽序、武器实例或schema。候选说明是另一条完整短说明口：18号、无追加当前枪名，左上数学绘制星/月/日作用域图标；构建板“命运刻印”标题后接星图标，购卡背景alpha0.82，暗色空巢规则保持。显示契约见<a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 §13.0</a>。</li>
+<li>静态和运行验收分别检查44条键的唯一性、1—5字、正逆含义、未知回退及原description不变；真实720p/1080p检查页脚不裁字、不被来源模块行挤占、紧凑模式与逆位正向阅读。教程对白中的“五个字”是至多五字语义，不要求强凑字数。</li>
+<li>增量入口为 <code>tests/verification/verify_fate_tutorial_dialogue.tscn</code>（manual；<code>scripts/run_fate_tutorial_qa.py</code>复用已成功导入的工程外副本，Autoload前隔离，排除full裸扫）；不把旧本地化探针历史通过当作r2完成证据。本轮专项证据与未执行项见开发记录；UI workbook保存被拒，账本尚未正式同步。<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-16_fate_tutorial_galgame.md">开发记录</span>。</li>
+</ul>
+<h2 id="7-关联记录">7. 关联记录</h2>
+<p>交付记录：<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">2026-10-14 武器构建链路中文化</span>。施工对照：<a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 技术施工 · 武器表现页</a> §13。相关：<a href="../07.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%9E%AA%E6%A2%B0%E5%B7%A5%E5%9D%8A.html">枪械工坊</a>、<a href="../10_%E8%B5%84%E4%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%A7%84%E8%8C%83.html">内容规范</a>。</p>
+<blockquote>
+<p>本页是目标规则主源：回答「文本应当怎样被本地化、由谁负责、语言怎样切换与预留」。某次通过的项数、改动清单不写在本页，见交付记录。</p>
+</blockquote>
+</main></body></html>

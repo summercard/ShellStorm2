@@ -1,0 +1,17 @@
+{
+  "version": "V018",
+  "title": "完整改版数据及记录入口",
+  "status": "current_review",
+  "source_html_sha256": "102311ebf7d075578257c2ebf0949b685cdf189d1d6fb44f8ee88ba02054dc66",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "complete exact current preview data"
+}

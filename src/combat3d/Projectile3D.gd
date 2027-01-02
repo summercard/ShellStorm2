@@ -408,6 +408,8 @@ func _physics_process(delta: float) -> void:
 		_land_floor_burst(collision.get_normal(), collision.get_position(), collider)
 		_finish_flight()
 		return
+	if _hit_reactive_surface(collider, hit_context):
+		return
 	if collider != null and collider.has_method("take_damage"):
 		_hit_target(collider, hit_context)
 		return
@@ -419,6 +421,8 @@ func _physics_process(delta: float) -> void:
 			return
 		if ground_collision != null:
 			var obstacle := ground_collision.get_collider() as Node
+			if _hit_reactive_surface(obstacle, {"normal": ground_collision.get_normal(), "position": ground_collision.get_position()}):
+				return
 			if obstacle != null and obstacle.has_method("take_damage"):
 				_hit_target(obstacle)
 			else:
@@ -670,6 +674,17 @@ func _hit_target(collider: Node, hit_context: Dictionary = {}) -> void:
 		return
 
 
+## A solid cover hit keeps surface bounce/retirement. It is never a combat target.
+func _hit_reactive_surface(collider: Node, context: Dictionary) -> bool:
+	if collider == null or not collider.has_meta("surface_hit_owner"):
+		return false
+	var surface: Node = collider.get_meta("surface_hit_owner")
+	if not hostile and not _returning and is_instance_valid(surface):
+		surface.call("take_hit_at", damage, direction, context.position)
+	_hit_surface(context.normal, context)
+	return true
+
+
 func _hit_surface(normal: Vector3, hit_context: Dictionary = {}) -> void:
 	# 撞墙炸散（Gun Nut 的「大 jammed 弹」）。原作原文：
 	#   "they also fire a larger jammed bullet that **explodes into non-jammed bullets
@@ -751,6 +766,8 @@ func _resolve_initial_overlap() -> bool:
 		# 不把弹体在枪口/出生点的贴地状态误判成落地。
 		if fate_behavior.has("floor_burst"):
 			return false
+		if _hit_reactive_surface(collider, {"position": global_position, "normal": -direction}):
+			return true
 		if collider.has_method("take_projectile_damage") or collider.has_method("take_damage"):
 			if _is_crushing_rock() and _rock_target(collider) != null:
 				if collider is PhysicsBody3D:

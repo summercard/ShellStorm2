@@ -1,0 +1,586 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>新关卡设计表 · 已填实例：测试关卡 99</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>新关卡设计表 · 已填实例：测试关卡 99</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（17项）</summary><ul class="toc"><li><a href="#新关卡设计表--已填实例测试关卡-99">新关卡设计表 · 已填实例：测试关卡 99</a></li><li><a href="#第一部分--你要填的">第一部分 · 你要填的</a></li><li><a href="#11-关卡本身">1.1 关卡本身</a></li><li><a href="#12-层清单">1.2 层清单</a></li><li><a href="#13-房间模板表">1.3 房间模板表</a></li><li><a href="#14-房间表">1.4 房间表</a></li><li><a href="#15-主路">1.5 主路</a></li><li><a href="#16-例外两房直接对接">1.6 例外：两房直接对接</a></li><li><a href="#17-房间刷怪可选">1.7 房间刷怪（可选）</a></li><li><a href="#18-房间首领可选">1.8 房间首领（可选）</a></li><li><a href="#第二部分--可以改的">第二部分 · 可以改的</a></li><li><a href="#第三部分--固定的不能改">第三部分 · 固定的（不能改）</a></li><li><a href="#第四部分--工具自动算的">第四部分 · 工具自动算的</a></li><li><a href="#第五部分--硬规则本关逐条核对">第五部分 · 硬规则（本关逐条核对）</a></li><li><a href="#51-房间摆位">5.1 房间摆位</a></li><li><a href="#52-连通结构">5.2 连通结构</a></li><li><a href="#第六部分--填完之后的结果">第六部分 · 填完之后的结果</a></li></ul></details><p class="source">来源：docs/v0.1/design/新关卡设计表_测试关卡99.md</p><a id="新关卡设计表-已填实例测试关卡-99"></a><h1 id="新关卡设计表--已填实例测试关卡-99">新关卡设计表 · 已填实例：测试关卡 99</h1>
+<blockquote>
+<p>这是<strong>一份填好的记录</strong>，不是模板。空白表见 <code>新关卡设计表.md</code>。 用途：留档「表 → 关卡设计数据」的对应关系，供日后核对或复刻。</p>
+</blockquote>
+<hr>
+<a id="第一部分-你要填的"></a><h1 id="第一部分--你要填的">第一部分 · 你要填的</h1>
+<h2 id="11-关卡本身">1.1 关卡本身</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>填</th>
+<th>说明</th>
+<th>可选值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡标识</td>
+<td><code>99</code></td>
+<td>这张关卡的唯一名字，也是存档里认领它的凭据</td>
+<td>小写字母、数字、下划线</td>
+</tr>
+<tr class="even">
+<td>关卡中文名</td>
+<td>测试关卡99</td>
+<td>界面上显示的名字</td>
+<td>任意</td>
+</tr>
+<tr class="odd">
+<td>所属区块</td>
+<td><code>expedition</code></td>
+<td>决定玩家从哪儿进这张关卡</td>
+<td>远征线填 <code>expedition</code></td>
+</tr>
+<tr class="even">
+<td>版图来源</td>
+<td><code>authored</code></td>
+<td>这张表的布局就是最终版图（每次一样）</td>
+<td><code>authored</code></td>
+</tr>
+<tr class="odd">
+<td>生成规则版本</td>
+<td><code>2</code></td>
+<td>记录这张关卡用的是第几代生成规则，会写进存档</td>
+<td>新关卡一律 <code>2</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-层清单">1.2 层清单</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>显示层号</th>
+<th>物理层序</th>
+<th>排列序号</th>
+<th>层类型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td><code>normal</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-房间模板表">1.3 房间模板表</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>模板名</th>
+<th>房间种类</th>
+<th>尺寸 宽×深(m)</th>
+<th>可开门的面</th>
+<th>变体数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>safe_15x15</code></td>
+<td><code>SAFE_ROOM</code></td>
+<td>15 × 15</td>
+<td>north / south / east / west</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>std_25x25</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td>25 × 25</td>
+<td>north / south / east / west</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>boss_deep_shaft_80x100</code></td>
+<td><code>BOSS_ROOM</code></td>
+<td>80 × 100</td>
+<td>高处south入口 / west及east侧出口</td>
+<td>1（Boss房02）</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>extraction_25x25</code></td>
+<td><code>EXTRACTION_ROOM</code></td>
+<td>25 × 25</td>
+<td>north / south / east / west</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p>模板每面墙上的合法门槽位置由工具算出来固化，不用填。</p>
+<h2 id="14-房间表">1.4 房间表</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间标识</th>
+<th>中文名</th>
+<th>房间种类</th>
+<th>角色</th>
+<th>父房间</th>
+<th>用哪个模板</th>
+<th>尺寸 宽×深(m)</th>
+<th>中心坐标 x,y</th>
+<th>内容类型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>entry</code></td>
+<td>入口安全房</td>
+<td><code>SAFE_ROOM</code></td>
+<td><code>stair_entry</code></td>
+<td></td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td>2.5, 2.5</td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>room_01</code></td>
+<td>普通战斗房（<strong>Boss 前置房</strong>）</td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>main</code></td>
+<td><code>entry</code></td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td>2.5, −32.5</td>
+<td><code>COMBAT</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>boss</code></td>
+<td>Boss 房</td>
+<td><code>BOSS_ROOM</code></td>
+<td><code>boss</code></td>
+<td><code>room_01</code></td>
+<td><code>boss_deep_shaft_80x100</code></td>
+<td>80 × 100</td>
+<td>2.5, −95</td>
+<td><code>BOSS</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>extraction</code></td>
+<td>撤离房</td>
+<td><code>EXTRACTION_ROOM</code></td>
+<td><code>extraction</code></td>
+<td><code>boss</code></td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td>55, −117.5</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>唯一一间内容房 <code>room_01</code> 的内容类型由设计钉死为 <code>COMBAT</code>，Boss 房钉死为 <code>BOSS</code>，所以内容池当前不被消费（留作后续解钉时的缺省）。</p>
+<blockquote>
+<p><strong>2026-11-03 新增</strong>：<code>room_01</code> 追加了一只指定精英，见 <a href="#171-%E6%88%BF%E9%97%B4%E7%BA%A7%E8%BF%BD%E5%8A%A0%E7%B2%BE%E8%8B%B12026-11-03">1.7.1</a>。 它的内容类型仍是 <code>COMBAT</code> —— 追加不替换原有编成。</p>
+</blockquote>
+<h2 id="15-主路">1.5 主路</h2>
+<pre class="text"><code>room_01</code></pre>
+<p>主路只写内容房：入口房、Boss 房与撤离房不算。</p>
+<h2 id="16-例外两房直接对接">1.6 例外：两房直接对接</h2>
+<p>入口至普通房保留原15m走廊；普通房背面的北门接Boss高处南入口，Boss东侧出口接下沉撤离房，两条边显式端口三轴相合；Boss房内部的两座20m桥属于Boss房02组件。连接顺序仍为entry→room_01→boss→extraction。</p>
+<h2 id="17-房间刷怪可选">1.7 房间刷怪（可选）</h2>
+<p><strong>不填。</strong> 本关只有一间内容房 <code>room_01</code>，它走全局公式自动出怪，无需设计源覆盖。 Boss 房在装配时读取远征 01 同一份遭遇内容（见 1.8）；99 不复制配置。</p>
+<h3 id="171-房间级追加精英2026-11-03">1.7.1 房间级追加精英（2026-11-03）</h3>
+<p><code>room_01</code>（Boss 前置房）追加一只唯一精英 <strong>夺械者“收租人”</strong>（<code>elite_arms_taker</code>）。</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">"key"</span><span class="fu">:</span> <span class="st">"room_01"</span><span class="fu">,</span> <span class="dt">"content_type"</span><span class="fu">:</span> <span class="st">"COMBAT"</span><span class="fu">,</span> <span class="er">...</span><span class="fu">,</span> <span class="dt">"elite_id"</span><span class="fu">:</span> <span class="st">"elite_arms_taker"</span> <span class="fu">}</span></span></code></pre></div>
+<p>与 1.7 的关系：<strong>这是「追加」，不是「刷怪计划」</strong>。上文「不填刷怪计划」仍然成立 —— <code>room_01</code> 的普通编成照旧走全局公式随机出怪，精英是在它之后再额外落一只。</p>
+<p>三个相邻机制的区别（选错任一个都会得到不同结果）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>机制</th>
+<th>语义</th>
+<th>本关是否用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>elite_id</code>（本节）</td>
+<td><strong>追加</strong>一只点名精英，原有编成保留</td>
+<td>✅ 用这个</td>
+</tr>
+<tr class="even">
+<td><code>spawn_placements</code> + <code>encounter</code></td>
+<td>「只认盒子 / 触发遭遇」，<strong>替换</strong>本房编成</td>
+<td>❌ 会把普通怪替换掉</td>
+</tr>
+<tr class="odd">
+<td>把房型改成 <code>ELITE</code></td>
+<td>本房变成精英房，<strong>替换</strong>编成</td>
+<td>❌ 同上</td>
+</tr>
+</tbody>
+</table>
+<p><strong>楼层窗口说明</strong>：远征关卡是单层，房间 <code>floor_number</code> 恒为 100 （<code>100 - floor_index</code>），而收租人的名册窗口是 94/93/92F。 <code>elite_id</code> 走的是<strong>点名</strong>路径（<code>EliteRosterService.reserve</code>），<strong>不受楼层窗口限制</strong>； 反过来 100 层<strong>没有</strong>被加进名册窗口，所以不点名时本层仍不会出这只精英。</p>
+<p>实测：该房生成结果为「普通怪 3 只 + 收租人 1 只」， 见 <code>probe_expedition99_pre_boss_elite</code>（<code>EXP99_ELITE_PROBE_OK</code>）。</p>
+<h2 id="18-房间首领可选">1.8 房间首领（可选）</h2>
+<p><code>boss</code> 房直接使用远征 01 的完整正式 Boss 房及遭遇数据：显示器首战 → 固定镜头接管并升起机械结构 → 武装平台 → 外环坍塌与中央停机。内侧 3×3 格留作真实走面，奖励箱固定在中央。显示器首战最大生命8000 HP直接读取01关卡配置，99不另调。99 仅保留自己的房间定位、前后门连接及标准撤离点；共享保底箱，不授予稀土钥匙，不写 01 剧情历史。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间标识</th>
+<th>指定首领</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>boss</code></td>
+<td><code>boss_monitor002</code></td>
+</tr>
+</tbody>
+</table>
+<p>Boss 房以外的房间不填。首领的长相、技能、竞技场都由首领名册统一决定，这里只填「是哪一个」。</p>
+<hr>
+<a id="第二部分-可以改的"></a><h1 id="第二部分--可以改的">第二部分 · 可以改的</h1>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>本关取值</th>
+<th>默认</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主路最少内容房数</td>
+<td><strong>1</strong></td>
+<td>10</td>
+</tr>
+<tr class="even">
+<td>随机支线数量区间</td>
+<td>0 ~ 0；另有 1 条固定测试支线</td>
+<td>2 ~ 5</td>
+</tr>
+<tr class="odd">
+<td>生成重试上限</td>
+<td>1</td>
+<td>24</td>
+</tr>
+<tr class="even">
+<td>目标面积占用率</td>
+<td>0.42</td>
+<td>0.42</td>
+</tr>
+<tr class="odd">
+<td>单间参考成本</td>
+<td>1450.0 平方米</td>
+<td>1450.0</td>
+</tr>
+<tr class="even">
+<td>禁止压核心筒</td>
+<td>否</td>
+<td>是</td>
+</tr>
+<tr class="odd">
+<td>内容池</td>
+<td><code>COMBAT</code></td>
+<td>塔楼默认 8 项</td>
+</tr>
+</tbody>
+</table>
+<p>「主路最少内容房数」调低到 1，是为了对齐本关主路只有 1 间内容房（另加 1 间 Boss 房）—— 保持默认 10 会被直接拒。</p>
+<blockquote>
+<p><strong>固定测试支线（2026-11-24）</strong>：用编辑器运行工程，从 99F 基地地面层暂停菜单选「远征99（测试）」。进入第一间战斗房 <code>room_01</code> 后，在东墙中部靠近半掩的暗门，按 E「进入频道管理者测试房」，无需先清房。<code>SecretBranch3D</code> 直接加载远征01 <code>f00_room_09_static_layout.tscn</code> 为单间支线，复用频道管理者、对白和演出输入锁、1000 局内金币付费，以及 room_09 TSCN 中原有的 <code>CyberSpaceBlueBox</code> + <code>VoidErosionBox</code> 两个门对象；付费后等裂隙完全展开才恢复移动。NPC 光束从北向第 9 台 CRT 电视屏幕发射，指向北墙，不再从南向第 1 台屏幕发射。不加载远征01的40秒遭遇，也不刷支线怪。房内返程门按 E 回到同一个 <code>room_01</code>，不连 Boss 或撤离房，不计主路清房。 「禁止压核心筒」改为否，因为本关是独立单层关卡，没有塔楼核心筒可压。</p>
+</blockquote>
+<hr>
+<a id="第三部分-固定的不能改"></a><h1 id="第三部分--固定的不能改">第三部分 · 固定的（不能改）</h1>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>网格单位</td>
+<td>5.0 m</td>
+</tr>
+<tr class="even">
+<td>墙厚</td>
+<td>0.30 m</td>
+</tr>
+<tr class="odd">
+<td>层高</td>
+<td>12.0 m</td>
+</tr>
+<tr class="even">
+<td>可视墙高</td>
+<td>11.9 m</td>
+</tr>
+<tr class="odd">
+<td>场地尺寸</td>
+<td>250 × 250 m</td>
+</tr>
+<tr class="even">
+<td>场地中心</td>
+<td>(2.5, 2.5)</td>
+</tr>
+<tr class="odd">
+<td>核心筒尺寸</td>
+<td>65 × 65 m</td>
+</tr>
+<tr class="even">
+<td>核心筒中心</td>
+<td>(2.5, 2.5)</td>
+</tr>
+<tr class="odd">
+<td>运行时数据驱动</td>
+<td><strong>开启</strong>（本关的设计源就是最终版图，游戏真读它）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<a id="第四部分-工具自动算的"></a><h1 id="第四部分--工具自动算的">第四部分 · 工具自动算的</h1>
+<table>
+<thead>
+<tr class="header">
+<th>算什么</th>
+<th>本关实际产出</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间的运行时编号</td>
+<td><code>start</code> / <code>room_01</code> / <code>boss</code> / <code>extraction</code></td>
+</tr>
+<tr class="even">
+<td>关卡指纹</td>
+<td>按整份设计数据算出，进存档</td>
+</tr>
+<tr class="odd">
+<td>每个门的方位与门槽位置</td>
+<td>4 间房共 6 个门槽，见下表</td>
+</tr>
+<tr class="even">
+<td>门所在墙的长度</td>
+<td>入口房 15.0 m；Boss 房侧墙100.0 m；其余 25.0 m</td>
+</tr>
+<tr class="odd">
+<td>楼梯保留区</td>
+<td>单层关卡没有</td>
+</tr>
+<tr class="even">
+<td>面积预算</td>
+<td>按房间面积与占用率算</td>
+</tr>
+<tr class="odd">
+<td>走廊记录</td>
+<td>入口→普通房保留原走廊；普通房→Boss及Boss→撤离房直接对接</td>
+</tr>
+</tbody>
+</table>
+<p><strong>当前门口几何</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>房间</th>
+<th>门</th>
+<th>方位</th>
+<th>局部门坐标x,z(m)</th>
+<th>所连房间</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>entry</td>
+<td>P1</td>
+<td>north</td>
+<td>(0,−7.5)，高0</td>
+<td>room_01</td>
+</tr>
+<tr class="even">
+<td>room_01</td>
+<td>P1</td>
+<td>south</td>
+<td>(0,12.5)，高0</td>
+<td>entry</td>
+</tr>
+<tr class="odd">
+<td>room_01</td>
+<td>P2</td>
+<td>north</td>
+<td>(0,−12.5)，高0</td>
+<td>boss</td>
+</tr>
+<tr class="even">
+<td>boss</td>
+<td>P1</td>
+<td>south（高位入口）</td>
+<td>(0,50)，高12</td>
+<td>room_01</td>
+</tr>
+<tr class="odd">
+<td>boss</td>
+<td>P2</td>
+<td>east</td>
+<td>(40,−22.5)</td>
+<td>extraction</td>
+</tr>
+<tr class="even">
+<td>extraction</td>
+<td>P1</td>
+<td>west</td>
+<td>(−12.5,0)</td>
+<td>boss</td>
+</tr>
+</tbody>
+</table>
+<p>Boss两条边端口三轴相合、朝外相反；入口至普通房保留原走廊。入口侧朝向仍为east，房间位置与北向主路不改。门实体仍由父端唯一持有，子端引用同一实体。Boss房的中央平台局部中心(0,−22.5)、尺寸25×25m；Boss出生点与平台中心一致。增援挂点x=±10、z=−32.5/−27.5/−22.5/−17.5/−12.5，高度3m；数量、间隔、激活、上限与原计划一致。旧45×45模板仅保留历史源，不再被本关L1引用。</p>
+<p>房间资源与组件所有权见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101_Boss%E6%88%BF02%E8%A3%85%E9%85%8D.html">Boss房02装配契约</a>。深井支撑由Prefab独占，楼层板在80×100足迹让位，导航只落在实际平台与桥面。普通99雾沿用原TowerAtmosphere参数（当前实测距离密度0.03）；进入Boss房后2秒渐变为独立距离0.003/体积0.0002，离开后恢复。Boss与撤离房标高−12m，上一房间标高0；高位入口对接世界(2.5,0,−45)。西侧出口保留封闭，不接前房。</p>
+<hr>
+<a id="第五部分-硬规则本关逐条核对"></a><h1 id="第五部分--硬规则本关逐条核对">第五部分 · 硬规则（本关逐条核对）</h1>
+<h2 id="51-房间摆位">5.1 房间摆位</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>规则</th>
+<th>本关结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>宽和深都是 5 的整数倍</td>
+<td>通过（15 / 25 / 80 / 100）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>房间之间不重叠</td>
+<td>通过</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>不超出场地</td>
+<td>通过（x ∈ −37.5 ~ 67.5，z ∈ −145 ~ 10）</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>除入口房和楼梯厅外，不压核心筒</td>
+<td>通过（已关闭该约束）</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>不压楼梯保留区</td>
+<td>通过（单层关卡无保留区）</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>连走廊的两间房必须同轴</td>
+<td>通过（显式端口世界坐标相合）</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>走廊净距至少 5 m</td>
+<td>入口→普通房15m；Boss两边显式端口直接对接，净距0</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>走廊长度是 5 的整数倍</td>
+<td>通过</td>
+</tr>
+</tbody>
+</table>
+<h2 id="52-连通结构">5.2 连通结构</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>规则</th>
+<th>本关结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>每个父房间都存在且能修出合法走廊</td>
+<td>通过</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>主路内容房数不少于设定下限</td>
+<td>通过（1 ≥ 1）</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>支线条数落在设定区间</td>
+<td>通过（0 ∈ 0 ~ 0）</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>主路里写到的每个房间都存在</td>
+<td>通过</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>房间总面积不超过 场地面积 × 占用率</td>
+<td>通过</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Boss 层必须有 Boss 房</td>
+<td>不适用（本关是单层 normal 层，Boss 房随主链追加，非独立 Boss 层）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<a id="第六部分-填完之后的结果"></a><h1 id="第六部分--填完之后的结果">第六部分 · 填完之后的结果</h1>
+<p><strong>产出文件</strong></p>
+<pre class="text"><code>art_source/design/whitebox/tower_zones/99/v001/data/
+├── level_plan.json                 关卡总表（层清单 / 模板清单 / 生成策略）
+├── floors/floor_00.json            房间表 + 主路 + 施工时的门槽
+└── room_templates/
+    ├── safe_15x15.json
+    ├── std_25x25.json
+    ├── boss_deep_shaft_80x100.json
+    └── extraction_25x25.json</code></pre>
+<p><strong>原白盒历史校验命令与结果（Boss房02现行证据见开发记录）</strong></p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Godot_v4.6.3-stable_win64_console.exe</span> <span class="at">--headless</span> <span class="at">--path</span> . <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  res://tests/verification/verify_level_plan_design_source.tscn <span class="at">--</span> <span class="at">--level</span><span class="op">=</span>99</span></code></pre></div>
+<pre class="text"><code>LEVEL_PLAN_LEVEL_OK 99 floors=1 rooms=4 templates=4 checks=63
+LEVEL_PLAN_VALIDATE_OK levels=1 checks=63 rooms=4 templates=4
+LEVEL_PLAN_RUNTIME_LEVEL_OK 99 rooms=4 plans=0
+LEVEL_PLAN_RUNTIME_GUARD_OK levels=1 rooms=4 checks=1 plans=0 boss_ids=1 rewards=0
+LEVEL_PLAN_RUNTIME_NOTE 设计源暂无 reward_plan 样本，该字段的透传由 verify_test_level_99_flow 的手写 patch 探针覆盖</code></pre>
+<p>两条判据都出：第一条查设计数据自洽（63 项检查），第二条真的调一次生成器查产出可用。 <code>boss_ids=1</code> 就是 1.8 里给 <code>boss</code> 房填的首领指派<strong>真的带到了运行时</strong>； <code>plans=0</code> 是 1.7 留空的如实反映（本关唯一内容房走全局公式，无刷怪计划样本）； <code>rewards=0</code> 是 1.9 留空的如实反映，各配 <code>NOTE</code> 声明，<strong>不是</strong>「已验证」—— 该透传由 <code>verify_test_level_99_flow</code> 的手写 patch 探针（<code>TEST_LEVEL_99_REWARD_OK</code>）单独覆盖。</p>
+<p><strong>登记状态</strong></p>
+<p>本关<strong>已</strong>登记进 <code>verify_level_plan_design_source.gd</code> 的 <code>TARGET_LEVELS</code>（现为 <code>expedition_01</code> / <code>battle_level01</code> / <code>99</code>）， 所以省略 <code>--level=</code> 的批量校验也会覆盖它。批量结果：</p>
+<pre class="text"><code>LEVEL_PLAN_VALIDATE_OK levels=3 checks=207 rooms=27 templates=13
+LEVEL_PLAN_RUNTIME_GUARD_OK levels=3 rooms=27 checks=3 plans=0 boss_ids=1 rewards=0</code></pre>
+<p>本关另有专属门禁 <code>tests/verification/verify_test_level_99_flow.tscn</code> （判据 <code>TEST_LEVEL_99_FLOW_OK</code> + <code>TEST_LEVEL_99_REWARD_OK</code>），查的是设计源之外的接入链路：关卡清单登记、 数据驱动真的生效（而不是静默回退内置房表）、独立单层场景结构、内容外框按 4 间房收缩、 免费入口门、撤离信标、以及 99F 菜单里的入口按钮与读取界面终点；<code>reward_plan</code> 的 入口白名单 / 出口透传 / <code>reward_slots</code> 投影（含 <code>ref</code>）/ <code>layout_id</code> 指纹隔离 / 静态校验 也由这份的手写 patch 探针覆盖。 1.8 的首领指派口径在这里逐条实测（<code>_verify_boss_identity</code>），本关 <code>boss</code> 房填的 <code>boss_monitor002</code> 也在这里验透传。</p>
+<p><strong>能不能在游戏里玩到</strong></p>
+<p>用 Godot 编辑器运行游戏，在 <strong>99F 基地安全区地面</strong>按 <strong>Esc</strong>（手柄 <strong>Start</strong>）→ <strong>场景测试</strong> → <strong>远征99（测试）</strong> → 读取界面 → <code>ExpeditionLevel99_3D</code>。用方向键和 Enter 或手柄十字键和 A 也可进入。情报室不再提供测试入口，只保留正式目标。标题页设置、发布包、天台、靶场和战斗中不会显示此按钮；剧情或场景交接中不可出发。</p>
+<p><strong>注意：房间的运行时编号不是 <code>fxx_</code> 那套。</strong> 塔楼层用 <code>f%02d_&lt;key&gt;</code>（如 <code>f98_hub</code>）， 但远征关卡运行时是<strong>按字面量认房</strong>的：入口房恒叫 <code>start</code>、撤离房恒叫 <code>extraction</code>、 Boss 房叫 <code>boss</code>、主路叫 <code>room_01…room_0N</code>。所以本关 L2 里把 <code>entry</code> 的 <code>room_id</code> 写成 <code>start</code>、 其余三间（<code>room_01</code> / <code>boss</code> / <code>extraction</code>）与 key 同名。写错不会让任何几何或静态校验失败， 只会让玩家出生点取不到房、撤离信标挂到一个不存在的房上 —— 这就是 <code>verify_test_level_99_flow</code> 存在的理由。</p>
+</main></body></html>

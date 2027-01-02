@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>3Dgame-design</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>3Dgame-design</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（3项）</summary><ul class="toc"><li><a href="#3dgame-design">3Dgame-design</a></li><li><a href="#项目区块与场景">项目区块与场景</a></li><li><a href="#验证">验证</a></li></ul></details><p class="source">来源：tools/3Dgame-design/README.md</p><h1 id="3dgame-design">3Dgame-design</h1>
+<p>ShellStorm2 场景白盒编辑工具。运行 <code>npm run dev</code> 后访问 <code>http://127.0.0.1:4173/</code>。</p>
+<h2 id="项目区块与场景">项目区块与场景</h2>
+<p>工具把项目区块作为场景的上层容器。区块列表不在工具内重复维护，而是在每次请求时读取 <code>docs/v0.1/05.1_关卡区块设计.md</code> 的“§3 四区块分布”表。按既有五列格式增加区块行后，刷新工具即可看到新区块。</p>
+<p>新场景保存到 <code>save/blocks/&lt;block_id&gt;/&lt;scene_name&gt;/</code>：<code>&lt;scene_name&gt;.blend</code> 是最终场景文件，<code>scene.json</code> 是网页继续编辑所需的伴随数据。保存时后台调用本机 Blender，只有 Blend 生成成功才会提交新 JSON；既有平铺存档保留兼容，但不会混入项目区块场景列表。</p>
+<p>网页保留拖放、旋转、缩放、分组、参数化组件、撤销/重做、AI 编辑和场景读取功能，不提供顶点编辑。顶部“下载 .blend”会下载当前已保存的 Blender 文件。默认 Blender 路径为 <code>/Applications/Blender.app/Contents/MacOS/Blender</code>，可用环境变量 <code>BLENDER_BIN</code> 覆盖。本流程不导入 Godot。</p>
+<p>“打开 Blender”是通用入口：先选择区块，再选择 <code>.blend</code> 文件。工具会识别资产包集合或包含网格的顶层对象，显示真实网格，并把根对象移动、旋转、缩放或删除写回该区块的工作副本。楼梯正式源只是首个验收样本，不再使用专用按钮。</p>
+<p>当前楼梯白盒编辑源为<code>art_source/design/whitebox/tower_zones/stairs/v015/blender/whitebox_tower_stairs_v015.blend</code>：按v013原世界坐标保留A/B两个楼梯间，每间分楼板、墙壁、楼梯三类，共130个固定组件实例。v014原点装配已废弃，v013保留为坐标参考。</p>
+<p>组件库会始终显示角色、建筑两组通用组件，并根据当前区块追加专用组件：<code>battle</code> 显示家具、办公，<code>rooftop</code> 显示道具。专用组件标题使用项目文档同步的正式区块名。</p>
+<p><code>stairs</code>区块另提供下层楼板（15×30×0.3m，下层完成面抬高0.1m）、中层楼板（15×6×0.3m）、上层楼板（15×6×0.3m）和“楼梯间可调直梯母组件”。直梯只保留一份定义，默认水平长度15m、坡度21.8014°、宽6m、20级；另一跑复用同一组件并绕Z轴旋转180°。工具修改长度或坡度时会重新计算总升高、踏步进深与级高，不用对象缩放拉伸。通用建筑组件提供0.5×0.5×12.9m拐角柱。</p>
+<p>Blender文件可用带<code>3dgame_component_package</code>标记（或以“组件包/资产包”结尾）的Collection声明导入组件边界。楼梯区v012按“楼梯间组件包 → 楼板/墙壁/楼梯”分类；导入后每个楼梯间是一个网页组件，Blender内部对象不会执行Join。为避免大型组件在载入瞬间被自动改位，Blender导入场景默认关闭吸附、贴地和碰撞，用户仍可在设置中手动开启。</p>
+<h2 id="验证">验证</h2>
+<p>运行 <code>npm test</code> 和 <code>npm run build</code>。</p>
+</main></body></html>

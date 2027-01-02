@@ -23,6 +23,8 @@ var _camera: Camera3D
 var _room: Node3D
 var _report: Array = []
 var _current: Dictionary = {}
+var _reactive_vault: Dictionary = {}
+var _room_script: Script
 
 
 func _initialize() -> void:
@@ -49,6 +51,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 	_rooms = data["rooms"]
+	var plan_path := (FLOOR_FORMAT % _level_id).get_base_dir().get_base_dir().path_join("level_plan.json")
+	var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(plan_path))
+	_reactive_vault = plan.get("furnishing", {}).get("reactive_vault", {})
 	_holder = Node3D.new()
 	_holder.name = "AtlasCaptureHolder"
 	root.add_child(_holder)
@@ -101,6 +106,10 @@ func _advance() -> void:
 		return
 	var row: Dictionary = _rooms[_cursor]
 	var key := str(row["key"])
+	# Load in the same order as the game. Starting from a lamp prefab first
+	# makes Godot resolve the room's own lamp preload recursively.
+	if _room_script == null:
+		_room_script = load("res://src/world3d/DungeonRoom3D.gd")
 	var path := ROOM_ROOT + "f00_%s_static_layout.tscn" % str(SCENE_NAMES.get(key, key))
 	_current = {"room": key, "scene": path, "ok": false}
 	var scene := load(path) as PackedScene
@@ -111,6 +120,9 @@ func _advance() -> void:
 	if _room == null:
 		_fail_room("invalid_scene_root")
 		return
+	if key in _reactive_vault.get("rooms", []) and row.get("type", "") != "BOSS":
+		# Resolve gameplay dependencies only after Autoload initialization.
+		load("res://src/world3d/ReactiveVaultProp3D.gd").bind_layout(_room, _reactive_vault)
 	_holder.add_child(_room)
 	_strip_ceilings(_room)
 

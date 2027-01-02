@@ -1,0 +1,806 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>关卡接入规范</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>关卡接入规范</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（10项）</summary><ul class="toc"><li><a href="#关卡接入规范">关卡接入规范</a></li><li><a href="#房间维护与交付检查">房间维护与交付检查</a></li><li><a href="#1-一句话原则">1. 一句话原则</a></li><li><a href="#2-两层结构数据层-vs-核心层">2. 两层结构：数据层 vs 核心层</a></li><li><a href="#3-通用机制禁止按关卡-id-分支">3. 通用机制：禁止按关卡 ID 分支</a></li><li><a href="#4-关卡专属内容允许按-id-分支但必须收口">4. 关卡专属内容：允许按 ID 分支，但必须收口</a></li><li><a href="#5-新增关卡的标准流程">5. 新增关卡的标准流程</a></li><li><a href="#6-并行开发的分工边界">6. 并行开发的分工边界</a></li><li><a href="#7-登记文件的冲突当前状态">7. 登记文件的冲突（当前状态）</a></li><li><a href="#8-自检清单加关卡前逐条过">8. 自检清单（加关卡前逐条过）</a></li></ul></details><p class="source">来源：docs/v0.1/关卡接入规范.md</p><h1 id="关卡接入规范">关卡接入规范</h1>
+<h2 id="房间维护与交付检查">房间维护与交付检查</h2>
+<p>新场景按<a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">制作流程</a>与<a href="10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">验收标准</a>执行，入口 <code>shellstorm2-level-scene</code>。本页的关卡注册、数据同步、白盒和玩法验收继续有效。</p>
+<ol type="1">
+<li>先核实正式场景的手调位置、碰撞、入口和触发盒。测试按真实入口验证通行，旧坐标失效时保留新布局。旧式多波机制在隔离实例中验证。</li>
+<li><code>RoomDetailState</code> 保存分区快照。显式分区替换，缺席保留。开箱、破碎、掉币等单项变更用 put 或 patch。不要在宿主维护平行副本。</li>
+<li><code>RoomWaveSchedule</code> 唯一管理预约及剩余时间。流送暂停保留剩余时间，永久移除调用 forget，回调须消费匹配令牌。间隔取房间 encounter.intermission_sec。</li>
+<li><code>data/level_plans/expedition_surplus.tres</code> 管理普通房增援比例、上下限、排除房型与目标数量。手调盒优先级最高。数量包括在途预约，不修改关卡编成和命运价格。</li>
+<li>变更资产需同步账本与正式引用，变更规则需同步设计、模块索引和回归。用项目 Python 执行 <code>python scripts/check_production.py</code> 检查十一项交付条件（含共享色盘 UID 与导入缓存）。core、aggregate、full 共用此入口。静态通过后在隔离用户目录运行受影响场景，分别核对加载、运行与日志。手调视觉还需渲染验收。</li>
+</ol>
+<p>生效日期：2026-10-18 适用范围：所有远征关卡（<code>expedition_0N</code>）及后续新增关卡 接入状态与验收分开：<code>expedition_01</code>已有13房正式路径，当前按2026-11-16冻结：小僵尸99HP、胖子198HP、强化胖子396HP，保安150不变，01与99共用显示器首战8000 HP（仅共享该数值）；普通房30盒＋Boss1盒=31（2026-12-04 批准调整：01/02/05/07/08为5/4/12/7/2盒；具体编排查阅<a href="design/refs/expedition01/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">怪物刷新图</a>），普通房3%随机强化、无固定强化。room03/04/06/09/10触发即封门、独立冻结1秒，恢复活动后计时40秒，第2秒首批、清批0间歇；第三波各SF1+F2+原其它小怪仅一次，第四不含SF的普通末模板循环，cap不提高。沿用通用截止关闭/HUD能力，截止丢全部未实到、残怪清零后解封，不自动推开门板；09 的频道管理者为可选交互，普通箱独立按进房点位规则结算；死路反向回退仍按原设计与待施工边界处理，真实整关仍在联调、partial不提升，不能标“完整通过”；<code>expedition_02</code>原数据白盒缺口以其设计及当前专项为准；<code>expedition_03</code>的flow生成器、场景与情报室入口已接入，不再是“仅设计源/runtime_enabled=false”，具体权限与未验项见<a href="MODULE_INDEX.html">模块索引</a>及<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征03设计</a>。</p>
+<blockquote>
+<p><strong>这份文档解决一个问题</strong>：新增关卡时，改哪里、不许改哪里、怎么证明没弄坏旧关卡。</p>
+</blockquote>
+<hr>
+<h2 id="1-一句话原则">1. 一句话原则</h2>
+<p><strong>通用机制按「能力」分支，关卡专属内容按「ID」分支。两者不许混。</strong></p>
+<p>混的后果不是代码难看，是<strong>死分支</strong>——2026-10-18 解耦前就有一例：</p>
+<pre class="gdscript"><code># configure_expedition_fate_economy（配置环节）
+if level_id != "expedition_01": return          # 02 不被配置
+# _fate_price（消费环节）
+if map_id == "expedition_01" and is_configured() # 02 永远为假</code></pre>
+<p>这是一条<strong>永远走不到的路径</strong>：02 因为前半句不被配置，因为不被配置所以后半句恒假。全部测试都是绿的，因为没有任何用例跑 02 的经济。这种缺陷只能靠规范防，不能靠测试防。</p>
+<hr>
+<h3 id="场景色调">场景色调</h3>
+<p>独立关卡通过场景根节点的 <code>color_grading_profile</code> 选填 <code>SceneColorGrading</code> 资源。空配置沿用工程默认。同一场景的配方适用于该关卡的所有种子。见<a href="13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html#%E5%9C%BA%E6%99%AF%E8%89%B2%E8%B0%83">画质施工契约</a>。</p>
+<h3 id="各关共用的性能入口">各关共用的性能入口</h3>
+<p>登记的新远征通过正式读取页进入。读取页从本局房间、刷怪盒和导航面取输入，按能力准备资源和可复用网格；规则层保持实际房间揭示、占位复核和出箱时序。房间承担导航缓存的生命周期。碰撞布局、尺寸或端口变化必须重新生成；导航区域只在正式细节需要时入树。</p>
+<p>用 <code>python3 scripts/profile_expedition_events.py &lt;登记的关卡ID&gt; --godot &lt;Godot可执行文件&gt;</code> 走正式读取页、真实渲染器和独立档案。开发记录同时列出预热覆盖、事件调用耗时、窗口最慢帧、真实扣血与已覆盖房间。按关在目标机器复核，每个种子记录实际经过的房型。绕开远征读取页的独立入口单独验收。</p>
+<h2 id="2-两层结构数据层-vs-核心层">2. 两层结构：数据层 vs 核心层</h2>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>位置</th>
+<th>并行开发冲突</th>
+<th>谁维护</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>数据层</strong></td>
+<td><code>data/level_plans/&lt;level_id&gt;/</code>、<code>scenes/ExpeditionLevel0N_3D.tscn</code></td>
+<td><strong>零</strong></td>
+<td>各关卡独立</td>
+</tr>
+<tr class="even">
+<td><strong>核心层</strong></td>
+<td><code>src/world3d/Dungeon3D.gd</code>、<code>src/world3d/TowerDescent3D.gd</code>、<code>src/map/FloorPlanGenerator.gd</code></td>
+<td>有</td>
+<td>共享，改动需走 §5 流程</td>
+</tr>
+</tbody>
+</table>
+<p><strong>结论：新关卡 90% 的工作在数据层。只要不改核心层，任意多关卡可以并行开发、互不冲突。</strong></p>
+<hr>
+<h2 id="3-通用机制禁止按关卡-id-分支">3. 通用机制：禁止按关卡 ID 分支</h2>
+<h3 id="31-属于通用机制的清单">3.1 属于「通用机制」的清单</h3>
+<p>以下能力<strong>所有关卡共享同一套实现</strong>，新关卡不得在代码里出现自己的 ID：</p>
+<table>
+<thead>
+<tr class="header">
+<th>能力</th>
+<th>Owner</th>
+<th>判定方式</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>命运卡发放与稀有度池</td>
+<td><code>Dungeon3D._gate_expedition_fate_offer</code></td>
+<td><code>uses_dynamic_fate_economy()</code></td>
+</tr>
+<tr class="even">
+<td>命运卡逐门定价、报价区间、冻结报价</td>
+<td><code>FateEconomyService</code></td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>命运经济配置</td>
+<td><code>Dungeon3D.configure_expedition_fate_economy</code></td>
+<td><code>plan</code> 非空即配置</td>
+</tr>
+<tr class="even">
+<td>关卡级怪物数值与 AI 参数</td>
+<td><code>Dungeon3D.set_monster_rules</code></td>
+<td><code>monster_rules</code> 段是否非空</td>
+</tr>
+<tr class="odd">
+<td>关卡级掉落表</td>
+<td><code>RuntimeRewardCoordinator.configure_level_drop_table</code></td>
+<td><code>monster_drop_table</code> 段；<code>legacy_fallback=false</code> 时允许空 <code>rows</code>（= 普通怪不掉物品，只留金币），<code>variant_legacy_fallback=true</code> 让强化怪仍回退通用公式（2026-11-10，远征01 在用）</td>
+</tr>
+<tr class="even">
+<td>强化怪概率升级与按房间禁用</td>
+<td><code>MonsterInjector._strong_variant_chance</code> / <code>set_active_room_id</code>（由 <code>Dungeon3D._spawn_room_enemies</code> 包装设置）</td>
+<td><code>monster_rules.strong_variant.chance</code> 与 <code>suppressed_rooms</code>（room_id 数组；2026-11-10）</td>
+</tr>
+<tr class="odd">
+<td>货币分档</td>
+<td><code>RuntimeRewardCoordinator.configure_level_currency</code></td>
+<td><code>monster_rules.currency</code></td>
+</tr>
+<tr class="even">
+<td>房间流送、清理、封门</td>
+<td><code>Dungeon3D</code></td>
+<td>房间类型 / 房间数据</td>
+</tr>
+<tr class="odd">
+<td>房间级追加指定精英</td>
+<td><code>Dungeon3D._commit_room_waves</code></td>
+<td>房间的 <code>elite_id</code> 非空</td>
+</tr>
+<tr class="even">
+<td>门策略（清房 / 非物品权限 / 命运卡）</td>
+<td><code>TowerDescent3D._door_policy_for_edge</code></td>
+<td><code>door_policy</code> 段是否非空；普通钥匙不再作为门闸条件</td>
+</tr>
+<tr class="odd">
+<td>普通房间钥匙（已退役）</td>
+<td><code>Dungeon3D._room_key_economy_enabled</code>（兼容查询，恒为假）</td>
+<td>历史 <code>economy.room_keys_enabled</code> 已忽略，不是新关卡能力开关</td>
+</tr>
+<tr class="even">
+<td>房间宝箱点位 / Boss 掉落</td>
+<td><code>Dungeon3D._ensure_room_spot_chest</code> + <code>ClearDropService</code>（进房结算）；Boss 走 <code>_ensure_boss_chest_drop</code></td>
+<td><code>clear_drops</code> 段是否非空</td>
+</tr>
+<tr class="odd">
+<td>存档与恢复</td>
+<td><code>RunPersistenceService</code></td>
+<td><code>runtime_map_id</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="312-门策略普通钥匙退役清房掉落2026-11-24历史标题保留">3.1.2 门策略、普通钥匙退役、清房掉落（2026-11-24；历史标题保留）</h3>
+<p>门策略和清房掉落是<strong>能力段</strong>：写同样的配置即使用同一套规则，不在通用代码里分支关卡 ID。未配置时使用通用默认；普通钥匙退役是全局约束，不受历史 <code>economy</code> 或 <code>requires_key</code> 配置恢复。</p>
+<p>当前使用情况：</p>
+<table>
+<thead>
+<tr class="header">
+<th>关卡</th>
+<th><code>door_policy</code></th>
+<th><code>economy</code>（历史兼容）</th>
+<th><code>clear_drops</code></th>
+<th>备注</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>expedition_01</code></td>
+<td>清房门槛 + 非物品门闸 + 不弹卡</td>
+<td>普通钥匙退役</td>
+<td>33% 点位出箱；<code>room_02</code> 强制 <code>chest_chance=1.0</code> 保首枪；Boss 高级箱；逐房小包与追加枪分账</td>
+<td>2026-12-02 改为点位制，非整关通过</td>
+</tr>
+<tr class="even">
+<td><code>expedition_02</code></td>
+<td>✅ 清房门槛 + 非物品门闸 + 不弹卡</td>
+<td>✅ 普通钥匙退役</td>
+<td>⛔ <strong>刻意不配</strong></td>
+<td>本关没有金币来源（无 <code>monster_rules.currency</code>）⇒ 上宝箱会把保底压成 0 元白送卡，见设计页 §13 L02-14</td>
+</tr>
+<tr class="odd">
+<td><code>expedition_03</code></td>
+<td>⛔（走 flow 内置口径）</td>
+<td>✅ 普通钥匙退役（flow兼容）</td>
+<td>33% 点位出箱 + 固定 <code>treasure_chests</code> 手摆箱（2 个 REWARD 房）/ Boss 高级箱</td>
+<td>固定箱房不进点位判定</td>
+</tr>
+<tr class="even">
+<td>塔楼</td>
+<td>⛔</td>
+<td>普通钥匙退役；历史配置仅兼容</td>
+<td>⛔</td>
+<td>普通门使用非物品门闸；Boss/剧情专属权限另行处理</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb2"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="er">"door_policy":</span> <span class="fu">{</span> <span class="dt">"requires_clear"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">"requires_key"</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span> <span class="dt">"triggers_fate"</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">}</span><span class="er">,</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="er">"economy":</span>     <span class="fu">{</span> <span class="dt">"room_keys_enabled"</span><span class="fu">:</span> <span class="kw">false</span> <span class="fu">}</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="er">"clear_drops":</span> <span class="fu">{</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"schema"</span><span class="fu">:</span> <span class="st">"shellstorm2.battle.clear_drops"</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"content_room"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"chest_chance"</span><span class="fu">:</span> <span class="dv">0</span><span class="er">.</span><span class="dv">33</span><span class="fu">,</span> <span class="dt">"spot_count"</span><span class="fu">:</span> <span class="dv">3</span><span class="fu">,</span> <span class="dt">"fate_offer_chance"</span><span class="fu">:</span> <span class="fl">1.0</span> <span class="fu">},</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"boss"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"chest_count"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span> <span class="dt">"min_quality"</span><span class="fu">:</span> <span class="st">"rare"</span> <span class="fu">},</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"chest"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"quality_weights"</span><span class="fu">:</span> <span class="fu">{</span><span class="er">...</span><span class="fu">},</span> <span class="dt">"reward_pool_id"</span><span class="fu">:</span> <span class="st">"loot_floor_1_2"</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>             <span class="dt">"drop_count"</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>             <span class="dt">"mimic"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"chance"</span><span class="fu">:</span> <span class="dv">0</span><span class="er">.</span><span class="dv">2</span><span class="fu">,</span> <span class="dt">"monster_kind"</span><span class="fu">:</span> <span class="st">"egt_mimic"</span> <span class="fu">}</span> <span class="fu">}</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>door_policy</code> 的优先级</td>
+<td>固定交通接口（楼顶→99F、98F 楼梯间、远征入口门、楼层种子门、气密室）<strong>先返回</strong>，本段管不到它们；之后本段优先于 flow 默认</td>
+</tr>
+<tr class="even">
+<td><code>door_policy</code> 影响的边</td>
+<td>本关<strong>所有</strong> <code>_door_policy_for_edge</code> 查询。远征01 用它把 <code>requires_key</code> / <code>triggers_fate</code> 整关关掉，只留 <code>requires_clear</code></td>
+</tr>
+<tr class="odd">
+<td>普通钥匙退役的连带效果</td>
+<td>新关卡不发初始钥匙；<code>_room_produces_room_key()</code>、搜索/箱子/清房/保底均不得产普通钥匙；状态栏不显示钥匙掉落；命运卡池剔除 <code>grant_room_key</code> 类效果；历史开关仅作合法读档兼容</td>
+</tr>
+<tr class="even">
+<td><code>clear_drops</code> 掷骰</td>
+<td>三个<strong>独立盐</strong>：出箱 <code>hash(run_seed|room_id|spot_chest) &lt; chest_chance</code>、点位 <code>hash(run_seed|room_id|spot_pick)</code>、清房卡 <code>hash(run_seed|room_id|clear_fate_offer) &lt; fate_offer_chance</code>。全用稳定哈希、<strong>不是运行时 RNG</strong> ⇒ 同局同房读档 / 流送重建前后恒定</td>
+</tr>
+<tr class="odd">
+<td><code>clear_drops</code> 的两种结果</td>
+<td><code>spot_chest</code>（三处点位之一刷 1 只箱，<code>spot_index</code> 指出第几处）或 <code>none</code>（三处都不刷）；<strong>没有第三种</strong>。清房物品补给（旧 <code>fallback_pool</code>）已退役</td>
+</tr>
+<tr class="even">
+<td>点位结算时机</td>
+<td><strong>进房</strong>（<code>_on_room_entered</code> → <code>_ensure_room_spot_chest</code>），不是清房。玩家推门就看见箱子；清怪完成不再产生普通箱或地面物资</td>
+</tr>
+<tr class="odd">
+<td>点位来源（2026-12-03）</td>
+<td><strong>房间静态 TSCN 里手摆的 <code>ChestSpot3D</code></strong>（<code>scenes/world3d/ChestSpot3D.tscn</code>，节点名 <code>ChestSpot_01/02/03</code>，名字顺序即 <code>spot_index</code>）。位置与绕 Y 朝向 = 出箱位置与朝向；预览子节点就是 normal 档宝箱正式视觉。<code>DungeonRoom3D.get_chest_spots()</code> 现读节点不缓存，坐标经全局变换回算（布局根会按本局门向整体旋转）。<strong>手摆命中时不吸附、不避让玩家</strong>，只做 Y 贴地</td>
+</tr>
+<tr class="even">
+<td>点位兜底</td>
+<td>一个 <code>ChestSpot3D</code> 都没摆的房间走 <code>_procedural_chest_spots()</code>：沿<strong>较长边</strong> 22%/50%/78% 取三点并吸附地板、避让家具（间距 ≥ 1.9 m）。新关卡不摆也能跑；摆了就完全听人的</td>
+</tr>
+<tr class="odd">
+<td>手摆点位的验收</td>
+<td><code>verify_chest_spot_prefab</code>：TSCN 三节点 + 外观 + 运行时往返坐标 ≤ 1 cm + 真箱落在点位（≤ 0.16 m 贴地容差）/ 朝向 ≤ 1° + 挪动点位立刻生效 + 无点位房仍走兜底。<strong>改任何房间 TSCN 后必跑</strong></td>
+</tr>
+<tr class="even">
+<td>朝向</td>
+<td>只绕 Y，且吸附 90° 整数倍（<code>round(atan2(dir.x,dir.z)/90)*90</code>，<code>dir</code> 指向房心）。按 <strong>layout 本地坐标</strong>算 —— 按房间坐标系算再写进 TSCN，会因整层旋转而反 180°</td>
+</tr>
+<tr class="odd">
+<td>各关摆在哪（2026-12-03）</td>
+<td>远征01：<code>expedition_01/f00_&lt;room&gt;_static_layout.tscn</code>，一房一份，<code>room_01..10</code> 已摆。远征03：<code>expedition_03/runtime_rooms/&lt;template&gt;_&lt;签名前12&gt;_&lt;style指纹&gt;.tscn</code>，<strong>一份服务同房型多间房</strong>，当前 5 份覆盖全部 COMBAT 房。远征02 未摆，走兜底</td>
+</tr>
+<tr class="even">
+<td>远征03 取布局路径</td>
+<td>读房间 <strong>meta</strong> <code>static_layout_scene_path</code>，不要读 <code>room.static_layout_scene_path</code> —— 后者只是锚点 <code>f00_&lt;room&gt;_static_layout.tscn</code>，文件可能不存在</td>
+</tr>
+<tr class="odd">
+<td>远征03 的复用键</td>
+<td><code>template_id + signature(size/type/safe_corner) + style_fingerprint</code>，<strong>不含门位</strong>，跨种子稳定（seed 77003244 / 2026 实测一致）。改 <code>ManorShellPlan.ARCHETYPES</code> 的分档会让指纹漂、点位静默失效 ⇒ 改完必须重摆并用两轮不同种子复验</td>
+</tr>
+<tr class="even">
+<td>同族残留美术</td>
+<td><code>combat_25x25_..._6110d3</code> / <code>_645a21</code>、<code>combat_45x40_..._684203</code> / <code>_926694</code> 是旧版 style 算法产物，当前代码不加载；<strong>不要往它们身上摆点位</strong>（不生效）</td>
+</tr>
+<tr class="odd">
+<td>一份美术一组点位</td>
+<td>同 layout 被多房共用时只能有一组点位（同文件=同家具）。要「同房型每间不同」需另立 per-room 覆盖机制</td>
+</tr>
+<tr class="even">
+<td>Boss 箱</td>
+<td>不看 <code>chest_chance</code>，<code>boss.chest_count &gt; 0</code> 即保底一只；挂在「首领阵亡」而非「房间肃清」；<code>min_quality</code> 只提下限不改权重</td>
+</tr>
+<tr class="odd">
+<td>运行期宝箱的存档</td>
+<td>房间账 <code>treasure_chests[chest_id]</code> 记 <code>spawned/config/offset</code>，detail 重建时按账重造；<strong>漏记 = 走远再回来箱子消失</strong></td>
+</tr>
+<tr class="even">
+<td>与普通钥匙的关系</td>
+<td>普通钥匙已全局退役；<code>clear_drops</code> 不得附带普通钥匙成员或返还。历史 <code>room_keys_enabled</code> 不参与奖励判定</td>
+</tr>
+<tr class="odd">
+<td><code>clear_drops</code> 的房型边界</td>
+<td>只对<strong>有敌群可清</strong>的房结算：Boss 房（首领箱另挂）、非内容房、<strong>无怪房</strong> <code>authored_layout_peaceful</code> 一律早退。判据用标志<strong>不用房型名</strong> —— flow 关走廊 <code>room_type</code> 是空串、商店 <code>MERCHANT</code>、前厅 <code>UPGRADE</code>、宝箱房 <code>STORAGE</code>，全不在 <code>NON_CONTENT_ROOM_TYPES</code> 里。2026-11-09 前每间通道房白送一只箱（远征03 报障）</td>
+</tr>
+<tr class="even">
+<td><code>room_guarantees</code>（2026-11-09）</td>
+<td><strong>关卡保底段</strong>：<code>[{id, candidate_rooms, weapon_choices?, weapon_grade?, weapon_count?, items?}]</code>。每局按 <code>run_seed + id</code> 的稳定哈希在 <code>candidate_rooms</code> 里挑<strong>恰好一间</strong>，那间的宝箱额外必掉 <code>weapon_choices</code> 二选一（品质写 <code>weapon_grade</code>）与 <code>items</code>。是<strong>额外追加</strong>，不替换该箱的正常奖励；条目接在 <code>_unit_grants()</code> 之后，数量不会被拍成 1</td>
+</tr>
+<tr class="odd">
+<td><code>room_guarantees</code> 的边界</td>
+<td>候选房必须真有点位箱，否则保底无处落地（固定 <code>chest_placements</code> 房、无怪房、Boss 房都不吃这条）；写了不存在的房号只静默不命中，由关卡专项门禁抓漂移。<strong>保底房必须显式锁概率</strong>：33% 点位会让「必给」变成三分之一的运气，远征01 <code>room_02</code> 因此写 <code>room_overrides.room_02.chest_chance = 1.0</code></td>
+</tr>
+<tr class="even">
+<td>逐房概率覆盖</td>
+<td><code>room_overrides.&lt;room&gt;.chest_chance</code> / <code>spot_count</code> / <code>fate_offer_chance</code> 与 <code>mimic_chance</code> 同级，只覆盖该房；不写则跟随 <code>content_room</code></td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="er">"room_guarantees":</span> <span class="ot">[</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">{</span> <span class="dt">"id"</span><span class="fu">:</span> <span class="st">"exp01_opening_weapon_or_ammo"</span><span class="fu">,</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"candidate_rooms"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"room_01"</span><span class="ot">,</span> <span class="st">"room_02"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"weapon_choices"</span><span class="fu">:</span> <span class="ot">[</span><span class="st">"weapon_shotgun"</span><span class="ot">,</span> <span class="st">"weapon_rifle"</span><span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"weapon_grade"</span><span class="fu">:</span> <span class="st">"blue"</span><span class="fu">,</span> <span class="dt">"weapon_count"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"bullet_module_id"</span><span class="fu">:</span> <span class="st">"mod_bullet_standard"</span> <span class="fu">}</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="ot">]</span></span></code></pre></div>
+<h3 id="313-十三房流程扩展的共同能力边界2026-11-11">3.1.3 十三房流程扩展的共同能力边界（2026-11-11）</h3>
+<p>以下扩展仍归既有 <code>WORLD-PLAN</code>、<code>ENCOUNTER-EVENT</code>、<code>REWARD-SERVICE/WORLD-LOOT</code>、<code>FATE-RULES</code>、<code>NARRATIVE-TRIGGER</code> 和 <code>SAVE-RUN</code>，不另建“远征01框架”或FeatureID。目标规则只在<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征01设计</a>、<a href="design/%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html">触发器刷怪</a>及<a href="design/%E6%88%98%E6%96%97%E5%A5%96%E5%8A%B1%E4%B8%8E%E7%89%A9%E5%93%81%E6%B5%81%E8%BD%AC%E8%AE%BE%E8%AE%A1.html">奖励设计</a>定义，此处仅规定接入交接。</p>
+<table>
+<thead>
+<tr class="header">
+<th>能力段/交接</th>
+<th>Owner与边界</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>encounter</code>阶段与限时循环</td>
+<td><code>duration_sec=0</code> 的显式有限stages继续表示无截止，但远征01五房room03/04/06/09/10均显式启用固定窗口：触发即封门并独立冻结1秒，冻结结束发出接敌警报、恢复玩家活动并计时，<code>duration_sec=40/preparation_sec=0/freeze_player_sec=1/start_delay_sec=2/intermission_sec=0</code>、<code>deadline_behavior=close_dispatch_and_clear</code>、<code>repeat_last_stage=true</code>。第2秒首批、清批0间歇，各房模板走完重复各自末批；模板/cap为03 5/7/9/12 cap12、04 6/6/9/6 cap6、06 10/11/16/15 cap13、09 15/19/24/27 cap21、10 13/15/18/15 cap13，第三波SF1+F2+原其它怪仅一次、第四无SF循环，max_alive除 room03 于 2026-11-17 授权为 12（= 最大模板）外不提高，实到总量不定。截止先丢全部未实到（含active pending及本事件预约/延迟），保留实体/休眠敌人，存活清零才完成；清怪后沿原清房链解封（09 的频道管理者可选；普通箱在进房时结算），不自动开门板；HUD只读trigger_freeze/battle/cleanup。Owner按能力分支，精确队列与恢复契约见<a href="design/%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html#1052-%E5%9B%BA%E5%AE%9A%E7%AA%97%E5%8F%A3%E5%BE%AA%E7%8E%AF%E4%B8%8E%E7%B2%BE%E7%A1%AE%E5%85%B3%E9%97%AD%E6%B4%BE%E5%8F%912026-11-12">触发器§10.5.2</a>；远征01普通门点击后由Dungeon3D统一停顿0.18秒，再调用RoomDoor3D升降动画，边状态在动画启动后提交。</td>
+</tr>
+<tr class="even">
+<td><code>spawn_vfx_asset_id</code></td>
+<td>可选monster表现字段，Validator/Director白名单、Dungeon编译透传，Host全批生成成功提交后才play；重试无合法点/失败回滚不播、恢复不补播，缺省不改变其它关，默认radial，先原候选整圆再0.5m细化原半区，必要safe_fan逐家具1.86m轨迹/0.16m推挤/1.7m爆后行程、包络1.35m；保持6m与原空间约束，固定SF不因表现净空卡死，全部表现规划失败保留怪物、warning跳过VFX，不能把fallback当表演验收通过；Prefab纯视觉、不动原家具</td>
+</tr>
+<tr class="odd">
+<td><code>death_explosion.warning_sec</code></td>
+<td>Injector透传，缺省0；Enemy3D拥有致死预警、真实爆炸和一次击杀/掉落/清房，远征01为1秒站姿颤抖，额外发光 <code>E_added=0.35*p²</code>、<code>p=clamp(t/1s,0,1)</code>、emission=<code>Color(0.32,0.55,0.10)</code>，快照保存剩余时间、恢复不重置；不可在预警期提前清房</td>
+</tr>
+<tr class="even">
+<td><code>max_alive/min_player_distance_m</code></td>
+<td>由Host落实实体/休眠/预约/延迟容量与真实空间筛选；派发开放时临时无合法点返回可重试、保留pending、不重掷，不用房心或非法点假成功；显式close截止后不再补发，精确撤回本事件未实到队列；硬失败停止派发</td>
+</tr>
+<tr class="odd">
+<td><code>light</code></td>
+<td>Host调用房间正式 <code>set_room_light_on()</code>；失败与事件终态分别报告。该接口已存在，不再登记为未实现</td>
+</tr>
+<tr class="even">
+<td><code>clear_drops.room_overrides</code></td>
+<td>新计划由ClearDropService一次冻结为房间 <code>clear_drop_plan</code>；<code>grants</code>清房小包、<code>additional_weapon</code>追加枪、<code>chest</code>箱子分别消费并沿原交付账幂等；旧局缺字段不补造</td>
+</tr>
+<tr class="odd">
+<td>箱子与命运凭据</td>
+<td>箱快照保留来源/档位/池/保底/拟态/概率及普通报价标记；凭据沿地面与快照传递 <code>source_room_id/source_chest_id/fate_common_offer</code>。新报价按源房映射价格、过滤后补普通候选，再冻结；旧offer不重算</td>
+</tr>
+<tr class="even">
+<td><code>flow_barks</code></td>
+<td>只订阅进入/遭遇/清房并复用原bark；已触发ID随世界快照保存。<code>first_run_only</code>当前由对应主线钥匙“未取得”判断，首通前失败重试仍提示，不是严格第一次尝试；不改主线时间轴。稀土钥匙返航改由 <code>nar_main_032_key_return_call</code> 通讯与 <code>STORY_SAFE</code> 安全信标处理，不再引用旧8秒自动返航</td>
+</tr>
+</tbody>
+</table>
+<p><code>room_guarantees.candidate_rooms</code>必须匹配生成器输出的运行时房间ID（远征01为 <code>room_01/room_02</code>，不是设计源旧 <code>f00_room_*</code>）。<strong>2026-12-02 起宝箱不再产命运卡</strong>：<code>ChestRewardService.FATE_CHANCE = 0</code>，<code>room_02</code>/<code>room_07</code> 的 <code>fate_card_chance=1.0</code> 与 <code>fate_common_offer</code> 已从关卡数据删除。普通房命运卡改由清房自动开三选一购买页（<code>content_room.fate_offer_chance</code>，默认 1.0，<code>pickup_id = room_clear:&lt;room_id&gt;</code>，每房一次）。旧存档里已冻结的非零概率照原样恢复，不重掷、不改小。07追加紫枪与教学蓝枪的标准弹绑定不改变普通随机枪的弹种权重，也不迁移旧枪卡片。</p>
+<p>room08现行两个沿路实例域：横段center(0,-12.5)/35×5/M10+X2=12，纵段center(15,2.5)/5×25/M10+R2+X1=13；6m与1.7m保持，157/157合法站位和两seed各150点全量25只只证明容量，最坏空档17.5/14m，不签所有路径连续接敌。<code>verify_expedition01_room08_preplaced_positions.gd</code>无scene，command/manual的requires规定Autoload前隔离、wp临时Node包装与EXP01_SEED/EXP01_REPORT，不依赖临时Runner。净空专项 <code>verify_spawn_vfx_clearance.gd/run_spawn_vfx_clearance.py</code>同归command/manual；safe_fan运动版10/10逻辑/Forward+70图及记录版395项集成曾过，但最新共享树初始化超时124/Forward+0xCFFFFFFF，无最后完整通过，partial不提升。</p>
+<p>新增专项仅登记，不等于通过：奖励/集成、fat warning及fat entry VFX场景归manual、full及aggregate full裸扫排除，专用外部Runner在Autoload前隔离。<code>run_fat_death_warning.py</code>持久保存原隔离与headless/integration/render模式；无独立scene的出生表现集成与combat geometry脚本按command登记，分别经 <code>run_spawn_vfx_combat_integration.py</code> / <code>run_expedition01_combat_geometry.py</code>隔离包装，路径覆盖Python读取baseline/current报告；不得依赖工程外临时runner。当前编成与结果入口见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-16_expedition01_combat_feel.md">11-16记录</span>。结果、待验项和主线程回填位置见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-11_expedition01_flow.md">开发记录§4</span>，真实整关与视听不能由静态/服务fixture代签。</p>
+<h3 id="311-房间级追加指定精英elite_id2026-11-03">3.1.1 房间级追加指定精英（<code>elite_id</code>，2026-11-03）</h3>
+<p><code>floors/floor_00.json</code> 的<strong>任意房间</strong>可声明：</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">"key"</span><span class="fu">:</span> <span class="st">"room_01"</span><span class="fu">,</span> <span class="dt">"content_type"</span><span class="fu">:</span> <span class="st">"COMBAT"</span><span class="fu">,</span> <span class="dt">"elite_id"</span><span class="fu">:</span> <span class="st">"elite_arms_taker"</span> <span class="fu">}</span></span></code></pre></div>
+<p>语义是<strong>追加</strong>：本房原有编成（普通刷怪 / 盒子 / 授权编成）全部照旧， 生成完再额外落一只点名的 <code>EliteContentCatalog</code> 精英。空/缺省 = 不追加，未声明关卡行为逐字不变。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>生效房型</td>
+<td><strong>普通战斗房</strong>。<code>ELITE</code> / <code>BASEMENT</code> 已出精英、<code>BOSS</code> 自带精英随从，这三类声明无效（避免出两只）</td>
+</tr>
+<tr class="even">
+<td>楼层窗口</td>
+<td><strong>不查</strong>。走 <code>EliteRosterService.reserve()</code> 点名指派，绕过 <code>eligible_floor_numbers</code> 的三选一</td>
+</tr>
+<tr class="odd">
+<td>唯一性</td>
+<td>仍受「同 ID 全局单例 / 预约唯一性」约束 —— 已被别处占用时生成失败并 <code>push_warning</code></td>
+</tr>
+<tr class="even">
+<td>与 <code>spawn_placements</code> 的区别</td>
+<td>后者是「只认盒子」，会<strong>替换</strong>本房编成</td>
+</tr>
+<tr class="odd">
+<td>与 <code>encounter</code> 的区别</td>
+<td>后者是触发式遭遇，同样<strong>替换</strong>本房编成</td>
+</tr>
+<tr class="even">
+<td>与改成 <code>ELITE</code> 房型的区别</td>
+<td>那会让整房变成精英房，普通战斗消失</td>
+</tr>
+</tbody>
+</table>
+<p><strong>跨文件契约（缺一环 = 静默失效，不打日志）</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>落点</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>art_source/.../&lt;level&gt;/v&lt;NNN&gt;/data/floors/*.json</code></td>
+<td>设计源声明（<code>data/level_plans/</code> 只是投影）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>LevelPlanLoader.normalize_floor</code></td>
+<td><strong>白名单重建</strong>，登记 <code>elite_id</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>FloorPlanGenerator.room_from_source</code> + flow 装配白名单</td>
+<td>出口白名单，登记 <code>elite_id</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>Dungeon3D</code> / <code>TowerDescent3D</code> 的房间 <code>configure</code></td>
+<td>透传到 <code>DungeonRoom3D.elite_id</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>Dungeon3D._commit_room_waves</code></td>
+<td>消费：追加进第一波（唯一提交点）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>不要放在 <code>_spawn_room_enemies</code> 的房型分支里</strong>：那个函数有四条早退 （触发遭遇 / 和平区 / 只认盒子 / 无盒子不刷），走任意一条都到不了追加代码。 实测 <code>room_01</code> 就走盒子路径。</p>
+</blockquote>
+<p>门禁：<code>verify_expedition99_pre_boss_elite</code>（契约）+ <code>probe_expedition99_pre_boss_elite</code>（真实场景出怪）。</p>
+<h3 id="32-唯一的合法写法">3.2 唯一的合法写法</h3>
+<p><strong>定义一个语义化判据方法，全文件只在这一处判断，其余地方调用它。</strong></p>
+<p>范例（<code>Dungeon3D.uses_dynamic_fate_economy</code>）：</p>
+<pre class="gdscript"><code>## **唯一判据**：本局是否使用关卡级动态命运经济。
+## 只看能力，不看关卡 ID。
+func uses_dynamic_fate_economy() -&gt; bool:
+    return _fate_economy.is_configured()</code></pre>
+<p>消费方一律：</p>
+<pre class="gdscript"><code>if uses_dynamic_fate_economy():
+    ...</code></pre>
+<h3 id="33-明确禁止的写法">3.3 明确禁止的写法</h3>
+<pre class="gdscript"><code># ❌ 禁止：关卡 ID 出现在通用机制里
+if get_runtime_map_id() == "expedition_01": ...
+if get_expedition_level_id() == "expedition_02": ...
+if level_id != "expedition_01": return
+match get_expedition_level_id():
+    "expedition_01": ...
+    "expedition_02": ...</code></pre>
+<p><strong>加关卡时如果发现需要往通用机制里加 <code>== "expedition_0N"</code>，先停手，问一句：这是能力差异还是内容差异？</strong></p>
+<ul>
+<li>能力差异（这关有没有这个系统）→ 用能力判据，或让数据段留空</li>
+<li>内容差异（这关的数值/美术/布局不同）→ 走 §4</li>
+</ul>
+<h3 id="34-校验方式">3.4 校验方式</h3>
+<p>新增关卡前跑一次：</p>
+<pre><code>grep -n 'expedition_0[0-9]' src/world3d/Dungeon3D.gd</code></pre>
+<p><strong>只应命中注释。</strong> 命中活代码即视为违规，拒绝提交。</p>
+<p><code>Dungeon3D</code>（通用机制容器）适用零容忍；<code>TowerDescent3D</code>（关卡装配器）适用 §4</p>
+<hr>
+<h2 id="4-关卡专属内容允许按-id-分支但必须收口">4. 关卡专属内容：允许按 ID 分支，但必须收口</h2>
+<h3 id="41-属于关卡专属内容的清单">4.1 属于「关卡专属内容」的清单</h3>
+<table>
+<thead>
+<tr class="header">
+<th>内容</th>
+<th>现落在</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>出生点偏移</td>
+<td><code>TowerDescent3D._expedition_entry_spawn_offset</code></td>
+<td>01 / 03 = 房心；其余 = 朝前门偏 4 m</td>
+</tr>
+<tr class="even">
+<td>关卡整体朝向</td>
+<td><code>_expedition_rotation_for_checkpoint</code></td>
+<td>01 = 180°（北向版），其余 0°</td>
+</tr>
+<tr class="odd">
+<td>检查点布局校验</td>
+<td><code>_expedition_checkpoint_layout_matches</code></td>
+<td>仅 01 校验旋转</td>
+</tr>
+<tr class="even">
+<td>相机档案</td>
+<td><code>_expedition_02_camera_profile_for_spec</code></td>
+<td>02 专属</td>
+</tr>
+<tr class="odd">
+<td>氛围（远景暗部）</td>
+<td>建氛围时 <code>expedition_02</code> 分支</td>
+<td>02 专属</td>
+</tr>
+<tr class="even">
+<td>静态布局归属判定</td>
+<td><code>_bind_shared_edge_doors</code> 附近</td>
+<td>02 专属路径</td>
+</tr>
+</tbody>
+</table>
+<p>这些是<strong>真实的内容差异</strong>，不是缺陷。每关的出生点、朝向、相机、氛围本来就应该不同。</p>
+<h3 id="42-三条硬约束">4.2 三条硬约束</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>约束</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>C1</strong></td>
+<td>每个分支必须有注释说明<strong>为什么这关特殊</strong>，以及<strong>新关卡默认走哪一支</strong></td>
+<td>否则下一个人不知道是"默认值"还是"忘了"</td>
+</tr>
+<tr class="even">
+<td><strong>C2</strong></td>
+<td>分支必须<strong>收口在单一函数</strong>内，不许散落在调用点</td>
+<td>分散 = 加第三关时要找 N 个地方</td>
+</tr>
+<tr class="odd">
+<td><strong>C3</strong></td>
+<td>必须提供<strong>明确默认分支</strong>，新关卡未声明时落到默认，不许报错或空值</td>
+<td>否则加关卡要先改代码才能跑</td>
+</tr>
+</tbody>
+</table>
+<p>范例（合规）：</p>
+<pre class="gdscript"><code>## 各远征关卡的入口出生偏移。
+## 01 / 03 = 房心（安全房的中央那批固定陈设已按需求拿掉，落点不再与它们重叠）。
+## 其余关卡（含后续新增）= 朝前门方向偏 4 m —— 这是**默认值**，新关卡不写即可用。
+func _expedition_entry_spawn_offset(entry_room: DungeonRoom3D) -&gt; Vector3:
+    if get_expedition_level_id() in ["expedition_01", "expedition_03"]:
+        return Vector3(0.0, 0.05, 0.0)
+    return { ... }.get(front, Vector3(0.0, 0.05, 0.0))</code></pre>
+<h3 id="43-中期目标不必现在做">4.3 中期目标（不必现在做）</h3>
+<p>把 §4.1 的表从 <code>if/else</code> 迁成<strong>数据驱动</strong>：关卡在 <code>level_plan.json</code> 里声明 <code>presentation</code> 段（出生偏移、朝向、相机档案 ID、氛围 ID），代码只读数据。</p>
+<p>在那之前，按 C1–C3 收口即可。<strong>不要为了架构漂亮先做大重构</strong>——这些分支目前只有 6 处，收口成本远低于迁移成本。</p>
+<hr>
+<h2 id="5-新增关卡的标准流程">5. 新增关卡的标准流程</h2>
+<h3 id="第-1-步建数据层零冲突">第 1 步：建数据层（零冲突）</h3>
+<pre><code>data/level_plans/&lt;level_id&gt;/
+├── level_plan.json          # 必须含 generation_policy.runtime_enabled = true
+├── floors/floor_00.json     # 房间表
+├── room_templates/
+└── validation/
+scenes/ExpeditionLevel0N_3D.tscn   # 声明 expedition_run_id / expedition_plan_id</code></pre>
+<p><code>level_plan.json</code> 的必备段：</p>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>缺了会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>level_id</code></td>
+<td>加载器找不到目录</td>
+</tr>
+<tr class="even">
+<td><code>generation_policy.runtime_enabled: true</code></td>
+<td>回退内置房表，你的设计源被忽略</td>
+</tr>
+<tr class="odd">
+<td><code>floors[]</code></td>
+<td>无房间</td>
+</tr>
+<tr class="even">
+<td><code>monster_rules</code></td>
+<td>全部回退全局常量（不报错，但你这关没有专属数值）</td>
+</tr>
+<tr class="odd">
+<td><code>monster_drop_table</code></td>
+<td>无本关掉落表</td>
+</tr>
+<tr class="even">
+<td><code>monster_rules.currency</code></td>
+<td>无货币掉落（不报错）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="第-2-步补齐终局">第 2 步：补齐终局</h3>
+<p><strong>这是远征 02 当前的缺口，也是最容易被漏的一步。</strong></p>
+<p>远征关卡必须有：</p>
+<table>
+<thead>
+<tr class="header">
+<th>房间类型</th>
+<th>作用</th>
+<th>缺失后果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SAFE_ROOM</code></td>
+<td>入口</td>
+<td>出生点无处可放</td>
+</tr>
+<tr class="even">
+<td><code>COMMON_ROOM</code> × N</td>
+<td>内容</td>
+<td>—</td>
+</tr>
+<tr class="odd">
+<td><code>BOSS_ROOM</code></td>
+<td>终局挑战</td>
+<td><strong>打完无处可去，关卡没有终点</strong></td>
+</tr>
+<tr class="even">
+<td><code>EXTRACTION_ROOM</code></td>
+<td>撤离</td>
+<td>无法结算离场</td>
+</tr>
+</tbody>
+</table>
+<p>校验方式：</p>
+<pre><code>python -c "import json;d=json.load(open('data/level_plans/&lt;id&gt;/floors/floor_00.json',encoding='utf-8'));print({r['room_type'] for r in d['rooms']})"</code></pre>
+<p>输出必须同时含 <code>BOSS_ROOM</code> 与 <code>EXTRACTION_ROOM</code>。</p>
+<h3 id="第-3-步确认不用改核心层">第 3 步：确认不用改核心层</h3>
+<p>对照 §3.1 清单逐项检查。<strong>能靠数据段留空 / 填值解决的，不许改代码。</strong></p>
+<h3 id="第-4-步登记">第 4 步：登记</h3>
+<table>
+<thead>
+<tr class="header">
+<th>文件</th>
+<th>动作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>docs/v0.1/design/远征关卡0N设计.md</code></td>
+<td>关卡设计页</td>
+</tr>
+<tr class="even">
+<td><code>docs/v0.1/design/refs/expedition0N/远征关卡0N怪物刷新图.html</code></td>
+<td>正式刷新图及同级 <code>spawn_atlas/floor_&lt;NN&gt;/</code> 配套资料；主设计和设计区索引均建立链接，按<a href="design/%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html#53-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%BD%92%E6%A1%A3%E8%A7%84%E8%8C%83">制作流程 §5.3</a>维护，现有<a href="design/refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征00</a>与<a href="design/refs/expedition01/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">远征01</a>两个独立入口</td>
+</tr>
+<tr class="odd">
+<td><code>docs/v0.1/12_全游戏完成度清单.md</code></td>
+<td>追加条目</td>
+</tr>
+<tr class="even">
+<td><code>docs/v0.1/MODULE_INDEX.md</code></td>
+<td>追加功能行（若新增 FeatureID）</td>
+</tr>
+<tr class="odd">
+<td><code>docs/v0.1/development/CHANGELOG.md</code></td>
+<td>交付记录</td>
+</tr>
+<tr class="even">
+<td>场景账本</td>
+<td>新增房间静态布局资产时登记</td>
+</tr>
+</tbody>
+</table>
+<h3 id="第-5-步验收">第 5 步：验收</h3>
+<p>必须跑，缺一不可：</p>
+<table>
+<thead>
+<tr class="header">
+<th>验收</th>
+<th>证明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>verify_expedition_level0N_flow</code></td>
+<td>本关能起、布局合法</td>
+</tr>
+<tr class="even">
+<td><code>verify_fate_economy_service</code></td>
+<td>逐门定价通了（<strong>证明 §3 的解耦没有失效</strong>）</td>
+</tr>
+<tr class="odd">
+<td><code>verify_expedition_level01_flow</code></td>
+<td><strong>旧关卡没被弄坏</strong>（新增关卡必须跑）</td>
+</tr>
+<tr class="even">
+<td>对应关卡的怪物刷新图一致性检查（远征00：<code>python scripts/embed_exp01_atlas_images.py --level expedition_00 --check</code>；远征01：<code>python scripts/embed_exp01_atlas_images.py --level expedition_01 --check</code>）</td>
+<td>正式附件与当前设计源、截图清单、逐房编成和网页同源；不替代游戏运行验收</td>
+</tr>
+<tr class="odd">
+<td><code>check_documentation_contracts.py</code></td>
+<td>文档链接与功能行完整</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="6-并行开发的分工边界">6. 并行开发的分工边界</h2>
+<p>三条线同时开工时的文件归属：</p>
+<table>
+<thead>
+<tr class="header">
+<th>文件</th>
+<th>允许谁改</th>
+<th>冲突处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>data/level_plans/expedition_01/**</code></td>
+<td>01 线</td>
+<td>独占，零冲突</td>
+</tr>
+<tr class="even">
+<td><code>data/level_plans/expedition_02/**</code></td>
+<td>02 线</td>
+<td>独占，零冲突</td>
+</tr>
+<tr class="odd">
+<td><code>src/world3d/Dungeon3D.gd</code></td>
+<td><strong>共享</strong></td>
+<td>改不同函数可自动合；改同一函数必须串行</td>
+</tr>
+<tr class="even">
+<td><code>src/world3d/TowerDescent3D.gd</code></td>
+<td><strong>共享</strong></td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>天台/基地资产与 <code>TowerFloorStage3D.gd</code></td>
+<td>天台线</td>
+<td>与远征线零交集</td>
+</tr>
+<tr class="even">
+<td>登记文件 5 个</td>
+<td>共享</td>
+<td>末段一次性补，或按 §7 拆</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>Dungeon3D.gd</code> 是 398 KB 的单文件，是并行开发的主要风险点。</strong> 约定：</p>
+<ul>
+<li>01 线改<strong>房间装配段</strong>（约 L2600 起）</li>
+<li>02 线改<strong>经济与配置段</strong>（约 L1500–1600）</li>
+<li>谁要改对方的段，先在这一轮交付说明里写一句</li>
+</ul>
+<hr>
+<h2 id="7-登记文件的冲突当前状态">7. 登记文件的冲突（当前状态）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>文件</th>
+<th>冲突根因</th>
+<th>现状</th>
+<th>后续</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>CHANGELOG.md</code></td>
+<td>589 KB / 369 条，全部顶部插入</td>
+<td><strong>必冲突</strong></td>
+<td>待拆 <code>changelog.d/</code></td>
+</tr>
+<tr class="even">
+<td><code>feature_registry.json</code></td>
+<td><code>updated_at</code> 一行</td>
+<td>可自动合</td>
+<td>待拆 <code>&lt;FEATURE_ID&gt;.json</code></td>
+</tr>
+<tr class="odd">
+<td><code>MODULE_INDEX.md</code></td>
+<td>表尾追加</td>
+<td>可自动合</td>
+<td>待拆 <code>modules/*.md</code></td>
+</tr>
+<tr class="even">
+<td>场景账本 <code>.xlsx</code></td>
+<td>二进制</td>
+<td><strong>不可合并</strong></td>
+<td>临时资产不登账，规避</td>
+</tr>
+<tr class="odd">
+<td><code>run_verification_suite.sh</code></td>
+<td>6 个数组</td>
+<td>多在隔行，常可自动合</td>
+<td>待拆 <code>tests/suites/*/</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>在拆分完成前</strong>：登记动作留到一批交付的<strong>最后一刻</strong>统一做，减少窗口期。</p>
+<hr>
+<h2 id="8-自检清单加关卡前逐条过">8. 自检清单（加关卡前逐条过）</h2>
+<ul class="task-list">
+<li><label><input type="checkbox"><code>data/level_plans/&lt;id&gt;/</code> 建成，<code>runtime_enabled: true</code></label></li>
+<li><label><input type="checkbox"><code>floor_00.json</code> 同时含 <code>BOSS_ROOM</code> 与 <code>EXTRACTION_ROOM</code></label></li>
+<li><label><input type="checkbox"><code>monster_rules</code> / <code>monster_drop_table</code> / <code>currency</code> 三段写完（不写也要明确知道会回退）</label></li>
+<li><label><input type="checkbox"><code>grep 'expedition_0[0-9]' src/world3d/Dungeon3D.gd</code> 只命中注释</label></li>
+<li><label><input type="checkbox">若新增关卡专属内容，符合 §4.2 的 C1–C3</label></li>
+<li><label><input type="checkbox"><code>verify_expedition_level0N_flow</code> 通过</label></li>
+<li><label><input type="checkbox"><code>verify_fate_economy_service</code> 通过（同时验证解耦未失效）</label></li>
+<li><label><input type="checkbox"><code>verify_expedition_level01_flow</code> 通过（旧关卡未坏）</label></li>
+<li><label><input type="checkbox">按对应主设计核对正式怪物刷新图与配套资料；有正式生成器的关卡通过其一致性检查，未生成则明列缺口。</label></li>
+<li><label><input type="checkbox"><code>check_documentation_contracts.py</code> 无 issue</label></li>
+</ul>
+</main></body></html>

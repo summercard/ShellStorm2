@@ -1,0 +1,1031 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜性能优化、长时运行与热管理 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜性能优化、长时运行与热管理 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（18项）</summary><ul class="toc"><li><a href="#技术施工性能优化长时运行与热管理-v01">技术施工｜性能优化、长时运行与热管理 v0.1</a></li><li><a href="#性能文档使用入口">性能文档使用入口</a></li><li><a href="#01-通用近屏表现挂接performance-runtime">0.1 通用近屏表现挂接（PERFORMANCE-RUNTIME）</a></li><li><a href="#1-文档目标与边界">1. 文档目标与边界</a></li><li><a href="#2-2026-08-05-实机现场检查">2. 2026-08-05 实机现场检查</a></li><li><a href="#3-已确认的热源与风险">3. 已确认的热源与风险</a></li><li><a href="#4-优化后的模块边界">4. 优化后的模块边界</a></li><li><a href="#5-施工顺序与完成状态">5. 施工顺序与完成状态</a></li><li><a href="#6-性能与热验收预算">6. 性能与热验收预算</a></li><li><a href="#7-标准检查命令">7. 标准检查命令</a></li><li><a href="#8-性能施工验收定义">8. 性能施工验收定义</a></li><li><a href="#9-当前结论">9. 当前结论</a></li><li><a href="#10-2026-08-14-forward高档画面性能边界">10. 2026-08-14 Forward+高档画面性能边界</a></li><li><a href="#11-运行时遭遇事件的房间流送与在途账2026-10-15">11. 运行时遭遇事件的房间流送与在途账（2026-10-15）</a></li><li><a href="#12-帧读数口径与空灯投影事故2026-11-08">12. 帧读数口径与「空灯投影」事故（2026-11-08）</a></li><li><a href="#13-灯具同步广播的发现去重纯工程控制">13. 灯具同步广播的发现去重（纯工程控制）</a></li><li><a href="#远征和独立地牢事件帧验收">远征和独立地牢事件帧验收</a></li><li><a href="#14-近期间歇性一卡一卡调查结论2026-11-22代码核对至-6b98feae7">14. 近期“间歇性一卡一卡”调查结论（2026-11-22，代码核对至 6b98feae7）</a></li></ul></details><p class="source">来源：docs/v0.1/13_技术施工_性能优化与热管理.md</p><h1 id="技术施工性能优化长时运行与热管理-v01">技术施工｜性能优化、长时运行与热管理 v0.1</h1>
+<p>文档状态：<strong>v0.1 运行时优化部分完成；三关真实 Forward+ 基线及合批/预加载复测已执行，事件帧与退出清理仍未放行；发布浸泡待签署</strong>。</p>
+<p>更新日期：<strong>2026-12-12</strong>。新增制作要求与本轮排期，既有施工历史、预算及未通过项继续保留。上期记录见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-25_performance_phase2_phase3.md">刷怪盒合批与表现资源预加载</span>。</p>
+<h2 id="性能文档使用入口">性能文档使用入口</h2>
+<ul>
+<li><strong>新增或替换功能、关卡和资产</strong>，先按<a href="13.2_%E6%80%A7%E8%83%BD%E4%BC%98%E5%8C%96%E7%BB%9F%E4%B8%80%E8%A7%84%E8%8C%83.html">13.2 性能优化统一规范</a>确定四阶段预热、读取/创建/首绘深度、持有与失效条件，再按本文 §14.5 执行帧预算和回收验证。</li>
+<li><strong>处理当前卡顿</strong>，按<span class="local-ref" title="原工程路径（本次未同步）：development/2026-12-12_performance_improvement_plan.md">本轮性能改善计划</span>安排全局任务和独立的资产面数工作。计划第 2 节记录命运卡分批预取对照，统一调度尚待正式接入。下文注明日期的调查和优先级均对应各自采样时点。</li>
+</ul>
+<p><span style="color:#6B7280"><strong>[E19 暂缓｜首个完整版后验收]</strong> 当前节点数与旧预算差异保留为历史观察，本阶段不作为红色阻断，也不通过放宽旧阈值伪造通过。首个完整版功能冻结后，再以当时的正式场景范围、目标设备、渲染后端、画质档、采样时长和冷/热启动条件建立版本化验收标准，并重新执行 CPU、GPU、内存、节点、长时稳定性与退出清理签署。现有性能用例保留，届时作为基线输入而不是直接沿用结论。</span></p>
+<p><span style="color:#2E7D32"><strong>[结构壳体永久驻留修正｜2026-08-13]</strong> 50×50m局部楼板补丁方案已被用户验收反馈否决并停用。所有已生成物理层的完整楼板、全部关卡生成墙、门框，以及建筑周围一整圈塔楼外墙，现在永久显示、持续投影并保留结构碰撞，不再参与镜头、房间或楼层的可见性隐藏。流送只停用处理并卸载怪物、交互、灯具、家具和高成本陈设；因此视觉阴影、怪物太阳射线、角色通行与物体承重共用同一结构事实。</span></p>
+<p><span style="color:#1565C0"><strong>[正式美术替换性能规则｜2026-08-13]</strong> 当前低成本建模保留为结构代理层。以后替换正式高模资产时，同一稳定资产ID下必须同时提供高模表现和当前低模代理：视野内启用高模，视野外关闭高模，仅显示低模代理；楼板、全部关卡生成墙和建筑外圈墙的代理Mesh、投影与结构碰撞不得关闭。正式高模的视野外隐藏不能向父节点传播，也不能连带隐藏代理或碰撞。性能优化对象是高模、材质、灯、VFX、动画和交互处理，不是遮光结构本身。</span></p>
+<p><span style="color:#6D4C41"><strong>[补充长测中止记录｜2026-08-13]</strong> 用户要求停止当时已运行约6分钟的补充长测。执行进程扫描时测试主体、Godot浸泡场景及内部看门狗均已退出，残留为0；现场没有生成可追溯的中间报告文件，因此不补造帧时间、内存或节点数，也不把该次补充运行判为通过或失败。此前已留档的1800秒正式浸泡与最终15秒预检结论保持有效；楼板修正已由短程专项与相关回归验收，没有重新启动长测。</span></p>
+<p>关联文档：<a href="02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">技术架构总则</a>｜<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a>｜<a href="11_%E6%B5%8B%E8%AF%95%E4%B8%8E%E5%8F%91%E5%B8%83.html">测试与发布</a>｜<a href="12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">完成度清单</a></p>
+<h2 id="01-通用近屏表现挂接performance-runtime">0.1 通用近屏表现挂接（PERFORMANCE-RUNTIME）</h2>
+<ul>
+<li>加载仍预读正式 <code>PackedScene</code> 并按读条契约做首绘。运行期只推迟<strong>创建并挂接表现子树</strong>；<code>Dungeon3D</code>／训练场原有出怪链照常提交实体、碰撞、AI、房间存活和计时，视觉待办不参与存档或清房。</li>
+<li>每个游戏宿主使用一个 <code>WorldPresentationQueue3D</code>。提交由实例、槽位、局部包围盒和挂接回调组成，同槽覆盖，失效或离树取消。预备区以主角为中心：由当前窗口及相机的地面覆盖估算水平半径，再向外加 6 m；限制高度差，避免预备邻层整批资产。相机真实视锥是独立兜底；主角不在画面中心、剧情切镜或镜头拉远时，已入画的表现仍当帧挂接。可选挂接每帧最多 2 件 / 约 2 ms，必需帧允许超预算以免肉眼可见空白。已挂接的表现不因离开视锥销毁。摄像机缺失、资源未驻留或存在玩法依赖时走立即构建路径。</li>
+<li>普通怪按正式表现路由和实例能力自动接入，不维护额外怪种表。Boss、精英、依赖开机及骨骼挂点的 CRT、交互拟态、剧情实体保留及时装配；将来确实依赖模型才能结算的自定义实例可声明 <code>body_presentation_required</code>，普通新增内容不必填。命中与退场等需要模型的入口可立即补齐。正式普通怪的公共读条候选从表现路由按资源去重；触发阶段也参与本局额外资源计划，不抽怪、不提交实体。训练场无远征读条，入场后复用同一路由逐个预热。</li>
+<li>非结构陈设复用同一队列，首批为程序化地面嵌饰与装饰缝；只有能独立于碰撞、遮光结构、灯光与交互的表现才可接入。结构壳、门、楼板、导航和交互资产的原权威、生命周期与失败语义不变。</li>
+<li>验收：正式刷怪、训练场、读档、屏外到屏内、紧急补齐、离树清理和默认回退；按固定路线分别观察首波同步耗时、第一次上屏和后续帧，不能只把峰值后移便算通过。真实渲染与无头逻辑分别计。</li>
+</ul>
+<h2 id="1-文档目标与边界">1. 文档目标与边界</h2>
+<p><span style="color:#1565C0"><strong>[长测调度规则｜2026-08-13]</strong> 长时浸泡与目标设备GPU Profiler只在独立发布/CI阶段异步运行，不再放入交互开发验收链，也不在对话中逐分钟轮询。开发阶段以短专项、核心回归、节点/帧预算和退出清理为阻断；发布负责人读取落盘报告后单独签署长测结论。</span></p>
+<p>本文负责正式 3D 主流程的 CPU、GPU、内存、节点、物理查询、渲染频率、长时稳定性和开发工具进程生命周期。性能优化不能改变战斗规则、命运结算、房间拓扑或存档语义；优化前后必须由同一玩法回归证明结果一致。</p>
+<p>“短场景帧耗时达标”不等于“机器不会发热”。验收必须同时覆盖：</p>
+<ol type="1">
+<li>单帧 CPU/GPU 预算。</li>
+<li>30 分钟以上持续运行。</li>
+<li>暂停、静止和后台状态的降频。</li>
+<li>场景切换后的节点、对象与进程回收。</li>
+<li>测试/诊断进程是否按时退出。</li>
+<li>系统级 CPU、内存压力和热状态。</li>
+</ol>
+<h3 id="11-入房通知的帧内幂等边界">1.1 入房通知的帧内幂等边界</h3>
+<p><code>Dungeon3D</code> 独占入房通知去重状态，只记最近一次接受的 room 对象弱引用及 <code>Engine.get_process_frames()</code>，不入存档。连续同对象、同 process frame 且 <code>_current_room_id</code> 仍为该房时，后续通知不再发 <code>room_entered</code>、采集过房 checkpoint、重算流送或执行子类通知副作用。不是按房间 ID 或一生一次去重：同帧 A→B→A、同 ID 新节点、下一帧显式同房重试均允许完整进入；显式清空/改变当前房上下文也允许重试。</p>
+<p>Tower 的锁楼梯拒绝先执行且不占用去重记录；严格物理 inside 的 initial-loop 检查在去重之前重试，保持跨物理边界事务先于检查点。已接受的同帧第二次通知不执行普通奖励/进度修复；下一帧显式调用保留现有修复能力，奖励自身账本仍负责防重复。延迟落门/出怪协程保持原时序，不以本 guard 替代其 pending/inside 检查。不修改几何、流送策略或 warmup。</p>
+<p>验收沿用 <code>verify_expedition03_clear_drop_rooms --entry-only</code>（启动前隔离用户目录，含 <code>test_mode=false</code> 真实 Area 回调样本）及 <code>verify_room_graph_persistence_services</code> 的入口边界替身。计数分别观察 Room 物理通知、对外事件和 checkpoint 提供者采集，不将 Tower→super 的继承调用计为两次入房。</p>
+<h2 id="2-2026-08-05-实机现场检查">2. 2026-08-05 实机现场检查</h2>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/13_性能优化与热管理_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h2 id="3-已确认的热源与风险">3. 已确认的热源与风险</h2>
+<h3 id="31-p0诊断工具没有退出契约">3.1 P0｜诊断工具没有退出契约</h3>
+<p>残留脚本文件当前已经不存在，但进程仍持有已加载脚本并持续跑 SceneTree。高占用实例的采样栈落在：</p>
+<pre class="text"><code>Main::iteration
+→ SceneTree::physics_process / process
+→ GDScriptFunction::call
+→ Array::filter</code></pre>
+<p>以后所有诊断/验收入口必须同时具备：</p>
+<ul>
+<li>脚本成功、失败、超时三条路径都调用 <code>get_tree().quit(exit_code)</code>。</li>
+<li>使用统一 <code>VerificationQuitter</code> 或等价生命周期守卫。</li>
+<li>外层启动器设置明确超时，并在超时时终止整个子进程组。</li>
+<li>测试套件结束后执行 Godot 子进程残留扫描；发现残留即判失败。</li>
+<li>禁止使用没有退出条件的临时 <code>diag_*.gd</code> 长期运行。</li>
+</ul>
+<h3 id="32-p0每个物理帧调用完整房间诊断快照">3.2 P0｜每个物理帧调用完整房间诊断快照</h3>
+<p><code>TowerDescent3D._physics_process()</code> 每个物理帧调用 <code>_update_floor_visibility_state()</code>。该方法遍历全部 66 个房间，并通过 <code>room.get_room_snapshot()</code> 只读取 <code>stream_state</code>。</p>
+<p>问题是 <code>DungeonRoom3D.get_room_snapshot()</code> 不是轻量 getter，它还会：</p>
+<ul>
+<li>两次读取全场景节点组并执行 <code>Array.filter</code> 统计家具和灯。</li>
+<li>递归扫描房间树，统计实墙、门墙、拐角和材质变体。</li>
+<li>遍历灯、门和服务终端生成诊断字典。</li>
+</ul>
+<p>这相当于用“完整验收报告”读取一个整数，并在 60Hz 下重复扫描。它与现场高占用采样栈完全吻合。</p>
+<p>已施工：</p>
+<ul>
+<li>已新增 O(1) <code>get_stream_state()</code> / <code>is_streamed()</code>，正式流送和敌人预热不再读取完整快照。</li>
+<li><code>get_room_snapshot()</code> 只允许测试、调试面板和明确的低频采样使用。</li>
+<li>楼梯过渡仍低成本轮询当前连接器，但只有“加载楼层集合改变”时才重写 Stage、66 房可见性和处理状态；普通站立不再执行全房施工。</li>
+<li>快照新增 <code>floor_visibility_poll_count / apply_count / runtime_state_read</code>，自动验收轻量读路径。</li>
+</ul>
+<h3 id="33-p1视野与手电物理查询密度">3.3 P1｜视野与手电物理查询密度</h3>
+<p><code>PlayerVision3D</code> 当前每 <code>0.04s</code> 刷新一次：</p>
+<ul>
+<li>视野扇形 49 条射线。</li>
+<li>近身范围 29 条射线。</li>
+<li>手电开启时再增加约 49 条射线。</li>
+<li>随后遍历敌人、掉落、钥匙、陷阱、服务终端和撤离信标，并对目标做遮挡查询。</li>
+</ul>
+<p>手电开启时理论上限约为 127 条基础射线/次，即约 3175 条/秒，尚未计入目标遮挡。表现网格还可能在平滑阶段逐帧重建 <code>ImmediateMesh</code>。</p>
+<p>已施工首批：</p>
+<ul>
+<li>地面视野扇形物理采样为 15Hz，逐帧变换、边界平滑和目标显隐保持原有节奏。</li>
+<li>近身圆盘当前不绘制，也不参与玩法判定，已移除每次 29 条无输出射线，仅保留兼容点阵数据。</li>
+<li>目标显隐仍为 25Hz，手电开启时仍逐帧跟随，不改变敌人出现与瞄准反馈。</li>
+<li>手电扇形与视野扇形共享命中缓存；目标遮挡按距离和类型分批预算。</li>
+<li>只有距离缓存变化超过阈值时重建网格。</li>
+</ul>
+<h3 id="34-p1摄像机每帧遮挡查询">3.4 P1｜摄像机每帧遮挡查询</h3>
+<p>塔楼摄像机每个物理帧执行后墙探针和角色遮挡轮廓探针。后墙探针有多个横向偏移并允许多次命中跳过，轮廓探针再发送多条相机到角色射线。</p>
+<p>已施工首批：</p>
+<ul>
+<li>镜头位置、抬升和收拢平滑仍为 60Hz；物理探针在玩家水平移动时 60Hz、静止时 30Hz并复用上次命中。</li>
+<li>墙边、门边和楼梯移动没有新增一帧延迟；<code>verify_tower_descent_flow</code> 和相机下墙回归继续覆盖碰撞结果。</li>
+<li>房间切换时缓存当前房间可参与相机探测的碰撞体，避免对无关世界几何查询。</li>
+</ul>
+<h3 id="35-p1hud小地图和数组整理频率">3.5 P1｜HUD、小地图和数组整理频率</h3>
+<p>当前 <code>Dungeon3D._process()</code> 每帧更新计时文本、楼层文本、玩家地图状态，并过滤当前房敌人引用。小地图自身按 20Hz 重绘；部分 HUD 仍每帧检查生命颜色、悬停卡位置和角色状态。</p>
+<p>已施工首批：</p>
+<table>
+<thead>
+<tr class="header">
+<th>内容</th>
+<th style="text-align: right;">目标频率</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>行动计时文本</td>
+<td style="text-align: right;">1Hz</td>
+</tr>
+<tr class="even">
+<td>楼层文本</td>
+<td style="text-align: right;">进房/换层事件驱动</td>
+</tr>
+<tr class="odd">
+<td>小地图玩家与敌人</td>
+<td style="text-align: right;">15Hz（已施工）</td>
+</tr>
+<tr class="even">
+<td>门附近提示</td>
+<td style="text-align: right;">12.5Hz（已施工）</td>
+</tr>
+<tr class="odd">
+<td>HP/弹药/状态文本</td>
+<td style="text-align: right;">信号驱动</td>
+</tr>
+<tr class="even">
+<td>低血量呼吸动画</td>
+<td style="text-align: right;">30Hz 上限</td>
+</tr>
+<tr class="odd">
+<td>悬停卡位置</td>
+<td style="text-align: right;">鼠标移动或布局变化时</td>
+</tr>
+</tbody>
+</table>
+<p>行动计时文本现为 1Hz；楼层文本只在15Hz预算点且内容变化时写入。门提示只检查当前房，离房时只清理上一个房间，不再每帧/每周期遍历66房。</p>
+<h3 id="36-p1渲染阴影与楼层流送">3.6 P1｜渲染、阴影与楼层流送</h3>
+<p>当前桌面正式配置为Forward+（<code>project.godot</code>的<code>config/features</code>包含<code>Forward Plus</code>）；移动端覆盖项为<code>renderer/rendering_method.mobile="gl_compatibility"</code>。2026-08-13 起，所有已生成楼层的低成本结构代理（楼板、关卡墙、门框、塔楼外圈墙）永久显示并保留结构碰撞；房间仍采用 <code>DATA_ONLY / PREFETCHING / SHELL_READY / ACTIVE / HIBERNATING</code> 五态，当前房完整 ACTIVE，远房回写玩法状态后释放高模/运行细节、敌人、灯和地面物节点。区段规划和运行状态继续常驻纯数据，避免优化改变阴影、受光、通行、掉落、怪物生命、门/灯/容器结果。</p>
+<p>已完成的施工契约：</p>
+<ul>
+<li>按新关卡循环改为到达门成功后才创建当前FloorBundle，不在启动时预分配98–95F全部Node。</li>
+<li>房间级流送保留当前层与必要相邻空间；区段级卸载在隔离提交后彻底释放98–95F等旧区段，而不是继续隐藏Stage。</li>
+<li>区段卸载必须释放Node、Mesh/材质引用、碰撞、导航、敌人、掉落、音频/VFX、小地图缓存、信号、计时器和对象池借用；只隐藏<code>visible</code>不算完成。</li>
+<li>生成下一FloorBundle前先完成纯数据规划与验证；隔离间后门锁定后再提交旧物永久遗失并卸载旧区段，避免无效布局把玩家困在空世界。</li>
+<li>阴影只允许太阳、手电主光、当前房主灯三者按质量档竞争预算；低档最多两盏实时阴影灯。</li>
+<li>99F基地跨Forward+桌面与Compatibility移动端统一只允许一盏活动OmniLight：中央可控顶灯范围不低于28m；3盏旧美术灯和设施/电梯信标只保留自发光表现，不得参与地板实时照明。禁止通过提高全局 <code>max_lights_per_object</code> 掩盖局部灯超量，以免扩大移动端每物体光照成本。</li>
+<li>关闭的玩家手电和已卸载/流送停用房间灯可退出渲染列表；仍在运行房间内、可由墙面开关重开的 <code>WastelandLight3D</code> 必须保留渲染实例并把能量写为0，规避Compatibility后端重显后地板不再受光的回归。</li>
+<li>为雾、太阳阴影距离、房间阴影和手电阴影模糊建立 <code>high / balanced / low</code> 三档；手电主光保留玩法所需遮挡，低档不把读图能力关闭。</li>
+<li>房间流送停用时隐藏整个灯具；玩家手动关灯时保留可重开的 <code>Light3D</code> 渲染实例并清空能量。两条生命周期必须分开，不能再为了单灯节点节省破坏关后重开的真实光照。</li>
+<li>真实渲染回归与30怪浸泡采集墙钟帧时间、RenderingServer CPU/GPU分项、Draw Call、静态内存和节点数量；当前macOS Metal运行若不提供GPU时间戳会如实报告0/N/A，不以墙钟或CPU值填充。其他目标发布设备仍需重复同一报告，不能用M1单机结果替代全平台结论。</li>
+<li>目标发布设备统一执行 <code>scripts/run_target_device_gpu_profiler.sh</code>：默认连续3600秒三区段，强制 <code>SHELLSTORM_REQUIRE_GPU_TIMING=1</code>；GPU时间戳缺失或GPU P95超过12ms会直接失败，并将硬件信息和完整结果写入 <code>outputs/verification/target_device_gpu_profiler_*.log</code>。本机Metal无时间戳时不能冒充目标设备通过。</li>
+</ul>
+<h3 id="37-p1显式帧率与节能策略">3.7 P1｜显式帧率与节能策略</h3>
+<p><code>project.godot</code> 已明确 <code>application/run/max_fps=60</code> 与 <code>display/window/vsync/vsync_mode=1</code>，<code>RuntimePerformanceManager</code> 接收应用焦点、系统暂停/恢复和场景树暂停状态：正常前台恢复60 FPS，失焦或暂停切换15 FPS。质量档和节能策略均有公开快照及自动测试，发布包不再依赖平台默认值或无上限渲染。</p>
+<p>目标策略：</p>
+<ul>
+<li>默认 60 FPS，明确启用 VSync；不允许发布包无上限渲染。</li>
+<li>可选 30/60 FPS 档，不以 120 FPS 作为 v0.1 默认目标。</li>
+<li>暂停菜单、失焦和玩家长时间静止时降低非玩法刷新频率；失焦可降至 15 FPS。</li>
+<li>物理仍保持确定的 60 tick，表现降频不得改变射击、敌人和计时结果。</li>
+</ul>
+<h3 id="38-p0boss-区段数据常驻表现流送重构方案2026-08-12冻结">3.8 P0｜Boss 区段“数据常驻、表现流送”重构方案（2026-08-12冻结）</h3>
+<h4 id="381-结论">3.8.1 结论</h4>
+<p>98–95F 必须继续作为一个可自由往返的完整玩法循环，但不应让这个循环的全部 <code>Node / Mesh / Collision / Light / AI</code> 同时常驻。正式方案采用：</p>
+<blockquote>
+<p><strong>区段一次确定，运行状态常驻；房间表现按图距离预取、按滞回距离释放。</strong></p>
+</blockquote>
+<p>玩家首次通过98F循环入口时，用同一行动种子一次生成并验证98–95F完整 <code>SegmentPlan</code>。该计划冻结全部房间、门、楼梯、内容槽、遭遇计划与确定性子种子，但不立即实例化全部场景节点。到达门仍保留原有进度门、Boss门和命运卡节奏；它从“现场重新随机下一层”改为“提交已经验证的计划切片”。因此优化不会提前向玩家公开地图、敌人或奖励，也不会改变开门顺序。</p>
+<p>当前逐层 <code>FloorBundle</code> 可作为过渡实现继续运行，但目标架构应升级为 <code>SegmentPlan + FloorSliceCommit</code>：</p>
+<pre class="text"><code>进入98F大循环
+→ 由行动种子一次生成98–95F SegmentPlan（纯数据）
+→ 验证完整拓扑、楼梯接口、Boss路线和95→94隔离接口
+→ 只实例化98F入口及近场房间
+→ 玩家开到达门时提交对应 FloorSlice，不再重新随机
+→ 玩家移动时预取前方房间、释放远处房间表现
+→ 95→94隔离提交后销毁整个 SegmentRuntimeState</code></pre>
+<h4 id="382-四层所有权">3.8.2 四层所有权</h4>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>生命周期</th>
+<th>保存内容</th>
+<th>明确禁止</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>SegmentPlan</code></td>
+<td>进入区段生成，离开区段销毁</td>
+<td>房间ID、5m网格坐标、拓扑、门槽、楼梯、房型、内容槽、EncounterPlan ID、确定性子种子</td>
+<td>保存任何 Node、RID 或临时实例ID</td>
+</tr>
+<tr class="even">
+<td><code>SegmentRuntimeState</code></td>
+<td>整个98–95循环常驻，可写行动存档</td>
+<td>门状态、访问/清房、容器、灯开关、地面物、怪物状态、事件与Boss阶段</td>
+<td>依赖场景节点才能解释状态</td>
+</tr>
+<tr class="odd">
+<td><code>RoomPresentationInstance</code></td>
+<td>近场临时存在</td>
+<td>Mesh、材质实例、灯具表现、碰撞、交互体、导航区域、音频与VFX挂点</td>
+<td>作为玩法事实源或持有其他远房节点引用</td>
+</tr>
+<tr class="even">
+<td><code>NearFieldSimulation</code></td>
+<td>当前房及必要邻域</td>
+<td>活跃AI、投射物、实时阴影、精确物理与高频感知</td>
+<td>扫描整个区段或离屏持续高频运行</td>
+</tr>
+</tbody>
+</table>
+<p><code>SegmentRuntimeState</code> 是往返一致性的核心，最低应包含：</p>
+<pre class="text"><code>segment_id / seed / revision
+committed_floor_slices / current_room_id
+rooms[room_id]: visited / cleared / event_state / light_state
+doors[door_id]: open / locked / consumed_key / fate_result
+containers[content_id]: opened / resolved_loot
+ground_items[item_instance_id]: item_data / transform / claimed
+enemies[enemy_persistent_id]: archetype / hp / transform / alive / phase
+                               status_effects / encounter_membership / ai_memory_summary
+boss_state / extraction_state / unique_elevator_state</code></pre>
+<p>卸载房间时先把节点状态写回上述稳定ID；重新加载时从状态恢复，而不是再次调用掉落表、怪物生成器或命运随机流。已经死亡的怪物不得复活，已拾取物不得重生，已开启容器不得再次结算，灯和门保持玩家离开前状态。</p>
+<h4 id="383-房间流送状态机">3.8.3 房间流送状态机</h4>
+<p>房间采用五态，不再以 <code>visible=false</code> 代替卸载：</p>
+<pre class="text"><code>DATA_ONLY          低模结构壳体/投影/结构碰撞永久驻留，仅玩法数据常驻
+  → PREFETCHING      异步取资源、准备共享资产，不进入玩法世界
+  → SHELL_READY      门后安全壳/楼板/必要碰撞已就绪
+  → ACTIVE           完整表现、交互、AI与精确碰撞
+  → HIBERNATING      冻结输入，回写运行状态，等待池对象归还
+  → DATA_ONLY        高模表现、细节、交互和动态RID释放；结构代理保留</code></pre>
+<p>流送决策以<strong>房间拓扑距离和门/楼梯可达性为主，世界距离为辅</strong>。塔楼上下层在XZ上可能重叠，禁止只用欧氏距离，否则97F会错误加载98F/96F大量房间。</p>
+<p>推荐首版阈值：</p>
+<table>
+<thead>
+<tr class="header">
+<th>区域</th>
+<th>保留内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>当前房 <code>graph_hop=0</code></td>
+<td>完整 ACTIVE</td>
+</tr>
+<tr class="even">
+<td>已开启的一跳邻房</td>
+<td>ACTIVE或完整预取；保证过门无停顿</td>
+</tr>
+<tr class="odd">
+<td>前进方向二跳、或距目标门35m内</td>
+<td>PREFETCHING/SHELL_READY</td>
+</tr>
+<tr class="even">
+<td>超过二跳且距玩家55m以上持续3秒</td>
+<td>HIBERNATING后释放</td>
+</tr>
+<tr class="odd">
+<td>楼梯过渡</td>
+<td>上下端房和楼梯同时保留；完成落地后再释放远端</td>
+</tr>
+<tr class="even">
+<td>Boss战、撤离读条</td>
+<td>相关竞技场和事务节点强制Pin，事务结束前禁止卸载</td>
+</tr>
+</tbody>
+</table>
+<p>35m加载、55m卸载和3秒延迟构成滞回区，防止玩家在门口来回移动造成反复创建/销毁。阈值最终由实机走位测试调整，但“加载阈值小于卸载阈值”和“门后安全壳先就绪”是不可取消的结构规则。</p>
+<p>房间以下情况不得卸载：玩家或玩家投射物仍在其中；门切换事务未结束；Boss/撤离/命运选择正在提交；对象池仍有借用对象；状态写回失败；导航或物理回调仍在执行。失败时房间保持休眠实例并记录原因，不能为了省内存丢失玩法状态。</p>
+<h4 id="384-加载尖峰控制">3.8.4 加载尖峰控制</h4>
+<ul>
+<li><code>ResourceLoader</code> 可在线程中准备 GLB、纹理和PackedScene；场景树挂接、物理RID和导航变更仍在主线程分帧提交。</li>
+<li>每帧流送施工 CPU 预算建议 <code>≤2ms</code>，按“安全壳→碰撞→主要表现→装饰→交互/AI”顺序时间切片。</li>
+<li>玩家靠近门前即预取一跳/二跳目标；目标房 <code>SHELL_READY</code> 前门保持关闭并显示正常开门反馈，不允许玩家进入空世界。</li>
+<li>共享 Mesh、材质、纹理和GLB资源由资源缓存复用；释放的是场景实例和独立运行资源，不应反复读取磁盘或复制贴图。</li>
+<li>反向返回与前进使用同一预取优先级；不得为了鼓励前进而让返回98F出现明显加载卡顿。</li>
+<li>加载队列按 <code>当前门目标 &gt; 当前房缺失 &gt; 一跳返回路径 &gt; 二跳预测 &gt; 装饰细节</code> 排序，玩家转向时允许取消尚未挂树的低优先任务。</li>
+</ul>
+<h4 id="385-怪物掉落和机关的休眠规则">3.8.5 怪物、掉落和机关的休眠规则</h4>
+<ul>
+<li>未进入ACTIVE房的怪物只保留 <code>EnemyRuntimeState</code>，不保留<code>Enemy3D</code>、血条、Avatar、光照传感器和物理体。</li>
+<li>玩家离房时，未清怪物冻结在最后合法导航位置；离屏期间默认不继续战斗、追击或互相伤害，返回时恢复。这与当前“远房AI暂停”设计一致。</li>
+<li>已产生但未拾取的掉落写成数据记录；只有房间激活时创建 <code>GroundLootPickup3D</code>。区段隔离提交后仍按现有设计永久销毁未拾取物。</li>
+<li>门、容器、灯开关和事件终端以稳定内容ID恢复，信号只在实例活跃期连接，卸载时显式断开或随房间所有权一起释放。</li>
+<li>当前房投射物和VFX必须先回收到池；不能把临时效果写入房间状态。持续地面危险若属于玩法，需要单独序列化剩余时间与参数。</li>
+</ul>
+<h4 id="386-全局系统必须改为空间注册表">3.8.6 全局系统必须改为空间注册表</h4>
+<p>表现实例减少后，如果全局系统仍扫描历史字典，CPU仍会随探索增长。以下必须配套处理：</p>
+<ol type="1">
+<li><code>MonsterAIManager</code> 按 <code>segment/floor/room</code> 注册活跃怪物；预激活只查询当前房、可达邻房和38m空间桶，不遍历历史房间数组。</li>
+<li>怪物列表先 <code>is_instance_valid</code> 再类型转换；释放事件立即注销。任何 <code>Trying to cast a freed object</code> 都属于P0失败。</li>
+<li>灯光使用 <code>LightSpatialRegistry</code> 按楼层/房间登记；怪物光照传感器只读取附近有效灯，不再每秒对每只怪物调用全场景节点组扫描。</li>
+<li>小地图直接读取 <code>SegmentPlan + SegmentRuntimeState</code>，不依赖远房场景节点；已发现但未实例化的房间仍能正确显示。</li>
+<li>楼层流送由“进房、门状态、进入楼梯、跨楼层”事件触发；物理帧只更新正在发生的楼梯过渡，不扫描全部历史连接器。</li>
+<li>相机、声音、光照、AI共享同一近场查询结果或空间索引，禁止各自遍历整个区段。</li>
+<li><code>GameplaySpatialRegistry3D.query_radius()</code> 保留既有桶顺序、桶内登记顺序、实时三维球形过滤及失效引用清理。同伴分离依赖结果顺序（最多计入八个重叠邻居）；不得为省查询而改成最近排序、缩半径或降频。每个对象只归属一个桶，查询可直接去除打包周期造成的重复桶访问，不改变结果。载入、移动跨桶、注销和失效清理由注册表统一负责，不写入存档。验收用 <code>verify_performance_runtime_complete</code> 的稀疏／密集、跨桶、释放和顺序回归，并用满编战斗测每物理步的分离开销。实际移动碰撞、命中、贴地与滚撞仍走原路径。</li>
+</ol>
+<h4 id="387-不改变游戏设计的硬约束">3.8.7 不改变游戏设计的硬约束</h4>
+<ul>
+<li>98–95F完整拓扑、路线、Boss位置、唯一95→94电梯及返回能力不变。</li>
+<li>同一种子和同一操作序列在是否发生流送的情况下，门、敌人、容器、掉落、命运卡和Boss阶段结果完全一致。</li>
+<li>玩家在95→94隔离提交之前可以返回98F；返回只重建表现，不重新生成玩法内容。</li>
+<li>区段内房间卸载不是永久遗失。只有现有隔离间确认与提交事务才可永久销毁98–95F未拾取物和区段状态。</li>
+<li>不用雾、黑屏、空气墙或降低视距掩盖加载；门后和楼梯出口必须在进入玩家视野前准备完成。</li>
+<li>存档保存 <code>SegmentPlan revision + SegmentRuntimeState</code>，不保存Node路径、RID或当前内存加载集合；读档后的加载集合由玩家位置重新推导。</li>
+</ul>
+<h4 id="388-分阶段施工顺序">3.8.8 分阶段施工顺序</h4>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>内容</th>
+<th style="text-align: right;">风险等级</th>
+<th>完成门槛</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td>修复悬空怪物引用；建立AI/灯光/连接器空间注册表</td>
+<td style="text-align: right;">低</td>
+<td>97F扫描成本不随历史房间数增长；零freed-object错误</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>抽取稳定 <code>SegmentPlan / SegmentRuntimeState</code>，先保持现有节点常驻</td>
+<td style="text-align: right;">中</td>
+<td>同种子快照、往返状态和存档恢复一致</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>将远房怪物、掉落、灯具和交互体转为可休眠数据</td>
+<td style="text-align: right;">中</td>
+<td>卸载/重载100次无复活、复制或状态丢失</td>
+</tr>
+<tr class="even">
+<td>D</td>
+<td>接入房间五态流送、滞回与门前预取</td>
+<td style="text-align: right;">高</td>
+<td>98↔︎95完整往返无空房、空气墙和明显卡顿</td>
+</tr>
+<tr class="odd">
+<td>E</td>
+<td>主线程预算、资源复用、质量档和长时压力验收</td>
+<td style="text-align: right;">中</td>
+<td>发布候选默认60分钟真实渲染门禁，连续切换98—95/94—90/89—85三区段；开发可用环境变量缩短预检但不可替代RC</td>
+</tr>
+</tbody>
+</table>
+<p>禁止直接从当前“Node即状态”一步跳到距离删除；必须先完成B阶段的数据所有权迁移，否则性能改善会换来随机重抽、物品复制和怪物复活。</p>
+<h4 id="389-专项验收矩阵">3.8.9 专项验收矩阵</h4>
+<table>
+<thead>
+<tr class="header">
+<th>场景</th>
+<th>必须验证</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>98→97→98反复10次</td>
+<td>同一门/容器/灯/怪物HP与位置恢复；无节点阶梯增长</td>
+</tr>
+<tr class="even">
+<td>98→95全段往返</td>
+<td>98仍可返回且内容不重抽；97F稳定帧时间不明显劣于98F</td>
+</tr>
+<tr class="odd">
+<td>门口来回横跳60秒</td>
+<td>无加载抖动；同一房间每3秒内最多一次状态迁移</td>
+</tr>
+<tr class="even">
+<td>楼梯中途折返</td>
+<td>上下端安全壳和碰撞始终存在；无坠落和空气墙</td>
+</tr>
+<tr class="odd">
+<td>未清怪房离开再返回</td>
+<td>怪物不复制、不跨墙模拟，HP/状态/掉落一致</td>
+</tr>
+<tr class="even">
+<td>Boss战/撤离/命运选择</td>
+<td>事务Pin有效，进行中绝不卸载</td>
+</tr>
+<tr class="odd">
+<td>存档退出后恢复</td>
+<td>恢复相同SegmentPlan和RuntimeState，加载集合可不同但玩法结果相同</td>
+</tr>
+<tr class="even">
+<td>95→94隔离提交</td>
+<td>98–95数据与表现均永久释放，玩家持有物不受影响</td>
+</tr>
+</tbody>
+</table>
+<p>建议性能门槛：稳态实例化房间 <code>≤5</code>、同时完整ACTIVE房间 <code>≤3</code>、非楼梯状态实例化物理楼层 <code>≤1</code>、楼梯状态 <code>≤2</code>；97F稳定CPU/GPU P95相对同战斗规模98F增幅 <code>≤10%</code>；流送主线程单帧P95 <code>≤2ms</code>、最大帧 <code>≤8ms</code>；反复往返后节点、RID、灯光注册和AI注册数量回到同一基线（容差2%）。</p>
+<h2 id="4-优化后的模块边界">4. 优化后的模块边界</h2>
+<pre class="text"><code>玩法状态变化
+→ 领域信号/脏标记
+→ 各系统按自己的预算更新
+→ 渲染读取缓存结果
+→ 低频性能采样记录 CPU/GPU/节点/查询数</code></pre>
+<p>禁止的依赖：</p>
+<ul>
+<li>正式运行时用测试快照读取单一状态。</li>
+<li>UI 每帧遍历世界节点。</li>
+<li>流送系统每帧递归统计表现节点。</li>
+<li>视野、相机和小地图各自重复查询同一目标集合。</li>
+<li>测试工具绕开统一启动器直接留下常驻进程。</li>
+</ul>
+<h2 id="5-施工顺序与完成状态">5. 施工顺序与完成状态</h2>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>施工项</th>
+<th>状态</th>
+<th>验收证据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>清理并复测 14 个孤儿诊断进程</td>
+<td>已完成</td>
+<td>精确 PID 清理；清理后与 core 后均残留 0</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>测试进程超时、退出守卫、套件末尾残留扫描</td>
+<td>已完成</td>
+<td>普通场景180秒、浸泡1900秒看门狗；EXIT/INT/TERM精确回收当前子进程；套件结束残留0</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td><code>get_stream_state()</code> 替代物理帧完整快照</td>
+<td>已完成</td>
+<td>正式运行 O(1) 读取；完整快照仅留诊断/验收</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>楼层流送状态写入脏标记化</td>
+<td>已完成</td>
+<td>加载集合不变时跳过66房与Stage重写</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>视野射线降频与无效查询移除</td>
+<td>已完成首批</td>
+<td>视觉15Hz、目标25Hz、近距29射线移除；稳定120帧重绘0次</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>摄像机探针动态 30/60Hz</td>
+<td>已完成</td>
+<td>镜头平滑60Hz；移动60Hz、静止30Hz探针</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>HUD/小地图1–15Hz预算</td>
+<td>已完成首批</td>
+<td>计时1Hz、小地图15Hz、门提示12.5Hz；战术UI专项通过</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>明确 60 FPS、VSync与失焦/暂停15FPS</td>
+<td>已完成</td>
+<td><code>RuntimePerformanceManager</code>焦点、应用暂停和场景树暂停通知与专项测试共同阻断</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>永久结构代理、细节流送与质量档</td>
+<td>已完成</td>
+<td>全部已生成楼板/关卡墙/外墙永久显示；远层停处理并卸载高成本细节；high/balanced/low控制雾、太阳/房间阴影与手电采样；真实渲染14/14通过</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>到达门按需创建FloorBundle</td>
+<td>已完成运行时</td>
+<td>启动3房节点；专项生成首段69房，生成失败不开门</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>隔离提交后Boss区段彻底卸载</td>
+<td>已完成首段</td>
+<td>98–95F卸载65房并清掉地面物/运行缓存；玩家持有物不误删</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>区段运行状态、房间表现五态流送</td>
+<td>已完成 v0.1</td>
+<td>当前房ACTIVE、开门邻房SHELL_READY、远房DATA_ONLY；怪物/地面物/灯/容器回写并按稳定ID恢复</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>AI/灯光/连接器空间注册表与悬空引用清理</td>
+<td>已完成</td>
+<td>16m空间桶、弱引用、房间/楼层键和注销清理；30怪压力与动态休眠专项通过</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>60分钟连续三区段真实渲染自动报告</td>
+<td>已执行/未签署通过</td>
+<td>Apple M1完整运行3600秒并切换95/90/85三套Boss；墙钟、CPU、内存、AI均达标，但单区段节点跨度66超过门槛64，故RC如实判失败；GPU时间戳不可用</td>
+</tr>
+</tbody>
+</table>
+<p>补充：关闭状态的 <code>PlayerFlashlight3D</code> 不再每帧重写三盏不可见灯的全局变换；按 F 开启时先立即同步，开启期间恢复逐帧跟随，效果与原逻辑一致。</p>
+<h2 id="6-性能与热验收预算">6. 性能与热验收预算</h2>
+<p>以 M1 8GB、1280×720、60 FPS、正式塔楼入口为 v0.1 最低参考机：</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">目标</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>前台帧率</td>
+<td style="text-align: right;">目标60 FPS；短程稳定节拍≤18ms；历史Compatibility+VSync长测门槛P95≤22ms，Forward+须重新签署独立长测结果</td>
+</tr>
+<tr class="even">
+<td>持续 CPU 帧时间</td>
+<td style="text-align: right;">P95 ≤8ms</td>
+</tr>
+<tr class="odd">
+<td>持续 GPU 帧时间</td>
+<td style="text-align: right;">P95 ≤12ms</td>
+</tr>
+<tr class="even">
+<td>静止安全房 Godot CPU</td>
+<td style="text-align: right;">≤20%（macOS 单核百分比口径）</td>
+</tr>
+<tr class="odd">
+<td>普通战斗 Godot CPU</td>
+<td style="text-align: right;">30分钟 P95 ≤80%，不得长期打满一个以上性能核</td>
+</tr>
+<tr class="even">
+<td>失焦 Godot CPU</td>
+<td style="text-align: right;">≤8%</td>
+</tr>
+<tr class="odd">
+<td>Godot 进程 RSS</td>
+<td style="text-align: right;">30分钟无单调增长；目标 ≤1.5GB</td>
+</tr>
+<tr class="even">
+<td>区段卸载后RSS</td>
+<td style="text-align: right;">释放旧区段后5秒内停止增长并出现可解释回落；连续3个区段不得阶梯式泄漏</td>
+</tr>
+<tr class="odd">
+<td>物理查询</td>
+<td style="text-align: right;">按系统分账并输出每秒计数；不允许无上限增长</td>
+</tr>
+<tr class="even">
+<td>完全探索节点</td>
+<td style="text-align: right;">继续满足 <code>≤3600</code>；当前专项 <code>2458</code></td>
+</tr>
+<tr class="odd">
+<td>隔离提交后旧区段节点</td>
+<td style="text-align: right;">0；只保留当前隔离设施、下一入口壳体及长期系统</td>
+</tr>
+<tr class="even">
+<td>区段内稳态实例化房间</td>
+<td style="text-align: right;">≤5；完整ACTIVE≤3</td>
+</tr>
+<tr class="odd">
+<td>非楼梯/楼梯物理楼层</td>
+<td style="text-align: right;">≤1 / ≤2</td>
+</tr>
+<tr class="even">
+<td>流送主线程预算</td>
+<td style="text-align: right;">P95≤2ms，单帧最大≤8ms</td>
+</tr>
+<tr class="odd">
+<td>97F相对98F同规模战斗</td>
+<td style="text-align: right;">CPU/GPU P95增幅≤10%</td>
+</tr>
+<tr class="even">
+<td>往返10轮后的注册表/节点增长</td>
+<td style="text-align: right;">回到基线，容差≤2%</td>
+</tr>
+<tr class="odd">
+<td>测试结束残留 Godot</td>
+<td style="text-align: right;">0 个</td>
+</tr>
+<tr class="even">
+<td>30分钟热浸泡</td>
+<td style="text-align: right;">无 <code>pmset</code> 热/性能警告，无持续降频迹象</td>
+</tr>
+</tbody>
+</table>
+<p>CPU 百分比受系统后台任务影响，正式报告必须同时记录整机负载、Godot 单进程和测试残留；不能把浏览器、同步软件或遗留诊断进程算成游戏成本。</p>
+<h3 id="61-历史compatibility基线实测2026-08-13不代表当前forward发布结果">6.1 历史Compatibility基线实测（2026-08-13，不代表当前Forward+发布结果）</h3>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/13_性能优化与热管理_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h3 id="62-不改变效果的确定性减负">6.2 不改变效果的确定性减负</h3>
+<p>以下按系统固定频率计算，不把数量不固定的逐目标遮挡射线算进来：</p>
+<table>
+<thead>
+<tr class="header">
+<th>热点</th>
+<th style="text-align: right;">优化前</th>
+<th style="text-align: right;">优化后</th>
+<th style="text-align: right;">结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>塔楼完整房间诊断快照</td>
+<td style="text-align: right;">66房×60Hz = 3960次/秒</td>
+<td style="text-align: right;">正式帧0次</td>
+<td style="text-align: right;">消除运行时递归/节点组统计</td>
+</tr>
+<tr class="even">
+<td>关灯时基础视野几何射线</td>
+<td style="text-align: right;">78×25Hz = 1950条/秒</td>
+<td style="text-align: right;">49×15Hz = 735条/秒</td>
+<td style="text-align: right;">-62.3%</td>
+</tr>
+<tr class="odd">
+<td>开灯时视野+手电几何射线</td>
+<td style="text-align: right;">127×25Hz = 3175条/秒</td>
+<td style="text-align: right;">98×15Hz = 1470条/秒</td>
+<td style="text-align: right;">-53.7%</td>
+</tr>
+<tr class="even">
+<td>静止镜头基础探针</td>
+<td style="text-align: right;">至少7×60Hz = 420条/秒</td>
+<td style="text-align: right;">至少7×30Hz = 210条/秒</td>
+<td style="text-align: right;">-50%；移动仍60Hz</td>
+</tr>
+<tr class="odd">
+<td>小地图重绘</td>
+<td style="text-align: right;">20Hz</td>
+<td style="text-align: right;">15Hz</td>
+<td style="text-align: right;">-25%</td>
+</tr>
+<tr class="even">
+<td>小地图世界数据采样</td>
+<td style="text-align: right;">60Hz</td>
+<td style="text-align: right;">15Hz</td>
+<td style="text-align: right;">-75%</td>
+</tr>
+<tr class="odd">
+<td>关灯随身灯变换写入</td>
+<td style="text-align: right;">三灯×每帧</td>
+<td style="text-align: right;">0；开灯逐帧</td>
+<td style="text-align: right;">关闭状态完全跳过</td>
+</tr>
+</tbody>
+</table>
+<p>近距圆盘虽然保留点阵用于接口兼容，但该圆盘本来就不可见，玩法近距判定也始终走逐目标物理遮挡，因此删除其29条射线不会造成画面或规则差异。</p>
+<h2 id="7-标准检查命令">7. 标准检查命令</h2>
+<p>只读检查：</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">ps</span> <span class="at">-axo</span> pid,ppid,%cpu,%mem,rss,etime,command <span class="kw">|</span> <span class="ex">rg</span> <span class="at">-i</span> <span class="st">'[G]odot'</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">pgrep</span> <span class="at">-af</span> <span class="st">'Godot.*tools/diag_'</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">pmset</span> <span class="at">-g</span> therm</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">vm_stat</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> core</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> visual</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="ex">./scripts/run_verification_suite.sh</span> soak</span></code></pre></div>
+<p>停止孤儿诊断进程应先确认匹配列表，再由用户明确授权执行 <code>TERM</code>；不得使用宽泛的 <code>killall Godot</code>，以免关闭编辑器或正在测试的游戏。</p>
+<h2 id="8-性能施工验收定义">8. 性能施工验收定义</h2>
+<p>一项 v0.1 运行时性能优化只有同时满足以下条件才算完成：</p>
+<ul>
+<li>优化前后使用相同种子、房间、敌人数量、武器和镜头路径。</li>
+<li>玩法、画面可读性、碰撞、命运卡和小地图专项不回退。</li>
+<li>提交真实渲染墙钟与CPU/GPU分项帧时间、Draw Call、内存、节点和系统进程采样；发布候选在全部目标硬件重复同一报告。</li>
+<li>通过 30 分钟持续运行、暂停/失焦、场景切换和退出清理。</li>
+<li>测试结束没有孤儿 Godot 进程。</li>
+<li>首个Boss区段隔离提交必须把旧区段节点、导航、敌人、掉落和地图缓存归零；连续3区段属于发布候选扩展门禁。</li>
+<li>文档记录测量设备、分辨率、渲染后端、质量档和异常后台进程。</li>
+</ul>
+<h2 id="9-当前结论">9. 当前结论</h2>
+<p><span style="color:#2E7D32"><strong>[v0.1运行时优化主体已完成]</strong> 孤儿诊断进程已清零；全房快照、重复楼层写入、无输出射线、静止镜头探针、HUD/小地图高频刷新和关灯变换写入均已降频或事件化。新增焦点60/15FPS、三档质量、永久低模结构代理、房间五态细节流送、远房实体数据化、JSON检查点、16m空间注册表和30怪每帧预算。</span></p>
+<p><span style="color:#C62828"><strong>[当前发布判断｜代码核对至2026-08-27]</strong> 桌面已切换Forward+，旧Compatibility的1800/3600秒结果只作历史基线；Forward+ 30/60分钟发布浸泡和可用GPU时间戳的目标设备门禁仍未签署。与此同时，2026-08-27当前smoke为4/5，真实UI装备初始霰弹枪路径失败；在该回归修复且重新运行当前套件前，不得标记发布候选通过。</span></p>
+<h2 id="10-2026-08-14-forward高档画面性能边界">10. 2026-08-14 Forward+高档画面性能边界</h2>
+<ul>
+<li>该轮桌面性能基线使用 Forward+，当时高档默认启用 TAA、Bloom、SSAO、SSIL、SSR、SDFGI 太阳／天空间接漫反射、体积雾、距离雾、动态阴影和电影色彩分级。2026-12-05 起抗锯齿默认改为 <a href="13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">MSAA 2×</a>；旧 TAA 与旧 Compatibility 数据均保留为历史基线，不代表新默认档发布性能。</li>
+<li><code>GraphicsSettingsManager</code>把画面设置独立保存到<code>user://graphics_settings.cfg</code>，不进入BaseData或行动存档；所有正式Environment共享设置。太阳间接漫反射三档均保持SDFGI、天空读取与遮蔽开启，低/中/高使用2/3/4级联及90/140/204.8米覆盖；旧布尔SDFGI配置迁移为低/高档。动态阴影因玩法约束不可关闭，高/中/低只把图集从现有4096降到2048/1024并降低滤波采样，三档均保留太阳、手电和当前房主灯投影。</li>
+<li><code>0</code>键性能面板按4Hz采样，避免诊断UI自身成为明显热源；显示FPS、墙钟帧预算、脚本/物理、渲染CPU/GPU、Draw Call、对象、节点、内存、渲染器和AA。底层返回0或不支持时GPU/显存显示N/A。</li>
+<li>Apple M1、1280×720、Metal/Forward+、30怪、全高档15秒开发预检通过：帧时间P95 20.14ms，渲染CPU P95 0.55ms，Draw Call P95 547，内存158.0→160.2MB、稳定跨度1.5MB；GPU时间不可取得。</li>
+<li>发布签署仍要求重新执行Forward+ 30分钟与60分钟真实浸泡，复核旧节点跨度66&gt;64问题，并在能够返回GPU时间戳的目标设备验证P95≤12ms。短程预检和美术截图不能替代该门禁。</li>
+</ul>
+<h2 id="11-运行时遭遇事件的房间流送与在途账2026-10-15">11. 运行时遭遇事件的房间流送与在途账（2026-10-15）</h2>
+<p>遭遇事件（<a href="design/%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html">触发器刷怪设计 §10</a>）把刷怪从「进房时的房间波次链」 扩到了「运行中任意时刻」，因此它对流送与休眠规则多两条要求。</p>
+<h3 id="111-事件不新增长驻节点也不新开流送通道">11.1 事件不新增长驻节点，也不新开流送通道</h3>
+<p>事件只借用既有的统一刷怪入口（<code>_spawn_enemy_batch</code>）与既有落点判据， <strong>不额外建 Area3D、不额外建常驻 Node、不另外维护一套房间可见性</strong>。 它的敌人与房间波次的敌人进同一本账（<code>_enemy_nodes_by_room</code> / <code>_alive_by_room</code>）， 因此房间休眠、卸载、恢复走的是<strong>同一套</strong>既有逻辑，没有第二条流送通道。</p>
+<h3 id="112-离房策略决定事件会不会因为玩家走开而空转">11.2 离房策略决定「事件会不会因为玩家走开而空转」</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>leave_policy</code></th>
+<th>对性能的含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>pause</code>（默认）</td>
+<td>玩家离房即冻结计时 ⇒ 不会在看不见的地方持续派发。<strong>普通事件默认用这个</strong></td>
+</tr>
+<tr class="even">
+<td><code>cancel</code></td>
+<td>离房直接终结，最省，但会打断设计意图</td>
+</tr>
+<tr class="odd">
+<td><code>follow_current_room</code></td>
+<td>照常推进 ⇒ 事件房可能在你不在时继续出怪</td>
+</tr>
+</tbody>
+</table>
+<p>撤离防守用 <code>follow_current_room</code>（要保持原行为：离开信标不停）；普通设施/剧情事件 <strong>默认应当留 <code>pause</code></strong>，否则会出现在后台持续刷怪的房间。</p>
+<h3 id="113-事件仍在进行时它的房间不能被当成没人清掉">11.3 事件仍在进行时，它的房间不能被当成「没人」清掉</h3>
+<p><code>encounter_event_live_count()</code> 必须把三类来源都算进去（已实例化 / 休眠快照 / 在途预约）， 否则会出现「房间休眠 → 存活数看成 0 → <code>max_alive</code> 判定提前放行 → 恢复时一次性涌出」的尖峰。 这也是<strong>性能</strong>问题，不只是正确性问题。</p>
+<h3 id="114-延迟出怪的在途账必须成对增减同轮修掉的既有缺陷">11.4 延迟出怪的「在途账」必须成对增减（同轮修掉的既有缺陷）</h3>
+<p>延迟出怪（触发盒 <code>spawns[].delay_sec</code>）在<strong>排队那一刻</strong>就把每一只记进 <code>_alive_by_room</code> （<code>base + spawned_count + queued_delayed</code>），到点实到时按 <code>count_reserved = true</code> 不再加。 但原实现在「到点时房间不在 / 未流送 / 被封锁」这条丢弃分支上<strong>只把条目移出队列，不减账</strong>：</p>
+<pre class="text"><code>每丢弃一只 ⇒ _alive_by_room 多 1 个幽灵计数
+           ⇒ _can_advance_room_wave 的 alive == 0 恒不成立
+           ⇒ 下一波永不自动来（要玩家跑去按门触发房间修复才自愈）</code></pre>
+<p>现已在丢弃分支同步减 1 并刷新 HUD。<strong>判据</strong>：任何把条目从 <code>_pending_delayed_spawns</code> 摘出去的路径，都必须与当初排队时的 <code>+1</code> 配平。</p>
+<h3 id="115-卸载终结路径必须清干净否则卸载后还会回来的怪">11.5 卸载/终结路径必须清干净，否则卸载后还会「回来的怪」</h3>
+<p>场景卸载（<code>_exit_tree</code>）与行动结束（<code>_finish_run</code>）都会 <code>cancel_all(...)</code>， 走 <code>encounter_event_despawn()</code> 清四类东西：已实例化敌人、该事件的预约刷怪、 该事件的延迟刷怪、精英预约，并注销 <code>MonsterAIManager</code>、下调 <code>_alive_by_room</code>。 <strong>清完还要保证延迟定时器的回调不会把怪重新刷出来</strong> —— 定时器回调按 「条目还在队列里」认领，条目已被摘掉就直接返回，不重试、不补发。</p>
+<h2 id="12-帧读数口径与空灯投影事故2026-11-08">12. 帧读数口径与「空灯投影」事故（2026-11-08）</h2>
+<h3 id="121-墙钟必须先解除限帧否则读数就是限帧器本身">12.1 墙钟必须先解除限帧，否则读数就是限帧器本身</h3>
+<p><code>application/run/max_fps=60</code>。在这个前提下 <code>await process_frame</code> 的间隔恒为 16.67ms + 调度容差， 量到的 p50 18~19ms <strong>不是渲染负载</strong>，是限帧输出。§6.1 已经写过这条，但 2026-11-07 那轮仍然 据它得出「18~19ms 的底子是渲染」，并附了一条无效对照（<code>set_process(false)</code> 前后 p50 不变 —— 限帧下当然不变）。</p>
+<p>采集顺序必须是：</p>
+<pre class="text"><code>RuntimePerformanceManager.set_verification_frame_budget_override(0)   # 它会立刻写回 60
+RuntimePerformanceManager.focused = true
+Engine.max_fps = 0                                                    # 之后才解限帧</code></pre>
+<p>反过来（先解限帧再调 override）会让解限帧那一行白写。</p>
+<p><strong>判据</strong>：<code>render_cpu</code> / <code>render_gpu</code> / <code>RENDER_TOTAL_DRAW_CALLS_IN_FRAME</code> 不受限帧影响，可作独立来源； <code>Performance.TIME_PROCESS</code> / <code>TIME_PHYSICS_PROCESS</code> 在本工程读到大于墙钟的值，口径不符，<strong>不得作为结论</strong>。</p>
+<h3 id="122-先分离几何与后处理再谈投哪边">12.2 先分离几何与后处理，再谈投哪边</h3>
+<p>本节测试时高档后处理全开（TAA + Bloom + SSAO + SSIL + SSR + SDFGI 4 级联 / 204.8m + 体积雾 + 距离雾 + 4096 阴影），保留为该轮历史基线。 远征03 实测（720p / RTX 3060 / Forward+）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>处置</th>
+<th style="text-align: right;">render_gpu</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原样</td>
+<td style="text-align: right;">19.03 ms</td>
+</tr>
+<tr class="even">
+<td>关全部后处理</td>
+<td style="text-align: right;">16.47 ms</td>
+</tr>
+<tr class="odd">
+<td>隐藏整个世界</td>
+<td style="text-align: right;">1.67 ms</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 后处理只占 <strong>2.56ms</strong>，几何占 <strong>17.4ms</strong>。<strong>降低画质档救不了这类瓶颈</strong>，别把预算投在雾/SSAO 上。</p>
+<a id="123-空灯投影light_energy-0-不阻止渲染阴影"></a><h3 id="123-空灯投影light_energy--0-不阻止渲染阴影">12.3 空灯投影：<code>light_energy = 0</code> 不阻止渲染阴影</h3>
+<p><code>Expedition03IndoorLightEnvelope._add_room_bounce()</code> 给每间房挂一盏 <code>IndoorEnvelopeBounce</code> （<code>shadow_enabled = true</code>）。非 ACTIVE 房的能量被 <code>_sync_supplemental_room_lights()</code> 归零， <strong>但阴影没跟着关</strong>。27 盏 <code>shadow_enabled</code> 的灯里只有 3 盏真的在发光（太阳 / 手电 / 当前房主灯）， 其余 24 盏每帧各渲染一遍完整阴影贴图。</p>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th style="text-align: right;">GPU p50</th>
+<th style="text-align: right;">Draw Call</th>
+<th style="text-align: right;">图元</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>原样</td>
+<td style="text-align: right;">19.18 ms</td>
+<td style="text-align: right;">3831</td>
+<td style="text-align: right;">1301 万</td>
+</tr>
+<tr class="even">
+<td>只关 24 盏 <code>energy == 0</code> 的阴影</td>
+<td style="text-align: right;"><strong>12.43 ms</strong></td>
+<td style="text-align: right;">1731</td>
+<td style="text-align: right;">709 万</td>
+</tr>
+<tr class="odd">
+<td>再关剩下 3 盏</td>
+<td style="text-align: right;">4.97 ms</td>
+<td style="text-align: right;">192</td>
+<td style="text-align: right;">58.6 万</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则 12.3.1：任何把灯能量写成 0 的路径，必须同时关掉阴影投射；恢复时按登记意图还原，不能一律写 true。</strong> <code>DungeonRoom3D._apply_supplemental_shadow_state()</code> 是这条规则的实现点。反例是 <code>IndoorEnvelopeDarkFill</code> —— 它本来就 <code>shadow_enabled = false</code>，一律写 true 会给它凭空加一套假影子。</p>
+<p><strong>规则 12.3.2：<code>shadow_enabled = true</code> 的灯数必须与「真正在发光的灯数」一致。</strong> 排障时先跑一遍灯清单：<code>energy == 0 但 shadow_enabled == true</code> 的每一盏都是纯 GPU 浪费。</p>
+<h3 id="124-诊断手法用关掉某类东西后-draw-call-掉多少定位">12.4 诊断手法：用「关掉某类东西后 draw call 掉多少」定位</h3>
+<p>总 draw call 多少几乎不提供信息。这次是靠 <strong>「关掉全部阴影后主 pass 只剩 192 个 draw call」</strong> 才确定 95% 的 draw call 在阴影 pass 里 —— 视锥剔除管主 pass，不管阴影 pass。 同理，「隐藏非当前房」把图元从 1298 万降到 173 万，才说明远房几何本来就不该进绘制。</p>
+<a id="125-远征03-新基线2026-11-08720p-rtx-3060-forward-高档"></a><h3 id="125-远征03-新基线2026-11-08720p--rtx-3060--forward-高档">12.5 远征03 新基线（2026-11-08，720p / RTX 3060 / Forward+ 高档）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th style="text-align: right;">值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>GPU p50</td>
+<td style="text-align: right;">13.10 ms</td>
+</tr>
+<tr class="even">
+<td>GPU p95</td>
+<td style="text-align: right;">14.09 ms</td>
+</tr>
+<tr class="odd">
+<td>render_cpu p50</td>
+<td style="text-align: right;">2.19 ms</td>
+</tr>
+<tr class="even">
+<td>墙钟 p50（解除限帧）</td>
+<td style="text-align: right;">13.14 ms</td>
+</tr>
+<tr class="odd">
+<td>Draw Call</td>
+<td style="text-align: right;">1736</td>
+</tr>
+<tr class="even">
+<td>图元</td>
+<td style="text-align: right;">712 万</td>
+</tr>
+<tr class="odd">
+<td>渲染对象</td>
+<td style="text-align: right;">4908</td>
+</tr>
+<tr class="even">
+<td>超 16.7ms 帧</td>
+<td style="text-align: right;">17 / 595（2.9%）</td>
+</tr>
+<tr class="odd">
+<td>超 50ms 帧</td>
+<td style="text-align: right;">7</td>
+</tr>
+</tbody>
+</table>
+<p>剩余长帧来自<strong>事件帧</strong>（进房建 <code>RuntimeDetail</code> 114~507ms、首波刷怪同帧约 545ms），不是稳态帧时。 稳态已有约 3.5ms 余量。</p>
+<h2 id="13-灯具同步广播的发现去重纯工程控制">13. 灯具同步广播的发现去重（纯工程控制）</h2>
+<p><code>WastelandLight3D</code> 在普通运行、玩家手动单灯或房间开关时，仍在返回前同步调用原 <code>enemy_3d</code> group 的 <code>Enemy3D.force_refresh_illumination(true)</code>。仅在显式登记的无 <code>await</code> / 无 yield 房间流送或细节装配事务内，灯状态写入先标记 dirty，最外层事务函数返回前按 final state 统一刷新全部接收者一次。Scene/Room 初始化过程中的半装配灯态不是玩家可观察的权威状态；该同步调用栈中 AI/物理帧处理不会穿插执行。允许移除这些中间态产生的受光信号/AI唤醒，必须报告精确差异，不再宣称旧逐灯信号历史全等。tick频率、每次采样射线预算、光源数、画质、阴影和玩家可观察的受光响应速度均不改。不使用帧尾 deferred、计时器或下一帧提交。</p>
+<p>事务边界仅为 <code>Dungeon3D._update_room_streaming()</code> 的函数首尾，以及 <code>DungeonRoom3D.ensure_detail_built()</code> 的 already-built 早退之后至函数最后。两方法本体不得含 <code>await</code>；开作用域后无提前 return，所有正常路径必须成对 end。GDScript 无异常 finally，不以异常恢复或未闭合作用域为正常路径。可重入、嵌套构建采用栈作用域，内层dirty合并到外层，空事务不刷新；最外层先关闭作用域再同步刷新，避免提交信号被重新入队。Tower override 的 <code>super()</code> 后仍执行楼层/设施工作，本轮不包整个 override 或 <code>_on_room_entered</code>，这些后续改灯若不在另一个显式事务内，继续原即时广播，不能冒称整个Tower最终提交已合并。</p>
+<p>事务中外部显式 <code>force_refresh()</code> 保留原独立完整发现及即时采样，不吞掉调用；dirty保留，边界末尾仍统一提交其余接收者。任何同步受光signal回调内改灯或嵌套开关必须即时广播，不受装配dirty合并影响。batch结束的广播仍经过原Enemy3D入口执行AI缓存失效；最终照明快照、受光驱动AI及signal末态须验证。旧中间态导致的黏性AI副作用不要求保留，但必须作为批准的工程语义变化列出。</p>
+<p>发现与注册由 <code>EnemyIllumination3D.refresh_light_receivers()</code> 的同步调用栈作用域共享：第一只有效接收者查询旧灯组并完整注册，后续接收者仍各自查询空间缓存及立即采样，但不重复注册同一组灯。作用域不跨帧，下一次广播重新发现，保证移动灯同帧重新定位；独立调用 <code>force_refresh()</code> 保留完整发现。空间查询无候选时保留原旧 group fallback，不用空候选省略远灯的历史兼容结果。</p>
+<p>受光状态信号是同步可重入边界：发信号前后使共享发现失效；信号回调内公开强刷不复用发现，嵌套广播结束后外层重新发现。因此回调新增灯、移动灯或嵌套开关仍即时生效。没有受光状态切换的普通广播只完整发现一次；发生可重入信号时允许保守地多次发现。<code>GameplaySpatialRegistry3D.query_radius()</code> 必须完整返回扫描桶内满足距离、kind、room 条件的有效节点，不能因 <code>_resolve()</code> 剔除待释放记录而跳过后续有效项。桶按原 floor/x/z 次序扫描，桶内按原插入顺序的 <code>keys()</code> 快照遍历；不排序、不改桶尺寸、半径或过滤规则。此前直接迭代共享字典时边删边遍历造成漏项，属于注册表 Owner bug，不是应保持的玩法语义。修复后取消照明的 queued receiver/lamp 整体回退，不删灯、不改受光算法。旧错误候选数量允许作为明确 bugfix 变化，验收以独立稳定枚举的完整有效候选为准；发现去重自身则必须与“旧逐敌发现＋稳定查询”严格比较，不放宽状态、射线、候选和信号比较。空间注册表的 <code>node_registered</code> 属于注册操作通知，重复注册次数随本优化减少；现有生产订阅者只处理敌人注册，不把重复灯注册次数作为玩法事实。</p>
+<h3 id="131-普通刷怪盒的同步几何复用">13.1 普通刷怪盒的同步几何复用</h3>
+<p><code>Dungeon3D._spawn_box_waves()</code> 持有一次同步编排的准备标记；<code>DungeonRoom3D</code> 独占刷怪几何、支撑三角面与可达性判定。无距离门槛的普通盒在本次编排中按原顺序解析，在第一个需要有效落点的盒按现有路径收集 live 碰撞，后续同批普通盒只复用这次结果。分支条件是盒与房间能力，不是关卡 ID。若可达性初始化刚完成收集，紧接着的落点查询不再重扫；若初始化早退，独立查询仍现场收集。</p>
+<p>批内不让帧、不入树，不持有跨调用的碰撞结果。精英/Boss 的身份工厂可能发起预约、触发外部同步回调，必须在调用前使普通批次准备标记失效，后一个盒重新采集。常规独立选点、正式波次提交、延迟回调和两物理帧后的导航刷新仍使用自身边界，不复用编排快照。维持原盒顺序、随机流、落点/间距、安全拒绝、批提交和存档契约。测试覆盖逐盒独立几何对照、同物理帧碰撞变化与身份回调，禁止按物理帧号缓存实时碰撞。</p>
+<h3 id="132-大编成普通预置房的提交预算">13.2 大编成普通预置房的提交预算</h3>
+<p><code>Dungeon3D</code> 保持一次性编出同一波、整房同步预选、原间距/玩家距离与拒绝规则。只对当前活动中的首次普通战斗房、超过 12 只且全部可计入清房的普通预置编成启用分帧；同步消费演员的剧情、Boss/精英、踩点/延迟/抛射及特殊配置仍走原路径。不按远征或房号分支，不提前唤醒战斗。</p>
+<p>整房预选和离树实例预检成功后，沿用当前房的预约生成账一次登记本波；可交互实例按原顺序每画面帧最多提交 3 只。<code>_alive_by_room</code> 仍是实到 + 在途，不凭批次完成判清房；预约 ID 与整批原序号一致，首只实际进场才触发原战斗入场效果。流送离开或暂停不继续提交；未完成预约随原房间快照保存，读档重建待提交实例，不改外层存档 schema。每次释放一批前读取当前几何、玩家与占位；失效时用原编排候选重选剩余部分，暂不可用则保留预约并退避，不绕过距离和承重闸门、不发清房奖励。存档中不存在的离树实例不得序列化或跨场景复用。</p>
+<p><strong>手摆直刷例外</strong>：<code>encounter.authored_box_direct=true</code> 按<a href="design/%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html#32-%E6%88%BF%E9%97%B4%E6%94%BE%E7%BD%AE-spawn_placements">手摆盒规则</a>直接编译并冻结盒内位置，不进入实时几何选择。同步或分帧都消费同一组位置。只有新建预约写入直刷标记；旧预约缺省走原路径。无效数据仍整波拒绝，不能拿空波换清房；导航和实际碰撞不受此落点策略影响。</p>
+<p><code>MonsterAIManager</code> 的逐步内部消费者只读当前决策，外部查询和事件仍获得独立快照。现有强制刷新、缓存时序、受击和光照反应、移动/分离与 60 Hz 战斗判定不改。</p>
+<h2 id="远征和独立地牢事件帧验收">远征和独立地牢事件帧验收</h2>
+<p>正式读取页负责冷启动准备，房间负责导航及流送状态，交易与恢复仍由存档服务确认。遮挡轮廓按能力在既有加载相机中对原玩家几何挂同一原参数材质实绘三帧并保留材质引用，逐项恢复显隐、变换、处理状态和原 overlay；<code>occlusion_overlay</code> 报告完成与帧数，headless 不算完成，无该能力记为 not_applicable，不改变遮挡触发、正常外观或光影。新关卡按能力接入，并以事件窗口最慢帧、实际伤害与加载覆盖共同判定。入口、目标与结果见<a href="%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范</a>及<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-12_expedition_event_optimization.md">逐关复测</span>。</p>
+<p>事件帧探针在每次首次进入及折返时核对关卡实际当前房间 ID。请求路线必须覆盖指定数量的新房（以本局可用房间数为上限），任一入房未生效或覆盖不足均拒绝放行。<code>summary.json</code> 分列 <code>frame_gate_passed</code>（环境、帧时、预热、玩法证据、源码和运行有效性）与 <code>shutdown_clean</code>（未出现退出资源或 ObjectDB 告警）。两项均真才算通过；单个进程退出不代表对象已正确回收，外层仍须核对 Godot 无残留。</p>
+<h2 id="14-近期间歇性一卡一卡调查结论2026-11-22代码核对至-6b98feae7">14. 近期“间歇性一卡一卡”调查结论（2026-11-22，代码核对至 <code>6b98feae7</code>）</h2>
+<h3 id="141-调查边界与结论等级">14.1 调查边界与结论等级</h3>
+<p>本节是对近期代码、历史真实渲染记录和现有探针口径的调查结论，<strong>不是本轮生产代码修复，也不是新的性能签署</strong>。本轮没有启动此前被拒绝的合并后三关实机复测；该批次仍为 <strong>0/3 轮</strong>，没有新的 RunID、预算退出码或 <code>final_after_dedupe.json</code>。</p>
+<p>结论分三类：</p>
+<ul>
+<li><strong>历史实测</strong>：已有同渲染器的真实数据，可以用于判断量级和优先级，但不自动代表当前 <code>HEAD</code> 已复现。</li>
+<li><strong>当前静态证据</strong>：从当前调用链能确认会发生的同步工作或新增工作量，只能列为候选，不能写成已定位根因。</li>
+<li><strong>待验证归因</strong>：必须用同种子、同路线、同设备和真实 Forward+ 帧数据拆分后，才能决定是否施工。</li>
+</ul>
+<p>当前最可靠的判断是：<strong>远征01跨门/折返卡顿首先应查“阻挡物收集 + 首波房间装配 + 同步检查点”这一组进房成本；不能先把责任归给最近接入的战斗 VFX、Boss 待机骨骼或远征01幕墙。</strong> 历史最近可比样本中，远征01首门峰值 <strong>186.196 ms</strong>、同步段 <strong>152.103 ms</strong>，而且长帧发生在幕墙提交之前；因此幕墙是当前版本的新候选，但不是该历史长帧的原始解释。</p>
+<h3 id="142-当前进房调用链与已排除的误判">14.2 当前进房调用链与已排除的误判</h3>
+<p>正式入房的大致同步链为：</p>
+<pre class="text"><code>TowerDescent3D._on_room_entered()
+→ Dungeon3D._on_room_entered()
+  → 捕获旧房状态
+  → BaseManager.queue_room_transition_checkpoint()
+  → room_entered.emit()
+  → _update_room_streaming()
+      → 每房解析/提交流送状态
+      → ACTIVE: DungeonRoom3D.set_stream_state()
+          → ensure_detail_built(false)
+      → _prepare_revealed_hostile_room()
+          → _spawn_room_enemies() / _spawn_enemy_batch()
+      → DATA_ONLY→可见状态时回灌运行快照
+  → room.ensure_detail_built()（已建时 `_detail_built` 早退）
+  → play_chest_appear_effects()
+  → TowerDescent3D._refresh_flow_view_mask()</code></pre>
+<p>这条链存在叠加，但不能把每个入口调用简单相加：</p>
+<ol type="1">
+<li><code>ensure_detail_built()</code> 有 <code>_detail_built</code> 早退。ACTIVE 流送和入房末尾的再次调用可能都经过该函数，但已建房不会重复创建 <code>RuntimeDetail</code>。</li>
+<li>入房通知有同 process frame、同房间对象的幂等 guard，但不是按房间 ID 永久去重；A→B→A、同 ID 新对象和下一帧显式重试仍必须保留。</li>
+<li>普通写盘已移到单个后台写者；但检查点提供者捕获快照、主线程更新 <code>active_run_snapshot</code>、payload 深复制和写入屏障仍可能在主线程产生峰值，不能把“后台写盘”写成“进房保存零成本”。</li>
+<li><code>_refresh_furnishing_navigation()</code> 在两个物理帧后执行；它不能全部记入入房同步段，也不能从事件帧预算中删除。需把入房同步段、后续物理帧和首次可操作窗口分开报告。</li>
+<li>远房结构壳体、碰撞和遮光契约不能为了跑分关闭。可优化的是 RuntimeDetail、敌人、交互、灯具和装饰装配，不是结构事实。</li>
+</ol>
+<h3 id="143-候选贡献项与优先级">14.3 候选贡献项与优先级</h3>
+<table>
+<thead>
+<tr class="header">
+<th>优先级</th>
+<th>触发窗口</th>
+<th>当前证据</th>
+<th>不能直接下的结论</th>
+<th>首选验证/施工方向</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0</td>
+<td>远征01首门、跨门、折返</td>
+<td>最近历史首门峰值186.196ms、同步152.103ms；窄 trace 把阻挡物处理列为主要 CPU 候选；正式读取路径普通怪 <code>_cached_scene()</code> 六次合计仅0.013ms</td>
+<td>不能把旧冷载259/326ms或普通怪资源读取当作当前主因</td>
+<td>将检查点捕获、旧房回写、流送、Detail、阻挡物收集、首波装配、幕墙分别计时；先确认最大贡献项</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>首波刷怪</td>
+<td><code>stage_configure_after_ready()</code> 已避免默认 Avatar 入树后再拆；当前仍有最终视觉实例化、材质、骨骼、信号、AI和受击体装配</td>
+<td>不能把“避免默认重建”写成“刷怪没有成本”，也不能把历史旧路径成本原样套用</td>
+<td>分段记录候选选择、Enemy3D入树、<code>configure_from_enemy_data()</code>、最终 Avatar/材质/骨骼、AI注册和信号广播</td>
+</tr>
+<tr class="odd">
+<td>P0</td>
+<td>阻挡物/导航</td>
+<td><code>RuntimeCollisionIndex</code>、Concave faces/bounds缓存和批内几何复用已存在；但 <code>_collect_spawn_blockers()</code> 仍每次重建成员列表和实时变换，<code>spawn_point_for_index()</code> 的 reach 初始化后又紧接收集；现有 <code>furnishing_navigation_build_ms</code> 从收集返回后才计时</td>
+<td>不能写成“仍对每个落点全树扫描”，也不能把 faces缓存写成已经消除扫描</td>
+<td>记录 <code>get_sources</code>、Concave展开、Box/AABB、候选可达性、导航收集和导航构建各段；按几何/成员/变换版本设置可失效的批内复用边界</td>
+</tr>
+<tr class="even">
+<td>P0</td>
+<td>进房存档</td>
+<td><code>queue_room_transition_checkpoint()</code> 仍同步调用 <code>_capture_runtime_checkpoint()</code>；后台 Thread 只覆盖写文件，Thread 启动失败还会同步回退；显式保存、roaming事务和退出会等待 <code>_finish_room_writes(true)</code></td>
+<td>不能关闭检查点、原子替换或事务屏障，也不能把写盘线程耗时等同于快照捕获耗时</td>
+<td>把快照提供者、深复制、payload、Thread等待、原子写和回读分列；同房幂等 guard 与检查点去重分别统计</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>远征01换房后</td>
+<td>共享幕墙在 <code>super(room)</code> 后按房间 ID 去重并重建最多四面 <code>ArrayMesh</code>；关闭投影/GI，非逐帧全房重建；当前 HEAD 新增，历史首门长帧早于它</td>
+<td>不能把幕墙当作历史首门186ms的已证实根因，也不能因 <code>checks=332</code> 就宣称性能通过</td>
+<td>记录足迹/门洞计算、旧节点清理、ArrayMesh构建、挂树和首帧绘制；按房间几何版本复用，只有拓扑、门洞或包络变化才重建</td>
+</tr>
+<tr class="even">
+<td>P1</td>
+<td>首枪、爆炸、近战、首次击杀</td>
+<td>VFX池首次空桶仍是 <code>instantiate → add_child → activate</code>；库运行时逐粒子推进、排序和绘制提交，粒子/Trail配置可能启用阴影；加载页逐帧预热，当前 <code>COMBAT_PREWARM</code> 已为14项</td>
+<td>预热队列排空不等于每项首绘完成，也不等于高并发时没有池未命中；没有当前首触发A/B就不能归因</td>
+<td>逐AssetID记录池未命中、借出/归还、首绘帧、并发峰值、粒子投影开关对照；确认当前14项覆盖正式场景，而不是沿用旧11项探针</td>
+</tr>
+<tr class="odd">
+<td>P1</td>
+<td>仅Boss战持续掉帧</td>
+<td><code>_tick_combat()</code> 每物理帧调用 <code>_tick_standby()</code>；共享场景为4个机械臂、16个枪架，<code>sample_standby()</code> 会更新姿态并可能强制 <code>sync_rig()</code>/BoneAttachment</td>
+<td>这是窄触发候选，不解释普通远征01首门；当前没有骨骼逐帧耗时</td>
+<td>分开测待机、齐射、受击和部署；按玩家是否在Boss战可见范围及攻击阶段比较</td>
+</tr>
+<tr class="even">
+<td>P2</td>
+<td>地砖、光标、赛博/虚空效果</td>
+<td>远征01地砖替换未增节点；光标逻辑未见每帧资源加载/场景树扫描；当前正式远征01未查到赛博空间/虚空侵蚀效果挂接</td>
+<td>几何/功能通过不等于 GPU 通过，但目前证据不足以列为首查项</td>
+<td>仅在对应窗口仍有长帧时补做资源首载和绘制对照，不提前改资产或玩法</td>
+</tr>
+</tbody>
+</table>
+<h3 id="144-不改玩法的建议施工顺序">14.4 不改玩法的建议施工顺序</h3>
+<ol type="1">
+<li><strong>先做无插桩基线与分段诊断。</strong> 使用现有真实 Forward+ 事件 Runner，保持 <code>1280×720</code>、High、VSync关闭、隔离用户目录、同一种子41021和同一条新房/折返路线。报告至少同时保存事件墙钟、P95/P99/最大帧、超50ms帧数、源码指纹、引擎错误和完整预热状态。此前拒绝的合并后三关批次需先重新取得明确授权。</li>
+<li><strong>若P0确认进房主线程超预算，先改分段和复用，不改规则。</strong> 将确定性房间计划、纯资源引用和可复用几何准备放到进房前；将候选落点、动态阻挡、玩家安全距离、实体占位和最终入树保留在门前/入房边界。批内复用必须绑定几何版本、碰撞成员/启用状态和变换失效，不能变成永久静态碰撞缓存。</li>
+<li><strong>把导航成本移出事件帧，但保留正确性边界。</strong> 导航面可在读取/预取阶段准备，挂接、物理同步和动态障碍变化仍按主线程与现有两物理帧规则提交。任何收集失败、输入变化或回灌失败都要回到保守路径，不能用旧导航面冒充新 Detail。</li>
+<li><strong>减少检查点重复工作，而不是取消检查点。</strong> 同一 process frame 的同一房对象可合并重复采集；保留 A→B→A、同 ID 新节点、下一帧重试和显式事务屏障。快照抓取、内存复制、后台写文件、原子替换、回读校验分别计时，写入失败必须重试或阻止事务完成。</li>
+<li><strong>按几何版本复用幕墙。</strong> 房间足迹、竖向范围和门洞几何不变时复用已提交的 ArrayMesh；门状态、包络、房间结构或当前足迹变化时失效。复用不能传播到结构碰撞或遮光关闭。</li>
+<li><strong>最后处理窄窗口候选。</strong> 若事件帧数据显示首枪/爆炸长帧，再补齐VFX首绘与并发预热；若仅Boss持续掉帧，再评估按可见性/阶段降低非玩法待机骨骼更新。没有对应实测前，不先删粒子、关投影、减怪或降画质。</li>
+</ol>
+<h3 id="145-当前版本必须采用的验收口径">14.5 当前版本必须采用的验收口径</h3>
+<table>
+<thead>
+<tr class="header">
+<th>层级</th>
+<th>验收项</th>
+<th>门槛/要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>事件帧</td>
+<td>首次进入、开门、折返、受控出怪、首枪/命中、首箱</td>
+<td>每个窗口独立统计；P99 ≤33.3ms；无单帧 &gt;50ms；路线覆盖实际当前房间ID；真实池化弹命中扣血；正式出箱成功；完整预热</td>
+</tr>
+<tr class="even">
+<td>流送</td>
+<td>房间状态切换与主线程施工</td>
+<td>P95 ≤2ms，单帧最大 ≤8ms；ACTIVE/安全壳/结构碰撞契约不回退；不能把后续两物理帧导航工作漏报</td>
+</tr>
+<tr class="odd">
+<td>稳态</td>
+<td>普通战斗和Boss战</td>
+<td>CPU P95 ≤8ms；GPU P95 ≤12ms；分别报告普通战斗、Boss待机、齐射和首触发窗口</td>
+</tr>
+<tr class="even">
+<td>正确性</td>
+<td>入房幂等、A→B→A、同ID新对象、存档恢复、房间清房</td>
+<td>不重复奖励/检查点副作用；不复活、不复制、不丢失敌人、掉落、门、灯和箱子状态</td>
+</tr>
+<tr class="odd">
+<td>资源与生命周期</td>
+<td>VFX池、RuntimeDetail、幕墙、导航、AI/灯光注册</td>
+<td>往返后节点、RID、注册表回到基线（容差2%）；池借出全部归还；无悬空引用、ObjectDB异常或残留 Godot进程</td>
+</tr>
+<tr class="even">
+<td>发布签署</td>
+<td>目标设备真实渲染与长测</td>
+<td>不能用 headless、几何 <code>checks</code>、Compatibility历史结果或一次短路线替代 Forward+目标设备和30/60分钟长测</td>
+</tr>
+</tbody>
+</table>
+<h3 id="146-当前停止点">14.6 当前停止点</h3>
+<p>截至 <code>6b98feae7c68c5c0c95bee29fc4bce1ebc22b761</code>：本轮只完成文档和静态证据整理，<strong>生产代码未修改，性能采样未新增</strong>。文档契约门禁已在本轮重跑：663篇文档、3516条本地链接，仍有48条既有断链，未发现本轮新增问题；该门禁退出1，不能记为全绿。此前三关最近完整批次仍以 <code>expedition_01_qa9329sz</code> / <code>expedition_02_7_o6v4qo</code> / <code>expedition_03_7qqdnr98</code> 为最后可引用的合并前证据：01首门186.196ms、02受测路线exit0、03峰值106.546ms且exit7。任何“已修复卡顿”或“当前版本已达标”的表述都必须等合并后4.7.2真实渲染复测和对应门禁完成后再使用。</p>
+</main></body></html>

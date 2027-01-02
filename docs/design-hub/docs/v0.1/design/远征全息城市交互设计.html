@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征全息城市交互</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征全息城市交互</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#远征全息城市交互">远征全息城市交互</a></li><li><a href="#动画节奏与-ui-特效归属">动画节奏与 UI 特效归属</a></li><li><a href="#入口反馈与关闭时序r4">入口反馈与关闭时序（r4）</a></li><li><a href="#多入口出发共用契约world-entry-r5">多入口出发共用契约（WORLD-ENTRY r5）</a></li><li><a href="#过图读取表现">过图读取表现</a></li><li><a href="#最终阶段入口与关卡02解锁r62026-10-12历史策略">最终阶段入口与关卡02解锁（r6，2026-10-12，历史策略）</a></li><li><a href="#关卡正式名称与入口位置r7">关卡正式名称与入口位置（r7）</a></li><li><a href="#正式目标与主线钥匙投影r9">正式目标与主线钥匙投影（r9）</a></li><li><a href="#居中红锁与后排图标尺寸r9">居中红锁与后排图标尺寸（r9）</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征全息城市交互设计.md</p><h1 id="远征全息城市交互">远征全息城市交互</h1>
+<p>FeatureID：WORLD-ENTRY / BASE-FACILITY。版本：0.1.0，表现修订r9（2026-11-10居中锁头与后排入口放大）。 来源：2026-09-29 用户参考图及本次明确要求。状态：运行时已接入，视觉待用户验收。</p>
+<p>远征情报室初始锁定，先经 97F 廊道末门进入远征00；最终首领胜利永久开放本设施（已有合法首领胜利/首把主线钥匙记录的旧档兼容）。解锁前<strong>头顶不写锁定原因</strong>（2026-12-10 业主指令：原「远征情报室已锁定 · 击败首个Boss后开启」压在平台正上方、横穿画面中央，已去掉；原因只保留在设施快照 <code>availability_reason</code> 里），不能打开城市或通过直接菜单请求出发，基地总电源规则仍优先。开放后玩家在中央全息平台前按 E，玩法镜头连续移动到平台上方斜俯视近景；原全息投影收起，由盒形建筑从投影面分批升起。蓝青色轮廓、紫红重点、深色立体楼群、悬浮方块和楼顶导航构成可交互城市。建筑分布由中心密集向外围稀疏自然衰减；开场先升起并点亮主楼，再按现行清单错开升起三个正式远征目标，周边楼群沿径向延迟展开，每栋建筑从底向上生长，常驻时继续独立错相起伏和扫描。</p>
+<p>不使用全屏平面选关面板。关卡入口是城市中按登记与解锁状态列出的世界空间对象（正式顺序 <code>expedition_01</code>、<code>expedition_02</code>、<code>expedition_04</code>；03/00/99开发入口隐藏），名称及目的场景读取 GameDesignConfig。鼠标悬停/点击选择，WASD、方向键或手柄方向切换，确认进入；Esc/B 或城市返回标识退回，镜头沿原位连续恢复。过渡期间吞掉玩法操作，关闭后恢复此前 HUD、相机、原投影与输入。</p>
+<p>RogueMapSelectMenu 保留设施生命周期适配器身份，是镜头、选择及退出状态的唯一所有者；HologramCity3D 只负责空间几何与动画。CanvasLayer 不含 Control，实际内容为同世界 Node3D。城市锚定被激活设施的投影中心，不移动作者设施。没有有效设施/相机时拒绝进入并释放适配器。</p>
+<p>命令：set_facility / set_player / request_close / confirm_selection；查询：is_camera_override_active、当前选项及城市节点。状态顺序：opening → active → closing/entering。反复确认仅允许一次出发。退出或外部卸载必须释放临时世界节点、恢复相机与投影。</p>
+<p>出发沿用已有落盘、解除检查点提供者、写入携带标记、GameEntryFlow 请求、ExpeditionLoadingScreen 的唯一链路，不复制入场规则。选中不写档；非法关卡拒绝；写盘或切场景失败恢复可操作状态并显示空间内错误提示。</p>
+<p>验收：真实平台锚点、近景与三个正式入口投影在视口内、无平面 Control、逐块动画、带窗口鼠标/键盘派发、关闭中重入拒绝、HUD/摄像机恢复、重复打开与出发 ID。真实渲染截图作为表现证据，headless 不代替输入及视觉验收。</p>
+<h2 id="动画节奏与-ui-特效归属">动画节奏与 UI 特效归属</h2>
+<p>普通楼群及外围独立建筑的下沿使用 2×2 中等方块形成浅阶梯过渡：四块宽度均为楼宽的一半，底缘高低有限错落，保持轴向对齐和连续连接。过渡深度不超过楼宽的 48% 或楼高的 32%；不加入细碎悬浮残片。</p>
+<p>完整展开 4.4 秒，退出 3.6 秒，途中退出从当前进度连续反向，不重新播放或闪切。镜头先完成大部分靠近（进度 0—0.55），背景仅在进度 0.44—0.72 压暗；反向时先收楼，再恢复环境，最后拉回玩法视角。城市部署窗口提前一秒至进度 0.122727—0.772727，保留原动画速度。拉近前段继承玩法环境与后期，到全息已经展开后才渐变为城市环境。主体覆盖参考红框的大部分区域，外围追加高低错落的孤立建筑，不保留整圈空黑。</p>
+<p>原双入口部署分段为主楼0—0.272、01为0.24—0.46、99为0.46—0.68；现行正式清单保留三个可见目标（01/02/04），99/03/00不再作为正式入口，入口最终展开遵循下文正式入口清单；外围依径向距离和固定随机种子延迟至 0.99 完成。楼群常驻保留独立错相波动与竖向扫描。升降前沿伴随六方块簇，完整展开和完全收回时粒子隐藏；退出倒序回收。原全息投影在近景阶段渐隐。</p>
+<p>资产归属 UI，不进入战斗特效池或场景组件账本。沿用 UI-SCREEN-LEVEL-SELECT，文件入口 assets/art/ui/expedition_city/hologram_city.tscn；同目录 README 明确唯一源、着色器、运行时脚本及测试归属。账本标记“原型已接入”，不虚报参考图像素级一致或美术终验。</p>
+<h2 id="入口反馈与关闭时序r4">入口反馈与关闭时序（r4）</h2>
+<p>入口标记的悬停倍率取 1.32（原 1.09），并以每秒 14 的收敛率平滑逼近目标值，移开鼠标即原路复原，不做瞬时跳变。四条边框由 <code>hologram_frame.gdshader</code> 绘制：线宽由 0.032 加粗到 0.05（原宽度在近景下只有一两像素，流光跑起来看不出光带）；每条边按自身占周长的比例写入 <code>arc_span</code>、按在周长上的起点写入 <code>flow_offset</code>，合起来是一条以 0.42 圈/秒绕框环流的亮带，光头约占周长三分之一并向后拖出长尾。<code>hover</code> 只抬高流光与整体亮度（<code>energy = 2.0 + 1.2 × hover + flow × 9.0</code>），常态描边保持与旧 <code>_material(color, 2.0)</code> 相同的发光当量，因此不悬停时外观不退化。</p>
+<h3 id="焦点与选中必须分开">焦点与选中必须分开</h3>
+<p>放大、流光、标签高亮由<strong>焦点</strong>（<code>HologramCity3D.focus</code>，-1 表示无）驱动，而 Enter/A 的确认目标由<strong>选中项</strong>（<code>RogueMapSelectMenu._selection</code>）承担。二者语义不同，不能合并成一个变量：</p>
+<ul>
+<li><strong>选中项在光标移开时故意保留</strong> —— 否则把鼠标挪到一边再按 Enter 就没有目标了。</li>
+<li><strong>焦点必须如实反映"当前指着谁"，包括指向空白（-1）</strong> —— 否则移开光标后入口会一直保持放大，直到悬停到另一个入口才换人缩小，正是"不悬停到别处就不复原"的毛病。</li>
+</ul>
+<p>因此 <code>_input</code> 收到鼠标移动时，<code>_pick</code> 返回 0/1 就同时更新选中项与焦点、返回 2 或 -1 则只把焦点置 -1；键盘与手柄方向切换走 <code>_shift_selection()</code>，把焦点一并带过去（否则光标停在空白后按键看不出选中了谁）。城市每帧把 <code>focus</code> 同步给 <code>hover</code> 目标，焦点为 -1 时全部入口按 14/s 收敛回静止尺寸。</p>
+<p>点击入口先触发 0.34 倍脉冲（<code>HologramCity3D.punch_marker</code>），脉冲按每秒 5 衰减回零，形成放大再回弹的手感。<code>change_scene_to_file</code> 会立刻接管画面，不留时间就只剩一帧脉冲，因此 <code>_enter_level</code> 保留 0.18 秒展示窗口后才执行原有出发交接；这段窗口只推迟展示，不改写盘、检查点提供者与 GameEntryFlow 的既有链路。</p>
+<p>关闭不再复用 opening 的进度映射。按下 Esc/B 的瞬间记录当时的 <code>_progress</code>、城市部署值与相机缓动值，closing 改以归一化进度 <code>q</code>（按下为 1、结束为 0）连续收敛：相机 <code>eased = 按下值 × q^1.35</code>、楼群 <code>deployment = 按下值 × q^1.6</code>，指数大于 1 即"起步快、收尾慢"。原实现直接反向 opening 映射，使相机在按下后静止 1.62 秒、楼群静止 0.82 秒 —— 这正是"按 Esc 没反应"的来源。新曲线在按下当帧即产生位移，且起点等于按下时的真实状态，途中退出不跳变。closing 仍按当前进度比例计时（<code>_progress</code> 归零即释放），开场早期取消照旧是快的。</p>
+<h2 id="多入口出发共用契约world-entry-r5">多入口出发共用契约（WORLD-ENTRY r5）</h2>
+<p>基地全息城市仍提供既有选关与镜头流程，来源显式写为 <code>base_99f</code>；塔3门仅提供远征01确认框，来源写为 <code>tower03_rooftop</code>。97F 首战入口直接进入 00，来源写为 <code>tower97_annex</code>，使用 99F 常规返航落点。三者共用 <code>ExpeditionDepartureService.prepare/rollback</code> 的落盘、摘提供者、携带标记交接。返程与续档规则以<a href="rooftop_cross_tower_route.html#%E5%A1%943%E6%A3%80%E4%BF%AE%E5%B9%B3%E5%8F%B0%E4%B8%8E%E8%BF%9C%E5%BE%81%E5%85%A5%E5%8F%A3world-entry-r52026-10-12%E7%94%A8%E6%88%B7%E8%AE%BE%E8%AE%A1">塔3入口设计</a>为准，不新增另一套结算。</p>
+<h2 id="过图读取表现">过图读取表现</h2>
+<p>读取页保持纯黑底、兔子侧面跑动剪影、逐字波浪 LOADING 与底部真实进度。基准 1280×720 中剪影使用原尺寸的 50%，读取地图文字位于角色左侧，不与脚部重叠。资源后台读取和地图装配期间持续更新动画；装配使用主线程分帧，输入与玩法处理在目标完全就绪之前保持锁定。首次世界渲染在全黑交接阶段预热，随后开圈露出目标地图。进度来自真实资源/装配状态，失败不补满。接口与门禁见<a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成施工</a>。</p>
+<h2 id="最终阶段入口与关卡02解锁r62026-10-12历史策略">最终阶段入口与关卡02解锁（r6，2026-10-12，历史策略）</h2>
+<p>以下是旧策略追溯，现行r8覆盖其“通关01解锁02”“锁定时不显示”和“02尚无场景”的时点描述；旧档已明确授予的地图权限保留，不推导钥匙。</p>
+<p>来源：用户要求保留布局、入口设施最后出现，在01后方红框位置加入02；明确通关01后解锁。 入口楼使用整体动画最后20%的独立展开进度，进入标记在完整动画结束、active输入启用时同步出现；提前退出沿当前进度收回。主楼、普通城市及相机保持原布局与节奏。</p>
+<p>BaseManager拥有持久字段<code>BaseData.expedition_02_unlocked</code>，默认false；旧档缺字段仍为false，不以无法区分关卡的历史撤离次数推测通关。关卡01成功撤离提交<code>commit_run_settlement</code>时携带<code>expedition_level_id</code>，解锁和结算同事务保存/失败回滚，重复事务不重复写入。死亡、弃局、99或普通塔楼不解锁。UI通过<code>is_expedition_level_unlocked</code>查询。</p>
+<p>未解锁时02建筑、标记、命中及键盘选项均不存在，原楼群不变。解锁后02位于01后方城市局部(-4,2.7,-5)，复用现有入口几何和青色视觉，清出自身占地但保持其他楼群随机布局。可见列表驱动鼠标、键盘和手柄，返回标记不占关卡索引。</p>
+<p>02真实关卡尚未制作，入口可显示与交互，但点击提示“远征关卡02尚未开放”，不写待出发ID、不进入读取页、不回退01；将来GameDesignConfig正式登记并存在场景后沿已有出发服务进入。</p>
+<h2 id="关卡正式名称与入口位置r7">关卡正式名称与入口位置（r7）</h2>
+<p>来源：2026-11-02 用户明确指定。正式名称用于牌面、读取页和关卡显示；代号、level_id、run_id、存档键、资源路径及账本主键保持稳定。GameDesignConfig 是运行时显示名称唯一所有者，场景 metadata/display_name 与之对应；metadata/level_code 继续保留代号。旧设计源 level_name_zh 的代号文本保留作追溯，不作为玩家显示名真源。</p>
+<table>
+<thead>
+<tr class="header">
+<th>关卡代号（账本沿用）</th>
+<th>稳定 level_id / run_id</th>
+<th>正式名称</th>
+<th>城市位置（局部米）</th>
+<th>原位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>远征关卡01</td>
+<td>expedition_01</td>
+<td>CloseAI数据库</td>
+<td>(5, 2.9, 1)</td>
+<td>原测试99位置，右前</td>
+</tr>
+<tr class="even">
+<td>远征关卡03</td>
+<td>expedition_03</td>
+<td>无限公馆</td>
+<td>(-5, 2.7, 2)</td>
+<td>原远征01位置，左前</td>
+</tr>
+<tr class="odd">
+<td>测试关卡99（远征99）</td>
+<td>99</td>
+<td>测试关卡99（保留）</td>
+<td>(4.4, 2.8, -5.2)</td>
+<td>原远征03位置，右后</td>
+</tr>
+</tbody>
+</table>
+<p>位置的标记偏移、比例、清空范围和视廊随槽位轮换，配色仍跟关卡身份（99洋红、01/03青色）。r7当时导航编号为01/03/99；现行正式导航为01/02/04并隐藏99/03/00，覆盖旧键盘顺序及02解锁条件；稳定level_id、关卡内容与存档身份不交换。</p>
+<p>场景分账本《关卡名称对照》保存以上对应；原资产行、房间登记、文件名继续使用代号，通过level_id关联正式名称。UI-SCREEN-LEVEL-SELECT登记同步说明。验收需逐入口核对位置、牌面、鼠标/键盘确认的目标ID及场景路径，检查后排视廊与关闭恢复。</p>
+<h2 id="正式目标与主线钥匙投影r9">正式目标与主线钥匙投影（r9）</h2>
+<p>来源与目标规则：<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%853.1%E8%87%B33.3%E4%B8%8E%E5%9B%9B%E9%92%A5%E5%8C%99%E8%AE%BE%E8%AE%A1.html">3.1—3.3与四钥匙设计</a>。<code>GameDesignConfig.EXPEDITION_LEVELS</code>拥有名称、<code>main_story_order/nav_order/nav_badge/nav_visibility/unlock_policy/main_story_required_key</code>；<code>BaseManager.is_expedition_level_unlocked()</code>读取永久快照，菜单和 <code>HologramCity3D</code> 不写进度、不自行授予权限。</p>
+<table>
+<thead>
+<tr class="header">
+<th>玩家显示目标序号</th>
+<th>稳定level_id / run_id</th>
+<th>名称</th>
+<th>新档可进入条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01（第1）</td>
+<td><code>expedition_01</code></td>
+<td>CloseAI数据库</td>
+<td>默认可进入</td>
+</tr>
+<tr class="even">
+<td>02（第2）</td>
+<td><code>expedition_03</code></td>
+<td>无限公馆</td>
+<td><code>mq_key_rare_earth</code>已安装（<code>deposited</code>），仅<code>acquired</code>不够</td>
+</tr>
+<tr class="odd">
+<td>03（第3）</td>
+<td><code>expedition_02</code></td>
+<td>破败旅馆</td>
+<td>预留 <code>mq_key_manor</code>已安装；本轮未实现后续Boss钥匙链</td>
+</tr>
+<tr class="even">
+<td>04（第4）</td>
+<td><code>expedition_04</code></td>
+<td>未知区域</td>
+<td>预留 <code>mq_key_hotel</code>已安装且正式场景存在；当前锁定不可进入</td>
+</tr>
+</tbody>
+</table>
+<p>现行正式导航为数据库 01、破旧医院 02（场景待制作）、未知区域 04；可见建筑与牌面始终为三个，未解锁项显示红色电子锁，鼠标命中、Enter、方向键及手柄确认不得绕过。稳定ID与显示序号不是同一轴，不能把公馆改成02或把旅馆改成03。03（无限公馆）、00和99保留在关卡目录中，<code>nav_visibility=hidden</code>，不占正式目标，旧入口回调亦不可启动它们；开发测试改由 99F 基地地面的 Esc → 场景测试进入（远征03/00/99）。缺目的场景时拒绝出发，不写待出发ID、不弹读取页，也不回退数据库。</p>
+<p>旧档显式地图权限兼容保留，不按历史撤离次数补发key；新档不再因数据库一次普通成功撤离就开旅馆。稀土钥匙由Boss高级箱领取后永久保留，<strong>安装事务成功才开公馆</strong>。台座依据同一快照的 <code>deposited</code> 数得到N/4：第一槽固定钥匙、金色线路、1/4常亮与一次扩散脉冲；安装失败不显示已解锁，重载恢复持久外观。中心塔只是锁定核心，四钥匙齐备与最终战保留为未实现目标。</p>
+<p>验收：<code>verify_main_story_navigation</code>为core；实体交接与表演、真实窗口红锁/1/4变化须按<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-10_main_story_031_033.md">开发记录</span>使用隔离外部runner。此次同步不签署视觉终验。</p>
+<h2 id="居中红锁与后排图标尺寸r9">居中红锁与后排图标尺寸（r9）</h2>
+<p>来源：2026-11-10用户明确要求“锁头的标志可以直接在关卡图标中间，大一点；后面两个关卡的图标也可以大一点，但是不要比前面的大”。本修订只改视觉，不改变锁定、鼠标命中、键盘/手柄确认和永久进度Owner。</p>
+<ul>
+<li>锁头位于入口牌面局部中心 <code>(0,0,0.25)</code>，整体等比放大到原几何的1.30倍；保留红色锁体、U形锁梁、扫描线和呼吸发光。锁定时用锁头占据牌面中心，关卡名称移到牌面下方、提示再往下，目标编号移到牌上方，避免大锁压住文字；解锁后隐藏锁头，名称/编号/提示恢复原牌内布局。</li>
+<li>后排 <code>expedition_02</code>、<code>expedition_04</code> 的基础标记倍率由0.78提高至0.95，即线性尺寸增大 <code>0.95/0.78-1≈21.8%</code>；前排数据库和无限公馆保持1.00。统一基础世界比例仍为0.09，位置、城市生成随机流、相机推进和交互反馈曲线不变。相同交互状态下后排不大于前排；透视投影需用正式相机实拍检查。</li>
+<li>红锁、扫描和呼吸属于 <code>UI-SCREEN-LEVEL-SELECT</code> 父资产内嵌程序表现，不新造不存在的道具Prefab。钥匙与台座按各自已有稳定ID登记；台座四槽、线路上扫、N/4常亮环和脉冲属于台座内嵌表现。</li>
+<li>验收覆盖0/4三锁、1/4两锁、居中与放大、后排倍率上限、名称不遮挡、解锁后布局恢复，以及原有导航/输入/关闭恢复回归。截图需真实渲染，用户目录在Autoload前隔离。</li>
+</ul>
+</main></body></html>

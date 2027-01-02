@@ -1,0 +1,470 @@
+{
+  "p00": [
+    {
+      "id": "ranged_caster",
+      "profile": "gunner"
+    },
+    {
+      "id": "fat_zombie03",
+      "profile": "heavy"
+    },
+    {
+      "id": "fat_zombie21",
+      "profile": "biped"
+    },
+    {
+      "id": "exploder",
+      "profile": "biped"
+    }
+  ],
+  "p01": [
+    {
+      "id": "shielded",
+      "profile": "heavy"
+    },
+    {
+      "id": "ambusher",
+      "profile": "biped"
+    },
+    {
+      "id": "egt_bandana_kin",
+      "profile": "gunner"
+    },
+    {
+      "id": "egt_veteran_kin",
+      "profile": "gunner"
+    }
+  ],
+  "p02": [
+    {
+      "id": "egt_red_shotgun",
+      "profile": "gunner"
+    },
+    {
+      "id": "egt_blue_shotgun",
+      "profile": "gunner"
+    },
+    {
+      "id": "egt_veteran_shotgun",
+      "profile": "gunner"
+    },
+    {
+      "id": "egt_pinhead",
+      "profile": "gunner"
+    }
+  ],
+  "p03": [
+    {
+      "id": "melee_chaser_strong",
+      "profile": "biped"
+    },
+    {
+      "id": "ranged_caster_strong",
+      "profile": "gunner"
+    },
+    {
+      "id": "fat_zombie03_strong",
+      "profile": "heavy"
+    },
+    {
+      "id": "exploder_strong",
+      "profile": "biped"
+    }
+  ],
+  "p04": [
+    {
+      "id": "egt_shotgat",
+      "profile": "heavy"
+    },
+    {
+      "id": "egt_grenat",
+      "profile": "biped"
+    },
+    {
+      "id": "egt_gun_nut",
+      "profile": "gunner"
+    },
+    {
+      "id": "egt_chain_gunner",
+      "profile": "heavy"
+    }
+  ],
+  "p05": [
+    {
+      "id": "elite_rift_boar_armed",
+      "profile": "heavy"
+    },
+    {
+      "id": "elite_arms_taker",
+      "profile": "heavy"
+    },
+    {
+      "id": "boss",
+      "profile": "heavy"
+    },
+    {
+      "id": "manor_96",
+      "profile": "heavy"
+    }
+  ],
+  "p06": [
+    {
+      "id": "manor_85",
+      "profile": "wing"
+    },
+    {
+      "id": "manor_91",
+      "profile": "wing"
+    },
+    {
+      "id": "extra_74",
+      "profile": "wing"
+    },
+    {
+      "id": "extra_77",
+      "profile": "wing"
+    }
+  ],
+  "p07": [
+    {
+      "id": "extra_73",
+      "profile": "crawler"
+    },
+    {
+      "id": "extra_75",
+      "profile": "crawler"
+    },
+    {
+      "id": "extra_76",
+      "profile": "crawler"
+    },
+    {
+      "id": "extra_78",
+      "profile": "crawler"
+    }
+  ],
+  "p08": [
+    {
+      "id": "manor_86",
+      "profile": "crawler"
+    },
+    {
+      "id": "manor_92",
+      "profile": "crawler"
+    },
+    {
+      "id": "elite_ninth_hive_queen",
+      "profile": "wing"
+    },
+    {
+      "id": "elite_echo_brood",
+      "profile": "wing"
+    }
+  ],
+  "p09": [
+    {
+      "id": "crt_lasher",
+      "profile": "crawler"
+    },
+    {
+      "id": "crt_shooter",
+      "profile": "crawler"
+    },
+    {
+      "id": "interferer_a",
+      "profile": "crawler"
+    },
+    {
+      "id": "interferer_b",
+      "profile": "crawler"
+    }
+  ],
+  "p10": [
+    {
+      "id": "summoner",
+      "profile": "machine"
+    },
+    {
+      "id": "crt_orb",
+      "profile": "machine"
+    },
+    {
+      "id": "interferer_c",
+      "profile": "crawler"
+    },
+    {
+      "id": "egt_bullet_kin",
+      "profile": "machine"
+    }
+  ],
+  "p11": [
+    {
+      "id": "egt_blobulon",
+      "profile": "wheel"
+    },
+    {
+      "id": "egt_blobuloid",
+      "profile": "wheel"
+    },
+    {
+      "id": "egt_blobulin",
+      "profile": "wheel"
+    },
+    {
+      "id": "egt_chancebulon",
+      "profile": "wheel"
+    }
+  ],
+  "p12": [
+    {
+      "id": "egt_bullat",
+      "profile": "wheel"
+    },
+    {
+      "id": "egt_king_bullat",
+      "profile": "wheel"
+    },
+    {
+      "id": "egt_spirat",
+      "profile": "wheel"
+    },
+    {
+      "id": "extra_82",
+      "profile": "wheel"
+    }
+  ],
+  "p13": [
+    {
+      "id": "egt_bookllet",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_blue_bookllet",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_green_bookllet",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_gunjurer",
+      "profile": "machine"
+    }
+  ],
+  "p14": [
+    {
+      "id": "egt_cardinal",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_hollowpoint",
+      "profile": "wing"
+    },
+    {
+      "id": "egt_confirmed",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_gun_fairy",
+      "profile": "machine"
+    }
+  ],
+  "p15": [
+    {
+      "id": "egt_nitra",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_gunsinger",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_gigi",
+      "profile": "mimic"
+    },
+    {
+      "id": "egt_keybullet_kin",
+      "profile": "machine"
+    }
+  ],
+  "p16": [
+    {
+      "id": "egt_chance_kin",
+      "profile": "machine"
+    },
+    {
+      "id": "egt_mimic",
+      "profile": "mimic"
+    },
+    {
+      "id": "egt_gripmaster",
+      "profile": "machine"
+    },
+    {
+      "id": "boss_monitor002",
+      "profile": "machine"
+    }
+  ],
+  "p17": [
+    {
+      "id": "boss_abyss_archivist_95",
+      "profile": "mimic"
+    },
+    {
+      "id": "boss_furnace_warden_90",
+      "profile": "machine"
+    },
+    {
+      "id": "boss_hollow_choir_85",
+      "profile": "mimic"
+    },
+    {
+      "id": "elite_spore_devourer",
+      "profile": "heavy"
+    }
+  ],
+  "p18": [
+    {
+      "id": "elite_iron_carapace",
+      "profile": "heavy"
+    },
+    {
+      "id": "elite_emberfruit",
+      "profile": "machine"
+    },
+    {
+      "id": "elite_blackneedle",
+      "profile": "wing"
+    },
+    {
+      "id": "elite_mirror_shell",
+      "profile": "crawler"
+    }
+  ],
+  "p19": [
+    {
+      "id": "elite_seven_signs",
+      "profile": "machine"
+    },
+    {
+      "id": "elite_returning_king",
+      "profile": "heavy"
+    },
+    {
+      "id": "elite_nameless_crown",
+      "profile": "heavy"
+    },
+    {
+      "id": "extra_79",
+      "profile": "heavy"
+    }
+  ],
+  "p20": [
+    {
+      "id": "extra_80",
+      "profile": "wing"
+    },
+    {
+      "id": "extra_81",
+      "profile": "mimic"
+    },
+    {
+      "id": "extra_83",
+      "profile": "heavy"
+    },
+    {
+      "id": "extra_84",
+      "profile": "heavy"
+    }
+  ],
+  "p21": [
+    {
+      "id": "manor_87",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_97",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_98",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_99",
+      "profile": "machine"
+    }
+  ],
+  "p22": [
+    {
+      "id": "manor_88",
+      "profile": "mimic"
+    },
+    {
+      "id": "manor_94",
+      "profile": "mimic"
+    },
+    {
+      "id": "manor_107",
+      "profile": "mimic"
+    },
+    {
+      "id": "manor_90",
+      "profile": "wheel"
+    }
+  ],
+  "p23": [
+    {
+      "id": "manor_89",
+      "profile": "wheel"
+    },
+    {
+      "id": "manor_95",
+      "profile": "wheel"
+    },
+    {
+      "id": "manor_101",
+      "profile": "wheel"
+    },
+    {
+      "id": "manor_100",
+      "profile": "machine"
+    }
+  ],
+  "p24": [
+    {
+      "id": "manor_102",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_103",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_104",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_105",
+      "profile": "machine"
+    }
+  ],
+  "p25": [
+    {
+      "id": "manor_93",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_106",
+      "profile": "machine"
+    },
+    {
+      "id": "manor_108",
+      "profile": "machine"
+    },
+    {
+      "id": "serpent_rider",
+      "profile": "crawler"
+    }
+  ]
+}

@@ -421,113 +421,386 @@
     "schema": "shellstorm2.battle.spawn_roster",
     "schema_version": 1,
     "spawn_boxes_only": true,
-    "note": "远征03 逐房怪物编成（《挺进地牢》第一层复刻，2026-10-29）。**本段取代 `monster_rules.enemy_pool`**：该关不再走「房型公式刷怪」，每个战斗房出什么怪完全由这里决定。依据：EGT 的房间是**手作敌群**而非公式产出（`reference/挺进地牢/随机关卡生成逻辑.md §7`、`第一层怪物数据表.md`）；`怪物设计.md §T0.1` 早已要求「正式编成必须落 spawn_placements」。`spawn_boxes_only = true` 是关键开关：打开后凡是真敌对房**必须**有盒，没盒就不刷怪（而不是回退到公式）—— 这就是「去掉旧刷怪逻辑」的落地方式。`by_node` 按 flow 的 node_id 索引；`by_kind` 是兜底（注入房被洗成 COMBAT 时用）。盒子实例**只写 box id，不写坐标**：落位由生成器按房间实际尺寸自动分格，天然满足「盒在房内、离墙≥5m、互不重叠」三条几何判据。 `by_kind` 刻意**不含 BOSS**：Boss 走 `BossContentCatalog` 专属链，不由盒子编成（盒子只管普通敌群）。 `SECRET_ROOM` / `NPC_SECRET_ROOM` 也不在表里 —— 它们已被`FLOW_PEACEFUL_KINDS` 归为无怪房（EGT 的隐藏房是拿东西的地方）。 `FIREPLACE_ROOM`（壁炉房）同样不摆盒：注入房当前 `content_type` 为空串，运行时本来就不刷怪；强行给它摆盒会被校验器判 `spawn_placement_on_non_hostile_room`。 **这是一处已知的原作差异**：EGT 的壁炉房要打赢才能进隐藏层，我们现在是纯入口 —— 要不要给它加战斗属另一个设计决定，见 `远征关卡03设计.md §8.3` 的待裁定项。",
+    "note": "普通战斗按节点选择编成，按实际房型读取米制落点。各盒有独立位置，分批清怪后换翼。和平房与首领沿用各自规则。",
     "by_node": {
       "n01": {
         "label": "入门·子弹族巡逻",
-        "note": "第一间战斗房。纯单发 + 一只分裂母体：先教会「看到枪口亮就横移」，再让玩家亲眼看到布洛布死后裂开。EGT 第一层的首个战斗房就是这个量级。",
+        "note": "先让巡逻兵横穿西侧，北侧点射教学。第二批从东翼和南口推进，分裂怪只放一组。",
         "boxes": [
           "box_egt_kin_patrol",
-          "box_egt_blob_cluster"
-        ]
+          "box_egt_kin_trio",
+          "box_egt_blob_cluster",
+          "box_egt_kin_patrol",
+          "box_egt_kin_trio"
+        ],
+        "slots": ["w", "ne", "e", "s", "nw"],
+        "encounter": {
+          "intermission_sec": 1.6,
+          "stages": [
+            {
+              "boxes": [0, 1]
+            },
+            {
+              "boxes": [2, 3, 4]
+            }
+          ]
+        }
       },
       "n02": {
         "label": "子弹族点射强化",
-        "note": "第二课：**同族三变种**（单发/三连发/预判）靠染色分辨，再加两只空尖弹 —— 它们会周期性瞬移，是本层第一种「会从视野里消失」的敌人。",
+        "note": "北侧点射掩护东翼瞬移，第二批让西侧霰弹抢位，南北远程错位。",
         "boxes": [
           "box_egt_kin_trio",
-          "box_egt_hollow_line"
-        ]
+          "box_egt_hollow_line",
+          "box_egt_kin_patrol",
+          "box_egt_shotgun_lead",
+          "box_egt_kin_trio",
+          "box_egt_kin_trio"
+        ],
+        "slots": ["n", "e", "sw", "w", "ne", "s"],
+        "encounter": {
+          "intermission_sec": 1.1,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5]
+            }
+          ]
+        }
       },
       "hub_01": {
         "label": "第一枢纽·混编主战场",
-        "note": "45×40 大房、多出口。三组分散摆、不留安全角：老兵预判逼走位、红衣主教的追踪弹会拐弯（绕侧面没用）、枪坚果的 90° 扇形只能靠走位躲。",
+        "note": "会客厅先沿西北到东南布置护卫和预判射手，第二批换对角，以两组坚果守红毯南段。",
         "boxes": [
-          "box_egt_shotgun_lead",
           "box_egt_cardinal_guard",
-          "box_egt_nut_guard"
-        ]
+          "box_egt_shotgun_lead",
+          "box_egt_kin_patrol",
+          "box_egt_nut_guard",
+          "box_egt_nut_guard",
+          "box_egt_nut_guard",
+          "box_egt_cardinal_guard",
+          "box_egt_kin_patrol",
+          "box_egt_shotgun_lead"
+        ],
+        "slots": ["nw", "cw", "ne", "se", "sw", "es", "en", "w", "e"],
+        "encounter": {
+          "intermission_sec": 1.4,
+          "stages": [
+            {
+              "boxes": [0, 1, 2, 3]
+            },
+            {
+              "boxes": [4, 5, 6, 7, 8]
+            }
+          ]
+        }
       },
       "n03": {
         "label": "冲撞线教学",
-        "note": "第一次出现子弹榴弹（撞到就自爆）。窄长盒把突进方向做出来，后面那只预判远程负责堵退路 —— EGT 用这类组合惩罚站桩。配上老兵霰弹枪（V 型 + 必定全向喷）就是「击杀之后也要走位」的第一课。",
+        "note": "东西阅廊两端先冲撞和点射。转向后用北侧老兵霰弹与南侧冲锋守住折返口。",
         "boxes": [
           "box_egt_rush_line",
-          "box_egt_shotgun_vet"
-        ]
+          "box_egt_kin_trio",
+          "box_egt_shotgun_vet",
+          "box_egt_rush_line",
+          "box_egt_kin_patrol",
+          "box_egt_shotgun_lead"
+        ],
+        "slots": ["e", "w", "n", "sw", "ne", "se"],
+        "encounter": {
+          "intermission_sec": 1.2,
+          "stages": [
+            {
+              "boxes": [0, 1]
+            },
+            {
+              "boxes": [2, 3, 4, 5]
+            }
+          ]
+        }
       },
       "n04": {
         "label": "爆炸族 + 随机性引入",
-        "note": "保险销头 + 硝酸怪：一个逼你打完立刻撤，一个死后留一片禁区。旁边配一只骰子布洛布 —— 它的招式每一轮都不同，而且有 20% 概率不攻击直接死，用来教「这一层不是所有怪都可预测」。",
+        "note": "首批爆炸组在西翼，东南留退路。第二批骰子怪从北侧切入，炸弹只压东路。",
         "boxes": [
           "box_egt_bomb_pair",
-          "box_egt_chance_blob"
-        ]
+          "box_egt_kin_patrol",
+          "box_egt_chance_blob",
+          "box_egt_bomb_pair",
+          "box_egt_kin_patrol",
+          "box_egt_hollow_line"
+        ],
+        "slots": ["w", "ne", "n", "e", "sw", "s"],
+        "encounter": {
+          "intermission_sec": 1.5,
+          "stages": [
+            {
+              "boxes": [0, 1]
+            },
+            {
+              "boxes": [2, 3, 4, 5]
+            }
+          ]
+        }
       },
       "hub_02": {
         "label": "第二枢纽·本关最重",
-        "note": "四组混编，全层压力顶点，Boss 前最后一次硬仗：双霰压场 + 辅助护卫班 + 子弹榴弹王（弹跳弹覆盖全房、死后产两种子代）+ 重型双人（枪坚果 + 链枪手，血量 100/90 的小 Boss 组合）。辅助怪（枪歌者）在这里第一次登场，先杀它是唯一正解。",
+        "note": "先压北翼，再将歌者护卫放在西南、双霰压东路。末批弹跳王守中庭，重型组和两翼护卫收束。",
         "boxes": [
+          "box_egt_kin_trio",
+          "box_egt_rush_squad",
           "box_egt_shotgun_heavy",
           "box_egt_support_cell",
+          "box_egt_kin_trio",
+          "box_egt_shotgun_heavy",
+          "box_egt_shotgun_lead",
           "box_egt_king_bullat",
-          "box_egt_heavy_pair"
-        ]
+          "box_egt_heavy_pair",
+          "box_egt_nut_guard",
+          "box_egt_cardinal_guard",
+          "box_egt_kin_patrol"
+        ],
+        "slots": ["nw", "en", "ce", "sw", "wn", "e", "ne", "cw", "ws", "se", "es", "w"],
+        "encounter": {
+          "intermission_sec": 1.55,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5, 6]
+            },
+            {
+              "boxes": [7, 8, 9, 10, 11]
+            }
+          ]
+        }
       },
       "n05": {
         "label": "爆炸 + 法术（缓冲房）",
-        "note": "回落到轻量，给玩家喘口气。EGT 的难度曲线不是单调上升，顶点前后都要有缓冲房，否则整层只剩疲惫感。这里第一次放枪法师与吉吉：一个是出手就瞬移的施法者，一个是低血高速的蛋射手。",
+        "note": "缓冲房以正对角的两组巡逻兵护送法师。第二批反转方向，南端只放一对爆炸怪。",
         "boxes": [
-          "box_egt_bomb_pair",
-          "box_egt_jurer_pair"
-        ]
+          "box_egt_kin_patrol",
+          "box_egt_kin_patrol",
+          "box_egt_jurer_pair",
+          "box_egt_kin_patrol",
+          "box_egt_jurer_pair",
+          "box_egt_bomb_pair"
+        ],
+        "slots": ["nw", "se", "e", "ne", "w", "s"],
+        "encounter": {
+          "intermission_sec": 1.7,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5]
+            }
+          ]
+        }
       },
       "n06": {
         "label": "冲撞 + 霰弹 + 逃跑",
-        "note": "第二次突进线，配霰弹前压。这里放三种冲撞族同场（V 型弹 / 爆炸弹 / 三次重定位），再加一对逃跑型 —— 它们 11 秒内没打死就传送消失，房间照样清，但奖励拿不到。",
+        "note": "南北阅廊先让冲刺兵抢中央线，两侧躲避。第二批南北换向。逃跑者只在末批从西翼出现。",
         "boxes": [
           "box_egt_rush_line",
+          "box_egt_kin_trio",
+          "box_egt_shotgun_lead",
           "box_egt_rush_squad",
-          "box_egt_escape_pair"
-        ]
+          "box_egt_rush_line",
+          "box_egt_kin_trio",
+          "box_egt_escape_pair",
+          "box_egt_shotgun_heavy",
+          "box_egt_rush_squad"
+        ],
+        "slots": ["n", "se", "sw", "s", "ne", "nw", "w", "c", "e"],
+        "encounter": {
+          "intermission_sec": 1.0,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5]
+            },
+            {
+              "boxes": [6, 7, 8]
+            }
+          ]
+        }
       },
       "n07": {
         "label": "商店前·辅助班",
-        "note": "通往商店的支路。摆辅助护卫班 + 双霰压场：让玩家在买装备前先打一场需要**优先目标选择**的仗。**拟态怪已摘除**（2026-10-30，业主「宝箱还没做正式设计，先不做宝箱怪」）：原本这里有一只 `egt_mimic` 伪装成箱子，但宝箱本体仍是无正式设计的占位（品质池没拆、拟态触发协议没定），先做拟态等于把「箱子会咬人」这条规则钉在一个还要改的箱子上。`box_egt_mimic_trap.json` 与 `egt_mimic` 的 PROFILES 保留不动，接回时只需把这一项加回来。",
+        "note": "商店前先从北路压辅助护卫，留西路绕行。第二批不再补辅助，霰弹与远程围住南口。",
         "boxes": [
           "box_egt_support_cell",
+          "box_egt_shotgun_heavy",
+          "box_egt_kin_patrol",
+          "box_egt_kin_trio",
+          "box_egt_kin_trio",
           "box_egt_shotgun_heavy"
-        ]
+        ],
+        "slots": ["n", "e", "sw", "s", "nw", "ne"],
+        "encounter": {
+          "intermission_sec": 1.25,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5]
+            }
+          ]
+        }
       },
       "n08": {
         "label": "额外普通房（部分骨架才有）",
-        "note": "flow_02 / flow_04 / flow_06 比基础版多一间 NORMAL。编成表必须覆盖它 —— 否则抽到那三张骨架时这间房会变成空房。编成是三色书怪（同血 25、只换弹形）+ 已确认者（4 条蛇形追踪弹）。",
+        "note": "书阵、追踪与突进分批交替。第一批沿侧翼射击，第二批切至纵向，末批回守斜角。",
         "boxes": [
+          "box_egt_book_row",
+          "box_egt_kin_trio",
+          "box_egt_kin_trio",
+          "box_egt_confirmed_cell",
           "box_egt_kin_trio",
           "box_egt_book_row",
-          "box_egt_confirmed_cell"
-        ]
+          "box_egt_kin_trio",
+          "box_egt_book_row",
+          "box_egt_rush_line"
+        ],
+        "slots": ["nw", "e", "sw", "n", "w", "s", "ne", "se", "c"],
+        "encounter": {
+          "intermission_sec": 1.35,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5]
+            },
+            {
+              "boxes": [6, 7, 8]
+            }
+          ]
+        }
       }
     },
     "by_kind": {
       "NORMAL": {
         "label": "普通战斗房兜底",
-        "note": "未在 by_node 登记的 NORMAL 房（含被内容洗牌成 COMBAT 的注入房）。用最基础的一组，保证不会有「有门的空房」。",
+        "note": "两批交错巡逻，第一批守横路，第二批由转角带出一组分裂怪。",
         "boxes": [
           "box_egt_kin_patrol",
-          "box_egt_blob_cluster"
-        ]
+          "box_egt_shotgun_lead",
+          "box_egt_kin_patrol",
+          "box_egt_kin_patrol",
+          "box_egt_blob_cluster",
+          "box_egt_hollow_line"
+        ],
+        "slots": ["w", "ne", "s", "e", "n", "sw"],
+        "encounter": {
+          "intermission_sec": 1.5,
+          "stages": [
+            {
+              "boxes": [0, 1, 2]
+            },
+            {
+              "boxes": [3, 4, 5]
+            }
+          ]
+        }
       },
       "HUB": {
         "label": "枢纽房兜底",
-        "note": "同上，枢纽按中量编成。抓握大师放在这一档：它「场上还有其它怪时无敌」这条规则需要护卫配合才成立。",
+        "note": "先让抓握大师与护卫共守西侧，第二批将冲锋和霰弹分开到相反两侧。",
         "boxes": [
+          "box_egt_grip_pair",
           "box_egt_kin_trio",
           "box_egt_shotgun_lead",
-          "box_egt_grip_pair"
-        ]
+          "box_egt_kin_trio",
+          "box_egt_rush_line",
+          "box_egt_kin_trio",
+          "box_egt_shotgun_lead",
+          "box_egt_nut_guard",
+          "box_egt_hollow_line"
+        ],
+        "slots": ["w", "nw", "se", "ce", "ne", "cw", "sw", "es", "e"],
+        "encounter": {
+          "intermission_sec": 1.4,
+          "stages": [
+            {
+              "boxes": [0, 1, 2, 3]
+            },
+            {
+              "boxes": [4, 5, 6, 7, 8]
+            }
+          ]
+        }
       }
-    }
+    },
+    "anchors_m": {
+      "NORMAL:std_25x25": {
+        "nw": [-5.3, -5.3],
+        "n": [0, -5.3],
+        "ne": [5.3, -5.3],
+        "w": [-5.3, 0],
+        "c": [0, 0],
+        "e": [5.3, 0],
+        "sw": [-5.3, 5.3],
+        "s": [0, 5.3],
+        "se": [5.3, 5.3]
+      },
+      "NORMAL:db_70x50": {
+        "nw": [-5.5, -7],
+        "n": [0, -6],
+        "ne": [5.5, -7],
+        "w": [-12, 0],
+        "c": [0, 0],
+        "e": [12, 0],
+        "sw": [-5.5, 7],
+        "s": [0, 6],
+        "se": [5.5, 7]
+      },
+      "NORMAL:office_60x70": {
+        "nw": [-7, -4.5],
+        "n": [0, -12],
+        "ne": [7, -4.5],
+        "w": [-7, 0],
+        "c": [0, 0],
+        "e": [7, 0],
+        "sw": [-7, 4.5],
+        "s": [0, 12],
+        "se": [7, 4.5]
+      },
+      "NORMAL:corridor_45x40": {
+        "nw": [-12, -12],
+        "n": [0, -9],
+        "ne": [14, -11],
+        "w": [-14, 0],
+        "c": [0, -2],
+        "e": [14, 0],
+        "sw": [-13, 12],
+        "s": [1, 10],
+        "se": [12, 12]
+      },
+      "HUB:corridor_45x40": {
+        "nw": [-13, -11],
+        "wn": [-7, -10],
+        "en": [7, -10],
+        "ne": [13, -11],
+        "w": [-15, 1],
+        "cw": [-3, -1],
+        "ce": [3, 1],
+        "e": [15, 1],
+        "sw": [-12, 7],
+        "ws": [-4, 8],
+        "es": [4, 8],
+        "se": [12, 7]
+      }
+    },
+    "box_size_m": [4, 4]
   },
   "monster_drop_table": {
     "schema": "shellstorm2.monster_drop_table",

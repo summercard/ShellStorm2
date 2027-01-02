@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>17 号病区 · 远征 02 立体沙盘 | 弹壳风暴 2</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./ward.css">
+<script type="importmap">{"imports":{"three":"../exp-00/three.module.js"}}</script>
+</head>
+<body>
+<header>
+ <a class="world" href="../../world-hologram/index.html#EXP-02" title="回到全息世界沙盘" aria-label="返回全息世界" data-icon="back">世界沙盘</a>
+ <div class="brand"><svg viewBox="0 0 36 36" fill="none"><path d="M18 1 34 10v16L18 35 2 26V10Z" stroke="currentColor" stroke-width="1.8"/><path d="M14 8h8v6h6v8h-6v6h-8v-6H8v-8h6Z" fill="currentColor"/></svg>
+ <div><small>EXP–02　/　废弃医院</small><h1>17 号病区</h1></div></div>
+ <nav id="floors" aria-label="区域">
+  <button data-floor="3"><b>3F</b> 门诊</button><button data-floor="2"><b>2F</b> 住院</button><button data-floor="1"><b>1F</b> 急诊</button>
+  <button data-floor="0" data-icon="snake">断灯回廊</button>
+ </nav>
+ <div class="tools"><button id="compare" data-icon="compare" title="同机位查看未改动的 W016 医院">原版对照</button><button id="help" data-icon="help" aria-label="操作与设计说明"></button></div>
+</header>
+<main>
+ <section id="stage" aria-label="三维沙盘">
+  <div id="labels"></div>
+  <div class="viewbar" id="views">
+   <button data-view="iso" data-icon="cube" title="本层全览">立体</button>
+   <button data-view="top" data-icon="top">顶视</button>
+   <button data-view="front">正视</button>
+   <button data-view="section">剖面</button>
+   <button data-view="follow" data-icon="focus">跟随</button>
+  </div>
+  <div class="compass"><b id="north">N</b><svg id="needle" viewBox="0 0 40 40"><path fill="#e1f5fb" d="M20 3 26 22 20 19 14 22Z"/><path fill="#628593" d="M20 37 26 22 20 19 14 22Z"/></svg></div>
+  <div id="ruler"></div>
+  <div id="notice" hidden></div>
+  <div id="mapbox"><div><b id="miniName"></b><span id="grid"></span></div><canvas width="500" height="274" id="map" title="点击小地图移动镜头"></canvas></div>
+  <div class="layerbar"><button id="network" title="查看通过净空校验的连通路线" aria-label="路网">路网</button><button id="label" class="on" data-icon="tag" aria-label="地标" title="地标"></button><button id="path" class="on" data-icon="route" aria-label="路线" title="路线"></button><button id="zoomIn" aria-label="放大">＋</button><button id="zoomOut" aria-label="缩小">−</button></div>
+  <div id="legend"><span><i></i>新增通路</span><span><i></i>原封墙</span><span><i></i>休眠</span><span><i></i>警觉</span><span><i></i>交战</span></div>
+  <div id="instruction">拖动旋转　·　右键平移　·　滚轮缩放</div>
+  <div id="loading">正在装配病区…</div>
+ </section>
+ <aside>
+  <article id="brief">
+   <div class="series"><span id="kicker"></span><strong id="edition">H001 提案</strong></div>
+   <h2 id="title"></h2>
+   <p id="detail"></p>
+   <div id="bossbar" hidden><div><b>巨蛇</b><span id="percent"></span></div><div class="hp"><div></div></div></div>
+   <div id="signal"><span id="pulse"></span><span id="cue"></span></div>
+   <div id="gates"><button id="gateA">A　东闸</button><button id="gateB">B　南闸</button><button id="switch" data-icon="switch">看换向</button></div>
+   <div id="links"></div>
+  </article>
+  <div class="tabbar"><button class="on" id="chapters">预演章节</button><button id="rooms">房间索引</button><small id="count"></small></div>
+  <section id="list" aria-label="分段浏览"></section>
+  <div class="footnote" id="stats"></div>
+ </aside>
+</main>
+<footer>
+ <div class="buttons">
+  <button id="all" data-icon="all">全程播放</button>
+  <button id="prev" data-icon="prev" aria-label="上一段"></button>
+  <button id="play" data-icon="play" aria-label="播放或暂停"></button>
+  <button id="next" data-icon="next" aria-label="下一段"></button>
+  <button id="restart" data-icon="replay" title="重播本段" aria-label="重播本段"></button>
+ </div>
+ <div id="seek"><div><b id="now"></b><span id="clock"></span></div><div class="track"><div id="ticks"></div><input type="range" min="0" max="10000" value="0" id="time" aria-label="播放进度"></div></div>
+ <select id="speed" aria-label="播放速度"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select>
+ <button id="scope">单段</button>
+</footer>
+<dialog id="info"><button id="close" aria-label="关闭">×</button>
+ <small>EXP–02　/　沙盘说明</small><h2>最后一次叫号</h2>
+ <p>从 3F 门诊向西，2F 住院向东，1F 急诊折向后院。楼梯按原设计切层。独立试战接在放映末尾，未改变撤离条件。</p>
+ <p>选择章节定位，再点播放。空格暂停，左右键前后跳 3 秒，F 恢复跟随。拖动或滚轮解锁镜头。点房间或小地图查看支路，点「立体」看整层。点「路网」查看可通行的房心连线，蓝绿表示新增，灰蓝表示原有。换向时只显示已完全打开的闸路。剖面标注按 12 米层距换算，展示时拉开间距。</p>
+ <p>在 3F 点 A 或 B 预览通路，点「看换向」重放两闸交替。蓝绿标出新增门和区域，原版对照用灰色标出原封闭处。动态门顶灯和路线为设计辅助。敌人按原声明展示，交战、伤害和用时仅作预演。原有六处补给或奖励，未新增宝箱。</p>
+ <p>W016 记录的独立巨蛇试战保留。双闸换向与射击窗口为 H001 提案。<a href="../../world-hologram/versions/W016/index.html">打开 W016 存档</a></p>
+ <div class="resources"><a href="./hospital.json" target="_blank">房间、动线与验证</a><a href="./boss-plan.json" target="_blank">巨蛇分镜</a><a href="./DESIGN.md" target="_blank">设计依据</a><a href="./versions/" target="_blank">版本存档</a></div>
+</dialog>
+<script type="module">
+import('./main.js').catch(e=>{ console.error(e);const el=document.querySelector('#loading');el.textContent='无法装配病区 · '+e.message+'　';const a=document.createElement('a');a.href='../../world-hologram/versions/W016/index.html';a.textContent='返回 W016';el.append(a);el.hidden=false; });
+</script>
+</body></html>

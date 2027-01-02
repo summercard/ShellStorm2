@@ -1,0 +1,697 @@
+{
+  "schema": "shellstorm2.design.spawn_capture.v1",
+  "level_id": "expedition_00",
+  "floor_index": 0,
+  "coordinate_frame": "L2_author_x_right_z_down",
+  "capture_kind": "verified_reuse_of_shared_static_packed_scene_capture",
+  "captured_at": "2026-12-16T08:38:10+08:00",
+  "geometry_sha256": "fa9103f1486bfa26873ed6856cfc66625363de51fc81c3bc66d759688ee1d148",
+  "scene_dependencies": {
+    "assets/art/environments/tower_descent_3d/components/env_tower_corner_l_5m_top3d.glb": "934e772d79416d04316c8ea5a95a3aa3a31740ed29d28d7b978b74377f406bf2",
+    "assets/art/environments/tower_descent_3d/components/env_tower_corner_l_5m_top3d.glb.import": "8f673b385d73f45f12a3dd9775998813bd6c472d9e1a794c3f0db6271c6bbcca",
+    "assets/art/environments/tower_descent_3d/components/env_tower_door_leaf_5m_top3d.glb": "067fa07693c766bf8025ee2b47c451b76f3b4f2a04765a7319def325e2702bcc",
+    "assets/art/environments/tower_descent_3d/components/env_tower_door_leaf_5m_top3d.glb.import": "a11a0ff5274c1920def822f5870ec3dacd84e3627cc7376938380ef9d1c5da76",
+    "assets/art/environments/tower_descent_3d/components/env_tower_wall_door_5m_top3d.glb": "473a2d18971202580e37823da026f53528774b527a307b05517a45aaf73cb8e0",
+    "assets/art/environments/tower_descent_3d/components/env_tower_wall_door_5m_top3d.glb.import": "2282ed58d69ee41d5d7fdf01142723738191003d4cd1c8b3792c0f79349f74e2",
+    "assets/art/environments/tower_descent_3d/components/env_tower_wall_solid_5m_top3d.glb": "0932b34425898906520b689706b880a719202f9bcbc4e22df0c4d1d52c052f6f",
+    "assets/art/environments/tower_descent_3d/components/env_tower_wall_solid_5m_top3d.glb.import": "1ff130bb3609934a49bdf2d26c53066951ed0c5da20c10072b345652213a958f",
+    "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c01_visual_top3d.glb": "3ab53fed8d598e54cdb354eae09376d4c8618ddb6481b68be328caec0b3010cb",
+    "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c01_visual_top3d.glb.import": "fc689c5ca037c7e678794889337238492c8a3565dfa8b88f9100a869552eac50",
+    "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb": "350a675614bf5694ba3c063933976b15d727ec7cc93c3f414844ed5feae6f4fd",
+    "assets/art/environments/tower_zones/battle/components/common_components/floor_tile_5m/floor_tile_r01_c02_visual_top3d.glb.import": "093129dd7c47e89a334031fc6dee851767d0984af2a050c91413e3ac8e63dd74",
+    "assets/art/environments/tower_zones/battle/components/entry_safe_room/floor_base/floor_base_visual_top3d.glb": "3720d21431a4d0706fe703da250b7e3f749dbdf9a5505de58afa8e4cc478be18",
+    "assets/art/environments/tower_zones/battle/components/entry_safe_room/floor_base/floor_base_visual_top3d.glb.import": "5504e5c071c617df2356c10cccb6dd4fab3e39a9b6bf28e5027b0a1156f4bc8a",
+    "assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c01_root_top3d.tscn": "15268ea21cb6c5ccd97ca1a3ec795d8fa91dc6745c1fdf9fa54bce1304585a52",
+    "assets/art/environments/tower_zones/battle/runtime/common_components/floor_tile_5m/floor_tile_r01_c02_root_top3d.tscn": "5906faad437206585381ad97f7b982a6e989912f44b642e8d5d286a9c56bf4c6",
+    "assets/art/environments/tower_zones/battle/runtime/common_components/wall_door_5m/wall_door_5m_root_top3d.tscn": "56017c167d95f58e18157ae792d3e3bb5a478e2ae3f3e35c40869088503d0a21",
+    "assets/art/environments/tower_zones/battle/runtime/common_components/wall_standard_5m/wall_standard_5m_root_top3d.tscn": "c855c820ccb16481f33e9667e52e14c4b982dea023b80c2bd05cb73690ec07e5",
+    "assets/art/environments/tower_zones/battle/runtime/entry_safe_room/floor_base/floor_base_root_top3d.tscn": "6b4499497b1a2119ea9b4b3482b8766b1eaf21c758ba98743dc590de67cf1196",
+    "assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb": "425cb126694cacde3c8850b9a587e1acb4d5a7d3c63ad1cf055db1c74b730cf7",
+    "assets/art/environments/tower_zones/expedition/components/common_components/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb.import": "e1597d9469a2d7bd46d310759b629ec765e3565c0a8fbf1929c13fd40d55d844",
+    "assets/art/environments/tower_zones/expedition/components/common_components/secret_door_boards/secret_door_boards_visual_top3d.glb": "0329133dd06046faa4b97ca6519e82f4dd5e6a671e1090b145ceea5b2db2cad7",
+    "assets/art/environments/tower_zones/expedition/components/common_components/secret_door_boards/secret_door_boards_visual_top3d.glb.import": "175928d7fb344444654ca5f836ad24dcf265a745cbf55e4028df0cf138d891d8",
+    "assets/art/environments/tower_zones/expedition/components/common_components/secret_door_leaf/secret_door_leaf_visual_top3d.glb": "9ed698cc180178b27f25e0d60c2c4b9b6e2db23a6a63ad9c937d219fc84124a6",
+    "assets/art/environments/tower_zones/expedition/components/common_components/secret_door_leaf/secret_door_leaf_visual_top3d.glb.import": "d422f9ffd67465b6a9f77602f01c584c01ca2a94a6085cb79479a8a7d556dfe0",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/abutment_bracket/env_boss_room02_abutment_bracket_visual_top3d.glb": "3e7809f57951853024a3ccc65b424f35a6b02ebc1ac7686115cd923ab12d8fe8",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/abutment_bracket/env_boss_room02_abutment_bracket_visual_top3d.glb.import": "f1965a159146b25d8e7a56abaf1b6aac410147c84619be49a649104953c22f24",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_belly_5m/env_boss_room02_bridge_belly_5m_visual_top3d.glb": "d9e0f303bbc85b7895829fe15d6e32dc888346a8a60bb9a4f63c2b5b7e4f4e7a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_belly_5m/env_boss_room02_bridge_belly_5m_visual_top3d.glb.import": "d5802760c2a6db04bb9cb7b554ce65a0aba1e0b8cc084ab94ae96b146a89aa7e",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_deck_5m/env_boss_room02_bridge_deck_5m_visual_top3d.glb": "1a788a6a198b0243ad4fca6462e19269831ebc69eacf513bd27b22c03a305845",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_deck_5m/env_boss_room02_bridge_deck_5m_visual_top3d.glb.import": "f56c6a8dd26961c99a65a874c0890300fa2a1e715d8e81069709c6eab1f3398d",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_rail_5m/env_boss_room02_bridge_rail_5m_visual_top3d.glb": "791fda2e37689f5cbe91b432b7451460666dec4c535330b36133c757b8be1e25",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_rail_5m/env_boss_room02_bridge_rail_5m_visual_top3d.glb.import": "b1619cd8e447e1e401c82162fdb44d207e9a5f4fd0d29a994dbdeb8affaa0974",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_threshold/env_boss_room02_bridge_threshold_visual_top3d.glb": "7e6efd7102a7aeda9699760f8a045d63cbf558f2b781f82e4f5b58ea7d608a38",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_threshold/env_boss_room02_bridge_threshold_visual_top3d.glb.import": "73209fa4cd3828ef2675acf28a22ade6fa96a64cb0248a880338fe0b9a853ffb",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_truss_5m/env_boss_room02_bridge_truss_5m_visual_top3d.glb": "e8dca6d965641e28f2ac25e55aa3b24e563449a3a650c381ace77db5c292ba7b",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/bridge_truss_5m/env_boss_room02_bridge_truss_5m_visual_top3d.glb.import": "dee75a6b6e0dd86a70e663ba830079347e889844d5c2841c6e5ace02cd7b9829",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/cables_crown/env_boss_room02_cables_crown_visual_top3d.glb": "02703a193e36bc0c210c50be5e032e73ecaceaa5b6ef43cde70e07eeddc9f3ff",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/cables_crown/env_boss_room02_cables_crown_visual_top3d.glb.import": "ba71ba0b92fb1d911acd52bdd34c4b647ca642fe6274d2001c0ef72020ed736f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/cables_mirrored/env_boss_room02_cables_mirrored_visual_top3d.glb": "36a03712739f4dc33613e441388ef137672e6013a045f0dc216c4ac214767cb7",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/cables_mirrored/env_boss_room02_cables_mirrored_visual_top3d.glb.import": "df15e52875ee722a180b8f5dd116590331d5bc9e883f104de053570b772e5606",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/cables_swept/env_boss_room02_cables_swept_visual_top3d.glb": "0a29871170bdc44bc37322665609997e6b9830c9d581cc733b674d7d40f366db",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/cables_swept/env_boss_room02_cables_swept_visual_top3d.glb.import": "e4783661e6006866419405c559158324eedbfaf016bd7cfe660140cb7be6f357",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/compute_tower_compact/env_boss_room02_compute_tower_compact_visual_top3d.glb": "a0c2103b0b1939f04be78141ab225716e8540663413f00ca5f5ba7b781d584a8",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/compute_tower_compact/env_boss_room02_compute_tower_compact_visual_top3d.glb.import": "7bf4642fad9aa8437fc7b2f73a1f67ff811044909b125475592a181364381d3f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/compute_tower_stepped/env_boss_room02_compute_tower_stepped_visual_top3d.glb": "24481ad8c3289edee1538e1c29040ec57e435b0e8441e191ceccb22189c511e5",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/compute_tower_stepped/env_boss_room02_compute_tower_stepped_visual_top3d.glb.import": "941556c974ed22fb5bc4e1524bec992c382e788afed5f9dd677e75061b9d2524",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/compute_tower_tall/env_boss_room02_compute_tower_tall_visual_top3d.glb": "409a2501df2c6c2e8469fefdd72c9c7de50f0c4d515f95c283dca519049ed35e",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/compute_tower_tall/env_boss_room02_compute_tower_tall_visual_top3d.glb.import": "da6304719975e07228b008669b561a719688f4f3d9307b57f8f0f6750e105fbe",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/corner_pylon/env_boss_room02_corner_pylon_visual_top3d.glb": "d881b38e23f224c9c2410b4987e8708bb0d35dbb105acd26233b8df3221080ab",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/corner_pylon/env_boss_room02_corner_pylon_visual_top3d.glb.import": "3c5b917fa063ed26a7785b92d275b6c5d6a180b39e24c6b2a6f269c4873f4736",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/damaged_cabinet_crushed/env_boss_room02_damaged_cabinet_crushed_visual_top3d.glb": "cf11648b0e33e34a3a09bdee7440459753b3a205737416b0731aba1a0640c997",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/damaged_cabinet_crushed/env_boss_room02_damaged_cabinet_crushed_visual_top3d.glb.import": "28dea38712c023390bf1d9370cfc4b51d94a8d502548c0509e1f00098e6aae54",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/damaged_cabinet_open/env_boss_room02_damaged_cabinet_open_visual_top3d.glb": "2b75f1648d1b397c910a30da08e59d5c1c0d2ba9517de7f679caa530c2f0ea07",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/damaged_cabinet_open/env_boss_room02_damaged_cabinet_open_visual_top3d.glb.import": "057c1944983290d1077c7cbfd2881272db10d812fa2eb0d197d100c974c29c81",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/deck_armor_5m/env_boss_room02_deck_armor_5m_visual_top3d.glb": "1428b7ebb8e353a061561e9cb2aeeac2312919b8303519e34dde854dfef14f25",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/deck_armor_5m/env_boss_room02_deck_armor_5m_visual_top3d.glb.import": "dcb9777f6132d74def4073e9b855d1beffcccdf6926479b826d137d91b505d55",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/deck_barrier_5m/env_boss_room02_deck_barrier_5m_visual_top3d.glb": "70b7a821d1bff76f23876ca01110975207055a30e0e99c9966a156d3982201b5",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/deck_barrier_5m/env_boss_room02_deck_barrier_5m_visual_top3d.glb.import": "d71ee8d69a254ad5e8a8e844553e871230c8a47244b39f9d0109e8bfb02aa89c",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/deck_emblem_5m/env_boss_room02_deck_emblem_5m_visual_top3d.glb": "379f0889a0a284b40338c46bcc6e311adfef69a0efdfc0b2134456af8f8749ac",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/deck_emblem_5m/env_boss_room02_deck_emblem_5m_visual_top3d.glb.import": "0b786a2fd7b8990dee1ca7637e07b074c0c32af00f7dfb26c63e3f19d40db636",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/door_seal_frame/env_boss_room02_door_seal_frame_visual_top3d.glb": "ecb1fb8b59260eb1e6ad51d0959891e794c5b3f6ca222ce767d1a761a833320c",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/door_seal_frame/env_boss_room02_door_seal_frame_visual_top3d.glb.import": "80de4113f7630fbb45442698999c6d7d24cdf7373eac1cfdff3c2db80af097b2",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/door_support_pier/env_boss_room02_door_support_pier_visual_top3d.glb": "6c4e3fbda33443c907700ae2e46deb13f7297e86eeb528c7cb9e704f1fed0393",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/door_support_pier/env_boss_room02_door_support_pier_visual_top3d.glb.import": "a2269cf9b613a1b119f2214e5e02ee0d9fded05c5e465d94e49b4c44f1eb07fd",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/door_undersupport/env_boss_room02_door_undersupport_visual_top3d.glb": "787604c8de81c05da684ce193a052b68a4492b57f05f7579090d533e0ccd53a9",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/door_undersupport/env_boss_room02_door_undersupport_visual_top3d.glb.import": "3dc015165a8d462507bd0c5ce0cbcfdaf99f21fadee5f8243006d5a7897d4077",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/equipment_cluster/env_boss_room02_equipment_cluster_visual_top3d.glb": "c9da5221c2afe3c9a4b8b87ecf4732911b3e87a702cd6d850846c79e434d2197",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/equipment_cluster/env_boss_room02_equipment_cluster_visual_top3d.glb.import": "6e038fa06fcb387c476253e713bc8566930fa456c3781745d38316019e335436",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_leaf_a/env_boss_room02_exit_leaf_a_visual_top3d.glb": "65220d8d27a3f7b6c7f0176c788d832d8d9da86c44fb5b3fad48464a053cc4ed",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_leaf_a/env_boss_room02_exit_leaf_a_visual_top3d.glb.import": "c4dd2c1c5577eb3b11d8d9f6ae91ed358341edeb93766cddce7b7e98a4f8895d",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_leaf_b/env_boss_room02_exit_leaf_b_visual_top3d.glb": "3611a0826ea6d4d5f1c26149529f60b867fbed267fabd6efc00e3823b215bc54",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_leaf_b/env_boss_room02_exit_leaf_b_visual_top3d.glb.import": "acd7883cecf52f422c6cbac95e473823179c1e73663ba34414560de72f9dfb35",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_passage/env_boss_room02_exit_passage_visual_top3d.glb": "3f7cb738076f8abe0ee564cd9d760212b0e5de1dd5af85d9c90e77d08caa1a2e",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_passage/env_boss_room02_exit_passage_visual_top3d.glb.import": "836aff42f36b42a07e95e122eb1b29e9c827bcfdda186b0de9c6da7b1fdde500",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_portal/env_boss_room02_exit_portal_visual_top3d.glb": "0cc01cbb4dafa0231f2cc4e78e2ef80f638d09171339c67ef2b37feb014da0be",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/exit_portal/env_boss_room02_exit_portal_visual_top3d.glb.import": "63f6fafd8c56d717899aa51f10fabd371e8c12348ba14499621b2f2faa3d3603",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/hanging_power_bundle/env_boss_room02_hanging_power_bundle_visual_top3d.glb": "537a7ec3b464e077459722a9707d444e6add4cccf582b1ca54795050b83f10d2",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/hanging_power_bundle/env_boss_room02_hanging_power_bundle_visual_top3d.glb.import": "6f29722db2f338d91287e6e140cb502f56499b42a27f826b18ca8d7f0f065595",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/matrix_bay_5m/env_boss_room02_matrix_bay_5m_visual_top3d.glb": "a91d19244548b6b4c034645edf9e1df35a82223f8469c9b573af3dc440817898",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/matrix_bay_5m/env_boss_room02_matrix_bay_5m_visual_top3d.glb.import": "baa64ade55381fd23a140e80834f067906ee33e8c8b69a48a3fc8a78db4929f7",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/matrix_bus_5m/env_boss_room02_matrix_bus_5m_visual_top3d.glb": "5cebd7258510858b6ce80f7bd96c556c9158e9c944691d6307d810b528e432f8",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/matrix_bus_5m/env_boss_room02_matrix_bus_5m_visual_top3d.glb.import": "6bc2d992081bb4f71d8591a3f98f562323871e14c01d787491a632ab4f0b6281",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/matrix_foundation_5m/env_boss_room02_matrix_foundation_5m_visual_top3d.glb": "cadbdc2dabe2a69b49e11894ab5ec28ad8916775291c07bcfb20e5c9baed9095",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/matrix_foundation_5m/env_boss_room02_matrix_foundation_5m_visual_top3d.glb.import": "1188774b5e7c72dafcfa067a8cfceedab33403ac1e32f0fbee3f7df53ac7f293",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/monitor_chassis/env_boss_room02_monitor_chassis_visual_top3d.glb": "be28470f0df077a58afafab122c18b1cf0a37cb0b760d5931dd8b0a13cd74cca",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/monitor_chassis/env_boss_room02_monitor_chassis_visual_top3d.glb.import": "6b3c7422d4f823c93f219278dc072a929ec8f3963acb77882f62237b3357b99c",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/portal_backing_5m/env_boss_room02_portal_backing_5m_visual_top3d.glb": "58c1bacc10d6fc9100ee6e30370b965bdc4c850d6509351731cb2a9844503134",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/portal_backing_5m/env_boss_room02_portal_backing_5m_visual_top3d.glb.import": "4177962e626364a55b2be37e7aa74a6faa26e042fe17b4de34e475dd604b3f8a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/rim_girder_5m/env_boss_room02_rim_girder_5m_visual_top3d.glb": "6487834ccd2b240ee7e29e7e2d12bad5cf42bc1e8d1dbc0bf279208eb7293b86",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/rim_girder_5m/env_boss_room02_rim_girder_5m_visual_top3d.glb.import": "93894fe19f5d4734d65b3f097f89de9a79553825afad8d9767e9cdba5cdbd01c",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/screen_center/env_boss_room02_screen_center_visual_top3d.glb": "ee212689c685b6bdb828d764fda034f83df87af5bc62b9b78414623ea6c99bcb",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/screen_center/env_boss_room02_screen_center_visual_top3d.glb.import": "3d470aa6b732564eabefc9f0237174b1c2725a25f9289d32e3c495b0d8cc1d0f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/screen_left/env_boss_room02_screen_left_visual_top3d.glb": "2bd73b66c384c82a41347b741795c22c58caf846eb529f312ce35edbe5bb8424",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/screen_left/env_boss_room02_screen_left_visual_top3d.glb.import": "6d5060322f36790a02fc1a07c58f91a13361ee899892f666f39a629aebaf2072",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/screen_right/env_boss_room02_screen_right_visual_top3d.glb": "d1b2d12e3a451416c63d81af2f3ce9ac2802fcf747aff5924606bb4128e6dc8b",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/screen_right/env_boss_room02_screen_right_visual_top3d.glb.import": "6b661e3fcf877f5d140e6ca65915120b9620a4d06ee8284092912c16cd2d8d21",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_horizontal_80x100m/env_boss_room02_shell_horizontal_80x100m_visual_top3d.glb": "a696704f6ad882901d956e8c92ef0f87a9c35d90d28f89b02e9636bfe1062947",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_horizontal_80x100m/env_boss_room02_shell_horizontal_80x100m_visual_top3d.glb.import": "6d33a0d5b81b149925790187c3ce371537d5e9cea741c8c4f4e26cef1c3f6be0",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_wall_gate_100m/env_boss_room02_shell_wall_gate_100m_visual_top3d.glb": "ca004dd7bfe8d8e9a332f63f3f01cdeab50d884ce5bf39babb704a26aa4abc72",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_wall_gate_100m/env_boss_room02_shell_wall_gate_100m_visual_top3d.glb.import": "984193c0e228c33b0d1293404682516f16a1c2a9af007553c60525f4869a51ff",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_wall_gate_80m/env_boss_room02_shell_wall_gate_80m_visual_top3d.glb": "5b672b29ee1cffd6812f225a0a9a83ef2fa13c82ef72dbcde3fdeb28bb2013f2",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_wall_gate_80m/env_boss_room02_shell_wall_gate_80m_visual_top3d.glb.import": "86b09cf4e44e2ab23191c3b26155ec895eb040aef24874a08478182a06c551e6",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_wall_solid_80m/env_boss_room02_shell_wall_solid_80m_visual_top3d.glb": "65bd0261503ce41b88ed6d4ced0fc530011756a29124445f6e385e400aed37d6",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/shell_wall_solid_80m/env_boss_room02_shell_wall_solid_80m_visual_top3d.glb.import": "1c6ee9b9d0b7791d500537f4f19239c44d86c88bdcc0c19f91e30f65b92c1c3b",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_chase_light/env_boss_room02_stair_chase_light_visual_top3d.glb": "386e6e98bd25caf7ad8f36d42017724e5fe8cb8e7337eff818eb3c960e127bbf",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_chase_light/env_boss_room02_stair_chase_light_visual_top3d.glb.import": "8020178a7529b8db032316de96127373d3d3f21a2f5bb9f3c1ca347215476e79",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_flight_5m/env_boss_room02_stair_flight_5m_visual_top3d.glb": "4ad22918333957684fb943249768aa4d94ef22c3f6773db0599cccc675da433e",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_flight_5m/env_boss_room02_stair_flight_5m_visual_top3d.glb.import": "a7fc306577658b1ec4caab7f5ecd34f682852dfae34a72a249c4ec425b868d70",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_landing_5m/env_boss_room02_stair_landing_5m_visual_top3d.glb": "70e7374161b41b5d1d9a2e0658c426a6eeef13a3022f86246c4c664f7b71c357",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_landing_5m/env_boss_room02_stair_landing_5m_visual_top3d.glb.import": "6813bb30e15d067eb4d1d71e0394b7fda460b01b474fab2ad5439d6112763090",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_pillar_light/env_boss_room02_stair_pillar_light_visual_top3d.glb": "bf7a31c0f3ce9f7f730e30b9d6a3dc32ed501e2f2f586364aa9c15173d423f15",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/stair_pillar_light/env_boss_room02_stair_pillar_light_visual_top3d.glb.import": "fe994807d5d477e639e088e6e905b6c519756ab8ecadf573751f60f37e239b78",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/suspended_server_5m/env_boss_room02_suspended_server_5m_visual_top3d.glb": "6b905a6abf073525e85322035c891fc0c084d74c37cc1d3531756ae4a302e95a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/suspended_server_5m/env_boss_room02_suspended_server_5m_visual_top3d.glb.import": "328cacaa549c0e3bb9bbfe76c39c8999226bdc2f9766ac37e48c45231f4c1f4a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/underframe_beam_5m/env_boss_room02_underframe_beam_5m_visual_top3d.glb": "7ddd961b9d79d743917635e8c323f1fa0526e29807a31d34c4b6b29063bc0a8d",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/boss_room_02/underframe_beam_5m/env_boss_room02_underframe_beam_5m_visual_top3d.glb.import": "5692cc464cb796c07afcf154c0fbebbb1c35e3c39dfd9132a5529fb9f71f4540",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_girder/bridge_girder_visual_top3d.glb": "6c6a1932eaa8c0dbac03ecf37e89f87a51cd735361132836f9b8d0d1da88bdd8",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_girder/bridge_girder_visual_top3d.glb.import": "6eea0e694e600f489f6518a441648b4b432fc976989eae7bd6c145e59dd50817",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_guardrail/bridge_guardrail_visual_top3d.glb": "e5e004b12a92955795be7bee8912922fa95e18d90f2a9d1489223726ef88eb02",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_guardrail/bridge_guardrail_visual_top3d.glb.import": "f33107318350932e836482a3fa8000ec6f275a779eda1fd9bc04f79dd37187ab",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb": "7c52e23526da7f9ef0ad7ab09726e1dd15bcd8fef2e8a9879b0f5d3abcf9b2cb",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_visual_top3d.glb.import": "fca9b5e7ad81f64c3886324799f39824e7a0076cbf24e697d102552f5219662a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/cross_gantry/cross_gantry_visual_top3d.glb": "d0fa24e4dd038049335693fcae2e4ad03b3b745b4fd8879f61608c83e0568374",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/cross_gantry/cross_gantry_visual_top3d.glb.import": "3ccf0347ba2f58876aa446957cd578f4cd9350435238dd6af6950c52c6275926",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/half_partition/half_partition_visual_top3d.glb": "4b4ae656a61492507d8a268253b51563c56da3343ea5b90c1cb289c7169520b6",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/half_partition/half_partition_visual_top3d.glb.import": "233f63b2fd55ee9331fb17cf7a159b383ff95ea80758987805d0e38d9ef36153",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/longitudinal_tie/longitudinal_tie_visual_top3d.glb": "f9b196e8ee19bf2e58e33d1b4ee8b9d95971e3b217645c639622a1c5cfc057cd",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/longitudinal_tie/longitudinal_tie_visual_top3d.glb.import": "27f728bf4c59c3b5e5de8c15fb48c68ef0a82d933eff950844ed6a0296e8467a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/low_platform_z4805/low_platform_z4805_visual_top3d.glb": "a1c23590b29d654a16c38f67dbe6fd8886e8c3ed5d0f4abc2e2c2f61b841da10",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/low_platform_z4805/low_platform_z4805_visual_top3d.glb.import": "5e38ab6ce82f5b11ff67ed6ca589ce557ff1009de264e46dc2145a78810dbcc5",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/low_platform_z6005/low_platform_z6005_visual_top3d.glb": "6a6f7df18d19daec8f8261e453ff8204ec23c7a75acf6f089e2c439943787759",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/low_platform_z6005/low_platform_z6005_visual_top3d.glb.import": "ef71bbffc9de83634b69f7c61ff5fc0ec301db482e3da450ec698662ea538335",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/mid_gallery/mid_gallery_visual_top3d.glb": "9de7172aec18abd9e2e5064bd5211eed42cb2d39225c0e6c27bcc4eed04156cc",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/mid_gallery/mid_gallery_visual_top3d.glb.import": "57d403f6ba5050799261ab4122b2c8e599d5bd19cc9525476b07be75f0e3a123",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/pit_end/pit_end_visual_top3d.glb": "399edca413e4a3835a7b4f9e4df1238d89ef41cc9d37fb8ebc2b120dae06590c",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/pit_end/pit_end_visual_top3d.glb.import": "d3e69538e0df2d446b24046912060460a3ebde12f0050be1e39c8ffeebe0b171",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/pit_side/pit_side_visual_top3d.glb": "0eb208955bf3228a31511baa3344d85dfaa01c9c5da0e48f9e24acb8dcc09310",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/pit_side/pit_side_visual_top3d.glb.import": "e77633602dfdbe138c3be6eb0275fdd10601c9780e859a84242dab9defa72c4d",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/platform_edge/platform_edge_visual_top3d.glb": "98659522e682dfd8f9fa1e365f03e7ea2726b186318b4ca4b46610bf4d72720f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/platform_edge/platform_edge_visual_top3d.glb.import": "c6ce49a8bdb786b1f46e5b36172712fd54b39aa3f67a361bcaf605ab7edcfcd1",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/shaft_column/shaft_column_visual_top3d.glb": "cffa77b82d7405bb2251c64b744b6f2fc1a7f244e688eefb0f426f8445c42e79",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/shaft_column/shaft_column_visual_top3d.glb.import": "cad625d44a4be11ad3b7f2e3fe4e03fa14f25edcc903b09f29ca541c5d4b2f40",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/tile_lower/tile_lower_visual_top3d.glb": "71d029ce34060eded13c5c373370ef7a5cabc8ca1f7a05472a266001f9b72109",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/tile_lower/tile_lower_visual_top3d.glb.import": "3f01d92ee5c694214cd000f5c6852b670736760c939d68ce9fd39547a9239bf1",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/wall_x780/wall_x780_visual_top3d.glb": "364ae3980cf7a5a6bf8a7e4afbd2d0980b5cb873306880beff877e1d14b05828",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/bridge_room/wall_x780/wall_x780_visual_top3d.glb.import": "9d27a8886a9527af7af70df18f1023493793418f505c51435ff9333ccba3d20a",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/ceiling_deck_40m/ceiling_deck_40m_visual_top3d.glb": "5f13baa9776da36e657347c5b23bb650fd7741162d52c04760b1ca53483df804",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/ceiling_deck_40m/ceiling_deck_40m_visual_top3d.glb.import": "fc10ab5c7155a5ca80c8c3fd2ec9ae76aba25f9e528b64ef612cb4380d6c733e",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/corner_guard/corner_guard_visual_top3d.glb": "7e5aca386efbe63f84c4ba37d3418f58642b0a5c29be73aba267607bed3ea728",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/corner_guard/corner_guard_visual_top3d.glb.import": "8efdb2e1211f66969664367e49a9bf19e0ac1cf994208c4c3f40337889d25d5b",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/floor_detail_a/floor_detail_a_visual_top3d.glb": "d21cf77a537eb581fd3698988dd93a11382bb7fc9bd77aa25ccd1dd5970914aa",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/floor_detail_a/floor_detail_a_visual_top3d.glb.import": "8367b6a74d19d4bdfe9286d932db5cfbceeee40fca03e8b2dc7ea0baeadeef4f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/floor_detail_b/floor_detail_b_visual_top3d.glb": "de8a8eb4d6cec7d4107a9b011232b47069c73fad67aad7b3661502d7dddae334",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/db_room/floor_detail_b/floor_detail_b_visual_top3d.glb.import": "7cfd7a50d8b3b05ed2ceadb77bf69732ee27436f028fb100370354db11aca62f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_a/wall_5m_a_visual_top3d.glb": "b2de5b244d13214eed9e9873cdb26955b62e30843e3e1e992eb48fc7c9cf16f1",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_a/wall_5m_a_visual_top3d.glb.import": "a68791013a158c32810b8d9c6fd277ff825e1e4c4893371227e685ac217f9f27",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_c/wall_5m_c_visual_top3d.glb": "7c9f88b4ff3c629c8307db8fded5722ff15630e97cb8324d1b34da3678dd37e2",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_c/wall_5m_c_visual_top3d.glb.import": "8f91339cc0b23b38f02255ace368fd0254b3fea9bedc599db0bc26600faece62",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_d/wall_5m_d_visual_top3d.glb": "28e8cfee1ae147180af5d2d5254bd7f023e707013f328d45ae76c14ec599cae9",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/l_corridor/wall_5m_d/wall_5m_d_visual_top3d.glb.import": "e0cf4a625b21dfddad394c659329241490bebf3727d12134dd0fc5410e12c423",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb": "f462db2f78cd653a915ec77b16cb4e7e03d64737164f4677347d6564709a6f44",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_visual_top3d.glb.import": "95e47fa64ee2c170443a25c7d6f7812bf5bfc14e72a208228fc12dfa6c00e138",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_visual_top3d.glb": "52386a3ae6f4dcfa6ac26b4227b2176daa3bf43b5b4b3086fcf8f39b84535585",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_visual_top3d.glb.import": "75995ffcf9113b5f38fec2c54abec348f413867db846348c469cecf3e6b0fbd4",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/corner_guard/corner_guard_visual_top3d.glb": "09b483fbfdae96aa109bb01bec0c3adf941439e572d94b31446ea26fa198574e",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/corner_guard/corner_guard_visual_top3d.glb.import": "9728a7cf9ccb69aa3b54826e854699093f7b9104e7f946d058b17f41073f7bac",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/door_wall/door_wall_visual_top3d.glb": "bedb10861af5ca0022531c3155147cc92327e0cb050c8d1d63a69bc0f6ad8637",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/door_wall/door_wall_visual_top3d.glb.import": "b534b0b20f5c97dc81a3ac698c022eb36f6970f9400cf34c1b49c1b8df021cbd",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_service/floor_service_visual_top3d.glb": "d7ca10cee57e2778121141936d2487b35cc516e82e11f730a3d047aff899da1f",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_service/floor_service_visual_top3d.glb.import": "8d941d42f85483956415e57baa34e59777f004625138748bb8186be88ff466eb",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_zone_mark/floor_zone_mark_visual_top3d.glb": "6580b476f6ddd6d0ab7aaadfd50d4b9bb50629157a67d6f4d56a0c772b5b25f7",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/floor_zone_mark/floor_zone_mark_visual_top3d.glb.import": "7098b9c9a25d29184d1130b840bc35318478da146def094f03beda3a9b7a8c5d",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_visual_top3d.glb": "f436156376b586a8e27a36b7f3c218a928af096cb52e73e2a616c6c2d17afe25",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_visual_top3d.glb.import": "5639d3e4e1244981f5aac44c556f2c5f70537f0b57363e2e8038bc16c78b7060",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t615_5m/wall_t615_5m_visual_top3d.glb": "2f2095ba1fbdadd5214f81f7bad22e70e3174205100019c4be940bd99eba67d9",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t615_5m/wall_t615_5m_visual_top3d.glb.import": "0d7584989295453547ac4d449094da642dbdd5fe4820bbed903094e9b9c039a0",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t970_5m/wall_t970_5m_visual_top3d.glb": "92390d0bdf4b9fd4a15990ac1b1f635e5e9ca958debbb9d4d4fbb4bb6c27d171",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_t970_5m/wall_t970_5m_visual_top3d.glb.import": "9ed2d9bb4459d49a21f4f30963561bb7c4808e60a68cd9884a2a09cf6bbe0dae",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_top_service/wall_top_service_visual_top3d.glb": "811be428bbdd2bd185f6e50cd1d08fe9c8ca74c041e86c4837eefb8d0d9bfd67",
+    "assets/art/environments/tower_zones/expedition/components/room_type_components/office_room/wall_top_service/wall_top_service_visual_top3d.glb.import": "f963f6bb2b1f9b96e3eed15abfbbf56e40bfcc4f594c4dd62a8a9b81df17ef17",
+    "assets/art/environments/tower_zones/expedition/components/vault/armored_bin/env_vault_armored_bin_visual_top3d.glb": "aa449c1e55065599943679f8d14dad7a53a421f8da92bb9e819ffe3d6453d81c",
+    "assets/art/environments/tower_zones/expedition/components/vault/armored_bin/env_vault_armored_bin_visual_top3d.glb.import": "a13f4c9e04aaeedb0604170d112b52554f4f7f74dce2636ede9f8e709cf2be6a",
+    "assets/art/environments/tower_zones/expedition/components/vault/armored_crate/env_vault_armored_crate_visual_top3d.glb": "a12a3c4b3d2f59004a4c4e652f5d4f7f496454c0dde0f0d81414bd0b25a2cb17",
+    "assets/art/environments/tower_zones/expedition/components/vault/armored_crate/env_vault_armored_crate_visual_top3d.glb.import": "0f480de001b6f9802e8849da0e6794a568ae2734981f9ab2fa9ed0a5ca7e3aa5",
+    "assets/art/environments/tower_zones/expedition/components/vault/cargo_rack/env_vault_cargo_rack_visual_top3d.glb": "5106fdf9a0f5699c0b9fa37122567e31d80deceb4d80b0861b8c45c2c0375723",
+    "assets/art/environments/tower_zones/expedition/components/vault/cargo_rack/env_vault_cargo_rack_visual_top3d.glb.import": "5e9ebf240e325f142e4ecd29f719d934ed1b21d10e6bfbf929ab9e3cb4c30bf5",
+    "assets/art/environments/tower_zones/expedition/components/vault/conduit/env_vault_conduit_visual_top3d.glb": "ac4b0cb86a52bbbb7dd4a52a5733e24477f9e99e506c198007995aa79450433f",
+    "assets/art/environments/tower_zones/expedition/components/vault/conduit/env_vault_conduit_visual_top3d.glb.import": "03bebbbdd9b403891a4edc6a4bcfadf0686d2be8461afc195fdb9d9a7dd10282",
+    "assets/art/environments/tower_zones/expedition/components/vault/data_core/env_vault_data_core_visual_top3d.glb": "004282bf160fb8c0101266650e69c301e2b7e02c38ac95d755106a4b16ea00c7",
+    "assets/art/environments/tower_zones/expedition/components/vault/data_core/env_vault_data_core_visual_top3d.glb.import": "7891ae877fa39d844e50a56dc1238630ccca3e7e0373adedb6732d2728424f9b",
+    "assets/art/environments/tower_zones/expedition/components/vault/locker_bank/env_vault_locker_bank_visual_top3d.glb": "d4465084b3d8e898482caaa615638e21d4168aa207d91634703f87db7fa9d16d",
+    "assets/art/environments/tower_zones/expedition/components/vault/locker_bank/env_vault_locker_bank_visual_top3d.glb.import": "8ed027eb70b4440988fd7a4b82796c1e6c2328371ef572922683ad7acd7fc668",
+    "assets/art/environments/tower_zones/expedition/components/vault/robot_arm/env_vault_robot_arm_visual_top3d.glb": "34979fca3d9cc6dc5422e8bc07a9665bcfee01e458b03438e99a6014bd41a16d",
+    "assets/art/environments/tower_zones/expedition/components/vault/robot_arm/env_vault_robot_arm_visual_top3d.glb.import": "c93e7d8a96fb64ae97d110f573679564e5b1d0124b4118838f01171df97fee50",
+    "assets/art/environments/tower_zones/expedition/runtime/common_components/ceiling_deck_5m/ceiling_deck_5m_root_top3d.tscn": "f363f7bf5b3c8bfa515ec869a61ac5e512ee2c8615978e14fa87e0cfa92aab83",
+    "assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c01_root_top3d.tscn": "9021df609582d4dbd78138611c483dc0bc7bbd0ea3130e03f46e3dbf9dd05a3f",
+    "assets/art/environments/tower_zones/expedition/runtime/common_components/floor_tile_flush/floor_tile_flush_c02_root_top3d.tscn": "d980f3ed5cdfdd2d6370eb006343c1602b1f5acdaaa970dc8153fb464ea1eeaa",
+    "assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door/secret_door_root_top3d.tscn": "3191255049b40bafb6b26f21df1bcb7cd61ddefd0e3db63e51fc7891e44983f1",
+    "assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door_boards/secret_door_boards_root_top3d.tscn": "5fcfa0e61130cf009671b4295af133afa174ff59c87265b227b6d881a9ac4b71",
+    "assets/art/environments/tower_zones/expedition/runtime/common_components/secret_door_leaf/secret_door_leaf_root_top3d.tscn": "ad9940e4cfd5de45d240fd7a1a00b2df55fe9ee13ac10b78536532098bd65a33",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/boss_room_02_walk_surface.tscn": "9848d282f7b19c73d98f39641b06fff16c5d88199ba3255bae00b6ea26aeca09",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_boss_room_02_static_layout.tscn": "d643abfe89ac185adb5f78affcb483b1a34ccb7c75e92fb2fb9f35d105832798",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_extraction_static_layout.tscn": "479575df07c0808b329eecd33b7cd5e59684676c2ea181298066a6dbc1e30752",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_01_static_layout.tscn": "0825caf026c3a0f06b26c1c555e2a7228167f6b3260db1512dc3ff9bc285d8f7",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_02_static_layout.tscn": "77c3f377381946bbe8ae580ec93e83fb91f5791a60aa8d7fb3d5d760e5438181",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_03_static_layout.tscn": "dc7ef902b0880cb09114d34d4015a25514d387f64cc90887ca814e4eccee06e4",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_04_static_layout.tscn": "a1e73441991bd54d615a917743858f5369f99cd1cacb1760c4f2234cc17c17f2",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_05_static_layout.tscn": "a001793a61623ad04c35a72abdc8c5660f970c861831d72679435ca7acab4df9",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_06_static_layout.tscn": "402fa5b445aa90ba062991ca610984df684ed3bda5743ec9911fba35a92c6d75",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_07_static_layout.tscn": "bc6fd6eb1c8b98c1e7f307a80ca903a0c126092ea1e83e2356b24da5a155d167",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_08_static_layout.tscn": "681c184f7f3ae54b9af8792e03c28b21d1c811aa67a8e6af284f01c1d52c0b13",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_09_static_layout.tscn": "7701a4ee0f84e23b3135cd5826e5aeab5054405f3787da04b809e9ffe10288e3",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_10_static_layout.tscn": "b9c171c606be76b87b9746c2da41134acc8a185ddd02f65dede521df3e495b48",
+    "assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_start_static_layout.tscn": "6f8c5317dd8d7e10bb4b3aad2ab6bc91e08ab015b780acd5a18ad3590ccb57b5",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/abutment_bracket/env_boss_room02_abutment_bracket_root_top3d.tscn": "55011f329f106d6fcca5e073f6642e16e35eedf97d89594b24b7221e970328cd",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_belly_5m/env_boss_room02_bridge_belly_5m_root_top3d.tscn": "05925e72b7ead7d5c9f5b1b7c6de55a47749e97c0053e8d7150ac10cf869211e",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_deck_5m/env_boss_room02_bridge_deck_5m_root_top3d.tscn": "576f29228c9e3a44b6f97851c3f19136f9254675d41a91fd43e8b84fcce79005",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_rail_5m/env_boss_room02_bridge_rail_5m_root_top3d.tscn": "88d1ee544348bf3dd9774976130a95c19c867f8bc13927a3b3346d990922bd9b",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_threshold/env_boss_room02_bridge_threshold_root_top3d.tscn": "bf4570e28131969750664fba11b91152b680e374e34d71435f1caa86527dc581",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/bridge_truss_5m/env_boss_room02_bridge_truss_5m_root_top3d.tscn": "f3dd7316b8a60bab60bfc3a5ec02fa078f00c0807c0eb22d06680c542eeafa88",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/cables_crown/env_boss_room02_cables_crown_root_top3d.tscn": "4b569f39cdb38b5a215609fffd1b32e523b478f56efb0b5e3fbdb88fbfe81b19",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/cables_mirrored/env_boss_room02_cables_mirrored_root_top3d.tscn": "95479d690cd1678f9d78a2318d24543bffff25dedd3758c3dca02c622cf43376",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/cables_swept/env_boss_room02_cables_swept_root_top3d.tscn": "6d3879ac3bff2ea6874eae850b1481f6b0f6930bc93f72d0036ab8b985250f9f",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/compute_tower_compact/env_boss_room02_compute_tower_compact_root_top3d.tscn": "c5bdf239c6f276de1286eff1446577235b451b77f06ba8577a06c048dbdfb380",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/compute_tower_stepped/env_boss_room02_compute_tower_stepped_root_top3d.tscn": "cee71a919439f6070c95815d7ad1c9049e42dd2c5df8d78afa38b1aa7a77da4c",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/compute_tower_tall/env_boss_room02_compute_tower_tall_root_top3d.tscn": "0cbc27b590104f533fac558487fd33799f2c6d0adac5bc71b03e99e24c4fcabd",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/corner_pylon/env_boss_room02_corner_pylon_root_top3d.tscn": "fa118a5e09f4663e74eebc42300934710f1ac4860949fb3cfcf19152a3d97ee6",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/damaged_cabinet_crushed/env_boss_room02_damaged_cabinet_crushed_root_top3d.tscn": "fc71a126c80d266fd1724ab1db7005d1e57314f88c0400a683ec5ef2a7665e02",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/damaged_cabinet_open/env_boss_room02_damaged_cabinet_open_root_top3d.tscn": "c90c0820ba02a0bd9084b6d2ade774c80e3fda61c136836c5bb43306d4186414",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/deck_armor_5m/env_boss_room02_deck_armor_5m_root_top3d.tscn": "a2f01a985169e3dbd44ab569808f0586dce95e9e783739adf31ce2a9948d7391",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/deck_barrier_5m/env_boss_room02_deck_barrier_5m_root_top3d.tscn": "d0c01f406da06fd9c38fbb67ce71724af0b5b4b13e55bdb362e065e8d3683819",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/deck_emblem_5m/env_boss_room02_deck_emblem_5m_root_top3d.tscn": "8fefd2a7fb5fe8a855164ab017cca7dba241b6d1b106e74562b0253ee58d54f0",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/door_seal_frame/env_boss_room02_door_seal_frame_root_top3d.tscn": "78cff65fbdc1ef2b298f33d46e0687127a13322998288b1e1f06e536f3fc16f7",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/door_support_pier/env_boss_room02_door_support_pier_root_top3d.tscn": "e06dcf93b0b15241892ec34a8e4dedd204fec73823bc8618b9a43ada1e7f19f0",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/door_undersupport/env_boss_room02_door_undersupport_root_top3d.tscn": "f1985403038aff926b0a5718c92d11b41fd242fac3e58c13739b4ec4b8247788",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/equipment_cluster/env_boss_room02_equipment_cluster_root_top3d.tscn": "0cb815b65fe6ec4491360c90213e9525ebc0c0f0bf1357c5aed661289ba470e5",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/exit_leaf_a/env_boss_room02_exit_leaf_a_root_top3d.tscn": "f2b6681495f0515775751fac5ad0a268bf983f4a8c96e659242694fb5c02e670",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/exit_leaf_b/env_boss_room02_exit_leaf_b_root_top3d.tscn": "46fec5b815465f7459f2b8d397d709f346ca4039511575c32538ed55ad78362e",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/exit_passage/env_boss_room02_exit_passage_root_top3d.tscn": "2cf151728ed50526e5610c700e31031e2a34ec232a057134beafa2a38a002c99",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/exit_portal/env_boss_room02_exit_portal_root_top3d.tscn": "f23fe39bf378106c30b25cc6a582b0ec927e87af8327cd7b9a17cf5252615b82",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/hanging_power_bundle/env_boss_room02_hanging_power_bundle_root_top3d.tscn": "c3143640b03d5c9d4a1760b144b8eb45be5d3c664c1d20ebdabfb3d123f308fd",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/lamp.gdshader": "e7dd5a93cfabb9aad76ff665a5394071881ac8ee6213ef7f0bf34d1d6a85559b",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/matrix_bay_5m/env_boss_room02_matrix_bay_5m_root_top3d.tscn": "9a511776add3ccdf02c82e324e83696b2192e7eb2916ad61c536c3634f204774",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/matrix_bus_5m/env_boss_room02_matrix_bus_5m_root_top3d.tscn": "ab75d7856d7390eec0faaf335a99f548cb120870f312286cf3dc3f4f6add591d",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/matrix_foundation_5m/env_boss_room02_matrix_foundation_5m_root_top3d.tscn": "74f35be80740d20f4989d6e0caf1f5bed2b425b9f6075aaa5d9179faacfc14aa",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/monitor_chassis/env_boss_room02_monitor_chassis_root_top3d.tscn": "1d35c97d482bbadfb160b9550e1b9c0e8d13d34da454dd9bded8ba1ea52ec7ec",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/portal_backing_5m/env_boss_room02_portal_backing_5m_root_top3d.tscn": "7147f71df07a18997b845ac6fb5d99b0ac249bd1deaa8191ebfa1c16591233c2",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/rim_girder_5m/env_boss_room02_rim_girder_5m_root_top3d.tscn": "4dcc8d73fe8a5197accb28736e5c39fe8621a3ab1eb51fe31efc806f4f5ea053",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_center/env_boss_room02_screen_center_root_top3d.tscn": "e478b748adf1a04e6a90cb28812de43686b7a31ec84e658924c3f2e4b5b7b151",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_center/screen_material.tres": "3867d4ac6d90747b2f22d1bea43c468858c100e4a09eef15720ea4d0b8761e54",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_left/env_boss_room02_screen_left_root_top3d.tscn": "5fad24cd812381d67223eea9379150aaeb412e6041aeb9987ecf7837f1ce1792",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_left/screen_material.tres": "cb01039a914c0820e37378685dc683e55be3e60082df6d84b972c71ffbd2dc30",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_right/env_boss_room02_screen_right_root_top3d.tscn": "8955c4b994532d91a10fff508e12bf22ce05d3df5385c3dd6939790f43e83557",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_right/screen_material.tres": "0daccac25a7880e800a1c51908c46209ddad0e1a723b8613f5d0c523f679a3e9",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/screen_scan.gdshader": "10741f60b92eb29c697d96ad26ccdc9b340e5b059ad654e8f8f928e9af132f94",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/shell_horizontal_80x100m/env_boss_room02_shell_horizontal_80x100m_root_top3d.tscn": "80734833eb27378cf5d298969d378d28689a40216f8b27e0c0af6d0535e417b9",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/shell_wall_gate_100m/env_boss_room02_shell_wall_gate_100m_root_top3d.tscn": "30e68bdedd54fc7e896c1985b9b842ec921ec5d2f053d01919b2f38dc1d92a17",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/shell_wall_gate_80m/env_boss_room02_shell_wall_gate_80m_root_top3d.tscn": "9c1dd8a8bf56e565e3bdac436b7368574294522e849c020306ef128c99ada93e",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/shell_wall_solid_80m/env_boss_room02_shell_wall_solid_80m_root_top3d.tscn": "32d4b5f32d6189877cb0958a4c681179ce10b175e8ea64ec72e3fe7671406107",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/stair_chase_light/env_boss_room02_stair_chase_light_root_top3d.tscn": "7247f97b114b2028382354d96294fa1b5c8ce71cab7c0f785d0aad92905256c2",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/stair_flight_5m/env_boss_room02_stair_flight_5m_root_top3d.tscn": "49943040e5ae1d682402076f1110faef32d6cba2655aa528b243ca9d85033dc2",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/stair_landing_5m/env_boss_room02_stair_landing_5m_root_top3d.tscn": "3bfc4ebc196b70715e330a809a85e1c7e43803673f13ef8abc8a0ebead2ee648",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/stair_pillar_light/env_boss_room02_stair_pillar_light_root_top3d.tscn": "6c4779dbc93c9748c9cd9cf8ffcd85c755e9cb8b00905a0480ccb0cde1495c65",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/suspended_server_5m/env_boss_room02_suspended_server_5m_root_top3d.tscn": "a3d6a8bdc7fbd7721211fba9441cb9f5851081505efc6bd0cd70d7af5b404836",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/boss_room_02/underframe_beam_5m/env_boss_room02_underframe_beam_5m_root_top3d.tscn": "ad4109f072eae9039f65141f45a590684a8c9ed1cdaad065f1a517c27129afff",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_girder/bridge_girder_root_top3d.tscn": "356e9fbcf73398d8acbc3e9f7ec28067b94e8fa2a8679edfca98a267c9c166fd",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_guardrail/bridge_guardrail_root_top3d.tscn": "73f7e250cc9334c55ffc36d57d688bb0a5617b995114115034e0b2068057ec34",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/bridge_service_transom/bridge_service_transom_root_top3d.tscn": "f87e997e423986b51aa1a3294b32bf16146ffaf50f58b6bdca115adec9eb1b4b",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/cross_gantry/cross_gantry_root_top3d.tscn": "30df1def5ae6895cbb50ff94ca1d2bd696a328be7e0ee3452eb36b179ab0d937",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/half_partition/half_partition_root_top3d.tscn": "c0f6242ba8f32066fe8de197d7e0af5c0bbf4fdf62aa2d03c4c8f0080d18b9bb",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/longitudinal_tie/longitudinal_tie_root_top3d.tscn": "9d5fa1225cc7230dda8c91b318c2cdf7d61b59a440f9d164e276c31555367dff",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/low_platform_z4805/low_platform_z4805_root_top3d.tscn": "cc7608f85c5b2a804736a822c48ec1016514e05881ef3947e1e9f2ed62bb3f1a",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/low_platform_z6005/low_platform_z6005_root_top3d.tscn": "d08dd460ef92072273e5c23f48fdd4583c63dee982729b4d2b05ca78b32b52c0",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/mid_gallery/mid_gallery_root_top3d.tscn": "6c3a6a6b7010c9a31f6b670f039c5362d9dc4f314204f51b45e4423597b3260e",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/pit_end/pit_end_root_top3d.tscn": "54876cbb230bced60e83f67c304636b726a5792b48edecf3fa0e633cbdada551",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/pit_side/pit_side_root_top3d.tscn": "573e8c5d5823b3e06108bf57a4d5522e97223ced7188116ea6f0937df3f6023c",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/platform_edge/platform_edge_root_top3d.tscn": "02c15901a6a76b096007bf3a9acf61cd167a76f7e8bdfb33d09ddf1cb1b18275",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/shaft_column/shaft_column_root_top3d.tscn": "2ec2471fabc29476107b399f578452b4cf8e168eaf845146cc1abb94ee8c04c6",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/tile_lower/tile_lower_root_top3d.tscn": "5f4804bf692885ef8b7942fcdc125aeadc551420a48252fe10cb372389de6f67",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/bridge_room/wall_x780/wall_x780_root_top3d.tscn": "91c8050faf22b474e120bf4ed5be343e3e65e5bc537e67a9f2d504909073a7d2",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/ceiling_deck_40m/ceiling_deck_40m_root_top3d.tscn": "2a472cb20e6b4cef244cbf610333e4bd2007298f005e652c51b318968458d9cb",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/corner_guard/corner_guard_root_top3d.tscn": "32301573cbf592fe7e00cc87ecf3aeaa1440c53e94350f42f30a28dc58cff42e",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/floor_detail_a/floor_detail_a_root_top3d.tscn": "d4568d95270f4fd8bcdf5ddba03f6998b1462187e30a502a0adf637465cba250",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/db_room/floor_detail_b/floor_detail_b_root_top3d.tscn": "c9143f2dd167f2d207acb04aa97aab672cb22b6cd1e0440122918ab469d1bad9",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/wall_5m_a/wall_5m_a_root_top3d.tscn": "e7ac04b88682cad8cbc6db823a9202691c9f89305de3d0a516ecde0433719097",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/wall_5m_c/wall_5m_c_root_top3d.tscn": "976c2fb5d790abe24a283a59ea8c3578373d4aade7823131c734aaab6648af3b",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/l_corridor/wall_5m_d/wall_5m_d_root_top3d.tscn": "21984ec5aef12bb035582cb9117e8e0aa93bc6e25f2e18a4f26b88c87212bf22",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_deck_5m/ceiling_deck_5m_root_top3d.tscn": "e0b56e2321df35c538c4f1ee46e2e6e17486e100552fcf65e489147aafd66a6c",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/ceiling_ring_beam/ceiling_ring_beam_root_top3d.tscn": "824255836a19c9b42feddaa383154c10491110ff4ecf09ab65da740e16bfbe62",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/corner_guard/corner_guard_root_top3d.tscn": "ee46a951b80063c45f29a34757b890b0281ef022bc8cbfbf599c31d5a2d7bac3",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/door_wall/door_wall_root_top3d.tscn": "fd26183469d1239ae363fd09831e6adca47269bad3549089adfb80a5c31a85e0",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_service/floor_service_root_top3d.tscn": "4a0e22cebe5a0eaf5e2ada77513f650f12f955bf2d911d384fcd080489dc4803",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/floor_zone_mark/floor_zone_mark_root_top3d.tscn": "51b0d38da06ce97742e32d551446129fee0ea675e4053844a10f2dfcd25a8f40",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t1110_5m/wall_t1110_5m_root_top3d.tscn": "f82dcfdc46192337b5a2ff47340ae3067f20312b96458a066c21913314c79704",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t615_5m/wall_t615_5m_root_top3d.tscn": "173b7d3dd57ddec86467d6e9fd285cb55c5b9d51c2b0c816517b28d08158a847",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_t970_5m/wall_t970_5m_root_top3d.tscn": "11b783c495c71fcefe0e55975dda5ba7889b45dcbea842f7b72b7cc0cca65a3c",
+    "assets/art/environments/tower_zones/expedition/runtime/room_type_components/office_room/wall_top_service/wall_top_service_root_top3d.tscn": "6493de2c8834e1f3b0c169f5186ca5f9646a0e1a420e3546198bd04d4be0b350",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/armored_bin/env_vault_armored_bin_root_top3d.tscn": "0da86c7d89a69b52e4fc2be73497fb8d351ff3b5abc73be280749ec458dbe3cc",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/armored_crate/env_vault_armored_crate_root_top3d.tscn": "d2a8b5da3c8dc4a8796a54b3ce8aa4a556ad1e28daccf0fccb85835204c93c37",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/body.tres": "43a013d688b6711aec468fa09665f54c4db86a649a58deca9f336c5d8d6117f0",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/cargo_rack/env_vault_cargo_rack_root_top3d.tscn": "729791d3193eac3e1a8b49d7882249da02821926f5d800e250c1c1da0d2c7625",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/conduit/env_vault_conduit_root_top3d.tscn": "f77f66b631f6630f9aa9e73a8eddcbb38cc7a9814571f88e0d04e6bf1e357058",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/data_core/env_vault_data_core_root_top3d.tscn": "d1f44df6bc293e1929abdc716c855e0fcb3adcb44639a22aed1b088470ef3e20",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/lamps.tres": "f0a92af7f5741ba33cf68b16d7c0e693fecd8d059cf5f42e31c6c636e8c89ffd",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/locker_bank/env_vault_locker_bank_root_top3d.tscn": "20cd7c65e5b0ee32c2c3103575b450e34778af64d5dcfdc9b74501bc13c85d31",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/robot_arm/env_vault_robot_arm_root_top3d.tscn": "2329b604cb13302bf0a4162c52617f7956f7461385d43f1d578adbebfb9cf616",
+    "assets/art/environments/tower_zones/expedition/runtime/vault/vault.gdshader": "4ed7af6ffac90eb546f840ab34f89ac0c1da60b1d5f129fe6d8133cb78d8960e",
+    "assets/art/items_weapons/props/reward_chests/components/prp_reward_chest_normal_visual_top3d.glb": "a4d2d53e2a244bad30e374f025b5500235a2803731123d9d6840e6e8a01ab577",
+    "assets/art/items_weapons/props/reward_chests/components/prp_reward_chest_normal_visual_top3d.glb.import": "39ac7208cda0fa24f3b6be6f8570da3c552999115c931ca418c1f444839c2cc9",
+    "assets/art/items_weapons/props/reward_chests/runtime/prp_reward_chest_normal_root_top3d.tscn": "b1fd90cef583cb64473bee6214d652ad8a14cd8f2cf40e36c151917810d870fc",
+    "assets/art/props/dungeon_3d/prp_corner_l_5m.tscn": "356345dc04b2574956a7d3010bf2d571ac31d29e6f215d0417283675e086b583",
+    "assets/art/props/dungeon_3d/prp_room_light_switch_root_top3d.tscn": "7802bc3a71d892072e43962875e26b60443d19de35bcc77fe0cbedcfa6dd5d94",
+    "assets/art/props/dungeon_3d/prp_tower_door_leaf_5m.tscn": "3f4668d506a8de4ab41e38a4c74027118b090ea396e4d40a3bd71e0f9075d3d1",
+    "assets/art/props/dungeon_3d/prp_wasteland_light_root_top3d.tscn": "e20da72cb659ca8f85d076fcf131cd25e560a3ed568b7f5810110f544e2761e5",
+    "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png": "a6b1838fb80ad3ce7764e998bb1dfb70edf2b9315a4282da0fb2ae35ed266ce3",
+    "assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png.import": "533091dcf0aa7a2dde17f5173fe7451052ffd25676bdc8e0ffd310b8ce1894d6",
+    "assets/art/shared/textures/general/env_boss_room02_screen_center.png": "48bbb111ebac56ca56754b17b376423f4577305a4a1ff3051756c02cdf70a98f",
+    "assets/art/shared/textures/general/env_boss_room02_screen_center.png.import": "7458064dd6ef075358a86996ce863d966d0d140caeaa57858f9e8523b0d81e3f",
+    "assets/art/shared/textures/general/env_boss_room02_screen_left.png": "928c0574e16fdd33e3ed1a99569455751922b9761bcf56c4c1a3e7a7dbeb6ddd",
+    "assets/art/shared/textures/general/env_boss_room02_screen_left.png.import": "2a383381fbd70aaff9e9d41bcafc27a39e9803957bd7af4a0288392909e10b0e",
+    "assets/art/shared/textures/general/env_boss_room02_screen_right.png": "ce47b1dbe0b7570c617abdeed4b0cc588c6dc8c698a5ebd891ee127ab4c39792",
+    "assets/art/shared/textures/general/env_boss_room02_screen_right.png.import": "76947fb3142ab2c87f09e794ae66093177d1359b2cfb4b8ac75bb233a171f461",
+    "assets/art/shared/textures/general/exp_vault_albedo.png": "27829635f64c7389706e60ddaa35d96231f3067badc55f9dc10148b0f0df40c4",
+    "assets/art/shared/textures/general/exp_vault_albedo.png.import": "f5eea601415674d5b88141b898837b35c23ec03ffc7aa125dbb60537ae75f862",
+    "assets/art/shared/textures/general/exp_vault_normal_gl.png": "05621d16f43de75e662d13190755bad579144f812394aac6c2b16f87883c7732",
+    "assets/art/shared/textures/general/exp_vault_normal_gl.png.import": "1659f3381e6574c21d6a08218f5499cbac7ad04a63b9cd921b1279d2d8dd1fb9",
+    "assets/art/shared/textures/general/exp_vault_orm.png": "f3f05dd30535ef141ebdecde88df05b7e309970fb1e67c113431f73083056678",
+    "assets/art/shared/textures/general/exp_vault_orm.png.import": "567cba2a75fa09182698b6b8ce136145bfaccc89aa99750dea60899c89841f0e",
+    "assets/art/vfx/environment_3d/void_erosion/runtime/vfx_env_void_erosion_root_top3d.tscn": "89e0a82915a0be4436019b1915d1ff3e32a38fb867b727b3384938cd3bd0a7e8",
+    "scenes/world3d/ChestSpot3D.tscn": "b871965f203662321fdcf4643bc0204c41f6cdefc80cc20a1073100d4a73d2cb",
+    "src/vfx/VfxVoidErosion3D.gd": "104d9a334dc0bb27472c54dcbd12e752b9271d7bf7c0d867a87c6d651aab5976",
+    "src/world3d/BossRoom02ArenaGate3D.gd": "b5167f67feb4bdd61ade7b4d68f72ab36122aae73081f20df9bb6d7867ab152a",
+    "src/world3d/BossRoomDisplay3D.gd": "4833f5c5e1810aa63b9f26968b4e1fd892bcb4493f318b2a669f637afdd12060",
+    "src/world3d/ChestSpot3D.gd": "39589e490650eafca59f259268eb4600247a72bf3060d72cc5f08793efa93677",
+    "src/world3d/RewardChestVisual3D.gd": "58dc55897d0c0d0d824781c07ee342d5d2ff1e624b6daecf3a601fb37eea015b",
+    "src/world3d/RoomLightSwitch3D.gd": "6d45319a928f5169524621a01dd7804e4836c143d9682565d722abf8e0e966b1",
+    "src/world3d/SecretDoor3D.gd": "bc79dea246f93fadf8ea8df67e1f18ae572f7908c56dabf315f11d2f4c65ef50",
+    "src/world3d/WastelandLight3D.gd": "7b75760bf8171bf825e19a961289ea668d241f55d046f59eeb3e68eeb4c82ce9"
+  },
+  "rooms": [
+    {
+      "alignment": {
+        "max_port_error_m": 8.94366039005945e-08,
+        "method": "door_slots",
+        "ports_matched": 2,
+        "yaw_deg": 0
+      },
+      "file": "entry_topdown.png",
+      "ok": true,
+      "ortho_span_m": 45.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "entry",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_start_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        15.0,
+        15.0
+      ],
+      "image_sha256": "125ce8e1974bb31f8f2cfbbb04b2665bbde5337def2b4ef174d2ee5e603f7505"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 4,
+        "yaw_deg": 90
+      },
+      "file": "room_01_topdown.png",
+      "ok": true,
+      "ortho_span_m": 75.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_01",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_01_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        45.0,
+        40.0
+      ],
+      "image_sha256": "3537f3af25347a9ce913b0be02c122bf98910ef1210653794e46c7825529d64e"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 180
+      },
+      "file": "room_02_topdown.png",
+      "ok": true,
+      "ortho_span_m": 70.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_02",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_02_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        40.0,
+        30.0
+      ],
+      "image_sha256": "ad27925407805384583fdba7bdecdf221059374f46468e955a9002a8bca4c882"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 0
+      },
+      "file": "room_03_topdown.png",
+      "ok": true,
+      "ortho_span_m": 70.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_03",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_03_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        30.0,
+        40.0
+      ],
+      "image_sha256": "e8fa3ba935f529f3b7a0b5275c241be22ab12686bd7052db3c122d9c251651f9"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 4,
+        "yaw_deg": 180
+      },
+      "file": "room_04_topdown.png",
+      "ok": true,
+      "ortho_span_m": 75.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_04",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_04_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        45.0,
+        40.0
+      ],
+      "image_sha256": "aad4fbec8acc20abbd61157f6067ddea3910b03af62c84114b1f51deacdffdb5"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 180
+      },
+      "file": "room_05_topdown.png",
+      "ok": true,
+      "ortho_span_m": 90.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_05",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_05_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        30.0,
+        60.0
+      ],
+      "image_sha256": "aa8f58368b711c6bba20887d62138bf6d4b0f0f2deb4622a173232783369d39b"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 270
+      },
+      "file": "room_06_topdown.png",
+      "ok": true,
+      "ortho_span_m": 70.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_06",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_06_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        40.0,
+        30.0
+      ],
+      "image_sha256": "4e9e28e4eb1c0db86a4e19dc8000b778503a7e0f2f49055d3e3321d5a07b27f7"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 270
+      },
+      "file": "room_07_topdown.png",
+      "ok": true,
+      "ortho_span_m": 55.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_07",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_07_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        25.0,
+        25.0
+      ],
+      "image_sha256": "53d09fd8107173a77bf1266635f5f04936b2fefd0baa0e32249f686cab599dad"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 4,
+        "yaw_deg": 270
+      },
+      "file": "room_08_topdown.png",
+      "ok": true,
+      "ortho_span_m": 75.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_08",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_08_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        45.0,
+        40.0
+      ],
+      "image_sha256": "efe714f189b641b2049621b11dd75490060c3c25af11bf515d361e9b20af0aa3"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 0
+      },
+      "file": "room_09_topdown.png",
+      "ok": true,
+      "ortho_span_m": 70.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_09",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_09_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        30.0,
+        40.0
+      ],
+      "image_sha256": "f23f5419f91acff194647e57a0ab66261f78e2feb5047905a76293b2195e5ba0"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 2,
+        "yaw_deg": 90
+      },
+      "file": "room_10_topdown.png",
+      "ok": true,
+      "ortho_span_m": 70.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "room_10",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_room_10_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        40.0,
+        30.0
+      ],
+      "image_sha256": "83d53ff69a037b1a9962757a4b6abb7f89a4364157e1b5ca5378e342c7379f3a"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 3,
+        "yaw_deg": 0
+      },
+      "file": "boss_topdown.png",
+      "ok": true,
+      "ortho_span_m": 130.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "boss",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_boss_room_02_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        80.0,
+        100.0
+      ],
+      "image_sha256": "7bb38ae1c373a98d57936888fdfeb6e56214e1421f1df7de66e18bb1ab7b875f"
+    },
+    {
+      "alignment": {
+        "max_port_error_m": 0.0,
+        "method": "port_markers",
+        "ports_matched": 1,
+        "yaw_deg": 0
+      },
+      "file": "extraction_topdown.png",
+      "ok": true,
+      "ortho_span_m": 55.0,
+      "px": [
+        1400,
+        1400
+      ],
+      "room": "extraction",
+      "scene": "res://assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_extraction_static_layout.tscn",
+      "world_center_m": [
+        0.0,
+        0.0
+      ],
+      "world_size_m": [
+        25.0,
+        25.0
+      ],
+      "image_sha256": "6e38ae064bd8452813c253f25c3224a304c5f6d3cc049668bc7c14d2510b92f7"
+    }
+  ],
+  "reuse": {
+    "from_level_id": "expedition_01",
+    "source_manifest": "docs/v0.1/design/refs/expedition01/spawn_atlas/floor_00/capture_manifest.json",
+    "source_manifest_digest": "9f6dc0d4d098ac5520cb78835fd4c5d659604178b096c3ba79cb7a63abc7d0e4",
+    "captured_at": "2026-12-16T08:38:10+08:00",
+    "geometry_sha256": "fa9103f1486bfa26873ed6856cfc66625363de51fc81c3bc66d759688ee1d148"
+  }
+}

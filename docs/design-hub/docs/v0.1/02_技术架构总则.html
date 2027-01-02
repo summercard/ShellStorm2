@@ -1,0 +1,323 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术架构总则 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术架构总则 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#技术架构总则-v01">技术架构总则 v0.1</a></li><li><a href="#1-目标">1. 目标</a></li><li><a href="#2-三色状态">2. 三色状态</a></li><li><a href="#3-正式运行边界">3. 正式运行边界</a></li><li><a href="#4-五层结构">4. 五层结构</a></li><li><a href="#5-模块契约">5. 模块契约</a></li><li><a href="#6-事件边界">6. 事件边界</a></li><li><a href="#7-id-与版本">7. ID 与版本</a></li><li><a href="#8-依赖方向">8. 依赖方向</a></li><li><a href="#9-失败与回滚">9. 失败与回滚</a></li><li><a href="#10-旧-2d-退役治理">10. 旧 2D 退役治理</a></li><li><a href="#11-通用验收标准">11. 通用验收标准</a></li></ul></details><p class="source">来源：docs/v0.1/02_技术架构总则.md</p><h1 id="技术架构总则-v01">技术架构总则 v0.1</h1>
+<p>上级文档：<a href="README.html">游戏设计文档</a><br>
+内容数据：<span class="local-ref" title="原工程路径（本次未同步）：data/ShellStorm2_游戏内容数据库_v010.xlsx">游戏内容数据库</span><br>
+完成度：<a href="12_%E5%85%A8%E6%B8%B8%E6%88%8F%E5%AE%8C%E6%88%90%E5%BA%A6%E6%B8%85%E5%8D%95.html">全游戏完成度清单</a></p>
+<h2 id="1-目标">1. 目标</h2>
+<p>七大核心系统必须能够独立开发、测试、替换表现和迁移数据。正式玩法只保留一条 3D 事实链；旧 2D 场景、脚本、测试和专用资产已退出工程，维度无关的数据与领域模块继续由正式 3D 复用。</p>
+<p>2026-09-12结构核对：这是目标架构，当前仅部分模块达到独立开发条件。具体所有者、实际接口、缺口及验收见<a href="MODULE_INDEX.html">功能契约索引</a>和<span class="local-ref" title="原工程路径（本次未同步）：audits/2026-09-12_engineering_audit.md">工程审计</span>。下文建议事件不是已实装事件清单。</p>
+<h2 id="2-三色状态">2. 三色状态</h2>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 正式 3D 已使用的结构。</span></li>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 尚未呈现、但已冻结的设计目标。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 为解耦、可测试和可迁移提出的施工约束。</span></li>
+</ul>
+<h2 id="3-正式运行边界">3. 正式运行边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>类别</th>
+<th>正式事实源</th>
+<th>已退役平行源</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主入口</td>
+<td><code>TowerDescent3D.tscn</code></td>
+<td>旧 2D 主场景（已删除）</td>
+<td>新功能必须先接正式入口</td>
+</tr>
+<tr class="even">
+<td>玩家</td>
+<td><code>Player3D</code> + 独立状态类</td>
+<td>旧 <code>Player</code>（已删除）</td>
+<td>视觉根不拥有玩法碰撞</td>
+</tr>
+<tr class="odd">
+<td>武器</td>
+<td><code>BlueprintRegistry</code> + <code>WeaponAssemblyTree</code> + <code>WeaponModel3D</code></td>
+<td><code>WeaponPresets / WeaponCore</code>（已删除）</td>
+<td>内容 ID 和数值只保留一个正式来源</td>
+</tr>
+<tr class="even">
+<td>场景色调</td>
+<td>场景 <code>SceneColorGrading</code> → <code>GraphicsSettingsManager</code> → Environment / <code>PostfxOverlay</code></td>
+<td>—</td>
+<td>场景声明配方，管理器应用画质开关和本场景调试覆盖。见<a href="13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">画质施工契约</a></td>
+</tr>
+<tr class="odd">
+<td>投射物</td>
+<td><code>Projectile3D</code> 与对象池</td>
+<td>旧 2D 子弹（已删除）</td>
+<td>命中上下文统一</td>
+</tr>
+<tr class="even">
+<td>关卡</td>
+<td><code>FloorPlanGenerator</code>纯数据计划 + <code>TowerDescent3D</code> FloorBundle/区段生命周期适配</td>
+<td>已接正式塔楼，旧固定房表与预建节点已移除</td>
+<td>当前版本采用运行态先行、快照最终一致：生成校验成功即可开门，隔离前门交互同步卸载旧段；独立生命周期Service仍未提取</td>
+</tr>
+<tr class="odd">
+<td>怪物</td>
+<td><code>Enemy3D</code> + <code>EnemyAvatar3D</code></td>
+<td>旧怪物 Actor（已删除）</td>
+<td>正式数值以 3D Profile 为基线</td>
+</tr>
+<tr class="even">
+<td>基地</td>
+<td><code>BaseWorld3D</code> + <code>BaseManager</code></td>
+<td>旧 <code>BaseWorld</code>（已删除）</td>
+<td>存档只经服务层</td>
+</tr>
+<tr class="odd">
+<td>精英</td>
+<td><code>EliteContentCatalog</code> + <code>EliteRosterService</code> + <code>BaseManager</code>精英档案命令/查询 + <code>BaseData.elite_archive_records</code></td>
+<td>旧档案原型（已删除）</td>
+<td>已有12名册/预约/成长；仅1只deployed，其余11只内容未投放；档案写入经BaseManager公开事务接口回滚</td>
+</tr>
+</tbody>
+</table>
+<h2 id="4-五层结构">4. 五层结构</h2>
+<pre class="text"><code>内容数据层
+  稳定ID、数值、权重、文案、资产引用
+        ↓
+领域规则层
+  玩家状态、伤害、生成、精英唯一性、设施、剧情、结算
+        ↓
+运行编排层
+  单局会话、整层布局事务、房间流送、事件总线、存档事务
+        ↓
+场景适配层
+  Godot Node、碰撞、导航、相机、灯光、输入、UI桥
+        ↓
+表现资产层
+  Mesh、材质、动画、VFX、SFX、HUD</code></pre>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 玩家、怪物和武器大体具有玩法根/视觉根分离。</span></li>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 所有功能系统都要独立管理，避免功能代码混写。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 新代码按上面五层归属；禁止 UI 改数值、场景节点写存档、内容表保存节点路径作为运行状态。</span></li>
+</ul>
+<h2 id="5-模块契约">5. 模块契约</h2>
+<p>每个系统必须声明以下六项，缺一项即不进入“正式完成”：</p>
+<ol type="1">
+<li>所有者：哪个服务拥有最终事实。</li>
+<li>输入命令：外部可以请求什么。</li>
+<li>输出事件：外部可以观察什么。</li>
+<li>数据定义：稳定 ID、配置和存档字段。</li>
+<li>失败语义：失败是否回滚、如何向 UI 说明。</li>
+<li>验收证据：自动化测试、场景复现或数据检查。</li>
+</ol>
+<h2 id="6-事件边界">6. 事件边界</h2>
+<p>建议领域事件使用过去式并携带稳定 ID，例如：</p>
+<table>
+<thead>
+<tr class="header">
+<th>事件</th>
+<th>生产者</th>
+<th>消费者示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>player_state_changed</code></td>
+<td>玩家系统</td>
+<td>HUD、动画、剧情</td>
+</tr>
+<tr class="even">
+<td><code>weapon_assembly_changed</code></td>
+<td>战斗系统</td>
+<td>武器表现、属性 HUD</td>
+</tr>
+<tr class="odd">
+<td><code>weapon_instance_changed</code></td>
+<td>战斗/物品事务</td>
+<td>武器表现页、背包、HUD、存档</td>
+</tr>
+<tr class="even">
+<td><code>weapon_effect_triggered</code></td>
+<td>战斗系统</td>
+<td>HUD 短提示、武器/弹道/VFX/音频表现</td>
+</tr>
+<tr class="odd">
+<td><code>melee_action_changed</code></td>
+<td>玩家动作子状态机</td>
+<td>角色姿势、HUD、自动验收；携带阶段、连段编号、进度和攻击实例ID</td>
+</tr>
+<tr class="even">
+<td><code>melee_hit_resolved</code></td>
+<td>战斗系统</td>
+<td>伤害飘字、音频、击退、战斗统计；携带武器实例ID与目标ID</td>
+</tr>
+<tr class="odd">
+<td><code>floor_bundle_committed</code></td>
+<td>关卡系统</td>
+<td>门、流送、小地图、验证器、存档</td>
+</tr>
+<tr class="even">
+<td><code>segment_commit_requested / segment_committed</code></td>
+<td>关卡生命周期</td>
+<td>隔离门、存档、掉落清理、性能采样</td>
+</tr>
+<tr class="odd">
+<td><code>segment_world_unloaded</code></td>
+<td>关卡生命周期</td>
+<td>小地图、剧情、性能与悬空引用检查</td>
+</tr>
+<tr class="even">
+<td><code>room_revealed</code></td>
+<td>关卡系统</td>
+<td>刷怪、剧情、地图</td>
+</tr>
+<tr class="odd">
+<td><code>encounter_spawned</code></td>
+<td>怪物系统</td>
+<td>房间清理、UI、精英档案</td>
+</tr>
+<tr class="even">
+<td><code>boss_defeated</code></td>
+<td>怪物系统</td>
+<td>Boss 钥匙、剧情、存档</td>
+</tr>
+<tr class="odd">
+<td><code>elite_escaped</code></td>
+<td>精英系统</td>
+<td>成长、档案、剧情</td>
+</tr>
+<tr class="even">
+<td><code>facility_command_completed</code></td>
+<td>基地设施</td>
+<td>UI、存档</td>
+</tr>
+<tr class="odd">
+<td><code>run_settled</code></td>
+<td>结算系统</td>
+<td>基地、统计、剧情</td>
+</tr>
+</tbody>
+</table>
+<p>事件只描述已经发生的事实，不承担跨系统同步调用。需要原子结果的行为使用命令和返回值，例如 Boss 钥匙开门事务。</p>
+<h2 id="7-id-与版本">7. ID 与版本</h2>
+<ul>
+<li>内容 ID：跨版本稳定，用于数据库和存档。</li>
+<li>枪械实例 ID：跨场景、跨背包和跨存档稳定，绑定一把可交易的具体枪械及其完整构筑。</li>
+<li>战斗实例 ID：单局唯一，用于节点、攻击、投射物、敌人和房间实例。</li>
+<li>布局 ID：由 <code>run_seed + floor_id + floor_rule_version</code> 派生。</li>
+<li>事务 ID：用于生成、掉落、结算和存档重试去重。</li>
+<li>区段 ID：标识一个Boss区段，例如开局<code>segment_98_95</code>。当前工程以活动隔离间ID和<code>unloaded_segment_floor_indices</code>记录会话内卸载，没有独立<code>segment_commit_id</code>或跨重启回滚防护。</li>
+<li>Schema 版本：每个存档域独立版本，但统一写入存档清单。</li>
+</ul>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 任何存档字段改名必须提供从上一正式版本迁移的方法；不允许通过“取不到就默认空”静默丢失唯一精英、带出物或剧情状态。</span></p>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong> 装备位、背包、地面物、商店、保险和存档移动的是同一个 <code>WeaponInstance</code> 所有权记录；任何场景适配器都不得通过枪型 ID 重建枪械后搬运旧构筑。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装并验收｜代码核对至2026-08-27]</strong> <code>WeaponInstance</code> 已成为枪械持久化边界，装备、背包、地面、商店、保险、带入、撤离和当前 <code>BaseData 2.0</code> 共用同一份序列化结构；各集合按 <code>weapon_instance_id</code> 拒绝重复实例。</span></p>
+<h2 id="8-依赖方向">8. 依赖方向</h2>
+<p>允许：</p>
+<pre class="text"><code>场景适配 → 领域接口 → 数据定义
+UI → 只读查询 / 用户命令
+剧情 → 订阅领域事件 / 请求剧情动作适配器
+存档 → 读取各领域快照 / 恢复领域状态</code></pre>
+<p>近战反馈是动作子状态机的同步输出：进入<code>active</code>时创建一次池化<code>slash</code>并请求一次<code>melee_swing</code>；实际命中后每个目标创建<code>melee_impact</code>，但攻击级<code>melee_impact</code>音频最多请求一次。VFX不参与物理裁决，音频不反向驱动命中，反馈失败不得改变伤害结果。</p>
+<p>武器表现页只能读取统一的 <code>WeaponPresentationSnapshot</code>，其中包含实例身份、所有权位置、基础/最终属性、来源拆分、命运轨道、装配槽和触发链。背包、工坊、商店、地面比较和命运选卡复用该快照与组件，禁止各自重新计算一套武器结果。</p>
+<p>禁止：</p>
+<ul>
+<li>怪物脚本读取基地菜单节点。</li>
+<li>房间脚本直接创建某个具体精英并写精英档案。</li>
+<li>玩家脚本硬编码掉落价格。</li>
+<li>UI 直接增加资源、解锁门或标记 Boss 已死。</li>
+<li>动画回调成为唯一伤害事实源且没有超时收口。</li>
+<li>新增第二套表现运行时并与正式 3D 同时写同一个长期存档字段。</li>
+</ul>
+<h2 id="9-失败与回滚">9. 失败与回滚</h2>
+<table>
+<thead>
+<tr class="header">
+<th>事务</th>
+<th>成功条件</th>
+<th>失败收口</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>整层生成</td>
+<td>房间、门、走廊、楼梯可达且不重叠</td>
+<td>丢弃整层计划，用同种子确定性重试或安全模板</td>
+</tr>
+<tr class="even">
+<td>到达门开启</td>
+<td>当前FloorBundle已在内存中生成/验证，且完整行动快照写盘回读成功</td>
+<td>生成、验证或写盘任一失败，门保持实体关闭；已生成节点可作为重试缓存</td>
+</tr>
+<tr class="odd">
+<td>隔离间前门</td>
+<td>玩家位于活动隔离间，锁后门+卸载索引的预期快照已原子写入</td>
+<td>写盘失败回滚预期标志、保留旧段且不开前门；允许同一交互边界重试</td>
+</tr>
+<tr class="even">
+<td>区段卸载</td>
+<td>“已卸载楼层集”先落盘，再清理旧房间、导航、缓存和场景引用</td>
+<td>进程在落盘与删节点之间终止时，重启按<code>unloaded_segment_floor_indices</code>重放；逐实例销毁清单仍待补</td>
+</tr>
+<tr class="odd">
+<td>敌群创建</td>
+<td>敌对房至少有有效计划或合法空房原因</td>
+<td>记录诊断并允许房间清理，不能永久锁门</td>
+</tr>
+<tr class="even">
+<td>精英生成</td>
+<td>全局预约成功、实例创建、档案绑定</td>
+<td>释放预约，不复制同名精英</td>
+</tr>
+<tr class="odd">
+<td>Boss 门开启</td>
+<td>Boss 已死、专钥匙存在、目标楼梯有效</td>
+<td>不消耗钥匙，不只开视觉不改碰撞</td>
+</tr>
+<tr class="even">
+<td>掉落结算</td>
+<td>生成来源、权重和物品 ID 有效</td>
+<td>跳过无效条目并报告，不生成空气碰撞</td>
+</tr>
+<tr class="odd">
+<td>存档</td>
+<td>临时写入、校验、备份、提升均成功</td>
+<td>保留旧主档和错误日志</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-旧-2d-退役治理">10. 旧 2D 退役治理</h2>
+<p><span style="color:#2E7D32"><strong>[已实装｜首批]</strong> <code>FloorPlanGenerator</code> 是不依赖Godot场景树的领域模块，输入种子、楼层号、物理层索引、入口侧和Boss规则，输出纯数据计划；已完成面积预算、10房主路、两条以上支线、每5层Boss判定、核心/楼梯禁建、确定性和24次回退接口。任意边界多边形、钥匙流和行动存档仍待扩展。</span></p>
+<p><span style="color:#2E7D32"><strong>[已实装｜结构核对2026-09-12]</strong> <code>TowerDescent3D</code>读取规划器房间/父边，负责seed gate、元数据、组件装配与流送；小地图与刷怪读取同一room/edge记录。行动快照及重建入口已经存在，不能再统称“存档未接”。</span></p>
+<p><span style="color:#EF6C00"><strong>[当前工程口径｜用户确认2026-09-12]</strong> FloorBundle与区段生命周期集中在<code>TowerDescent3D</code>，纯数据布局由<code>FloorPlanGenerator</code>维护。本版本不把持久化成功作为开门或卸载条件：运行态校验完成后先推进场景，行动快照按现有自动保存时机最终记录。后续可提取<code>FloorBundleService</code>与<code>SegmentLifecycleService</code>以改善独立开发，但不得在未修订设计前擅自改回强一致门禁。</span></p>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装｜2026-08-09]</strong> 旧 2D 玩家、怪物、子弹、房间、基地、训练场、专用 UI、测试与像素资产已在依赖审计后删除；正式入口及其共享领域模块通过结构测试锁定。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> <code>WeaponAssemblyTree</code> 已收敛为维度无关的装配数据树；3D 发射、冷却和投射物只由 <code>WeaponModel3D / Projectile3D</code> 持有。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 后续发现旧 2D 路径或平行事实源时直接迁移或废弃，不重新建立兼容入口；<code>verify_3d_only_project_structure</code> 防止关键目录回流。</span></li>
+</ul>
+<h2 id="11-通用验收标准">11. 通用验收标准</h2>
+<ul>
+<li>每个系统有唯一事实所有者。</li>
+<li>每个跨系统操作都能找到命令、返回结果或领域事件。</li>
+<li>正式 3D 主入口能独立运行，工程内不存在旧 2D 场景依赖。</li>
+<li>内容 ID、实例 ID 和存档 ID 不混用。</li>
+<li>生成、精英、Boss 门和存档具备失败回滚。</li>
+<li>到达门在FloorBundle生成、验证及内存登记完成后可打开，不等待存档成功；隔离前门交互先关闭后侧路线并卸载旧段，再继续开门。</li>
+<li>UI 和表现可以替换而不改变规则结果。</li>
+<li>数据库、代码和文档对同一数值只有一个正式口径。</li>
+<li>每项已完成功能至少有一个自动验证或明确复现场景。</li>
+</ul>
+</main></body></html>

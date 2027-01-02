@@ -1,0 +1,17 @@
+{
+  "version": "V017",
+  "title": "09南侧压缩（方向已修正）",
+  "status": "historical_preview",
+  "source_html_sha256": "063267f217569b99daadec0fa10582356a44832735aed311c44ab5ea1dd0ca83",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

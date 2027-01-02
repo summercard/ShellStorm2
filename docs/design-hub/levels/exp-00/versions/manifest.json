@@ -1,0 +1,464 @@
+{
+  "schema": "shellstorm2.preview.history.v1",
+  "current": "V037",
+  "versions": [
+    {
+      "version": "V001",
+      "title": "真实房型与Boss四阶段",
+      "status": "historical_preview",
+      "source_html_sha256": "41492fe5b8990a3cc0989f4a335242920221efef400a674173fb93d557b506f1",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V002",
+      "title": "外围旋回路线，南北对峙",
+      "status": "historical_preview",
+      "source_html_sha256": "87421675cb008df413f438898770a11da770f1fdba0b3f06e55010016bae1d10",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V003",
+      "title": "按红绿标注调整路线与位置",
+      "status": "historical_preview",
+      "source_html_sha256": "006247e60570110040ba28d59644ff517448011a01c09fa79f31d24ac97bc496",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V004",
+      "title": "5米网格与统一爆炸",
+      "status": "historical_preview",
+      "source_html_sha256": "bbeabbe8dbb13cfe945cb90f523eb84d4d2e5880de6cd3e1af5381890b35d9ea",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V005",
+      "title": "显示器后撤",
+      "status": "historical_preview",
+      "source_html_sha256": "f2595d1d3be02bdff92cee4035f64608799c196aa9a7f62d223a770049e43363",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V006",
+      "title": "36米深井与震动",
+      "status": "historical_preview",
+      "source_html_sha256": "36e7236f93223b3d1e91bce1fb3a22885351e49b3eb9231c8520e4c5c3b0f734",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V007",
+      "title": "对称阵列及中台外圈坍塌",
+      "status": "historical_preview",
+      "source_html_sha256": "19c54bb3ec0aec0312d08686a8984a8fe524eb95a0542018ed2f8d1002b601fc",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V008",
+      "title": "六个战斗节奏节点",
+      "status": "historical_preview",
+      "source_html_sha256": "d194844e1869af75d9bb87e79645a0f84d26d529064472c712232d9f44442228",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V009",
+      "title": "快速升起、爆破倾斜慢塌",
+      "status": "historical_preview",
+      "source_html_sha256": "10d3a8e76a4f037b84857378eacd83e3b748f0786917a2fbf108af7ef0489cf4",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V010",
+      "title": "命中与击败反馈",
+      "status": "historical_preview",
+      "source_html_sha256": "88169b821c219b42d3e774236b98669f88db18b1e60a963fc8227da4235fddc5",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V011",
+      "title": "怪物预警及激活状态",
+      "status": "historical_preview",
+      "source_html_sha256": "b6750385bd6f85bbe4f201dc3123c4011526b2eac419dc8a6747b210d090ae5f",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V012",
+      "title": "动态雷达预警波",
+      "status": "historical_preview",
+      "source_html_sha256": "9e295ba4f2b0003b45fa41edfb9d28542758f27a8c2f7cee0d2c16651a9a60a6",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V013",
+      "title": "04房封闭死胡同（整房灰色旧稿）",
+      "status": "superseded_color_scope",
+      "source_html_sha256": "b433bd5d0971d80739615e591b1d7f765051b875c06478340463722889c71305",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V014",
+      "title": "04房仅封闭区灰色",
+      "status": "historical_preview",
+      "source_html_sha256": "c465446e4fd736788b9cd825e486b7bdf85bae4608e560021d0813450ffbf1e3",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V015",
+      "title": "05桥减怪、四塔及中心动线",
+      "status": "historical_preview",
+      "source_html_sha256": "382515a7abbe1f45009632669f4768e7c751b1a13680f1311d7c508ef9783ef2",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V016",
+      "title": "09北侧压缩（已纠正，勿实装）",
+      "status": "superseded_wrong_direction",
+      "source_html_sha256": "7c96d0481f7b17ed27f96c6d068d92654faa3f34aaa42996019f5f2fc53e62d2",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V017",
+      "title": "09南侧压缩（方向已修正）",
+      "status": "historical_preview",
+      "source_html_sha256": "063267f217569b99daadec0fa10582356a44832735aed311c44ab5ea1dd0ca83",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "historical summary and exact runnable HTML"
+    },
+    {
+      "version": "V018",
+      "title": "完整改版数据及记录入口",
+      "status": "historical_preview",
+      "source_html_sha256": "102311ebf7d075578257c2ebf0949b685cdf189d1d6fb44f8ee88ba02054dc66",
+      "replay_html": "index.html",
+      "coordinate_contract": {
+        "north": "-Z",
+        "south": "+Z",
+        "east": "+X",
+        "west": "-X",
+        "units": "m"
+      },
+      "source_baseline": "baseline-layout.json",
+      "retains_complete_runnable_preview": true,
+      "data_status": "complete exact current preview data"
+    },
+    {
+      "version": "V019",
+      "title": "误将10房收边应用到09房（已纠正）",
+      "status": "superseded_rejected",
+      "source_html_sha256": "4f9d43ab35cec5eb95c89f67f606f5c97ffd7fb7846fa17d62ac74b502f14fd3",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-24T14:18:27.137023"
+    },
+    {
+      "version": "V020",
+      "title": "纠正10房西墙与西南六格，04/09/10家具迁移",
+      "status": "historical_preview",
+      "source_html_sha256": "f057f9202456fb8b8c89454cdf213cf9adc0ea85bff35bb0f03477a295086540",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-24T14:19:48.154955"
+    },
+    {
+      "version": "V021",
+      "title": "01房西收5米与东南12格、10房西墙再收5米",
+      "status": "historical_preview",
+      "source_html_sha256": "b3594bfeb7c14a1ba68d73b07ec985a6cf581cc1a659506c34943d124c4a8a98",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-24T14:30:36.316054"
+    },
+    {
+      "version": "V022",
+      "title": "01房东侧追加2×3六格封闭",
+      "status": "historical_preview",
+      "source_html_sha256": "5b81fa909d29558a9c5553de62e9630cd9b84461ca6bb1a2d633b0c346b5ea8c",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-24T14:34:30.637724"
+    },
+    {
+      "version": "V023",
+      "title": "V023 · 矩阵机房 / 西侧破门 / 下沉12米 / 120米桥",
+      "status": "historical_preview",
+      "source_html_sha256": "cff3682c3028dbf9ac687b4e2d076919d62f6dcfd5fd18c2ddcb9024069dc1c7",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:22:13.204542"
+    },
+    {
+      "version": "V024",
+      "title": "V024 · 04A北西北折线 / 连续机柜 / 05南门恢复",
+      "status": "historical_preview",
+      "source_html_sha256": "90c16308891abe7f35d7353f1faa59609021969f4bf5caa90e6f7b5d31a9e503",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:25:27.951515"
+    },
+    {
+      "version": "V025",
+      "title": "V025 · 06A下行楼梯 / 06B主人留言桥",
+      "status": "historical_preview",
+      "source_html_sha256": "4e93dab5b6ccb29a1f5df52ae77d913880ecd971ac3fa4321f7081b19156f958",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:26:59.898542"
+    },
+    {
+      "version": "V026",
+      "title": "V026 · 05通道桥八座虚拟枪塔",
+      "status": "historical_preview",
+      "source_html_sha256": "1e0ea1216bd9d00a2376508a09359d3debbfb6bc570a99aa4da4d31b05823441",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:28:39.384492"
+    },
+    {
+      "version": "V027",
+      "title": "V027 · 半厚机柜 / 近桥斜屏 / 自由镜头",
+      "status": "historical_preview",
+      "source_html_sha256": "776988855bb40b01240755a4027f228e47e6970e7843957cb16a244086b016ed",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:30:24.507185"
+    },
+    {
+      "version": "V028",
+      "title": "V028 · 06中部增援波 / 上下平台楼梯间",
+      "status": "historical_preview",
+      "source_html_sha256": "63ebf4479d093cd0e0e90a894406490f0252220cf7641f92314a06c598cbba0c",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:31:29.002275"
+    },
+    {
+      "version": "V029",
+      "title": "V029 · 07进门即见主人全息引导",
+      "status": "historical_preview",
+      "source_html_sha256": "6a946391400af1ee8e84a758014c49cf4f4bc330c44f55568aa1c52af20dc5d4",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:32:54.960214"
+    },
+    {
+      "version": "V030",
+      "title": "V030 · 08A四十米悬空窄廊",
+      "status": "historical_preview",
+      "source_html_sha256": "f505b3c1eaf2a842c65a3118e8a4f98cd44ddce19a2cacceb49402d01c83376b",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:33:34.477997"
+    },
+    {
+      "version": "V031",
+      "title": "V031 · 60米三米窄桥 / 室内灾变演出 / 五米楼梯",
+      "status": "historical_preview",
+      "source_html_sha256": "06d38c732e56509f312798946ff0c20bdf3f8c3f2b714f7b5ea429c66e38a9c7",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:36:03.219006"
+    },
+    {
+      "version": "V032",
+      "title": "V032 · 08A北向断头岔路和主人投影标识",
+      "status": "historical_preview",
+      "source_html_sha256": "09ce9547bc0fcc188ab424a456af343ad4e4261e7fded9cb7416ba4f8248f198",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:36:47.643935"
+    },
+    {
+      "version": "V033",
+      "title": "V033 · 08A外墙北扩15米",
+      "status": "historical_preview",
+      "source_html_sha256": "0a74f704b860eb92aa758c6d80a85d463ae80bce7059dddfa292b4ccb0ac167f",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:38:10.033557"
+    },
+    {
+      "version": "V034",
+      "title": "V034 · 纯白灯 / 只灭灯不破坏桥面",
+      "status": "historical_preview",
+      "source_html_sha256": "7a98e7227c48dea371ebb71ea6eb834f917ee839f4f0809b8fa5f46815be5b56",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:39:20.149197"
+    },
+    {
+      "version": "V035",
+      "title": "V035 · 08B东西向下行楼梯间 / 后段沉6米",
+      "status": "historical_preview",
+      "source_html_sha256": "49bbe520ac850427843f5e317c8f029fdaea3b75dbf1308952dc7ea36665395d",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-25T13:41:57.566492"
+    },
+    {
+      "version": "V036",
+      "title": "V036 · 场景组件破坏实拍 / 5 类组件与 3 组随机种子",
+      "status": "historical_preview",
+      "source_html_sha256": "14b0c8598071cb489f89193b560e29a751def70d70548d9d77a67f7e28a4ee30",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-28T18:35:12.868325"
+    },
+    {
+      "version": "V037",
+      "title": "组件破坏实拍复测 · 同机位、同弹着点，三组种子对照",
+      "status": "current_review",
+      "source_html_sha256": "b5e549c23853ab7b898e9bed95b664321eafa43bce244e866e20359ee213d195",
+      "data_status": "complete exact preview data",
+      "saved_at": "2026-12-29T16:55:09.617316"
+    }
+  ]
+}

@@ -439,7 +439,7 @@ func _build_gameplay_markers(floor_data: Dictionary) -> void:
 		var group := g as Dictionary
 		var room_key := str(group.get("room_key", ""))
 		var cc: Array = group.get("center_local_m", [0.0, 0.0]) as Array
-		monsters_total += _place_line(monster_root, centers, room_key, cc, group.get("axis_local_m", [1.0, 0.0]) as Array, float(group.get("spread_m", 1.25)), int(group.get("count", 0)), "M_Red_" + str(group.get("id", "")))
+		monsters_total += _place_pack(monster_root, centers, group, "M_Red_" + str(group.get("id", "")), -1.0)
 		_add_trigger_ring(trigger_root, centers, room_key, cc, float(group.get("radius_m", 5.0)), Color(0.92, 0.14, 0.12, 0.9), "Trigger_Red_" + str(group.get("id", "")))
 		trigger_count += 1
 	for g in _gameplay.get("corridor_packs", []) as Array:
@@ -539,47 +539,18 @@ func _local_to_world(centers: Dictionary, room_key: String, local: Array) -> Var
 	return Vector3(float(center[0]) + float(local[0]), 0.0, float(center[1]) + float(local[1]))
 
 
-func _place_line(parent: Node3D, centers: Dictionary, room_key: String, origin: Array, axis: Array, spread: float, count: int, label: String) -> int:
-	if count <= 0:
-		return 0
-	var ax := Vector2(float(axis[0]), float(axis[1]))
-	if ax.length_squared() < 1e-6:
-		ax = Vector2(1.0, 0.0)
-	ax = ax.normalized()
-	var row := float(count - 1) * 0.5
-	for i in count:
-		var local := [float(origin[0]) + ax.x * (float(i) - row) * spread, float(origin[1]) + ax.y * (float(i) - row) * spread]
-		var pos: Variant = _local_to_world(centers, room_key, local)
-		if pos == null:
-			continue
-		_place_monster(parent, pos as Vector3, label, "zombie", i)
-	return count
-
-
 func _place_pack(parent: Node3D, centers: Dictionary, pack: Dictionary, label: String, _unused: float) -> int:
 	var room_key := str(pack.get("room_key", ""))
 	if room_key.is_empty():
 		return 0
 	var kind := str(pack.get("kind", "melee_chaser"))
 	var is_nurse := kind == "ranged_caster"
-	return _place_kind_line(parent, centers, room_key, pack.get("origin_local_m", [0.0, 0.0]) as Array, pack.get("axis_local_m", [1.0, 0.0]) as Array, float(pack.get("spread_m", 1.6)), int(pack.get("count", 0)), "nurse" if is_nurse else "zombie", label)
-
-
-func _place_kind_line(parent: Node3D, centers: Dictionary, room_key: String, origin: Array, axis: Array, spread: float, count: int, simple_kind: String, label: String) -> int:
-	if count <= 0:
-		return 0
-	var ax := Vector2(float(axis[0]), float(axis[1]))
-	if ax.length_squared() < 1e-6:
-		ax = Vector2(1.0, 0.0)
-	ax = ax.normalized()
-	var row := float(count - 1) * 0.5
-	for i in count:
-		var local := [float(origin[0]) + ax.x * (float(i) - row) * spread, float(origin[1]) + ax.y * (float(i) - row) * spread]
-		var pos: Variant = _local_to_world(centers, room_key, local)
-		if pos == null:
-			continue
-		_place_monster(parent, pos as Vector3, label, simple_kind, i)
-	return count
+	var points: Array = pack["points"]
+	for i in points.size():
+		var pos: Variant = _local_to_world(centers, room_key, points[i])
+		if pos != null:
+			_place_monster(parent, pos as Vector3, label, "nurse" if is_nurse else "zombie", i)
+	return points.size()
 
 
 func _place_monster(parent: Node3D, pos: Vector3, label: String, simple_kind: String, index: int) -> void:

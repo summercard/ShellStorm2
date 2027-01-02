@@ -1,0 +1,209 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>11 远征03｜场景工坊布局与陈设流程</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>11 远征03｜场景工坊布局与陈设流程</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（10项）</summary><ul class="toc"><li><a href="#11-远征03场景工坊布局与陈设流程">11 远征03｜场景工坊布局与陈设流程</a></li><li><a href="#1-适用边界与调用">1. 适用边界与调用</a></li><li><a href="#2-唯一文件与状态所有者">2. 唯一文件与状态所有者</a></li><li><a href="#3-开工与范围冻结">3. 开工与范围冻结</a></li><li><a href="#4-空间设计与陈列">4. 空间设计与陈列</a></li><li><a href="#5-godot正式编辑与保存">5. Godot正式编辑与保存</a></li><li><a href="#6-运行验收与用户数据隔离">6. 运行验收与用户数据隔离</a></li><li><a href="#7-登记与交付">7. 登记与交付</a></li><li><a href="#8-已落案例与可复用尺度">8. 已落案例与可复用尺度</a></li><li><a href="#9-skill安装与维护">9. Skill安装与维护</a></li></ul></details><p class="source">来源：docs/v0.1/11_远征03场景工坊布局与陈设流程.md</p><h1 id="11-远征03场景工坊布局与陈设流程">11 远征03｜场景工坊布局与陈设流程</h1>
+<p>适用：工程0.1.0；FeatureID：WORLD-PLAN、ASSET-PIPELINE，工具关联TOOL-SCENE-EDITOR。来源：用户关于唯一房间文件、固定陈设、参考图美化、墙边柜架与易碎设施的明确要求。本页维护制作流程，具体设计以<a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征03主设计§7.5.2–7.5.5</a>、<a href="design/%E5%9C%BA%E6%99%AF%E5%8F%AF%E4%BA%A4%E4%BA%92%E4%BD%8E%E6%A8%A1%E7%89%A9%E4%BB%B6%E8%AE%BE%E8%AE%A1.html">可交互物件设计</a>为准；运行结果写独立开发记录。</p>
+<h2 id="1-适用边界与调用">1. 适用边界与调用</h2>
+<p>Skill名：<code>11-expedition03-scene-workshop-layout</code>；显示名：<strong>11 远征03｜场景工坊布局与陈设</strong>。</p>
+<p>调用示例：</p>
+<pre class="text"><code>使用 $11-expedition03-scene-workshop-layout，挑选远征03一间房间，
+丰富墙边书架和柜子，并增加非通道角落的易碎设施，完成游戏内验收。</code></pre>
+<p>仅用于<code>block_id=expedition / level_id=expedition_03</code>。不是远征关卡通用模板，不替换00–04通用房间Skill，不作用于远征01的房间、白盒、尺寸、组件源、拓扑或关卡配置。共享组件可复用，不代表跨关卡同步布置。</p>
+<p><strong>墙高入口先冻结：</strong> 本流程只接 <code>asset_family=manor_h28</code>，房间/通道的公馆门窗护墙下段保持2.8m；正式游戏按房间外围另外装配2.8–11.9m上段，上段不写入工坊房间或共享Prefab；<code>floor_height_m=12.0</code> 只表示远征03的垂直标高间隔，不是房间墙高。远征01的 <code>tower_h12</code>（12.0m逻辑、11.9m视觉）及深井 <code>pit_wall</code> 规则禁止带入本流程。开工前读取<a href="design/%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">远征墙高与场景资产路由规范</a>和机器契约 <code>assets/registry/expedition_scene_height_contract.json</code>。</p>
+<p>默认任务是布局、照明、组件实例与验收。需要新增几何时按现有组件生产/02b导入流程办理；需要修改门墙/地砖配方、关卡生成、刷怪、掉落、门状态、存档或导航时，先报告具体原因和影响，作为独立程序范围处理，不能借本流程修改通用机制。</p>
+<h2 id="2-唯一文件与状态所有者">2. 唯一文件与状态所有者</h2>
+<pre class="text"><code>GameDesignConfig / 当前关卡计划
+  → 场景工坊scene_index.game_rooms()查询当前有效资源
+  → RuntimeRoomArtSource匹配正式TSCN
+  → 工坊打开/保存这同一份TSCN
+  → 游戏加载作者陈设、灯光与设施
+  → 关卡按本局种子布局房间世界位置及合法门位</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>内容</th>
+<th>所有者</th>
+<th>制作要求</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间拓扑、世界摆位、连接、门位与门状态</td>
+<td>关卡结构与运行装配器</td>
+<td>只读取，不在美术流程改规则</td>
+</tr>
+<tr class="even">
+<td>当前底层地砖/门墙</td>
+<td>现有ManorShellPlan与装配器</td>
+<td>游戏会重建；静态地砖不是持续作者覆写入口</td>
+</tr>
+<tr class="odd">
+<td>房内组件实例、父子变换、启用、作者灯光</td>
+<td>正式房间TSCN</td>
+<td>用Godot/工坊维护，原路径保存</td>
+</tr>
+<tr class="even">
+<td>模型、材质、原点、组件定义与Prefab碰撞</td>
+<td>共享组件</td>
+<td>不在房间里复制几何或为尺寸强行缩放</td>
+</tr>
+<tr class="odd">
+<td>作者易碎件身份</td>
+<td>正式TSCN稳定节点名→房间认领ID</td>
+<td>同名不要跨组任意重排导致ID漂移</td>
+</tr>
+<tr class="even">
+<td>已碎/方向与恢复</td>
+<td>房间breakable_clutter状态账</td>
+<td>broken信号接线、流送和读档沿现有机制</td>
+</tr>
+<tr class="odd">
+<td>布局路径、数量、SHA追溯</td>
+<td>场景账本《房间运行登记》</td>
+<td>不是游戏读入的数据源</td>
+</tr>
+</tbody>
+</table>
+<p>当前池为25份正式资源（18份内容房及7份已观察到的通道/连接原型），这是资源统计，不是单局房间数量。一个正式资源可能供同一局多个实例或不同种子复用；文件名仍有历史指纹也不代表要生成新种子副本。每次以查询结果为准，不根据旧目录里全部TSCN的数量推断运行池。</p>
+<h2 id="3-开工与范围冻结">3. 开工与范围冻结</h2>
+<p>先读场景账本《房间运行登记》的制作状态、维护策略与保留日期。入口15×15、事件25×25、大堂45×40已登记本轮完成、默认保留；自动选房、美化、批量摆放和烘焙须跳过，仅用户明确指定返修时修改。笼统的继续任务不覆盖此约定。验收SHA与当前保留快照SHA分列，后续变化待核对，不自动覆盖或回填。</p>
+<ol type="1">
+<li>读项目AGENTS、文档规范、ART_SOURCE_LAYOUT和本次主设计。明确房间路径、用途、参考图、禁止改动项及当前已有手改。</li>
+<li>用<code>scene_index.game_rooms()</code>及运行引用确认目标。运行Skill内<code>check_room_scope.py</code>，它拒绝03目录外文件及metadata不属于03的资源；它不替代运行匹配查询。</li>
+<li>改前记录Git状态、文件SHA及节点/灯光快照；在工程外<code>ShellStorm2-backup/&lt;日期_主题&gt;/before_edits/</code>备份。并发手改只比较和保留，不能用旧备份整份覆盖。</li>
+<li>过程脚本、测试工程、日志/图片走<code>scripts/workspace_paths.py</code>的<code>work_path()</code>。正式房间仍在稳定runtime路径，不新增整屋GLB或版本目录。</li>
+<li>核查目标组件来源、稳定Prefab、GLB哈希及已有独立优化/保真记录。LFS指针只能比OID，不能宣称源已实际重开；Prefab历史哈希若仅为CRLF/LF差异应明确核对，不批量回填无关哈希。</li>
+</ol>
+<h2 id="4-空间设计与陈列">4. 空间设计与陈列</h2>
+<h3 id="41-先通行再功能区与视线">4.1 先通行，再功能区与视线</h3>
+<p>读房间真实尺寸、走行面及全部合法门位。以主通道、横向交通带、战斗/事件设施空间为骨架，再划会客、接待、藏品/档案、休息等区域。效果图提供色彩与构图关系，不强制把卧室、卫浴、楼梯分隔复制进既有单间。</p>
+<p>公馆语言：深木护墙、石材基底、暗红金边织物、黄铜、暖光、绿植。家具保持人尺度，默认单位缩放；按用户本轮授权，过小花器和易碎摆件可统一放大至1.25倍，记录覆写并复核完整变换下的包络、碰撞和射击。卧室选中小房，大房用展览岛、阅读隔架、备货台、会客翼区组织动线，不靠放大床柜填满。</p>
+<h3 id="42-墙边丰富度">4.2 墙边丰富度</h3>
+<ul>
+<li>高柜/书架作为竖向锚点，窄桌、画框、台灯形成低位段，盆栽收口；重复组合之间留空，避免整面等密度复制。</li>
+<li>柜体与书架放无门墙段、墙角和接待/会客外围；不能盖住门洞，也不能用一排柜子切断横向通路。窗墙与高柜的关系在真实镜头里判断，优先把低桌用于需要保留视线的段落。</li>
+<li>桌、椅、文件、花器、灯具分别引用已有组件，组成接待台/会客岛/档案陈列；视觉组合不自动获得新的交互能力。</li>
+<li>现有房间灯光默认保留。新增照明以局部暖光池组织重点，检查灯罩过曝、阴影遮挡、雾中读图和暗处可辨性。灯饰几何与真正Light3D分开统计；不要假设视觉灯自带可交互开关。</li>
+</ul>
+<h3 id="43-易碎设施">4.3 易碎设施</h3>
+<p>使用套件“共享 / 易碎陈设”：罐、花瓶、书本堆、椅、木箱五种正式Prefab。主要在墙边和非通道角落成组，穿插于书架、柜体旁；当前用户倾向约90%外围、中部少量。比例用于本类美术方向，不是所有房型不可调整的程序参数。</p>
+<p>数量服从真实可用空间、门口与射击角度。角落可以丰富，但后排不能被前排或柜体永久封住。组件间避免穿插重叠，摆放时用完整包络与物理射线验证；不能为“可打碎”而删碰撞或改子弹穿透。</p>
+<p>易碎件本身不挡玩家：layer4受击，PlayerContact负责接触破碎。仍须保留门前视觉净空和主要行走线，避免玩家刚出门就无意撞掉一排物件。首选落地；现有碎片相对物件底面落定，放高台需要另验高度，不能直接搬到桌面后假定碎片会落回地面。</p>
+<h3 id="44-地面和标高">4.4 地面和标高</h3>
+<p>底层地砖遵循现有运行配方，本轮通常用地毯、跑毯和家具岛做固定区域层次。地毯表面高于实际地砖顶面，避免被覆盖或共面闪烁。当前公馆地砖顶面约0.10m，仍须按当前文件/运行实测；旧测试夹具标高0不适用于所有房间。相邻地毯不重叠，转置/奇数长度通道保留半格端点，不用整数截断中心坐标。</p>
+<h3 id="45-室内遮光与灯光预算">4.5 室内遮光与灯光预算</h3>
+<p>顶盖底面统一放在房间基准上方12m、厚1m，确保高于约10.26m的默认相机，避免无可见表面的遮光盒触发角色透视轮廓；原有相机和角色遮挡逻辑保持。</p>
+<p>远征03场景的<code>IndoorLightEnvelope</code>拥有地图级顶盖/四壁和室内基础漫反射；它查询本局实际房间，不改生成器或保留房文件。顶盖与四壁为五组仅投影模型，每组按不超过20m分块，避免巨型单Mesh方向光阴影裁剪失效；每组配一个完整layer1/mask0静态盒，阻断怪物日照射线且不遮俯视镜头。它们位于顶部/地图外围，不进入房间家具阻挡统计。房间重点灯与灯饰仍由正式TSCN保存；作者Light3D、通道补光和室内基础光显式登记到所属房间，由原开关、流送和<code>room_light_on</code>状态恢复统一控制。新增/重建Light3D也需认领，Wasteland灯沿既有管理。验收同时证明物理射线、怪物受光与真实渲染A/B，不得把关闭太阳或只数模型当作遮光通过。</p>
+<p>Compatibility每Mesh点光预算有限，本批新布局采用最多6盏重点Omni加1盏表现层室内漫反射，灯饰几何可多于真实灯数。原有作者灯不擅自删改；受光范围、邻房溢光和暗处可辨性在游戏中复核。以上为本批制作策略，目标设备性能仍需单独实测。</p>
+<h2 id="5-godot正式编辑与保存">5. Godot正式编辑与保存</h2>
+<p>已有正式TSCN即直接编辑。可以使用工坊或Godot节点实例化/属性编辑，保存为原路径PackedScene。不要执行整屋烘焙器从旧清单重生成；不用临时JSON成为第二个持续布局真源。</p>
+<p>推荐分组：原有<code>ArtComponents/AuthoredSalon</code>保留；追加墙边陈列可用<code>WallCollections</code>，易碎设施可用<code>AuthoredDestructibles</code>。组名是当前案例的组织方式，不要求重命名其他作者节点。只给新组件实例根设置room owner；新增作者碰撞/灯光正确持有owner，Prefab内部Visual、Mesh、HitReceiver不展开复制。</p>
+<p>正式保存前检查：</p>
+<ul>
+<li>全部合法门位净空来自<code>RoomArtLayoutContract</code>，不手抄门槽公式、不只避开样本门。</li>
+<li>其<code>furnishing_conflicts()</code>只检查layer1阻挡。易碎layer4要另用实际footprint对<code>door_boxes()</code>查询，不能因函数返回空就认为易碎摆位合格。</li>
+<li>实测包络、完整父链变换、默认单位缩放及有授权的比例覆写、房界、地面、家具互穿、射击起点/弹路。区分家具碰撞、易碎受击体与结构承重，不因去重破坏各自职责。</li>
+<li>原节点/灯光保留情况有可比对差异；授权删改、新增、并发修改分列。新布局不包含QA过程的已碎状态。</li>
+</ul>
+<h2 id="6-运行验收与用户数据隔离">6. 运行验收与用户数据隔离</h2>
+<h3 id="61-先准备独立测试工程">6.1 先准备独立测试工程</h3>
+<p>使用Skill内<code>prepare_isolated_project.py</code>，例如：</p>
+<pre class="text"><code>python3 &lt;skill目录&gt;/scripts/prepare_isolated_project.py --project-root &lt;工程根&gt; --session room-layout-yyyymmdd --case native --renderer gl_compatibility</code></pre>
+<p>它将完整原配置复制到工程外，并<strong>显式插入</strong><code>config/use_custom_user_dir=true</code>和唯一<code>config/custom_user_dir_name</code>；创建指向工程外数据目录的独立用户目录链接。每个case使用不同命名空间，已有case拒绝覆盖。未修改正式project.godot，不启动游戏。资源目录使用链接而非强制只读副本；测试若需要写资源，fixture输出须另指工程外，不能通过res链接覆盖正式文件。</p>
+<p>按照输出<code>guard_args</code>启动一次Godot：guard必须退出0，打印的<code>OS.get_user_data_dir()</code>及<code>BaseManager.save_path</code>必须指向本case。只有通过guard才继续测试。缺缓存、符号链接权限、路径不符或脚本错误时停止本case并处理，不回退正式工程执行。<code>test_mode</code>、仅设置APPDATA、创建目录、对缺失字段做replace都不能替代此检查。</p>
+<p>不结束用户游戏或其他会话进程。若误写默认存档，停止自己的进程、保留当前数据和日志、明确告知用户；没有可确认原备份时不猜测回滚。默认目录存在其他并发进程时，SHA变化不能单独归因于某一测试。</p>
+<h3 id="62-逐层验收">6.2 逐层验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>必须证明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>静态资源</td>
+<td>正式TSCN能加载、组件引用稳定、原布局保留、数量/分布/缩放覆写/包络正确</td>
+</tr>
+<tr class="even">
+<td>装配</td>
+<td>游戏真用此文件；跨种子作者摆位与灯光保持，门墙跟本局端口；所有合法门前通行</td>
+</tr>
+<tr class="odd">
+<td>易碎命中</td>
+<td>真实Projectile3D撞HitReceiver、命中方向与broken信号入账；不能直接shatter冒充枪击</td>
+</tr>
+<tr class="even">
+<td>原生操作</td>
+<td>每个目标房的玩家当前武器开火、真实玩家接触、破碎前/飞散/落定及完整布局画面</td>
+</tr>
+<tr class="odd">
+<td>生命周期</td>
+<td>破碎幂等、本体隐藏、受击层关闭、碎片落定无阻挡；作者件detail流送常驻、随机件重建</td>
+</tr>
+<tr class="even">
+<td>恢复</td>
+<td>房间账序列化后回灌全新房间，同稳定ID恢复已碎；未打碎物仍完整</td>
+</tr>
+<tr class="odd">
+<td>性能</td>
+<td>数量及最大碎片量记录；目标设备预算另测，功能通过不冒充性能通过</td>
+</tr>
+</tbody>
+</table>
+<p>现有入口与具体注意事项见Skill的<code>references/verification.md</code>。门口净空/持久化可以headless；画面与玩家输入必须原生渲染。观察相机与原游戏HUD视角注明区别，保留真实环境/雾/灯；不把展示补光的画面当游戏内结果。</p>
+<h2 id="7-登记与交付">7. 登记与交付</h2>
+<p>通过<code>assets/registry/ledger_index.json</code>定位场景分账本及《房间运行登记》。只更新受影响房间数量、SHA、备注、域日志和布局页摘要；其他房间逐项保留。共享组件没改，不修改其AssetID/版本/哈希或资产主表公式。陈设总数可以包含易碎设施，但家具阻挡碰撞不能把易碎受击体/Area混入。</p>
+<p>更新独立开发记录及MODULE_INDEX，列出退出码、预期故障、非预期脚本/渲染ERROR、未执行项、用户数据事故。运行文档、关卡解耦、运行资产命名与账本所需检查；既有失败单列，不批量接受哈希漂移或放宽阈值。Skill/文档整理不升级工程版本，不改变整关partial状态。</p>
+<h2 id="8-已落案例与可复用尺度">8. 已落案例与可复用尺度</h2>
+<p>以下是2026-11-01三房案例，不是自动生产配额：</p>
+<table>
+<thead>
+<tr class="header">
+<th>正式资源</th>
+<th>尺寸</th>
+<th>墙边柜架组成</th>
+<th>易碎设施：外围/中部</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>stair_lobby_15x15_703e12bd9aa8_4955df.tscn</td>
+<td>15×15m</td>
+<td>2衣柜、4书架、2窄桌</td>
+<td>22 / 2</td>
+</tr>
+<tr class="even">
+<td>event_25x25_ba83cdc666fb_a653bb.tscn</td>
+<td>25×25m</td>
+<td>3衣柜、6书架、3窄桌</td>
+<td>44 / 4</td>
+</tr>
+<tr class="odd">
+<td>combat_45x40_6351962d84c2_68065f.tscn</td>
+<td>45×40m</td>
+<td>3衣柜、12书架、5窄桌</td>
+<td>88 / 8</td>
+</tr>
+</tbody>
+</table>
+<p>这些资源位于<code>assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/</code>。该批外围判定为距房边3.2m内，中心间距不少于1.12m、视觉边界至少0.25m；这些是批次摆位参数，不替代组件包络、门槽公式或新房型的设计判断。</p>
+<p>参考：<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-01_expedition03_three_room_styling.md">三房美化记录</span>、<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-01_expedition03_destructible_facilities.md">易碎设施与墙边丰富度记录</span>。历史结果用于追溯，每次交付重新验证当前改动。</p>
+<p>本批其余15房和7种通道主题见<a href="design/%E8%BF%9C%E5%BE%8103%E5%85%B6%E4%BD%99%E6%88%BF%E9%97%B4%E4%B8%8E%E9%80%9A%E9%81%93%E9%99%88%E8%AE%BE.html">主题设计</a>，制作、画面、内部动线与验收见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-01_remaining_themed_rooms.md">本批记录</span>。后续按账本完成状态跳过，不把本批当成新的默认重烘焙清单。</p>
+<h2 id="9-skill安装与维护">9. Skill安装与维护</h2>
+<p>Skill正本为用户级WorkBuddy <code>~/.workbuddy/skills/11-expedition03-scene-workshop-layout/</code>，按本项目镜像约定同步至：用户级Codex <code>~/.codex/skills/</code>、项目<code>.codex/skills/</code>、项目<code>.workbuddy/skills/</code>及项目<code>skills_drafts/</code>下的同名目录。当前工作区根为仓库根，不向父级另建WorkBuddy工作区。</p>
+<p>本Skill全部文件保持CRLF并逐文件SHA一致。用<code>python3 scripts/check_expedition03_layout_skill.py --installed</code>核查五处；仅clone项目时省略--installed核查项目三处，不要求其他机器存在本用户全局安装。只同步此目录，不全量覆盖其他Skill；本地同步脚本不存在或有硬编码旧机器路径时不照抄。Skill内项目路径使用“相对工程根”的文本；Skill自带验证参考使用同包相对链接，以免多安装深度造成链接失效。</p>
+<p>Codex和WorkBuddy中的文件已落盘不等于当前会话已刷新发现列表；需要时刷新Skill列表或重开会话。不要为安装新Skill重启正在运行的游戏。</p>
+</main></body></html>

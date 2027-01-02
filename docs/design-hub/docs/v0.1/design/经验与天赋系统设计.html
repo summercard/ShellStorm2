@@ -1,0 +1,488 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>角色经验与天赋系统设计 r11</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>角色经验与天赋系统设计 r11</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#角色经验与天赋系统设计-r11">角色经验与天赋系统设计 r11</a></li><li><a href="#1-角色策略天赋树">1. 角色策略天赋树</a></li><li><a href="#2-唯一所有者与依赖方向">2. 唯一所有者与依赖方向</a></li><li><a href="#3-命令查询与事件">3. 命令、查询与事件</a></li><li><a href="#4-数据公式与生命周期">4. 数据、公式与生命周期</a></li><li><a href="#5-拒绝提交与回滚">5. 拒绝、提交与回滚</a></li><li><a href="#6-施工文件清单与允许接缝">6. 施工文件清单与允许接缝</a></li><li><a href="#7-开发顺序与硬验收">7. 开发顺序与硬验收</a></li><li><a href="#8-关联规范">8. 关联规范</a></li></ul></details><p class="source">来源：docs/v0.1/design/经验与天赋系统设计.md</p><h1 id="角色经验与天赋系统设计-r11">角色经验与天赋系统设计 r11</h1>
+<p>功能 <code>TALENT-PROGRESSION</code>，模块 <code>PROGRESSION</code>，工程 0.1.0。来源：2026-12-09 主人要求把三条角色路线扩成每条至少 5 个主动技能，并允许技能次数、效能、机制分支和枪械/装备协同。r11 保留 r10 的 60 级入口、纵向滚动和三个已实装角色技能，同时把角色成长上限扩为 Lv.100 / 99 点。角色长期成长覆盖生存、输出、机动探索；枪械卡、枪种成长与 K 页枪械技能资格仍归<a href="%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树</a>，不被角色天赋取代。</p>
+<p>有效击杀和清房记入本局经验，成功撤离结算 100%，死亡结算 50%，主动退出结算 0%。同一行动的三种结果共用稳定结算身份。仅在 99F 基地花点，战斗中按 Y 暂停查看，M 打开大地图；行动中只读。当前技能仍只能从 I 页装配到一个右键槽，技能额度和冷却由 <code>SpecialItemController3D</code> 唯一持有。入场冻结永久天赋和当前装配，战斗经验随检查点恢复，入档仍用原返航事务。</p>
+<p>经验来源保持普通/强化击杀 6、精英 18、首领 42、首次有效战斗清房 14；召唤、分裂子代、首领增援和练习场不发经验。<strong>r11 曲线 <code>character_r11_curve</code>：Lv.1–100，每级 1 点，累计 1000 XP 获 99 点。</strong> 前 60 级沿用 r10 的 460 XP；Lv.61–100 每级门槛为 <code>12 + floor((L−61)/10)</code>，即 12、13、14、15 四段，每段 10 级。公式：<code>XP(1→60)=460</code>，<code>XP(61→100)=10×(12+13+14+15)=540</code>，总计 <code>1000 XP</code>。这让完整一层的约 498 XP 仍能到 Lv.60 左右，不把一次行动直接推到新增技能全毕业；后续行动继续给玩家做二次构筑。结算与来源不增保底，不伪造击杀/清房。保留旧累计经验、已支付点数、请求 ID、版本和行动账，不重发旧奖励。</p>
+<h2 id="1-角色策略天赋树">1. 角色策略天赋树</h2>
+<p><span class="local-ref" title="原工程路径（本次未同步）：talent_hex_mesh.json">设计目录</span>与<span class="local-ref" title="原工程路径（本次未同步）：../../../data/progression/character_catalog.json">正式运行目录</span>按 ID 逐项对应。r11 共 <strong>156 个节点</strong>：8 个入口、133 个普通节点、15 个主动技能解锁节点。所有节点的完整理论成本为 <code>280 点</code>；15 个技能各有一条二选一机制进化，强制二选一后最大合法成本约 <code>250 点</code>，满级 99 点仍必须取舍。旧 r10 的 72 个 ID、成本、效果和前置由 <code>previous</code> 兼容目录保存；更早 r7 由 <code>legacy</code> 保存。普通数值节点保留原一阶语义；r11 新增的多阶普通节点使用 <code>max_rank=3</code>，技能强化节点使用 <code>max_rank=2</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>主题</th>
+<th>路线定位</th>
+<th style="text-align: right;">主动技能数量</th>
+<th style="text-align: right;">当前可执行</th>
+<th>玩法重点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>生存（金）</td>
+<td>体能/治疗、护甲/应变</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td>无敌但不能攻击、伤害转治疗、临时最大 HP、迷雾失目标</td>
+</tr>
+<tr class="even">
+<td>输出（赤橙）</td>
+<td>装填/装备、技能/供能</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5</td>
+<td>脉冲手雷、重装能量炮、力场、电弧、弹匣超频</td>
+</tr>
+<tr class="odd">
+<td>机动探索（紫青）</td>
+<td>步速/承重、冲刺/恢复、灯光巡检</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td>加速、闪步、分身（待代理）、冷凝控制、扫描视野</td>
+</tr>
+</tbody>
+</table>
+<p>三个主题不强制互相连接；每个主动技能必须同时满足两条同主题路线的真实前置。点亮主动技能只取得资格，不自动替换 I 槽、不增加当前行动额度；“储备扩充”“效能调谐”“机制进化”是独立后续节点。机制进化节点设置 <code>exclusive_group</code>，同一技能只能二选一，不能把两个互斥机制同时买满。</p>
+<p><strong>技能总表：</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>主题</th>
+<th>主动技能</th>
+<th>基础规则</th>
+<th>已实装状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>生存</td>
+<td>回流协议</td>
+<td>6 秒内主攻击造成的有效生命损失×8%转为修复，修复预算上限为常态 HP 的20%</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>生存</td>
+<td>储能机壳</td>
+<td>8 秒临时生命槽，初始为常态 HP 的25%，不被普通治疗补充</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td>生存</td>
+<td>应急护幕</td>
+<td>4 秒内合格敌方游戏伤害×0.5</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>生存</td>
+<td>停机护体</td>
+<td>3 秒合格战斗无敌，不能攻击，仍可移动</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td>生存</td>
+<td>相位迷雾</td>
+<td>5 秒改变普通敌人目标识别，攻击即取消，不改实体碰撞</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>输出</td>
+<td>脉冲手雷</td>
+<td>范围电子脉冲，基础游戏结算值100，独立于基础手雷</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td>输出</td>
+<td>重装能量炮</td>
+<td>火箭筒式虚构重击，基础游戏结算值150，独立于普通弹药</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>输出</td>
+<td>谐振力场</td>
+<td>5 秒区域，每秒对有效目标结算24点，同源不叠加</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td>输出</td>
+<td>电弧回路</td>
+<td>最多3个目标，每个45点，同一目标每次只记一次</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>输出</td>
+<td>弹匣超频</td>
+<td>8 秒内最多6次主攻击获得20%游戏输出修正，仍消耗原枪弹药</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td>机动探索</td>
+<td>推进加速</td>
+<td>5 秒地面移动速度×1.30，不改变冲刺和地形</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>机动探索</td>
+<td>冷凝脉冲</td>
+<td>当前房可见合格普通单位减速2.5秒，无有效目标不扣次</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td>机动探索</td>
+<td>相位闪步</td>
+<td>当前房合法可站点短距闪步，不穿墙、门闸、虚空和楼层</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td>机动探索</td>
+<td>回声分身</td>
+<td>5 秒非实体全息分身，影响普通敌人目标选择，无伤害/掉落/清房计数</td>
+<td><code>design_only</code>（待敌人目标代理）</td>
+</tr>
+<tr class="odd">
+<td>机动探索</td>
+<td>扫描信标</td>
+<td>8 秒视野距离+6米，保留遮挡，不永久揭图</td>
+<td>已实装</td>
+</tr>
+</tbody>
+</table>
+<p>技能每项有三层成长：</p>
+<ol type="1">
+<li><strong>基础解锁</strong>：通常 2 点，取得技能资格；</li>
+<li><strong>储备扩充</strong>：通常 2 点，行动上限从 1 次提升到最多 3 次；</li>
+<li><strong>效能调谐</strong>：通常 1 点×2 阶，提升持续时间、数值或目标名额；</li>
+<li><strong>机制进化</strong>：两个 2 点节点二选一，例如“扩容外壳 / 余能回收”“双段脉冲 / 回流芯片”。</li>
+</ol>
+<p>储备扩充、效能调谐与机制进化都是正式节点。控制器通过 <code>ProgressionService.get_skill_tuning</code> 读取已付费的额度、时长与选择：行动上限 = 定义值 + 储备扩充阶数，持续时间 = 定义值 + 效能阶数，伤害/名额由定义的 <code>mastery</code> 基准推得。机制进化按 <code>exclusive_group</code> 强制二选一，第二次请求返回 <code>exclusive_conflict</code>。</p>
+<p>唯一未接通的是回声分身：它需要普通敌人以“非玩家目标代理”为攻击目标，当前 AI 只接受 <code>player_3d</code> 组目标，因此节点保持 <code>design_only</code>，规则层拒绝购买，I 槽不展示。</p>
+<p>输出路线原有六格“信息型装备规则”节点改为真实整备被动（装填速度 / 持械移动惩罚），原因是信息展示不能成为技能解锁门槛。<code>reload_rate</code> 已接入 <code>WeaponModel3D.reload_speed_multiplier</code>，只缩短换弹动作，不改弹匣与备弹。</p>
+<h3 id="11-y-页表现与交互">1.1 Y 页表现与交互</h3>
+<ul>
+<li>顶部、左右侧栏和底栏保留 r9 主界面棱镜样式。中间是可向下滚动的签名全息图形：生存、输出、机动探索三组路线，每组至少五个主动技能节点；普通格用六边形，主动技能格用更大的双层八角轮廓和独立平面图腾，技能升级和机制进化节点沿技能下方展开。每组普通路线实线为必需依赖，任选依赖用断线；只有目录登记的边才显示，不画装饰性假前置。</li>
+<li>中间使用可滚动裁切区域，鼠标滚轮、滚动条及方向键/Tab/手柄导航都能到深层节点，固定标题/左右资料/确认区不随内容滚动。数据轴坐标决定展示 <code>x=q+r/2</code> 与行号 <code>r/2</code>，纵向使用固定阶距，不因增加节点缩小全部图标。六边形与八角形各自的静态多边形决定热区，焦点自动卷入视口。</li>
+<li>技能详情明确标识「主动技能 · 右键」「I 页装备」，说明来源、真实行动上限与当前资格；锁定可查看，提交成功才播放点亮与资格反馈。已激活后在原 I → 特殊技能槽装备，战局仍只有一个右键槽。使用减少动态设置时仅显示最终状态。其余开闭、模态、失败反馈与真实角色预览沿 r9。</li>
+</ul>
+<h3 id="12-右键技能与兼容">1.2 右键技能与兼容</h3>
+<p>15项角色技能沿用 <a href="%E7%89%B9%E6%AE%8A%E9%81%93%E5%85%B7%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html">特殊技能系统</a> 唯一目录、I 装配、控制器额度和既有输入门禁。当前 14 项已接通动作（三项基础角色技能 + 十一项新增），回声分身仍为 <code>design_only</code>，待敌人目标代理完成后切换。技能具体动作/数值及临时效果生命周期见该设计页。K 页现有技能资格仍随装备枪读取，Y 页资格随已提交角色加点读取，两者不可串用。</p>
+<p>r7 角色档的 <code>character_r7_curve</code> 与 <code>character-r7</code> 行动、r10 角色档的 <code>character_r10_curve</code> 与 <code>character-r10</code> 行动都是明确兼容来源。r11 通过目录内 <code>previous</code> 与 <code>legacy</code> 两份只读校验目录分别验证 r10/r7 的经验、价格、前置和已付顺序；通过后在读取副本中映射到 <code>character_r11_curve</code>，并标记旧记录截止修订和旧累计 XP。下次原子加点/结算才保存该迁移，打开页面不写盘。旧已学格保留，不要求补齐新版前置；截止修订之后的新加点一律遵守新规则。旧行动 XP 量及已冻结的 39 格来源效果未变，已登记的旧版本可在验证后恢复并转换版本标签，不重算其数值、不加入新天赋。未知曲线、未知节点、坏记录或其它旧行动版本仍拒绝成长写入，绝不清空正式档。</p>
+<h3 id="13-延续的界面与确认契约">1.3 延续的界面与确认契约</h3>
+<p>左栏仍使用真实角色外观、等级、经验和三类进度；右栏使用同一<a href="UI%E9%A3%8E%E6%A0%BC%E8%A7%84%E8%8C%83_%E6%A3%B1%E9%95%9C%E7%BA%BF%E6%A1%86.html#62-%E8%A7%92%E8%89%B2%E5%A4%A9%E8%B5%8B%E9%A1%B5%E4%B8%AD%E5%A4%AE%E6%88%90%E9%95%BF%E7%BD%91%E7%BB%9C%E7%9A%84%E5%B1%80%E9%83%A8%E4%BE%8B%E5%A4%962026-12-08">棱镜线框规范</a>字体、正文、状态和确认。顶部保留余点/已点亮数/待结算经验，分区高亮不隐藏节点。HUD、暂停与输入锁仍由原宿主拥有。默认焦点为返回；点亮请求沿 <code>talent_id / rank / progression_revision</code> 原事务提交，成功且实际升阶才播放节点通电、冲击环/火花、真实相邻边流光及点数反馈。失败、重复回执、读档和预览不播放成功动画。关闭淡出只释放自己的占用；开启减少动态效果时即时切换。720p、1080p 验收中央滚动画布全部节点可达、命中区不重叠、侧栏和确认区固定且文案完整。</p>
+<h2 id="2-唯一所有者与依赖方向">2. 唯一所有者与依赖方向</h2>
+<table>
+<thead>
+<tr class="header">
+<th>事实／职责</th>
+<th>唯一所有者</th>
+<th>交接与禁止项</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>静态成长目录、阈值、天赋成本、前置和效果定义</td>
+<td><code>ProgressionCatalog</code> 校验，运行配置为唯一读源</td>
+<td>输入为数据。内容目录不能引用场景节点路径、脚本回调或关卡私有字段；规则未批准的配置不得进正式运行。</td>
+</tr>
+<tr class="even">
+<td>经验、点数和天赋的规则裁决</td>
+<td><code>ProgressionService</code> 编排纯 <code>ExperienceRules</code> 与 <code>TalentRules</code></td>
+<td>经验规则算阈值与可支配点数预算；天赋规则校验节点、扣点计划和效果。只读传入快照，返回新值／候选变更，不持有第二份可写长期状态。</td>
+</tr>
+<tr class="odd">
+<td>本局尚未结算的 XP、已认领来源事件和冻结效果</td>
+<td>每次行动独立的 <code>RunExperienceLedger</code> 持有经验账；同一行动由 <code>ProgressionRuntimeBridge3D</code> 持有一份冻结效果快照</td>
+<td>行动宿主负责装配和卸载，保存层只收／还快照。基地不得持有上一局待结算经验。永久解锁状态不复制进局内账。</td>
+</tr>
+<tr class="even">
+<td>长期累计 XP、加点事实、去重收据和实际写盘</td>
+<td><code>BaseManager</code> 唯一写入，经既有 <code>ProfileSaveService</code>／<code>AtomicJsonStore</code></td>
+<td>成长域通过注入的端口提出候选变更；存档层复用规则服务复核长档、前置、成本和版本，经原事务边界提交或回滚。</td>
+</tr>
+<tr class="odd">
+<td>运行属性、命中与状态</td>
+<td><code>Player3D</code> 管玩家属性和受击，<code>PlayerFlashlight3D</code> 管灯电，角色技能控制器管理技能装配与行动额度</td>
+<td>各自只消费已解析修正量与公开回执；状态写入留在原 Owner。角色效果通过独立的动作与属性入口消费。</td>
+</tr>
+<tr class="even">
+<td>模态、输入锁、指针与可见内容</td>
+<td>现有场景宿主裁决模态与锁，<code>UiCursorMode</code> 裁决光标；<code>CharacterTalentPanel</code> 只持展示与焦点</td>
+<td>UI 只提交命令、读快照，不赋值输入锁、暂停状态、经验、点数或战斗字段。关闭只释放自己的模态占用，不能恢复旧布尔快照覆盖剧情锁。</td>
+</tr>
+</tbody>
+</table>
+<pre class="text"><code>战斗／房间／结算 Owner → 已确认事实（稳定 ID、无 Node） → 行动成长桥 → 行动经验账
+天赋界面 → 注入的查询／命令 → 成长服务 → 经验规则／天赋规则 → 校验后的目录数据
+候选变更 → 存档适配器 → BaseManager 提交 → 成功回执 → 界面／结算表现
+正式入场／续局 → 冻结且校验过的效果快照 → 角色属性的现有计算入口</code></pre>
+<ol type="1">
+<li><code>domain/</code> 只用值类型和 <code>RefCounted</code> 等纯数据能力，不读场景树、<code>BaseManager</code>、<code>GameManager</code>、Autoload、文件系统或命运实现。<code>application/</code> 只依赖领域类和注入端口，不反向引用适配器。规则不依赖 <code>_process</code>、节点路径或具体远征 ID。通用机制按可用能力执行；关卡特例由内容／装配声明，不在通用层用关卡 ID 开分支。</li>
+<li>只有集成适配层直接接触正式玩法宿主或档案服务。UI 可以操作自己的控件树，不可查找游戏根或存档节点。禁止从新模块访问宿主 <code>_</code> 私有成员，包括用动态 <code>get()</code>／<code>call()</code> 绕过去。场景只传稳定 ID、明确的权限判据与数据快照，不含公式、天赋 ID 特判或点数扣减。</li>
+<li>相同输入必须得到相同输出；传出容器为隔离副本，不把可写引用交给 UI、档案组装器或表现层。规则仅在事件、确认、开局／恢复这些边界执行，不逐帧扫怪、遍历天赋树或保存。已有作用类型新增节点只改内容定义和必要的表格／运行映射，不改宿主、结算、存档或界面脚本；新增作用类型才扩消费方契约及测试。</li>
+<li>可关闭、可替换：宿主能注入空适配器或内存替身。未启用的新行动不记 XP／不提供天赋修正，原地图、战斗、撤离和携带物接管照常；普通存档仍原样保留已存在的成长子域。已经冻结的行动不得在中途被切成零账，开关于下一次行动边界生效。</li>
+</ol>
+<h2 id="3-命令查询与事件">3. 命令、查询与事件</h2>
+<p>本节定义正式命令和公开投影。目录启用须显式提供冻结的阈值表、经验来源、结算口径和已登记效果能力，不能只翻布尔开关。长期读取端口以 <code>{ok, present, value}</code> 区分字段缺失与显式坏数据；两者不能都变成空字典。加点审批是注入的权限查询，不接信 UI 自报的权限。</p>
+<table>
+<thead>
+<tr class="header">
+<th>契约</th>
+<th>输入、结果和时点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>record_experience_fact(fact)</code></td>
+<td>受控适配器调用。<code>ExperienceFact v1 = {run_id, source_kind, source_event_id, content_id}</code>。先验证作用域和来源，XP 值由目录解析，宿主不传余额或最终金额。以 <code>(run_id, source_kind, source_event_id)</code> 去重；结果含 <code>ok / code / duplicate / xp_delta</code>。不触发长期写盘、金币掉落或升级提示。</td>
+</tr>
+<tr class="even">
+<td><code>plan_progression_for_settlement(outcome, transaction_id)</code></td>
+<td>应用层只读查询长期快照和本局经验账，返回同一结算的候选与升级预览，不自行写盘。<code>outcome</code> 明确区分 <code>extraction</code>、<code>death</code>、<code>abandon</code>；不能仅凭 <code>success=false</code> 或 <code>run_completed</code> 推断原因和奖励。<code>accept_settlement_commit(outcome, transaction_id, first_commit)</code> 仅在能读回持久收据后接收结果；<code>finish_run_handoff(run_id)</code> 由宿主在原返航交接成功后调用。</td>
+</tr>
+<tr class="odd">
+<td><code>request_talent_unlock(talent_id, expected_rank, expected_progression_revision, request_id)</code></td>
+<td>UI 只给操作意图；是否允许加点由装配层注入的正式上下文在确认时重新判定。规则校验 ID、前置、当前阶数、余额和版本；端口提交成功后才返回新投影。公用结果 <code>ProgressionResult v1 = {ok, code, duplicate, transaction_id, snapshot}</code>；同一已提交请求返回既有结果或权威投影，不重扣。</td>
+</tr>
+<tr class="even">
+<td><code>get_progression_view()</code>／<code>get_active_effects()</code></td>
+<td>应用层只读投影给出等级、累计／本级经验、下一门槛、待结算 XP、未分配点数、节点状态／原因及已提交 <code>unlocked_special_skill_ids</code>。行动桥只返回开局／恢复冻结的 <code>TalentEffectSnapshot v1</code>；界面通过两个快照区分「已学」与「本局生效」。消费者不从显示文本解析数值。</td>
+</tr>
+<tr class="odd">
+<td><code>run_experience_changed</code>／<code>progression_committed</code></td>
+<td>第一条携带 <code>run_id / grant_id / xp_delta / pending_xp</code>，只是暂存数变化；后一条由应用层在收到首次成功提交回执后发布，携带 <code>transaction_id / cause / revision / xp_delta / old_level / new_level / points_delta / changed_talent_id</code> 和只读投影。HUD、结算页和天赋页可观察，订阅者不能借此再次写入。重复回执和存档重载不重播升级。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>存档端口</strong>：BaseManager 暴露只读快照和窄候选加点命令。行动结算通过原请求携带 <code>progression_candidate</code>。窄候选共同包含 <code>schema_version / kind / expected_progression_revision / transaction_id</code>；加点附 <code>talent_id / expected_rank / paid_points</code>，结算附 <code>run_id / outcome / xp_delta</code>。不接收整份档案。<code>BaseManager</code> 在正式写入边界先按身份识别重复，再校验修订和作用域；同 ID 不同请求不得作为新事务放行。应用层也须先按 <code>request_id</code> 认领已提交加点记录，避免成功请求因重试携带旧阶数而被误报失败。子域修订只在成长事实提交时递增，不能拿世界时钟更新的档案修订充当天赋页版本。事务回执区分首次提交、已提交、版本冲突和写盘失败；无需给界面暴露档案对象。</p>
+<p>现有接缝：<code>Dungeon3D.kill_recorded()</code> 不带稳定 ID，不能直接拿来发经验。若启用击杀来源，只能在既有 <code>_on_enemy_killed()</code> 成功认领离场后由适配器发事实；敌方实例 ID 必须跨续局可识别。若启用清房来源，只认首次被正式确认的有效遭遇清理，不认场景重建、空房或 <code>cleared</code> 轮询。首领／精英同一击杀只匹配一种击杀类；若另有清房奖，那是另一种独立事实。无可靠身份或归因时不发该份 XP，不给计数或内容名临时造去重键。</p>
+<h2 id="4-数据公式与生命周期">4. 数据、公式与生命周期</h2>
+<table>
+<thead>
+<tr class="header">
+<th>数据</th>
+<th>写入／恢复契约</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>成长目录 <code>progression_catalog</code></td>
+<td><code>catalog_schema_version / rules_revision / runtime_enabled / points_budget / xp_curve_id / xp_curve / xp_sources / settlement_outcomes / talents</code>。启用目录必须提供逐级整数 <code>xp_to_next</code> 和每级获点规则，结算百分比按三个终局各自配置，经验只认目录登记的来源。节点以稳定 ID 登记网格坐标、所属支线、文字键、有向前置（<code>requires_all</code>／<code>requires_any</code>）、成本和作用配置。只允许明确标出的入口无前置；展示根与坐标不是存档身份。校验 ID／坐标唯一、前置可达且无环、阶数与值域，<code>effect_type / scope / params</code> 按装配层已具备的能力校验。未接通的节点不能扣点；试算表不作为正式数值。</td>
+</tr>
+<tr class="even">
+<td>长期 <code>BaseData.character_progression</code></td>
+<td>可选域，<code>schema_version=1</code>。保存 <code>xp_curve_id / total_xp / progression_revision / allocations / settled_run_receipts</code>。<code>allocations</code> 以 <code>talent_id</code> 为键，每值为按阶排序的记录数组；每阶保存 <code>rank / paid_points / request_id / expected_progression_revision</code>，用于核对前置发生顺序和重放身份。实际花费不随目录改价回算。r10 旧格仍只有一阶；r11 多阶普通节点和技能升级节点使用同一数组结构，每阶单独提交、单独占用 progression revision。已结算收据以稳定 <code>run_id</code> 记终局事务 ID、结果和已入档 XP；不是第二个经验余额。等级、余点和实时属性都是派生值。</td>
+</tr>
+<tr class="odd">
+<td>行动 <code>runtime_player_state_v2.progression_run</code></td>
+<td>可选域，<code>schema_version=1</code>。记录 <code>run_id / rules_revision / grants / active_effects</code>，启用条件节点时加入必要 <code>trigger_state</code> 切片。<code>run_xp = sum(grants.amount)</code>。恢复核对原 <code>run_id</code> 与 <code>runtime_map_id</code>，不重领、不重掷；返航交接不携带上一局的账、触发窗口或冷却。沿用旧快照链，不单写文件。</td>
+</tr>
+<tr class="even">
+<td><code>TalentEffectSnapshot v1</code>（目标）</td>
+<td><code>run_id / source_progression_revision / rules_revision / modifiers / trigger_specs</code>；每条修正有明确作用类型、范围、单位及来源 <code>talent_id</code>。持续修正按角色属性域分组；条件描述用已登记能力和只读参数，不存回调、节点路径或 <code>Node</code>。中性默认：平加 <code>0</code>、倍率 <code>1</code>、无条件触发。新行动先给修正，再恢复并裁剪生命；续局用冻结值整体替换，不再执行一次加点。快照不保存当前生命、枪械实例或第二份长期加点权威。</td>
+</tr>
+</tbody>
+</table>
+<p><strong>档案兼容</strong>：先保留 <code>BaseData 2.0</code>／<code>runtime_player_state_v2</code> 外层，只扩可选子域；旧档确实缺字段时显示 Lv.1／0 XP／0 点，不回填历史击杀或撤离，不因打开 UI 强制写盘。无成长账的旧行动照原行为续玩，不倒算已发生事件。已有字段无法识别、坏版本或缺已购 ID 时，保留原载荷，禁写受影响的成长操作，报告原因；不能用默认空对象覆盖已有进度。版本变更须给迁移；既有档的 XP 曲线由 <code>xp_curve_id</code> 定位，不得改曲线后让已赚点数低于已支付成本。停用功能不等于用旧版程序覆盖新版档；版本回退必须先验证成长子域能保留。</p>
+<p><strong>终局身份</strong>：已存在的结算 ID 有进程内生成路径；新成长链不能假设重启后会生成同一个 ID。成长启用的行动保留与快照一致的稳定 <code>run_id</code>，使各终局提交及重试使用同一结算身份（推荐 <code>run_settlement:&lt;run_id&gt;</code>），不使用只由种子推导的旧档兜底 ID 作唯一身份。原有有界事务窗口继续服务结算，但不能成为跨重启、窗口淘汰后防止重复发 XP 的唯一凭证；必须以持久终局收据兜底，不能在有旧请求可重放时按 FIFO 删除。存档域负责身份与冲突，成长域不从时间戳伪造 ID。</p>
+<p>预算为 99 点。每级发 1 点，由 Lv.1 成长到 Lv.100 拿齐。全树理论成本 280 点；同一技能两种机制进化只能二选一，最大合法成本约 250 点，仍有 151 点以上的不可同时购买内容，保证技能数量扩展后仍存在明确构筑取舍。</p>
+<h2 id="5-拒绝提交与回滚">5. 拒绝、提交与回滚</h2>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>必须行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>加点前置不成立</td>
+<td><code>invalid_talent_id</code>、<code>missing_prerequisite</code>、<code>insufficient_points</code>、<code>max_rank</code>、<code>not_allowed</code> 等稳定结果；点数、阶数、运行修正和文件均无变化。过期面板收到 <code>revision_conflict</code> 后用权威投影刷新，不能重新扣点或自动确认。</td>
+</tr>
+<tr class="even">
+<td>撤离／死亡／弃局</td>
+<td>只有结算边界有权处理待结算 XP。撤离、死亡和主动弃局分别结算 100%、50% 和 0%。启用入档时，XP／升级结果与原结算事务一同确认，不能在成功回调、第二个携带物检查点或返回基地后补写经验。远征成功已提交但携带物交接失败时，只重试原交接，不再发 XP；弃局操作的旧检查点清理失败时保留行动和经验账。</td>
+</tr>
+<tr class="odd">
+<td>磁盘写失败／并发</td>
+<td>候选变更不对外生效，失败用 <code>save_failed</code> 或 <code>revision_conflict</code> 区分。先收齐现有后台写入，基于同一次已校验读取的内容／revision／摘要预检；只回滚本次候选，不能用它覆盖更晚的权威档。回读结果不确定时先核对已提交收据，再决定重试。引用 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-12-01_stutter_optimization_acceptance.md">SAVE-PROFILE 已知时序故障</span>；正式写入复用原校验和回读。不得在成长模块内另建文件写者来回避。</td>
+</tr>
+<tr class="even">
+<td>面板创建失败、失去视图或场景卸载</td>
+<td>面板创建失败不占用输入锁或暂停。已提交的点数不因视图释放而回滚；未提交的确认丢弃。停止 UI 订阅、移除模态占用并由原仲裁重算其他锁。目录缺失／模块关闭的新局按中性效果运行；已存在的成长载荷仍需保留。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="6-施工文件清单与允许接缝">6. 施工文件清单与允许接缝</h2>
+<p><strong>路径以工程根为基准。</strong> 角色目录、基地加点、行动结算和角色属性接到原有状态所有者。成长子域的纯结构校验归 <code>src/progression/domain/ProgressionProfile.gd</code>，无 Autoload 的验收入口归 <code>scripts/run_progression_domain_qa.py</code>。</p>
+<h3 id="61-新增与后续文件">6.1 新增与后续文件</h3>
+<table>
+<thead>
+<tr class="header">
+<th>文件</th>
+<th>唯一职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>data/progression/character_catalog.json</code></td>
+<td>运行时成长定义。保存内容键、整数 XP、阶数与成本、前置、允许的效果和文案键；不存玩家档或公式的第二份副本。</td>
+</tr>
+<tr class="even">
+<td><code>src/progression/domain/ProgressionCatalog.gd</code></td>
+<td>把传入目录数据解析为校验过的值，拒绝循环前置、未声明的效果及无效 schema；不在领域层读文件。</td>
+</tr>
+<tr class="odd">
+<td><code>src/progression/domain/ExperienceRules.gd</code></td>
+<td>经验规则、阈值、跨级计算及获点预算；接受纯数据。</td>
+</tr>
+<tr class="even">
+<td><code>src/progression/domain/TalentRules.gd</code></td>
+<td>解析有向前置、校验加点，按 ID／阶数生成候选与效果定义；不访问存档或场景。</td>
+</tr>
+<tr class="odd">
+<td><code>src/progression/integration/CharacterProgressionCatalog.gd</code></td>
+<td>读取并校验正式目录，登记已有角色效果能力，将冻结快照投影给运行时消费者。</td>
+</tr>
+<tr class="even">
+<td><code>src/progression/domain/RunExperienceLedger.gd</code></td>
+<td>本次行动的来源认领、待结算经验和快照导入／导出；无节点依赖。</td>
+</tr>
+<tr class="odd">
+<td><code>src/progression/application/ProgressionService.gd</code></td>
+<td>公开命令、查询、候选和已提交回执的应用层接口；调用注入的存档端口、无长期余额缓存，无 <code>BaseManager</code> 导入。</td>
+</tr>
+<tr class="even">
+<td><code>src/progression/integration/ProgressionProfileAdapter.gd</code></td>
+<td>绑定 <code>BaseManager</code> 的公开只读接口。正式写入调用 <code>BaseManager.commit_character_talent</code>，结算候选随原结算请求提交。</td>
+</tr>
+<tr class="odd">
+<td><code>src/progression/integration/ProgressionRuntimeBridge3D.gd</code></td>
+<td>接收注入的目录和应用服务，绑定行动 ID／地图、冻结并验证效果快照，由正式宿主按行动周期装配。</td>
+</tr>
+<tr class="even">
+<td><code>src/ui/CharacterTalentPanel.gd</code></td>
+<td>保留 Y 页宿主及原挂载入口，编排左中右三栏、展示与焦点、开闭过渡、确认意图和回执反馈；左栏复用既有角色 3D 头像／外观，显示等级、经验、余点及三类进度。暂停与输入锁仍由场景宿主仲裁。</td>
+</tr>
+<tr class="odd">
+<td><code>src/ui/character_talents/CharacterTalentArt.gd</code></td>
+<td>中央成长网专用的签名图形、切角底、主题色与光效；外围仅复用内容图标及分区语义色，通用控件不另建皮肤。</td>
+</tr>
+<tr class="even">
+<td><code>src/ui/UIStyleFactory.gd</code></td>
+<td>棱镜通用字体、按钮、分隔线、底衬、白方键帽与焦点括号的样式真源。角色页使用显式字距档位及固定热区按钮；既有调用默认行为保持兼容。</td>
+</tr>
+<tr class="odd">
+<td><code>src/ui/character_talents/CharacterTalentGraph.gd</code></td>
+<td>用登记的有向前置计算最长前置深度，横向沿目录 <code>q+r/2</code> 排列；绘制 156 个节点和 171 条真实连线，处理主题高亮、技能大八角和成功后的相邻边反馈，不裁决前置。</td>
+</tr>
+<tr class="even">
+<td><code>src/ui/character_talents/CharacterTalentHex.gd</code></td>
+<td>单格六边形的稳定热区、状态与悬停／焦点／按压表现；接到成功且升阶的反馈后播放节点动效，不提交加点。</td>
+</tr>
+<tr class="odd">
+<td><code>src/ui/character_talents/CharacterTalentPreview.gd</code></td>
+<td>右栏所选节点的纯 UI 效果示意；与同栏的前置、花费和确认区配合，不启动战斗或应用任何效果。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-已有文件的改动白名单施工时">6.2 已有文件的改动白名单（施工时）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>已有文件</th>
+<th>只允许的接缝</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>project.godot</code></td>
+<td><code>[input]</code> 保留动作 ID：<code>toggle_character_talents</code> 的默认键盘键为 <code>Y</code>，<code>toggle_floor_map</code> 的默认键盘键为 <code>M</code>，既有手柄映射不变。禁止新增 Autoload 或改工程版本。</td>
+</tr>
+<tr class="even">
+<td><code>src/world3d/Dungeon3D.gd</code></td>
+<td>公开事实转发、装配／卸载桥、输入意图、模态查询和关闭、局内快照接入、既有结算请求的挂接；不写 XP、点数或效果公式。复用 <code>_has_exclusive_modal()</code>、<code>_sync_player_input_lock()</code>、<code>try_close_modal_for_pause()</code>、<code>_cursor_context()</code>。r8 仅调整角色页展示接线、退场后释放自身暂停及大地图关闭提示。</td>
+</tr>
+<tr class="odd">
+<td><code>src/world3d/TowerDescent3D.gd</code></td>
+<td>明确基地／远征能力与切场时点；共用同一个成长桥，不复制父类业务，也不改出发／返航规则。父类 <code>Dungeon3D._finish_run()</code> 的死亡分支、本类的塔楼撤离成功分支与 <code>_finish_expedition_successful_extraction()</code> 均走同一成长候选挂接点；<code>_build_successful_extraction_carry_snapshot()</code> 不携带 <code>progression_run</code>，<code>_confirm_expedition_exit()</code> 只有在原交接提交成功后才结束经验账。原第二次携带物保存不是经验入口。</td>
+</tr>
+<tr class="even">
+<td><code>src/base/BaseData.gd</code>、<code>src/base/BaseManager.gd</code></td>
+<td>可选子域序列化／原样保留，公开只读成长快照及窄候选事务入口，接入现有结算与持久化校验；不增加规则计算、独立存档文件或后台写者。若必须修旧 revision／摘要故障，由 <code>SAVE-PROFILE</code> 所有者另立修复记录，不混写在成长核心。</td>
+</tr>
+<tr class="odd">
+<td><code>src/world3d/RunPersistenceService.gd</code></td>
+<td>仅在需要时补可选行动子域的透传／作用域检查；不改地图身份、世界快照或关卡布局指纹，也不在此处理经验发放。</td>
+</tr>
+<tr class="even">
+<td><code>src/player3d/Player3D.gd</code>、<code>src/player3d/states/Player3DDashingState.gd</code>、<code>Player3DLandingState.gd</code></td>
+<td>消费生命、受击、移速和冲刺冷却修正。只补地面姿态、冲刺自然完成的窄事实；中断仍由状态机裁决，不另外调度角色。</td>
+</tr>
+<tr class="odd">
+<td><code>src/player3d/PlayerFlashlight3D.gd</code></td>
+<td>应用两段灯电消耗倍率并共用现有倒计时口径。状态、实际电量、耗电步进和光照仍由手电 Owner 管理，不新增电池账。</td>
+</tr>
+<tr class="even">
+<td><code>src/ui/HUDPresenter3D.gd</code></td>
+<td>HUD 方案批准后只显示只读经验、等级和效果来源；尺寸沿现行布局，不重排背包或地图。准星、武器详情与灯电的可读反馈由对应原表现 Owner 消费同一预览数值。</td>
+</tr>
+<tr class="odd">
+<td><code>src/i18n/GameTextPackZhCN.gd</code>、<code>src/i18n/GameTextPackEn.gd</code></td>
+<td>界面接入时只补 <code>progression.*</code> 文案和回退。显示词条与领域 <code>talent_id</code> 分开，不在文案表定义数值。</td>
+</tr>
+<tr class="even">
+<td><code>scripts/check_domain_boundaries.py</code>、<code>scripts/run_verification_suite.sh</code></td>
+<td>复用现有门禁与 runner。前者按目录约束依赖，并用 <code>--self-test</code> 验证允许和拒绝例；后者只登记已落地的专项。新增正式测试前不得用占位条目冒充可运行。</td>
+</tr>
+</tbody>
+</table>
+<p>正式入口仍为启动加载页 → <code>TowerDescent3D</code> → 99F 基地或现有远征入口。<code>Y</code> 打开角色天赋，<code>M</code> 打开全层大地图，分别走 InputMap 并忽略键盘 echo；开启天赋前由宿主检查加载／过场、剧情、结算、死亡和既有独占界面。再按 <code>Y</code>、点击关闭或按 <code>Esc</code> 只关闭角色页并消费本次输入，不传给暂停菜单或战斗。短淡出期间维持模态锁、禁止重复确认；结束后由宿主只释放 <code>character_talents</code> 暂停占用，按原仲裁交回输入和指针。大地图只迁移键盘绑定及关闭提示，保留 <code>HUD/DungeonMinimap3D</code>、全图状态源、既有手柄映射和地图显示行为。角色页沿用原 HUD 层级，不新建 HUD 管理器；成长规则、存档结构和目录、K 页均不变。</p>
+<p>同步 <code>Dungeon3D._toggle_full_map()</code> 的关闭提示为 <code>M / ESC</code>，文档口径见总设计 §1.1、玩家与操作 §3、关卡生成 §10 和 UI 总设计的 UI-26；历史记录保留原时点。验收同时复跑现有地图、手柄地图动作和准星交接用例。</p>
+<h3 id="63-验收入口与状态">6.3 验收入口与状态</h3>
+<table>
+<thead>
+<tr class="header">
+<th>脚本与入口场景</th>
+<th>验证职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>verify_progression_domain</code></td>
+<td>已登记 <code>core</code>。规则、r11 156 格拓扑、100 级曲线、r10/r7 兼容目录、内存提交、行动冻结与续局；同一夹具亦由 <code>scripts/run_progression_domain_qa.py</code> 在无正式场景／Autoload 的最小工程运行。</td>
+</tr>
+<tr class="even">
+<td><code>verify_progression_save_transactions</code></td>
+<td>已登记 <code>core</code>。真实 <code>BaseManager</code> 的只读投影，旧档不补字段、未知载荷保存／回读、正常结算和失败回滚；覆盖可选成长子域的兼容与失败回滚。</td>
+</tr>
+<tr class="odd">
+<td><code>verify_progression_gameplay_integration</code></td>
+<td>正式目录、基地加点失败和重试、行动与结算、同局去重、<code>Y</code> 角色页／<code>M</code> 大地图及暂停交接。r11 追加 156 节点／171 边、100 级曲线、技能设计候选不误入 I 槽、r10/r7 兼容与多阶节点边界；r9 的棱镜字体、按键、按钮状态、滚动焦点和真实文案检查继续保留。设置 <code>SHELLSTORM_CHARACTER_TALENT_CAPTURE</code> 后用真实渲染器保存画面。引擎启动前须隔离用户目录。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="7-开发顺序与硬验收">7. 开发顺序与硬验收</h2>
+<ol type="1">
+<li><strong>先过独立性。</strong> 只用领域类、内存目录和假端口，验证经验→跨级→点数→加点→效果。更改返回快照不能改到权威数据；添加同类型节点不能要求改场景／结算／存档。扩现有依赖门禁并保留会失败的负例：领域与应用层出现 <code>BaseManager</code>（即使是公开方法）、<code>Dungeon3D</code>／<code>Player3D</code>／UI 导入、场景树查询、<code>user://</code>／FileAccess，或成长 UI 动态读取宿主私有状态、直连存档时必须拒绝。负例用内存或隔离输入，不污染正式源。静态规则只是第一道，不能代替无场景运行。</li>
+<li><strong>再过存档与交接。</strong> 同一个事件跨保存／重启只计一次；同一终局重试、成功／死亡竞争、旧结算窗口淘汰和「结算已成功、返航保存失败」均不重复入账。断言写盘失败时经验、点数、战利品／保险及原检查点不留下半次提交；过期 revision 后不写回旧快照。单独复现已知的「后台读到较旧档，另一个写者随后提交较新档」时序，要求较新数据仍可读回。旧档、不可解析子域和停用功能的保存往返不得清空其他域。</li>
+<li><strong>最后接正式场景。</strong> 从正式入口进入 99F 和远征，用真实 <code>InputEventKey</code> 断言 <code>Y</code> 只切换角色天赋、<code>M</code> 只切换大地图、长按不反复切换、<code>Esc</code> 只消费一次；验证角色页退场期间保留模态占用且不重复确认，淡出完成后只释放自身暂停，并验证与背包／K 页／命运卡／读取／死亡互斥。停用成长模块时，只隐藏天赋入口，地图、战斗和撤离照常。验证活跃行动的修正来源只应用一次，进出基地／续档／换枪不会多叠，已有命运和敌人武器在中性快照下行为不变。用真实渲染窗口检查至少 1280×720 与 1920×1080 的点数、锁因、确认反馈和可见效果。</li>
+<li><strong>天赋网与实战效果。</strong> 核对正式角色目录与设计目录的 ID、花费和有向前置。验证未满足前置、重复加点、点数不足和中断冲刺均被拒绝。生命、治疗、灯电与移动速度各以原来负责该状态的模块为准。</li>
+<li><strong>门禁与记录。</strong> Godot 启动前确认 <code>user://</code> 已隔离，Windows 核对 <code>APPDATA</code>／<code>LOCALAPPDATA</code>；不能用场景内 <code>test_mode</code> 代替。施工运行 <code>python3 scripts/check_documentation_contracts.py</code>、<code>python3 scripts/check_domain_boundaries.py</code>、相关专项；涉及远征共享宿主接线时增加 <code>python3 scripts/check_level_decoupling.py</code>，按影响面跑 <code>smoke</code>／<code>core</code>／<code>full</code>。分别记录退出码、预期故障、非预期脚本错误与未执行项。验证入口实际存在后，再将同一 FeatureID 写入正式追溯行、<code>feature_registry.json</code>、功能关系跟踪表和验收套件，不创建虚假的可运行登记。</li>
+</ol>
+<h2 id="8-关联规范">8. 关联规范</h2>
+<ul>
+<li><a href="../02_%E6%8A%80%E6%9C%AF%E6%9E%B6%E6%9E%84%E6%80%BB%E5%88%99.html">技术架构总则</a></li>
+<li><a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档、结算与复活</a></li>
+<li><span class="local-ref" title="原工程路径（本次未同步）：../development/2026-12-07_progression_completion.md">角色经验落地验收</span></li>
+<li><a href="%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树设计</a></li>
+</ul>
+</main></body></html>

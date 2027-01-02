@@ -1,0 +1,1121 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>新关卡设计表</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>新关卡设计表</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（20项）</summary><ul class="toc"><li><a href="#新关卡设计表">新关卡设计表</a></li><li><a href="#第一部分--你要填的">第一部分 · 你要填的</a></li><li><a href="#11-关卡本身">1.1 关卡本身</a></li><li><a href="#12-层清单">1.2 层清单</a></li><li><a href="#13-房间模板表">1.3 房间模板表</a></li><li><a href="#14-房间表这张表的核心">1.4 房间表（这张表的核心）</a></li><li><a href="#15-主路">1.5 主路</a></li><li><a href="#16-例外两房直接对接">1.6 例外：两房直接对接</a></li><li><a href="#17-房间刷怪可选大多数关卡不用填">1.7 房间刷怪（可选，大多数关卡不用填）</a></li><li><a href="#18-房间首领可选只有带-boss-房的关卡才填">1.8 房间首领（可选，只有带 Boss 房的关卡才填）</a></li><li><a href="#19-房间掉落可选大多数关卡不用填">1.9 房间掉落（可选，大多数关卡不用填）</a></li><li><a href="#第二部分--可以改的不改就用默认">第二部分 · 可以改的（不改就用默认）</a></li><li><a href="#第三部分--固定的不能改">第三部分 · 固定的（不能改）</a></li><li><a href="#运行时数据驱动为什么现在关着">「运行时数据驱动」为什么现在关着</a></li><li><a href="#第四部分--工具自动算的不用填">第四部分 · 工具自动算的（不用填）</a></li><li><a href="#第五部分--硬规则填错会被拒">第五部分 · 硬规则（填错会被拒）</a></li><li><a href="#51-房间摆位">5.1 房间摆位</a></li><li><a href="#52-连通结构">5.2 连通结构</a></li><li><a href="#53-门槽速查仅旧式中心门槽摆位时参考">5.3 门槽速查（仅旧式中心门槽，摆位时参考）</a></li><li><a href="#第六部分--填完之后会怎样">第六部分 · 填完之后会怎样</a></li></ul></details><p class="source">来源：docs/v0.1/design/新关卡设计表.md</p><h1 id="新关卡设计表">新关卡设计表</h1>
+<blockquote>
+<p><strong>怎么用：</strong> 说「准备生成一个新关卡」，这份表会发给你。你只填<strong>第一部分</strong>，填完发回，技能按它产出关卡并校验。</p>
+<p><strong>读法：</strong></p>
+<ul>
+<li>第一部分 —— 你要填的，没有默认值</li>
+<li>第二部分 —— 可以改的，不改就按默认跑</li>
+<li>第三部分 —— 全项目固定，不能改，列出来只是让你知道边界在哪</li>
+<li>第四部分 —— 工具自己算的，不用填</li>
+<li>第五部分 —— 填错会被直接拒的硬规则，填之前扫一遍</li>
+</ul>
+</blockquote>
+<hr>
+<a id="第一部分-你要填的"></a><h1 id="第一部分--你要填的">第一部分 · 你要填的</h1>
+<h2 id="11-关卡本身">1.1 关卡本身</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>填</th>
+<th>说明</th>
+<th>可选值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡标识</td>
+<td></td>
+<td>这张关卡的唯一名字，也是存档里认领它的凭据</td>
+<td>小写字母、数字、下划线</td>
+</tr>
+<tr class="even">
+<td>关卡中文名</td>
+<td></td>
+<td>界面上显示的名字</td>
+<td>任意</td>
+</tr>
+<tr class="odd">
+<td>所属区块</td>
+<td></td>
+<td>决定玩家从哪儿进这张关卡</td>
+<td>远征线填 <code>expedition</code>；塔楼楼层填 <code>battle</code>；<code>rooftop</code> / <code>base</code> / <code>stairs</code> 一般不用</td>
+</tr>
+<tr class="even">
+<td>版图来源</td>
+<td></td>
+<td>这张表的布局就是最终版图（每次一样），还是只给约束、由工具自己生成</td>
+<td><code>authored</code>（表即最终版图，推荐）/ <code>constrained</code>（约束内生成）</td>
+</tr>
+<tr class="odd">
+<td>生成规则版本</td>
+<td></td>
+<td>记录这张关卡用的是第几代生成规则，会写进存档</td>
+<td>新关卡一律填 <code>2</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-层清单">1.2 层清单</h2>
+<p>一行一层。整张关卡只有一层就写一行。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>显示层号</th>
+<th>物理层序</th>
+<th>排列序号</th>
+<th>层类型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>显示层号</td>
+<td>玩家看到的层数。塔楼用 98 / 97 / 96 / 95；单层关卡统一填 <code>0</code></td>
+</tr>
+<tr class="even">
+<td>物理层序</td>
+<td>层与层之间的唯一序号，不能重复。塔楼 = 排列序号 + 1；单层填 <code>0</code></td>
+</tr>
+<tr class="odd">
+<td>排列序号</td>
+<td>从入口往下数的顺序。塔楼 = 99 − 显示层号；单层填 <code>0</code></td>
+</tr>
+<tr class="even">
+<td>层类型</td>
+<td><code>normal</code> 普通层 / <code>boss</code> Boss 层（Boss 层会强制带 Boss 房与竞技场）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="13-房间模板表">1.3 房间模板表</h2>
+<p>一行一个模板。模板由场景美术提供，你只引用。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>模板名</th>
+<th>房间种类</th>
+<th>尺寸 宽×深(m)</th>
+<th>可开门的面</th>
+<th>变体数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>模板名</td>
+<td>给模板起的名字，房间表靠它引用</td>
+</tr>
+<tr class="even">
+<td>房间种类</td>
+<td><code>SAFE_ROOM</code> 安全房 / <code>COMMON_ROOM</code> 通用房 / <code>BOSS_ROOM</code> Boss 房 / <code>EXTRACTION_ROOM</code> 撤离房</td>
+</tr>
+<tr class="odd">
+<td>可开门的面</td>
+<td>写 <code>north</code> 北 / <code>south</code> 南 / <code>east</code> 东 / <code>west</code> 西 的子集。<strong>没写的面不能开门</strong></td>
+</tr>
+<tr class="even">
+<td>变体数</td>
+<td>这个模板有几种外观变体</td>
+</tr>
+</tbody>
+</table>
+<p><strong>门位交接（按现行 05.2，不改变原结构规则）：</strong> 新关优先使用显式端口，填写下表或引用同版本白盒对应条目。每个端口一行；配对的两端各填一行。旧式中心门槽才由工具计算固化，不能在同一条边混用两套来源。</p>
+<table>
+<thead>
+<tr class="header">
+<th>房间 / 模板</th>
+<th><code>port_id</code></th>
+<th>局部 <code>position_m</code> [X,Z] 米</th>
+<th>朝外 <code>outward</code> [X,Z]</th>
+<th>对端房间 / 对端口号（未连填封墙）</th>
+<th>白盒版本与来源</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>表格只交接已确认输入，世界坐标与方向由工具随房间一起旋转核对。每条共墙只有一个实体门和阻挡所有者。详见<a href="%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html#33-%E8%A1%A8%E5%8D%95%E6%97%A7%E5%8F%A3%E5%BE%84%E7%9A%84%E4%BD%BF%E7%94%A8%E8%BE%B9%E7%95%8C">制作流程 §3.3</a>。</p>
+<blockquote>
+<p><strong>模板名是锁定集合（2026-09-25 主人裁定）。</strong> 你只在已有模板里选，<strong>不要新建模板名</strong>。同一个房型的另一种摆法 / 朝向<strong>不另起模板名</strong> —— 靠「模板旋转」表达（见 <code>05.2</code> §3.6）。要改模板集合，得先明说。</p>
+<p><strong>通道桥房（带下沉坑的那种）有额外限制：</strong> 它的中间是桥、两边才是门，所以它<strong>最多只连 2 间房、且这两间必须一东一西（或一南一北）</strong>，不能「一南一东」拐个弯。主路要南北向穿过它时，把「模板旋转」填 <code>90</code>（尺寸随之交换）。它也因此<strong>不能挂支线</strong>。</p>
+</blockquote>
+<h2 id="14-房间表这张表的核心">1.4 房间表（这张表的核心）</h2>
+<p>一行一间房。房间标识在同一层里不能重复。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间标识</th>
+<th>中文名</th>
+<th>房间种类</th>
+<th>角色</th>
+<th>父房间</th>
+<th>用哪个模板</th>
+<th>尺寸 宽×深(m)</th>
+<th>中心坐标 x,y</th>
+<th>内容类型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>行数不够就往下加。列的含义：</p>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>填什么</th>
+<th>可选值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间标识</td>
+<td>这间房在这一层里的短名，连通关系靠它引用。<strong>不要用 <code>start</code> / <code>floor_01_*</code> 这类老的运行时名字</strong>，那是自动生成的</td>
+<td>小写字母、数字、下划线</td>
+</tr>
+<tr class="even">
+<td>房间种类</td>
+<td>决定这间房用哪套美术和玩法口径</td>
+<td><code>SAFE_ROOM</code> 安全房 / <code>COMMON_ROOM</code> 通用房 / <code>BOSS_ROOM</code> Boss 房 / <code>EXTRACTION_ROOM</code> 撤离房</td>
+</tr>
+<tr class="odd">
+<td>角色</td>
+<td>这间房在路线里的身份</td>
+<td><code>stair_entry</code> 入口 / <code>hub</code> 中枢 / <code>main</code> 主路 / <code>branch</code> 支线 / <code>boss_prep</code> Boss 前厅 / <code>boss</code> Boss / <code>stair_exit</code> 出口 / <code>extraction</code> 撤离</td>
+</tr>
+<tr class="even">
+<td>父房间</td>
+<td>从哪间房连过来。<strong>这一列决定整张关卡的连通关系</strong>。留空 = 这一层从这里进</td>
+<td>同层已填过的房间标识</td>
+</tr>
+<tr class="odd">
+<td>用哪个模板</td>
+<td>引用 1.3 里的模板名。尺寸必须和模板一致</td>
+<td>模板表里已有的模板名</td>
+</tr>
+<tr class="even">
+<td>尺寸</td>
+<td>这间房实际占地。<strong>宽和深都必须是 5 的整数倍</strong>，且与模板相符</td>
+<td>5 的整数倍</td>
+</tr>
+<tr class="odd">
+<td>中心坐标</td>
+<td>房间中心的 (x, y)，单位米。必须过第五部分的摆位规则</td>
+<td>米</td>
+</tr>
+<tr class="even">
+<td>内容类型</td>
+<td>这间房刷什么。<strong>留空 = 每局从这个关卡的内容池里随机抽（推荐留空）</strong>；填了就固定不变</td>
+<td><code>COMBAT</code> 战斗 / <code>EVENT</code> 事件 / <code>STORAGE</code> 仓库 / <code>SCAVENGE</code> 拾荒 / <code>ELITE</code> 精英 / <code>TRAP</code> 陷阱 / <code>UPGRADE</code> 升级 / <code>BOSS</code></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>支线房不另起代号（2026-09-25 主人裁定）。</strong> 「支线」是第 4 列的一个角色值（<code>branch</code>），也只是设计页上的一句标注 —— 不是一种新房型。支线房可以直接用主路任意房型延展出去：第 6 列照常引用 1.3 里已有的模板名，<strong>不要为支线另造模板或另造一套编号</strong>。</p>
+</blockquote>
+<blockquote>
+<p><strong>老存档的事，你不用管。</strong> 如果这张关卡已经上线、玩家存过档，技能会自动把老版本里这间房的运行时编号记进设计数据的兼容位，玩家老存档不会因为改名而打不开。已上线的关卡上，这栏也不许手动改。</p>
+<p><strong>内容池怎么分：</strong> 留空的房间按你写的顺序依次从池里取；填死了的房间不占池子名额。</p>
+</blockquote>
+<h2 id="15-主路">1.5 主路</h2>
+<p>按顺序写房间标识，从入口到终点，用 <code>→</code> 连接：</p>
+<pre class="text"><code>（在这里写）</code></pre>
+<p>主路里的内容房数量不能少于第二部分设定的下限。</p>
+<h2 id="16-例外两房直接对接">1.6 例外：两房直接对接</h2>
+<p><strong>大多数关卡不用填。</strong> 只有「两间房共用一面墙、门洞直接对上、中间不修走廊」时才写一行：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间A</th>
+<th>房间B</th>
+<th>允许间距为0</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="17-房间刷怪可选大多数关卡不用填">1.7 房间刷怪（可选，大多数关卡不用填）</h2>
+<p>不填 → 每间房的敌人数、波数、出什么怪，由游戏按这张关卡的情况自动算。这是默认行为，也是推荐做法。</p>
+<p>只有当你要求<strong>某一间房必须固定刷法</strong>（波数固定、每波数量固定、每波出什么怪固定）时才填：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间标识</th>
+<th>第几波</th>
+<th>这一波出什么（种类 × 数量）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间标识</td>
+<td>引用 1.4 里的房间标识。<strong>只能填会刷怪的房</strong>（内容类型是 <code>COMBAT</code> / <code>ELITE</code> / <code>TRAP</code> / <code>STORAGE</code> / <code>SCAVENGE</code> / <code>BASEMENT</code> 的那几间，<strong>Boss 房除外</strong>）；安全房、撤离房这类不刷怪的房写了不生效，Boss 房写了也不算数，都会被直接报错退回</td>
+</tr>
+<tr class="even">
+<td>第几波</td>
+<td>出场顺序，从上往下依次出。同一间房最多 6 波</td>
+</tr>
+<tr class="odd">
+<td>这一波出什么</td>
+<td>写「种类 × 数量」，一波可以写多个种类。种类只能从下面 6 个里选</td>
+</tr>
+</tbody>
+</table>
+<p><strong>可选的怪物种类（只能填这 6 个）：</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>填什么</th>
+<th>叫什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>melee_chaser</code></td>
+<td>小菌猪（近战冲撞）</td>
+</tr>
+<tr class="even">
+<td><code>ranged_caster</code></td>
+<td>孢子射手（远程）</td>
+</tr>
+<tr class="odd">
+<td><code>summoner</code></td>
+<td>蜂巢怪（召唤）</td>
+</tr>
+<tr class="even">
+<td><code>shielded</code></td>
+<td>壳甲卫兵（护盾）</td>
+</tr>
+<tr class="odd">
+<td><code>exploder</code></td>
+<td>炸弹果（自爆）</td>
+</tr>
+<tr class="even">
+<td><code>ambusher</code></td>
+<td>地刺虫（伏击）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>限制：</strong> 一波最多 24 只，同一间房所有波加起来最多 64 只。Boss <strong>不能</strong>填在这里 —— Boss 有它自己的出场规则。</p>
+<p>你只填「要谁、几只」。<strong>怪的强弱（血量 / 伤害 / 速度）不用填，填了也不生效</strong> —— 那是游戏统一口径，填了会造成两处数字打架。</p>
+<blockquote>
+<p>填了某一间房，<strong>只影响那一间房</strong>。同一张关卡里没填的房继续按自动算法出怪，可以拿它做对照。</p>
+<p>填法在数据里长这样（技能会替你写，你不用管格式）： <code>"enemy_spawn_plan": { "waves": [ { "monsters": [ { "type": "melee_chaser", "count": 2 } ] } ] }</code></p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>Boss 房不要填这一节。</strong> Boss 房不是「不刷怪」，而是<strong>不归这张表管</strong> —— 它要出首领， 只是归属「1.8 房间首领」那一节。填在这里会让游戏跳过首领生成，表现为「Boss 房没有 Boss」。</p>
+</blockquote>
+<h2 id="18-房间首领可选只有带-boss-房的关卡才填">1.8 房间首领（可选，只有带 Boss 房的关卡才填）</h2>
+<p>不填 → 塔楼楼层按层号自动取对应的首领；<strong>单层关卡则是「这一间房没有首领」</strong>，房间会直接放行过去（这是正常结果，不是报错）。</p>
+<p>只有当你要求<strong>某一间 Boss 房必须出指定的哪一个首领</strong>时才填：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间标识</th>
+<th>指定首领</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间标识</td>
+<td>引用 1.4 里的房间标识。<strong>只能填 Boss 房</strong>（房间种类是 <code>BOSS_ROOM</code>，或角色是 <code>boss</code> 的那一间）；填在别的房上会被直接报错退回</td>
+</tr>
+<tr class="even">
+<td>指定首领</td>
+<td>从下面 3 个里选一个。<strong>只选「是哪一个」</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>可选的首领（只能填这 3 个）：</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>填什么</th>
+<th>叫什么</th>
+<th>对应层</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>boss_hollow_choir_85</code></td>
+<td>空洞合唱团</td>
+<td>85F</td>
+</tr>
+<tr class="even">
+<td><code>boss_furnace_warden_90</code></td>
+<td>熔炉狱监</td>
+<td>90F</td>
+</tr>
+<tr class="odd">
+<td><code>boss_abyss_archivist_95</code></td>
+<td>深渊档案官</td>
+<td>95F</td>
+</tr>
+</tbody>
+</table>
+<p>你只填「是哪一个」。<strong>这个首领长什么样、带什么技能、配什么竞技场，都不用填，填了也不生效</strong> —— 那些由游戏里登记好的首领名册统一决定，填了会造成两处设定打架。</p>
+<blockquote>
+<p><strong>写错名字的后果：</strong> 游戏<strong>不会</strong>随便换一个别的首领顶上，而是<strong>这一间房干脆不出首领</strong>。所以你如果发现「我明明指定了却没出现」，先检查这一格拼写。</p>
+<p>填法在数据里长这样（技能会替你写，你不用管格式）： <code>"boss_content_id": "boss_hollow_choir_85"</code></p>
+</blockquote>
+<h2 id="19-房间掉落可选大多数关卡不用填">1.9 房间掉落（可选，大多数关卡不用填）</h2>
+<p>不填 → 每一间房的掉什么，由游戏按这张关卡的情况自动算（房间有多深、是不是精英房、有没有怪物）。这是默认行为，也是推荐做法。</p>
+<p>只有当你要求<strong>某一间房必须固定掉什么</strong>时才填。三个触发点各填各的：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>房间标识</th>
+<th>触发</th>
+<th>掉什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间标识</td>
+<td>引用 1.4 里的房间标识</td>
+</tr>
+<tr class="even">
+<td>触发</td>
+<td><code>clear</code> 清房奖励 / <code>search</code> 搜箱子 / <code>kill</code> 打死怪。<strong>只能填这三个</strong></td>
+</tr>
+<tr class="odd">
+<td>掉什么</td>
+<td>写「池名字」或「固定物品」。池名字从《掉落池》表里选；固定物品从《掉落物品》表里选</td>
+</tr>
+</tbody>
+</table>
+<p>三个触发的适用范围不一样。<strong>下表第 4 列是游戏真的会拦你的地方，前三列是「写在哪里才有意义」</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>触发</th>
+<th>什么时候生效</th>
+<th>写在什么房上有意义</th>
+<th>填错了会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>clear</code></td>
+<td>这间房被打通、门锁解开的那一刻</td>
+<td>会刷怪的房</td>
+<td>不拦截（但可能永不触发）</td>
+</tr>
+<tr class="even">
+<td><code>search</code></td>
+<td>玩家搜完一个容器的那一刻</td>
+<td>会有容器的房</td>
+<td>不拦截（但可能永不触发）</td>
+</tr>
+<tr class="odd">
+<td><code>kill</code></td>
+<td>这间房每只怪被打死的那一刻</td>
+<td>会刷怪的房</td>
+<td><strong>直接报错退回</strong>（Boss 房 / 安全房 / 撤离房写 <code>kill</code> 一律退回）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>「会有容器的房」怎么算：</strong> 容器（以及家具）是<strong>每间房各 50% 随机生成</strong>的，所以战斗房、拾荒房、仓库房都可能出现容器，拾荒 / 仓库 / 地下室还会<strong>多给 2 个</strong>。只有<strong>天生不放道具的房</strong>永远没有容器可搜 —— 设施房、楼梯厅、Boss 房、天台。写在那种房上不会报错，但那个 <code>search</code> 槽位永远等不到触发，等于白写。</p>
+<p><strong>怎么算「掉什么」——两种写法，别混着用：</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>写法</th>
+<th>你写什么</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>池</td>
+<td>池名字，比如 <code>loot_floor_3_4</code></td>
+<td>从池里按池自己定的规则挑</td>
+</tr>
+<tr class="even">
+<td>固定物品</td>
+<td>物品名字，比如 <code>item_health_potion</code></td>
+<td>必给这一件</td>
+</tr>
+</tbody>
+</table>
+<p>池自己定的规则有两种，<strong>在《掉落池》表里定，不在这里定</strong>：</p>
+<ul>
+<li><strong>加权抽签</strong>：池里每个物品有一个权重，按权重归一抽。<strong>一定会出货</strong>（抽几次就是几件）。</li>
+<li><strong>逐件独立</strong>：池里每个物品各写一个概率，<strong>互不影响</strong>。可能一件都不掉，也可能同时掉好几件。</li>
+</ul>
+<blockquote>
+<p>⚠️ <strong>逐件独立时，掉率不能相加。</strong> 池里有 A（20%）和 B（50%）两件时： 「至少掉一件」是 <strong>60%</strong>，不是 70%；「两件都掉」是 <strong>10%</strong>；一件都不掉是 <strong>40%</strong>。 这个数你不用自己算 —— 《掉落池》表会直接把折算好的概率和空手率显示给你看，照着读就行。</p>
+</blockquote>
+<p><strong>限制：</strong></p>
+<ul>
+<li><strong>一次最多掉几件，由池决定，不在这里写。</strong> 默认最多 1 件（和现在的玩法一样）；想让某个池能掉多件，要去《掉落池》表里提高那个池的上限。</li>
+<li>池名字 / 物品名字<strong>写错不会被随便换一个顶上</strong>，而是这一格干脆不生效、并报错退回。发现「我明明写了却没掉」，先检查拼写。</li>
+<li>池名字必须已经在《掉落池》表里登记过；没登记的一律退回。<strong>不要在这里现造一个新池名字</strong> —— 池要先登记。</li>
+<li>出现在同一池里的物品，字段必须统一：加权池写权重，独立池写概率，混着写整池作废。</li>
+</ul>
+<blockquote>
+<p>填了某一间房，<strong>只影响那一间房</strong>。同一张关卡里没填的房继续按自动算法掉落，可以拿它做对照。</p>
+<p>填法在数据里长这样（技能会替你写，你不用管格式）： <code>"reward_plan": { "clear": { "pool_id": "loot_floor_3_4" }, "search": { "pool_id": "scavenge_floor_1" }, "kill": { "pool_id": "loot_floor_1_2" } }</code></p>
+</blockquote>
+<blockquote>
+<p>⚠️ <strong>Boss 房不要填 <code>kill</code>。</strong> Boss 掉什么由首领名册统一决定，不归这张表管 —— 和第 1.8 节同一个道理。<code>clear</code> / <code>search</code> 写在 Boss 房上同样会被退回。</p>
+</blockquote>
+<hr>
+<a id="第二部分-可以改的不改就用默认"></a><h1 id="第二部分--可以改的不改就用默认">第二部分 · 可以改的（不改就用默认）</h1>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>默认</th>
+<th>改了会怎样</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主路最少内容房数</td>
+<td>10</td>
+<td>调低会让关卡体量缩水</td>
+</tr>
+<tr class="even">
+<td>支线数量区间</td>
+<td>2 ~ 5 条</td>
+<td>决定支路多少</td>
+</tr>
+<tr class="odd">
+<td>生成重试上限</td>
+<td>24</td>
+<td>生成的容错次数，通常不用动</td>
+</tr>
+<tr class="even">
+<td>目标面积占用率</td>
+<td>0.42</td>
+<td>房间总面积占场地的比例</td>
+</tr>
+<tr class="odd">
+<td>单间参考成本</td>
+<td>1450.0 平方米</td>
+<td>面积预算的换算基准</td>
+</tr>
+<tr class="even">
+<td>禁止压核心筒</td>
+<td>是</td>
+<td>塔楼保持「是」；单层独立关卡没有核心筒，改成「否」</td>
+</tr>
+<tr class="odd">
+<td>内容池</td>
+<td>塔楼默认 8 项</td>
+<td>留空房间从这里随机抽。远征推荐用 战斗、战斗、拾荒、仓库、事件</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>单层独立关卡：没有总面积上限、也不判场地边界（2026-09-25 主人裁定）。</strong> 「目标面积占用率」与 5.1 第 3 条「不超出场地」对这类关卡<strong>整条不适用</strong>（场地尺寸仍作为坐标原点与美术参照保留，但不参与判据）。房间只要求不重叠、尺寸过 5m 模数。</p>
+</blockquote>
+<blockquote>
+<p><strong>⚠️ 上面这条已推广到全部关卡（同日补充裁定）：不考虑超出场地这块，只提供最终面积数据。</strong> 即：<strong>场地边界与总面积都不再是判据</strong>，工具照算最终面积并报给你看，但不因为「超出 250×250」或「总面积过大」拒绝你的表。塔楼与单层关卡一视同仁。</p>
+</blockquote>
+<hr>
+<a id="第三部分-固定的不能改"></a><h1 id="第三部分--固定的不能改">第三部分 · 固定的（不能改）</h1>
+<p>这些是引擎与存量结构基准，不在关卡表里改全局常量。<strong>新制通用墙高 12.9 m</strong>，直墙、L 转角和门墙顶线一致，另在关卡主设计记录完成面与楼板净空，见<a href="../10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html#%E6%B5%81%E7%A8%8B">制作流程</a>。如现有层距不兼容，先解决剖面冲突，不自动调整白盒、门洞或层距。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>网格单位</td>
+<td>5.0 m</td>
+</tr>
+<tr class="even">
+<td>墙厚</td>
+<td>0.30 m</td>
+</tr>
+<tr class="odd">
+<td>层高</td>
+<td>12.0 m</td>
+</tr>
+<tr class="even">
+<td>既有塔楼可视墙高</td>
+<td>11.9 m（存量，不作为新制通用墙尺寸）</td>
+</tr>
+<tr class="odd">
+<td>场地尺寸</td>
+<td>250 × 250 m</td>
+</tr>
+<tr class="even">
+<td>场地中心</td>
+<td>(2.5, 2.5)</td>
+</tr>
+<tr class="odd">
+<td>核心筒尺寸</td>
+<td>65 × 65 m</td>
+</tr>
+<tr class="even">
+<td>核心筒中心</td>
+<td>(2.5, 2.5)</td>
+</tr>
+<tr class="odd">
+<td>运行时数据驱动</td>
+<td><strong>关闭</strong></td>
+</tr>
+</tbody>
+</table>
+<h2 id="运行时数据驱动为什么现在关着">「运行时数据驱动」为什么现在关着</h2>
+<p>打开它，游戏才会<strong>真的改用这张表</strong>来生成关卡；现在游戏跑的仍然是内置的老生成器，这张表做出来的东西只有校验器在看。</p>
+<p>之所以先不打开 —— 切过去会改变关卡的内部指纹，而玩家存档是靠这个指纹认领自己那一层的关卡的。<strong>指纹一变，玩家手上的存档就对不上，直接打不开。</strong></p>
+<p>所以：设计表可以先做、可以先校验，但<strong>不要因为校验通过就把它打开</strong>。要不要切、旧存档怎么办，得先定下来再说。</p>
+<hr>
+<a id="第四部分-工具自动算的不用填"></a><h1 id="第四部分--工具自动算的不用填">第四部分 · 工具自动算的（不用填）</h1>
+<table>
+<thead>
+<tr class="header">
+<th>算什么</th>
+<th>怎么来</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>房间的运行时编号</td>
+<td>层号 + 房间标识</td>
+</tr>
+<tr class="even">
+<td>关卡指纹</td>
+<td>按整份设计数据算出来，进存档</td>
+</tr>
+<tr class="odd">
+<td>每个门的世界方位与门槽位置</td>
+<td>显式端口按已填局部锚点和整房变换生成；仅旧式中心门槽按现行唯一实现推导</td>
+</tr>
+<tr class="even">
+<td>门所在墙的长度</td>
+<td>取房间在延展方向上的尺寸</td>
+</tr>
+<tr class="odd">
+<td>楼梯保留区</td>
+<td>塔楼按出入口方向自动生成 20×30 m；单层关卡没有</td>
+</tr>
+<tr class="even">
+<td>面积预算</td>
+<td>按房间面积与占用率算</td>
+</tr>
+<tr class="odd">
+<td>走廊记录</td>
+<td>由已确认的两端门接口派生；贴墙时不重复生成</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关于门方位：</strong> 平面图上的 +y 方向对应世界坐标的<strong>南</strong>。这条约定全项目只有一处实现。历史上它曾经整体写反过，而没有任何检查能发现 —— 因为门槽位置仍然是对的，几何校验不会失败。现在校验器会逐条比对，写反即报错。</p>
+<hr>
+<a id="第五部分-硬规则填错会被拒"></a><h1 id="第五部分--硬规则填错会被拒">第五部分 · 硬规则（填错会被拒）</h1>
+<h2 id="51-房间摆位">5.1 房间摆位</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>规则</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>宽和深都是 5 的整数倍</td>
+<td>除以 5 没有余数</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>房间之间不重叠</td>
+<td>任意两房重叠面积不超过 0.01 平方米</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><del>不超出场地</del></td>
+<td><strong>已取消</strong>（2026-09-25）：不再判是否在 250×250 之内，见第二部分</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>除入口房和楼梯厅外，不压核心筒</td>
+<td>不与 65×65 核心区重叠</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>不压楼梯保留区</td>
+<td>不与出入口方向的 20×30 m 保留区重叠</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>连走廊的两间房必须同轴</td>
+<td>横向偏移不超过 5.01 m</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>走廊净距至少 5 m</td>
+<td>沿轴距离减去两房半长 ≥ 5.0</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>走廊长度是 5 的整数倍</td>
+<td>门到门距离除以 5 为整数</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>唯一例外：1.6 里声明过的「共墙直接对接」允许净距为 0。</p>
+</blockquote>
+<h2 id="52-连通结构">5.2 连通结构</h2>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>每个「父房间」都必须存在，且父子之间能修出合法走廊（过 5.1 的第 6/7/8 条）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>主路内容房数不少于设定下限</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>支线条数落在设定区间</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>主路里写到的每个房间，都必须在房间表里存在</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><del>房间总面积不超过 场地面积 × 占用率</del></td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>Boss 层必须有 Boss 房，且出口的父房间必须是 Boss 房</td>
+</tr>
+</tbody>
+</table>
+<h2 id="53-门槽速查仅旧式中心门槽摆位时参考">5.3 门槽速查（仅旧式中心门槽，摆位时参考）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>墙长</th>
+<th>可选门槽位置</th>
+<th>离中心最近的一处</th>
+<th>正中间有没有槽</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>15 m</td>
+<td>0</td>
+<td>0</td>
+<td>有</td>
+</tr>
+<tr class="even">
+<td>25 m</td>
+<td>−5, 0, +5</td>
+<td>0</td>
+<td>有</td>
+</tr>
+<tr class="odd">
+<td>30 m</td>
+<td>−7.5, −2.5, +2.5, +7.5</td>
+<td>−2.5</td>
+<td>没有</td>
+</tr>
+<tr class="even">
+<td>35 m</td>
+<td>−10, −5, 0, +5, +10</td>
+<td>0</td>
+<td>有</td>
+</tr>
+<tr class="odd">
+<td>40 m</td>
+<td>−12.5, −7.5, −2.5, +2.5, +7.5, +12.5</td>
+<td>−2.5</td>
+<td>没有</td>
+</tr>
+</tbody>
+</table>
+<p>连走廊的两侧门槽必须落在同一条轴线上 —— 它们决定同一条走廊的中心线。</p>
+<hr>
+<a id="第六部分-填完之后会怎样"></a><h1 id="第六部分--填完之后会怎样">第六部分 · 填完之后会怎样</h1>
+<p>技能按顺序做四件事：</p>
+<ol type="1">
+<li>补全所有自动算的量，产出关卡设计数据</li>
+<li>跑校验 —— 不通过就逐条报错，指出是哪一行哪一列</li>
+<li>通过后登记这张关卡的标识</li>
+<li>报告产出清单与校验结果</li>
+</ol>
+<p><strong>校验命令</strong></p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Godot_v4.6.3-stable_win64_console.exe</span> <span class="at">--headless</span> <span class="at">--path</span> . <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  res://tests/verification/verify_level_plan_design_source.tscn <span class="at">--</span> <span class="at">--level</span><span class="op">=&lt;</span>关卡标识<span class="op">&gt;</span></span></code></pre></div>
+<p>省略 <code>--level=</code> 时校验全部已登记关卡。</p>
+<p><strong>判据：</strong> <code>LEVEL_PLAN_VALIDATE_OK levels=N checks=K rooms=R templates=T</code> 　　　　　<code>LEVEL_PLAN_RUNTIME_GUARD_OK levels=N rooms=R checks=K plans=P rewards=W</code></p>
+<p>两条都会打印。第一条查设计数据本身自不自洽；第二条<strong>真的调一次生成器</strong>，查产出里每一间房的类型、尺寸、计数对不对 —— 功能房（入口 / 出口 / 撤离房 / Boss）的类型必须正确，内容房必须被分到内容类型。</p>
+<p>末尾的 <code>plans=P</code> 是「1.7 里填的刷怪计划，有几间房真的带到了运行时」。<strong>你在 1.7 填了几间，这里就该是几</strong>；填了却显示 <code>plans=0</code>，说明没接通，要回来查。</p>
+<p><code>rewards=W</code> 同理，是「1.9 里填的掉落计划，有几条真的带到了运行时」。<strong>你在 1.9 填了几条，这里就该是几</strong>；填了却显示 <code>rewards=0</code>，说明没接通。</p>
+<p><strong>施工状态（2026-09-19）</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>批次</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>反导出取证</td>
+<td>✅ 完成</td>
+</tr>
+<tr class="even">
+<td>一致性校验断言</td>
+<td>✅ 完成（已实测：门侧写反、门槽偏 0.1 m 都会被拒）</td>
+</tr>
+<tr class="odd">
+<td>产出护栏</td>
+<td>✅ 完成（已实测：功能房类型丢失会被拒，而设计数据侧仍然显示通过）</td>
+</tr>
+<tr class="even">
+<td>由设计表驱动生成</td>
+<td>⏸ <strong>通道已建好，但没接通</strong>。被「旧存档怎么办」这个问题挡住，见第三部分</td>
+</tr>
+<tr class="odd">
+<td>后续批次</td>
+<td>未施工</td>
+</tr>
+</tbody>
+</table>
+</main></body></html>

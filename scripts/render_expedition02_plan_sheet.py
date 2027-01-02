@@ -96,23 +96,6 @@ def port_world(room: dict, port: dict) -> tuple[float, float]:
     return cx + px, cy + py
 
 
-def _pack_local_points(pack: dict) -> list[tuple[float, float]]:
-    """与 Expedition02Floor3Gameplay3D._local_points 同一规则：沿 axis 以 spread 均布 count 个点。"""
-    count = int(pack.get("count", 0))
-    if count <= 0:
-        return []
-    origin = pack.get("origin_local_m", [0.0, 0.0])
-    axis = pack.get("axis_local_m", [1.0, 0.0])
-    ax = math.hypot(float(axis[0]), float(axis[1]))
-    if ax < 1e-6:
-        axis = [1.0, 0.0]
-        ax = 1.0
-    ax_x, ax_y = float(axis[0]) / ax, float(axis[1]) / ax
-    spread = float(pack.get("spread_m", 1.6))
-    row = (count - 1) * 0.5
-    return [(float(origin[0]) + ax_x * (i - row) * spread, float(origin[1]) + ax_y * (i - row) * spread) for i in range(count)]
-
-
 def _room_world(room_by_key: dict, room_key: str, local_xy: tuple[float, float]) -> tuple[float, float] | None:
     room = room_by_key.get(room_key)
     if room is None:
@@ -132,7 +115,7 @@ def collect_floor3_placement(gameplay: dict, floor: dict) -> dict:
         key = room_key or str(pack.get("room_key", ""))
         kind = str(pack.get("kind", "melee_chaser"))
         is_nurse = nurse if nurse is not None else (kind in ("ranged_caster", "summoner", "ranged"))
-        for lx, ly in _pack_local_points(pack):
+        for lx, ly in pack["points"]:
             wp = _room_world(room_by_key, key, (lx, ly))
             if wp is None:
                 continue
@@ -545,8 +528,8 @@ def floor_card(floor: dict, geo: dict, furnished: dict, prototypes: dict, level:
         placement_callout = (
             '<div class="callout" style="background:#f5f3ff;border-color:#ddd6fe;border-left-color:#7c3aed;color:#4c1d95">'
             f'<strong>3F 怪物布置与触发位置（读取 <code>floor_03_gameplay.json</code>，与 3F 玩法控制器同一份数据）：</strong>'
-            f'病人僵尸 <strong>{zombies}</strong>（首波 5 + 手电门伏兵 8 + 红圈 8 + 走廊节点 34 + 小房间守卫 25 + 转诊厅 5 + 抢救室小怪 10）、'
-            f'怪物护士 <strong>{nurses}</strong>（转诊厅 W1 2 + W2 3）、小 Boss 占位 <strong>{bosses}</strong>（抢救室 1）；'
+            f'病人僵尸 <strong>{zombies}</strong>（首波 15 + 手电门伏兵 24 + 红圈 24 + 走廊节点 102 + 小房间守卫 75 + 转诊厅 15 + 抢救室小怪 30）、'
+            f'怪物护士 <strong>{nurses}</strong>（转诊厅 W1 6 + W2 9）、小 Boss 占位 <strong>{bosses}</strong>（抢救室 1）；'
             f'触发位置：红圈 <strong>{red_rings}</strong>（5 m）+ 转诊厅踩点封门 <strong>{corner_rings}</strong>（2.5 m）+ 手电感应门 <strong>{flash_rings}</strong>（7.5 m）+ 护士爬行路线 <strong>{lanes}</strong> 段（N1–N6，紫色虚线，起点圆点）。'
             '</div>'
         )
@@ -785,7 +768,7 @@ code {{ background:#f1f5f9; border:1px solid #e2e8f0; border-radius:4px; padding
         <p><strong>摄像机拉起：</strong>医院白盒北/南向水平墙块（含门楣/门头）带 <code>camera_lower_wall</code> 标记；远征02 会话默认开启南墙摄像机拉起、收镜与低头限制，可在 P 面板关闭，其它远征默认保持原状。</p>
         <p><strong>灯光：</strong>3F 冷白荧光；2F 昏黄闪烁；1F 暗色应急红 + 冰柜蓝；三层均保留玩家手电。1F 关闭手电时仍能辨认墙地、门与冷柜光。</p>
         <p><strong>3F 门型（迷宫版）：</strong>入口 10 m 手电感应双扇推拉门（禁止手动 E，有效照射自动开启）；候诊长廊↔中长廊·东段、南长廊·西外段↔抢救室各 5 m 手动双扇推拉门；3F 的 18 处廊间接口为净宽 5 m 无门通道，剩余门为 2.2 m 标准升降门（含 15 条 45×10 m 走廊，竖廊为模板旋转 90° 的 10×45 m）；3F 特殊门共 {len(port_kinds_3f)} 种：{'、'.join(port_kinds_3f)}。</p>
-        <p><strong>玩法范围：</strong>正式入口、三层楼梯读取切换、共享门交互、回廊寻路与撤离房边界已接入；3F 门诊层已接入迷宫版关卡玩法控制器（头段：首波 5 + 手电门后伏兵分两批 4+4 + 红圈 4+4 + 药房 0 怪补给，共 21；15 条走廊节点小群 34 只；13 间 20×20 中有 9 间设守卫，共 25 只；转诊厅拐角遭遇两波 10 只（病人僵尸 + 怪物护士）；抢救室小 Boss 1 + 小怪 10；合计 101 只计划战斗单位；另有 6 段怪物护士爬行过场 N1–N6 不可击杀）；2F 十一批 22 只，1F 十二批 29 只，共 7 处走廊红圈可在圈外用手电照稳 1 秒。路线与点位见<a href="最后一次叫号.html">交互图与实机取景</a>。正式美术、掉落/宝箱/命运卡编成与 3F 持续存档恢复未完成。</p>
+        <p><strong>玩法范围：</strong>正式入口、三层楼梯读取切换、共享门交互、回廊寻路与撤离房边界已接入；3F 门诊层已接入迷宫版关卡玩法控制器（首波 15、手电门先后两批各 12、南北红圈各 12、药房无敌人，合计 63。15 条走廊共 102 只，9 间守卫房共 75 只。转诊厅两波为 18 只和 12 只，抢救室有小 Boss 1 只和随从 30 只。共 301 只战斗单位，另有 6 段护士爬行过场）。2F 15 批 66 只，1F 20 批 87 只，共 7 处走廊红圈可在圈外用手电照稳 1 秒。路线与点位见<a href="最后一次叫号.html">交互图与实机取景</a>。正式美术、掉落/宝箱/命运卡编成与 3F 持续存档恢复未完成。</p>
       </div>
     </div>
     <div class="panel" style="margin-top:14px">

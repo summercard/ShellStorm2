@@ -1,0 +1,4457 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征关卡03 设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征关卡03 设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（21项）</summary><ul class="toc"><li><a href="#远征关卡03-设计">远征关卡03 设计</a></li><li><a href="#1-关卡身份">1. 关卡身份</a></li><li><a href="#2-玩法循环">2. 玩法循环</a></li><li><a href="#3-房型库与房间分工">3. 房型库与房间分工</a></li><li><a href="#4-六张骨架">4. 六张骨架</a></li><li><a href="#5-生成管线五段全部用于本关">5. 生成管线（五段，全部用于本关）</a></li><li><a href="#6-注入规则">6. 注入规则</a></li><li><a href="#7-随机性边界写清楚什么变什么不变">7. 随机性边界（写清楚&quot;什么变、什么不变&quot;）</a></li><li><a href="#8-实现状态2026-10-28">8. 实现状态（2026-10-28）</a></li><li><a href="#9-设计边界这一关不做什么">9. 设计边界：这一关不做什么</a></li><li><a href="#10-配套美术资产">10. 配套美术资产</a></li><li><a href="#11-落地要连带做的事">11. 落地要连带做的事</a></li><li><a href="#12-与其他文档的关系">12. 与其他文档的关系</a></li><li><a href="#13-改本关之前先读这一节">13. 改本关之前先读这一节</a></li><li><a href="#附录-a六张骨架的完整节点清单102-行">附录 A：六张骨架的完整节点清单（102 行）</a></li><li><a href="#附录-b2026-10-28-修复记录业主实测报单">附录 B：2026-10-28 修复记录（业主实测报单）</a></li><li><a href="#附录-c2026-10-28-报单第二轮视野与手感">附录 C：2026-10-28 报单（第二轮：视野与手感）</a></li><li><a href="#附录-d2026-10-28-报单第三轮门与镜头">附录 D：2026-10-28 报单（第三轮：门与镜头）</a></li><li><a href="#附录-e2026-10-28-报单第四轮墙外那条浅带">附录 E：2026-10-28 报单（第四轮：墙外那条浅带）</a></li><li><a href="#附录-f2026-10-29-报单第五轮入口安全屋的出口标识">附录 F：2026-10-29 报单（第五轮：入口安全屋的出口标识）</a></li><li><a href="#v024-正式房型与实拍索引">v024 正式房型与实拍索引</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征关卡03设计.md</p><h1 id="远征关卡03-设计">远征关卡03 设计</h1>
+<p>正式名称：<strong>无限公馆</strong>；关卡代号：<strong>远征关卡03</strong>（<code>expedition_03</code>）。账本、资源与存档继续使用代号/稳定ID；正式名称及入口位置映射见<a href="%E8%BF%9C%E5%BE%81%E5%85%A8%E6%81%AF%E5%9F%8E%E5%B8%82%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1.html#%E5%85%B3%E5%8D%A1%E6%AD%A3%E5%BC%8F%E5%90%8D%E7%A7%B0%E4%B8%8E%E5%85%A5%E5%8F%A3%E4%BD%8D%E7%BD%AEr7">全息城市设计</a>。2026-12-17 起本关是编辑器开发测试入口，从 99F 基地地面的 Esc → 场景测试 → 远征03（测试）进入；正式情报室不再列出本关，主线钥匙与旧档权限字段继续保留，不写入测试临时权限。</p>
+<p>复古公馆组件制作与独立导入规范见<a href="%E8%BF%9C%E5%BE%8103%E5%A4%8D%E5%8F%A4%E5%85%AC%E9%A6%86%E7%BB%84%E4%BB%B6%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">专页</a>。</p>
+<p>当前工坊房型按<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E7%B1%BB%E5%9E%8B%E5%88%B6%E4%BD%9C%E8%AE%A1%E5%88%92.html">正式名称执行表</a>维护：两种中庭回廊为 B，储藏间40×30与大回廊为 C，大商店为 D，操作间40×30及撤离舱为 B，陷阱厅40×30按双区域围挡。小商店和15×15宝库的正式文件含墙地板预览。大堂按接待、会客和档案区重新布局。内部作者护墙由正式 TSCN 持有，外围门墙按本局端口重建；交互继续继承原组件。以上为空间接入，不表示限时生存或零击杀开门已经实现。</p>
+<blockquote>
+<p><strong>状态更正（2026-10-31 实测）：</strong> 本页原写「该组件库未装配到正式房间」，<strong>已过时</strong>。 2026-10-31 公馆壳体铺装完成后，美术层已接管全部可停留房；<strong>跨 24 个种子实测 0 缺口</strong> （<code>_exp03_art_coverage_probe</code> → <code>COV_MISSING_ROOMS 0</code>）。 早期壳体样本使用地砖（石/木）、实墙、门墙、窗墙；历史“家具陈设0件”不再代表当前正式资源。房间陈设以游戏实际引用的正式TSCN为准，作者编辑权按§7.5.2保留；施工链路与历史取证见<a href="../19_%E8%BF%9C%E5%BE%8103%E4%B8%93%E9%A1%B9%E5%B7%A5%E4%BD%9C%E9%93%BE%E8%B7%AF.html">远征03 专项工作链路</a> §2 §4。</p>
+<p><strong>复用键口径（2026-10-31 更正）</strong>：墙体与地砖由 <code>src/world3d/ManorShellPlan.gd</code> 在<strong>运行时按本局门位</strong>生成， 正式文件承载装饰陈设与显式标记的内部围挡，外壳预览在运行时让位于本局端口。旧口径「结构层按门位分文件」已废 —— 它让美术只在烘焙那一局生效，跨种子命中率仅 1.4/17。</p>
+</blockquote>
+<p>白盒与内部护墙仍用 2.8 m 下段。v024 外围直墙、转角和门墙从完成面至墙顶 12.9 m，墙芯厚 0.30 m，地砖 5×5×0.10 m。普通门宽 2.2 m、首领门宽 3 m；不拉高活动门扇。</p>
+<blockquote>
+<p><strong>本关一句话：</strong> 前两关的版图是「一张图、一条主路」，本关的版图是「<strong>六张骨架，每局抽一张</strong>」——</p>
+<p>房间怎么连由骨架决定，骨架本身随机，而每张骨架的房型配额<strong>逐张对照《挺进地牢》第一层的实测数据</strong>。</p>
+</blockquote>
+<p>工程版本 0.1.0。本页是<strong>远征关卡03 作为一张独立关卡的目标设计</strong>：它应该长什么样、每局怎么变、变到什么程度为止。</p>
+<p>当前实现事实与接口见<a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼 §3.0</a>；版图 schema 与门槽公式见<a href="../05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html">关卡版图白盒与生成规范</a>；新关卡接入流程见<a href="../%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范</a>。</p>
+<blockquote>
+<p><strong>文档归属 —— 本页是设计文档，不是账本文档。</strong></p>
+<ul>
+<li><strong>归类</strong>：<code>docs/v0.1/design/</code>（v0.1 目标规则主设计区，按关卡编号归类；见<a href="README.html">设计区索引</a>）。</li>
+<li><strong>主设计归属</strong>：FeatureID <strong><code>WORLD-PLAN</code></strong>（关卡结构）与关联 <strong><code>ASSET-PIPELINE</code></strong>（房间资产生产）。</li>
+<li><strong>资产事实的唯一权威是账本，不是本页。</strong> 本关复用既有模板契约，紧凑宝库和小商店已补入正式房间/通道布局；当前布局登记见场景账本《房间运行登记》。§10保留早期复用方案，不作为当前美术资产清单。</li>
+<li><strong>状态</strong>：<code>runtime_enabled = true</code>，flow生成与正式关卡场景已接入；固定陈设及门口专项通过，整关仍为部分完成，完整可玩回归限制见开发记录。</li>
+</ul>
+</blockquote>
+<hr>
+<h3 id="小沙发地毯与书柜放大2026-11-02-用户四轮指定返修">小沙发、地毯与书柜放大（2026-11-02 用户四轮指定返修）</h3>
+<p>用户同一天分四轮收窄范围，以最后一轮为准：</p>
+<table>
+<thead>
+<tr class="header">
+<th>轮次</th>
+<th>用户原话</th>
+<th>结论</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>「沙发有些房间太小，放大一倍，地毯也要放大」</td>
+<td>误把三人长沙发一起放大</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>「不是这个沙发，是单人沙发。这个沙发变回去大小」</td>
+<td>三人沙发回原尺寸</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>「单人沙发也太大了。缩小 50%」</td>
+<td>单人沙发回原尺寸，座位类全部不动</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>「要放大的是这种特别小的沙发，不要去动其它沙发了」</td>
+<td>只放 <code>ENV-EXP03-MANOR-OFFICE-CHAIR</code></td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>「有个书柜，也很小，帮我放大1.5倍」</td>
+<td>放 <code>ENV-EXP03-MANOR-BOOKCASE</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr class="header">
+<th>组件</th>
+<th>资产 ID</th>
+<th>改法</th>
+<th>前 → 后</th>
+<th>实做</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>小沙发（办公椅）</td>
+<td><code>ENV-EXP03-MANOR-OFFICE-CHAIR</code></td>
+<td>等比 ×2</td>
+<td>0.75×1.09×0.80 → 1.50×2.18×1.59m</td>
+<td>12 件放大，4 件净空不足保留原样</td>
+</tr>
+<tr class="even">
+<td>书柜（开放式书架）</td>
+<td><code>ENV-EXP03-MANOR-BOOKCASE</code></td>
+<td>宽 ×1.5、高 ×1.2507、<strong>厚 ×1.0</strong></td>
+<td>1.34×2.17×0.50 → 2.01×2.72×0.50m</td>
+<td>50 件放大，20 件净空不足保留原样</td>
+</tr>
+<tr class="odd">
+<td>卧室/会客地毯</td>
+<td><code>MANOR-RUG-BEDROOM</code> / <code>-LOUNGE</code></td>
+<td><strong>只放大水平面 ×2</strong></td>
+<td>3×4→6×8m；8×10→16×20m</td>
+<td>17 块全部放大</td>
+</tr>
+</tbody>
+</table>
+<p>三人长沙发（3.13m）与红丝绒扶手椅（1.23m）保持既有 ×1.5，本轮未动。</p>
+<p>三条实测出来的硬约束：</p>
+<ol type="1">
+<li><strong>地毯只乘行 0/行 2 的基向量</strong>，行 1 保持 1.0 ⇒ 织物厚度 0.053m 与贴地高度不变，不会变厚浮起。</li>
+<li><strong>书柜厚度不动、高度按墙高封顶</strong>。等比 ×1.5 会让厚度 0.4975→0.746 插进墙体（墙内壁与背板只差 0.02m），并把贴在墙上的黄铜壁灯包进柜体；高 2.17472×1.5=3.26m 也会顶穿 2.8m 墙顶。取 <code>Y=(2.8−0.08)/2.17472=1.2507</code> ⇒ 新高 2.72m。</li>
+<li><strong>书柜宽度方向 = 自身长边</strong>，不按「最近墙的法线」。储物间的书架是独立排、离墙 5m 以上；按墙判断会把厚度当宽度放大，得到又瘦又怪的柜子。</li>
+</ol>
+<p>两处放不下按倍数降档：<code>combat_45x40</code> 内宽 44.5m 放不下三块 16m 会客毯 ⇒ 沙龙两块仍 ×2 但外移到 ±13.5 留 0.5m 间隙，中央接待毯保持原尺寸；礼台毯 16×20 与礼轴跑毯同层必然叠放 ⇒ 抬 6mm（0.112→0.118）压在跑毯之上。</p>
+<p>净空不足保持原样的 24 件（20 书柜 + 4 小沙发）：放大后要两侧各多 0.335m 或 0.5m，密集阵列与贴台面的座椅硬放会互穿，逐条记在 <code>docs/art/expedition03_seat_rug_scale_20261102/placement_report.json</code>。</p>
+<p>布局调整（用户「桌子在中间，沙发在两边」）：<code>combat_40x30</code> 四处宴席角与 <code>trap_40x30</code> 两组遗弃座椅改为「圆桌居中、两把扶手椅沿 X 分列」。座位中心 = 桌心 ±(桌面半宽 1.0156 + 净空 0.5 + 座位半宽 0.9225) = <strong>±2.4379m</strong>。</p>
+<p>验收口径（全部为<strong>新增</strong>项，不放宽既有阈值）：35 份正式房间逐房比对家具 AABB 互撞、家具越墙、家具压门位、地毯穿墙、同高地毯叠面五类，相对基线新增 <strong>0 / 0 / 0 / 0 / 0</strong>；缩放按 <code>get_scale()</code> 分轴与 <code>det(Basis)^(1/3)</code> 双重复核（134 条断言）。</p>
+<h2 id="1-关卡身份">1. 关卡身份</h2>
+<p>全关采用工程默认的场景色调，数值和全局开关规则见<a href="%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E7%94%BB%E8%B4%A8%E8%AE%BE%E8%AE%A1.html#%E5%9C%BA%E6%99%AF%E4%B8%8E%E5%85%B3%E5%8D%A1%E8%89%B2%E8%B0%83graphics-postfx-r3">场景与关卡色调</a>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡标识 <code>level_id</code></td>
+<td><code>expedition_03</code></td>
+</tr>
+<tr class="even">
+<td>界面显示名</td>
+<td>无限公馆</td>
+</tr>
+<tr class="odd">
+<td>设定名</td>
+<td>无限公馆</td>
+</tr>
+<tr class="even">
+<td>所属区块 <code>block_id</code></td>
+<td><code>expedition</code></td>
+</tr>
+<tr class="odd">
+<td>场景文件</td>
+<td><code>scenes/ExpeditionLevel03_3D.tscn</code>（已创建）</td>
+</tr>
+<tr class="even">
+<td>设计源目录</td>
+<td><code>data/level_plans/expedition_03/</code></td>
+</tr>
+<tr class="odd">
+<td>骨架目录</td>
+<td><code>data/level_plans/expedition_03/flows/flow_01…flow_06.json</code></td>
+</tr>
+<tr class="even">
+<td>兜底样例</td>
+<td><code>data/level_plans/expedition_03/floors/floor_00.json</code>（= flow_01 展开）</td>
+</tr>
+<tr class="odd">
+<td>生成模式</td>
+<td><code>generation_policy.mode = "flow"</code>（已接入，契约见 §5、§8）</td>
+</tr>
+<tr class="even">
+<td>关卡登记点</td>
+<td><code>GameDesignConfig.EXPEDITION_LEVELS</code>（<strong>已登记</strong>：<code>nav_order = 20</code>、<code>nav_visibility = hidden</code>、<code>unlock_policy = main_story</code>、<code>nav_badge = "02  /  EXPEDITION"</code>）</td>
+</tr>
+<tr class="odd">
+<td>专属门禁（已可跑）</td>
+<td><code>scripts/check_expedition03_flow_quotas.py</code></td>
+</tr>
+<tr class="even">
+<td>专属门禁（待建）</td>
+<td><code>tests/verification/verify_expedition_level03_flow.gd</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>进入路径（现行开发入口）：</strong> 编辑器运行 → 99F 基地地面安全区 → Esc → 场景测试 → 远征03（测试）→ 读取界面 → 本关。正式情报室不显示本关，<code>main_story</code> 解锁策略只保留作正式权限事实，不由测试入口写入。</p>
+<p><strong>离开路径：</strong> 撤离房撤离 / 死亡 / 入口安全屋弃局门，均走既有远征结算语义（与 01 相同，不新增分支）。</p>
+<blockquote>
+<p>⚠️ <strong>本关不继承塔楼主场景，也不复制远征01 的资源路径。</strong> 它是一个独立 <code>level_id</code>，</p>
+<p>走 <code>Blocks/Expedition</code> 区块；<code>Dungeon3D</code> / <code>TowerDescent3D</code> 里<strong>不得出现</strong> <code>"expedition_03"</code> 字面量</p>
+<p>（校验：<code>python3 scripts/check_level_decoupling.py</code>）。</p>
+</blockquote>
+<hr>
+<h2 id="2-玩法循环">2. 玩法循环</h2>
+<p>普通敌群继续按原房间刷怪盒、进房落门延时、波次和流送进度运行。收租人使用独立出现状态与随机序列，附加在场景中。仅有收租人在场时仍应触发本房原有编成，存档重建按房间敌群和独立精英分别判断，房间清怪结算只读取原有敌群。</p>
+<p>本关另启用<a href="%E7%B2%BE%E8%8B%B102%E6%94%B6%E7%A7%9F%E4%BA%BA%E7%8A%B6%E6%80%81%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%A5%91%E7%BA%A6.html">收租人连续遭遇</a>。首次现身在前五间首次进入的可战斗内容房中随机选择，撤离后在后续候选房再次现身，目标总次数为 3–5 次。整局共用剩余生命和夺取账单。唯一精英独立于本关普通敌群的清房、波次和开门计数。</p>
+<pre class="text"><code>选关 → 读取界面
+  → [生成期] 抽骨架 → 注入特殊房 → 切复合对象 → 拼装 → 总装
+  → 入口安全房 15×15（唯一弃局门）
+  → 内容房（NORMAL / REWARD / HUB / BOSS 前厅）**按本次抽中的骨架排布**
+      · **进屋即落门封锁 → 清空敌人 → 门自动重开**（Gungeon 的房间封锁语义）
+      · 不弹命运卡、不消耗房间钥匙 —— 本关规则独立（见 §2.1）
+  → 宝箱房 ×2（REWARD，其中一间通常在单向环末端）
+  → 商店 ×1
+  → Boss 前整备房 → Boss 竞技场 50×40
+  → 撤离房 25×25（常驻撤离信标）→ 撤离成功 → 结算</code></pre>
+<p><strong>与前两关的结构差异：</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th></th>
+<th>远征01</th>
+<th>远征02</th>
+<th><strong>远征03（本关）</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>版图来源</td>
+<td>单份 L2 蓝图（13 房固定）</td>
+<td>单份 authored 蓝图（26 房固定）</td>
+<td><strong>6 张 flow 骨架，按种子抽一张</strong></td>
+</tr>
+<tr class="even">
+<td>每局差异</td>
+<td>只有整房旋转/平移</td>
+<td>无</td>
+<td><strong>房间拓扑本身变</strong></td>
+</tr>
+<tr class="odd">
+<td>房间数</td>
+<td>13 固定</td>
+<td>26 固定</td>
+<td><strong>16 ~ 18，随骨架</strong></td>
+</tr>
+<tr class="even">
+<td>宝箱房</td>
+<td>0（走容器搜索）</td>
+<td>0</td>
+<td><strong>2 间独立宝箱房，各 1 只高级紫色宝箱（免钥匙直开；开箱只散落奖励；高级箱100%生成命运卡专用掉落物，另掉5—8件非枪物品及1把非近战枪；每箱20%是拟态）。资产已完成；双档奖励解析、pending/散落/恢复、专用凭据主动交互和角色生产链专项已通过，整关回归仍为partial。</strong></td>
+</tr>
+<tr class="odd">
+<td>商店房</td>
+<td>无（走局内商人）</td>
+<td>无</td>
+<td><strong>1 间独立商店房（<code>room_type = MERCHANT</code>、商人终端、6 件货架）</strong></td>
+</tr>
+<tr class="even">
+<td>环</td>
+<td>无</td>
+<td>无</td>
+<td><strong>flow_01/02 各 2 条、其余各 1 条回连边</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>为什么要这一关：</strong> 01/02 已经把「一条主路的单层关卡」做透了，但<strong>每局重复度只靠旋转解决</strong>。</p>
+<p>本关要验证的是另一条路线：<strong>用少量手画骨架 + 受约束拼装，换取拓扑级的多样性</strong>，</p>
+<p>同时把「宝箱要绕路」「商店要找到」这两条空间设计手段引进来。</p>
+</blockquote>
+<hr>
+<h3 id="21-房门规则本关独立2026-10-28-定稿">2.1 房门规则（本关独立，2026-10-28 定稿）</h3>
+<p>业主裁定：<strong>「不需要房间钥匙这个设定。这个关卡的规则独立，不用走远征01 的逻辑。」</strong></p>
+<p>本关的房门语义按 Gungeon 实现，<strong>不复用</strong>远征01 的"按 E 开门 + 钥匙 + 命运卡"三件套：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>本关（Gungeon 口径）</th>
+<th>远征01/02（既有）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>门扇</td>
+<td><strong>有</strong>（宽 2.2m 标准门，<code>DOOR_CLEAR_WIDTH_M</code>）</td>
+<td>有（部分关卡走静态布局烘死）</td>
+</tr>
+<tr class="even">
+<td>门状态</td>
+<td><strong>可开启 / 不可开启</strong>两种（见 §2.1.0）</td>
+<td>开 / 关（位置态）</td>
+</tr>
+<tr class="odd">
+<td>进战斗房</td>
+<td><strong>自动落门封锁</strong>：出口全部翻成<strong>不可开启</strong></td>
+<td>不封锁（玩家自己按 E）</td>
+</tr>
+<tr class="even">
+<td>清空敌人</td>
+<td>出口恢复<strong>可开启</strong>（门板不替你敞开，走近才开）</td>
+<td>解封后可开，但仍要按 E</td>
+</tr>
+<tr class="odd">
+<td>房间钥匙</td>
+<td><strong>整个关卡不用</strong>（普通房间钥匙已全图退役；<code>requires_key = false</code>，门与宝箱都不吃钥匙，见 §B.4）</td>
+<td>普通房间钥匙已全图退役；由清房/事件等非物品门闸决定</td>
+</tr>
+<tr class="even">
+<td>命运卡</td>
+<td>门后<strong>不弹</strong>（<code>triggers_fate = false</code>）；宝箱只散落奖励、不掉命运卡；普通房清怪完成自动开三选一购买页（2026-12-02）</td>
+<td>每扇门后弹（<code>triggers_fate = true</code>）</td>
+</tr>
+<tr class="odd">
+<td>无怪房</td>
+<td>走廊 / 入口 / 撤离 / 商店 / <strong>宝箱房 / Boss 前厅</strong> 不封锁、门可开启</td>
+<td>视房型而定</td>
+</tr>
+<tr class="even">
+<td>房间外</td>
+<td><strong>不可观察</strong>（只留当前房间是舞台）</td>
+<td>相机可越过墙顶看到隔壁</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么"无怪房"要单列</strong>：Gungeon 原文把连接房写成</p>
+<p>"connector rooms, which are enemyless rooms, often with a environmental hazard"。</p>
+<p>给一间本来没有怪的房间落门，只会把玩家关进空屋子 —— 这不是"难"，是坏掉的手感。</p>
+<p>所以走廊房（<code>cr*</code>）与入口 / 撤离 / 商店 / 宝箱房 / Boss 前厅一律 <code>authored_layout_peaceful</code>：</p>
+<p>不刷怪、门策略全放行、开局即算已清。</p>
+<p><strong>这条标志的完整后果（2026-11-09 补全，此前只写了前三处）</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>消费点</th>
+<th>后果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>Dungeon3D._spawn_room_enemies()</code></td>
+<td>不刷怪；<code>_mark_room_cleared()</code> 立刻放行，HUD 状态栏写「和平区 · 无敌对信号」</td>
+</tr>
+<tr class="even">
+<td><code>TowerDescent3D._apply_flow_room_seal()</code></td>
+<td>进房<strong>不落门封锁</strong>（否则是把玩家关进空屋子）</td>
+</tr>
+<tr class="odd">
+<td><code>Dungeon3D._door_policies_for_record()</code></td>
+<td>门按普通门办：不看清房进度、不吃钥匙、不弹命运卡</td>
+</tr>
+<tr class="even">
+<td><code>DungeonRoom3D._door_panel_visual()</code></td>
+<td>门扇用基地 99F 那套滑升门体</td>
+</tr>
+<tr class="odd">
+<td><code>Dungeon3D._ensure_room_clear_drop()</code></td>
+<td><strong>不清房结算</strong>（2026-11-09 起；此前每间通道房白送一只 <code>drop_&lt;room_id&gt;</code> 箱）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>边界：它只描述「本房没有敌群」，不描述「玩家不能战斗」。</strong> <code>src/player3d/</code> 对 <code>authored_layout_peaceful</code> / <code>room.cleared</code> <strong>零引用</strong>；开火只受 <code>input_locked</code>（仅叙事演出与基地开局置真）、<code>current_hp &gt; 0</code>、状态机 <code>idle/moving</code> 三件事管。 ⇒ 在通道里照样能开枪、换弹、打车上的油桶与墙上物件。「经过通道没仗打」是 EGT 的 <code>enemyless</code> 口径，不是把玩家手里的枪锁了。真要给通道加战斗，改的是 <code>FLOW_PEACEFUL_KINDS</code> 这个设计决定，不是清房掉落那一行。</p>
+<p><strong>判据必须用标志、不能用房型名</strong>（2026-11-09 踩过）：flow 关卡走廊的运行时 <code>room_type</code> 是<strong>空串</strong>、商店 <code>MERCHANT</code>、Boss 前厅 <code>UPGRADE</code>、宝箱房 <code>STORAGE</code> —— 四个都不在 <code>NON_CONTENT_ROOM_TYPES</code>（<code>START/EXTRACTION/ELEVATOR/FACILITY/STAIR_LOBBY/SAFE_ROOM</code>）里， 按房型排除必然漏。<code>authored_layout_peaceful</code> 才是「本房没有敌群」的唯一事实所有者， 与 <code>_room_produces_room_key()</code> 同判据。</p>
+<p><strong>实现落点</strong>（改一处分，三处联动）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>文件</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>FloorPlanGenerator.FLOW_DOOR_OPENING_M</code></td>
+<td>门宽 2.2m ⇒ <code>_port_creates_door_leaf()</code> 会建实体门扇</td>
+</tr>
+<tr class="even">
+<td><code>FloorPlanGenerator.FLOW_PEACEFUL_KINDS</code></td>
+<td>无怪房清单 ⇒ <code>authored_layout_peaceful</code></td>
+</tr>
+<tr class="odd">
+<td><code>FloorPlanGenerator.FLOW_KIND_CONTENT</code></td>
+<td><code>NORMAL</code>/<code>HUB</code> 钉成 <code>COMBAT</code>（见下"内容洗牌"）</td>
+</tr>
+<tr class="even">
+<td><code>TowerDescent3D._flow_rules_active</code></td>
+<td>本层是 flow 规则 ⇒ 门策略覆盖（无钥匙 / 无命运卡 / 留清房门槛）</td>
+</tr>
+<tr class="odd">
+<td><code>TowerDescent3D._stage_flow_room_entry()</code></td>
+<td>进战斗房的完整时序（落门延迟 → 封锁 → 静默 → 出怪）</td>
+</tr>
+<tr class="even">
+<td><code>TowerDescent3D._sync_flow_room_doors()</code></td>
+<td><strong>门权限唯一推导点</strong>：连通门可开启、封闭抵达门不可开启。见 §2.1.0</td>
+</tr>
+<tr class="odd">
+<td><code>TowerDescent3D.set_room_seal()</code>（覆盖）</td>
+<td>封锁 / 解封同步翻门权限 —— 只关板不翻权限 = 「封着但可开启」的漏</td>
+</tr>
+<tr class="even">
+<td><code>RoomDoor3D.set_proximity_target()</code></td>
+<td>把玩家交给门，门自己按距离开合（近 3.6m 开、远 4.4m 停 0.45s 关）</td>
+</tr>
+<tr class="odd">
+<td><code>RoomDoor3D.set_openable()</code></td>
+<td>权限开关；不可开启时门板留下并拒绝一切自动开启</td>
+</tr>
+<tr class="even">
+<td><code>TowerDescent3D._on_room_unsealed()</code></td>
+<td>清房 ⇒ 走 <code>_sync_flow_room_doors()</code> 把本房连通门恢复<strong>可开启</strong>（含共享边对端那扇）</td>
+</tr>
+<tr class="odd">
+<td><code>TowerDescent3D._build_flow_view_walls()</code></td>
+<td>换房重建"房间外幕墙"（四面独立竖直纯黑面，门洞处开口，贴当前房间墙外）</td>
+</tr>
+</tbody>
+</table>
+<h4 id="210-门有两个正交状态权限-openable--位置-is_open">2.1.0 门有两个<strong>正交</strong>状态：权限 <code>openable</code> × 位置 <code>is_open</code></h4>
+<p>业主 2026-10-30 二次裁定：</p>
+<blockquote>
+<p>「远征-03 的这个门的状态，使用可开启和不可开启。在可开启状态，人走近了会自动打开， 然后再关闭。不可开启状态人走近了不会打开。」</p>
+</blockquote>
+<p>于是「开没开」不再等于「能不能过」：</p>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>判据</th>
+<th>走近</th>
+<th>画面</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>可开启</strong></td>
+<td>房间未封锁（连通门）</td>
+<td><strong>自动双扇滑开</strong>；走远超过 4.4m 停 0.45s 自动关上</td>
+<td>关着：门板在门洞；开着：两扇贴墙</td>
+</tr>
+<tr class="even">
+<td><strong>不可开启</strong></td>
+<td>战斗封锁中 / 封闭抵达门（退局气闸）</td>
+<td><strong>纹丝不动</strong></td>
+<td>关着：门板在门洞</td>
+</tr>
+</tbody>
+</table>
+<p>数值口径（<code>RoomDoor3D</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>常量</th>
+<th>值</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>PROXIMITY_OPEN_DISTANCE_M</code></td>
+<td>3.6</td>
+<td>玩家走到门口约 0.6s，门动画 0.24s ⇒ <strong>人到位门前门已开完</strong>；又略大于交互距离 3.4m，不会先闪一下 E 提示</td>
+</tr>
+<tr class="even">
+<td><code>PROXIMITY_CLOSE_DISTANCE_M</code></td>
+<td>4.4</td>
+<td>比开阈大 0.8m 形成<strong>迟滞</strong>，站在门槛附近不会反复开合</td>
+</tr>
+<tr class="odd">
+<td><code>PROXIMITY_CLOSE_DELAY_S</code></td>
+<td>0.45</td>
+<td>走远后先留半秒，回头还能赶上</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不"清完房直接把门推开"</strong>：那样门只有「敞开」和「关死」两幅画面， 「可开启」这个状态在画面上根本不存在 —— 而业主这次要的正是这两种状态的区分。</p>
+<table>
+<thead>
+<tr class="header">
+<th>时机</th>
+<th>权限</th>
+<th>入口</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>装配收尾（带加载圈首次进入）</td>
+<td>连通门可开启、气闸门不可开启</td>
+<td><code>_open_all_flow_doors()</code> → 对每房跑 <code>_sync_flow_room_doors()</code></td>
+</tr>
+<tr class="even">
+<td>进未清战斗房</td>
+<td>延迟落门 → 全部不可开启</td>
+<td><code>_apply_flow_room_seal()</code> → <code>_stage_flow_room_entry()</code> → <code>set_room_seal()</code></td>
+</tr>
+<tr class="odd">
+<td>清空敌人</td>
+<td>连通门恢复可开启</td>
+<td><code>_on_room_unsealed()</code></td>
+</tr>
+<tr class="even">
+<td>进已清房 / 和平房</td>
+<td>连通门可开启、气闸门不可开启</td>
+<td><code>_apply_flow_room_seal()</code> 的 <code>cleared</code> 分支</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么第四行必须有</strong>：<code>_open_all_flow_doors()</code> 只在 <code>_complete_expedition_loading()</code> 里调用，而它要求 <code>_expedition_loading_active</code>（有加载圈）。 续局走的是另一条路 —— 装配完直接回灌存档，收尾不跑。少了这一行，玩家下线重进后 回头路的门会停在<strong>不可开启</strong>，等于把已清房变成死路。</p>
+<p><strong>为什么两个状态都不存档</strong>：<code>openable</code> 是 <code>cleared</code> / 封锁的派生量， <code>is_open</code> 是玩家距离的派生量 —— 存任何一个都会与真相分叉， 那正是「门自己开了、存档又记着关」这类 bug 的成因。 塔楼的 <code>edge_states</code> 管的是<strong>路线授权</strong>，本关的连通性由 flow 骨架固定，两者不是一回事。</p>
+<p><strong>共享边必须两头算</strong>：门扇只在一端手里（另一端 <code>_door_nodes</code> 里没有节点）。 封锁时若只翻本房那几扇，对端那扇仍是「可开启」—— 玩家能在战斗中用身体把门顶开走出去。 <code>_sync_flow_room_doors()</code> 因此在本房取不到节点时，按"通向哪一间"去对端取同一扇。</p>
+<p><strong>封闭抵达门</strong>（<code>door_targets</code> 里目标为空串）是<strong>退局气闸</strong>，不是通道： 入口安全屋东墙那扇带 EXIT 牌、点了就退局。它<strong>恒不可开启</strong>，任何批量开门路径都必须跳过。 安全屋没有怪、开局即 <code>cleared = true</code>，清房回调会触发 —— 早期实现把 <code>door_targets</code> 里所有方向一起推开（含气闸），双扇滑门开到位就是"滑进墙里"，玩家看到的是 「出口的门不见了」（业主 2026-10-30 报单）。</p>
+<p><strong>感应门不接受 E</strong>：<code>RoomDoor3D.is_manual_interaction_enabled()</code> 为假 ⇒ <code>Dungeon3D.get_interaction_candidate()</code> 直接跳过它，交互圆点与提示都不会亮 —— 玩家走近就开，不需要也不应该再按一次。退局气闸走 <code>_get_configured_base_door_bindings()</code> 的独立通道，不受这条影响。</p>
+<h4 id="211-进房时序业主-2026-10-28-明确要求">2.1.1 进房时序（业主 2026-10-28 明确要求）</h4>
+<p>Gungeon 的节奏不是"跨过门槛门就拍在脸上"。本关按三段实现，<strong>时长写在常量里</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>常量</th>
+<th>值</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>① 进门 → 落门</td>
+<td><code>FLOW_ROOM_SEAL_DELAY_S</code></td>
+<td>0.30s</td>
+<td>门扇落下时碰撞是启用的，贴着门框关会把人夹住；也给玩家两步路看清房间有几扇门</td>
+</tr>
+<tr class="even">
+<td>①′ 贴门洞时多等</td>
+<td><code>FLOW_ROOM_SEAL_DOORWAY_WAIT_S</code></td>
+<td>最多 0.90s</td>
+<td>玩家还站在门洞里就宁可晚关，不夹人；走出房间则不锁</td>
+</tr>
+<tr class="odd">
+<td>② 落门 → 出怪</td>
+<td><code>FLOW_ROOM_SPAWN_PAUSE_S</code></td>
+<td>0.45s</td>
+<td>这是"落锁"的反馈窗口：门砸下来、房间静一下、敌人才出场。没有它，门和怪挤在同一帧</td>
+</tr>
+</tbody>
+</table>
+<p>配套的两处<strong>必须</strong>成立，否则时序会被打乱：</p>
+<ul>
+<li><code>_prepare_revealed_hostile_room()</code> 在 flow 关卡<strong>返回 false</strong>：塔楼的做法是门一开就把下一间房的怪预先生成（玩家靠近时它们已经站好），那样 <code>_spawned_rooms</code> 会提前置真，真正的进房反而什么都不做。</li>
+<li><code>_spawn_room_enemies()</code> 被覆盖成"排程"而不是"吞掉"：它同时被 <code>_repair_hostile_room_progress()</code> 复用（重进未清房时补刷）。若只是吞掉，玩家在落门延迟窗口里快步走出去一次，该房就永远停在<strong>无怪、未清、门也锁不上</strong> —— 一条路过的走廊能把房间永久弄坏。</li>
+</ul>
+<h4 id="212-房间外不可观察">2.1.2 房间外不可观察</h4>
+<p>最初房间只有 2.8m 白盒护墙，且 <code>DungeonRoom3D.set_stream_state()</code> 明确规定<strong>壳体永久可见</strong></p>
+<p>（流送契约，避免房间凭空消失）。相机在约 10m 高、俯角 −60°，视线必然越过墙顶 →</p>
+<p>站在 A 房能看见 B 房的墙与地砖。</p>
+<p>Gungeon 是"一次只有一间房是舞台"。本关用一圈<strong>贴着当前房间墙外墙面的纯黑竖直幕墙</strong></p>
+<p>（<code>FlowViewWalls</code>，随换房重建）达到同一观感。</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>水平范围</td>
+<td>房间足迹外扩 <code>半墙厚 0.14 + gap 0.02</code></td>
+<td>贴墙外表面，墙顶剖面完整露出</td>
+</tr>
+<tr class="even">
+<td>竖直范围</td>
+<td><code>FLOW_VIEW_WALL_BOTTOM_M = −1.0</code> 到 <code>TOP_M = 26.0</code></td>
+<td>下沿沉地；上沿远高于相机（10.26m）</td>
+</tr>
+<tr class="odd">
+<td>结构</td>
+<td>四面各一个 <code>FlowViewWalls&lt;Side&gt;</code> 子节点</td>
+<td>便于逐面开关排查</td>
+</tr>
+<tr class="even">
+<td>材质</td>
+<td>unshaded 纯黑 + <code>disable_fog</code> + 双面 + 不投影</td>
+<td>见下方坑 ①</td>
+</tr>
+<tr class="odd">
+<td>重建时机</td>
+<td>换房（<code>_refresh_flow_view_mask</code>）</td>
+<td>幕墙跟着当前房间走</td>
+</tr>
+<tr class="even">
+<td>缺口</td>
+<td>只在<strong>门洞位置</strong>开口（洞宽/位置读门扇实际几何）</td>
+<td>见 §2.1.2.1、§2.1.2.2</td>
+</tr>
+<tr class="odd">
+<td>显隐</td>
+<td><strong>恒显</strong>，不按镜头位置收起</td>
+<td>同上</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2121-为什么幕墙必须整圈密闭2026-10-29-三次返工的最终结论">2.1.2.1 为什么幕墙必须整圈密闭（2026-10-29 三次返工的最终结论）</h5>
+<p>这一天被来回改了三次，把边界试干净了，结论写死在这里，改动前先读完：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>业主反馈</th>
+<th>当时做法</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>2026-10-28「顶部横截面可以露出来」/「会漏缝」</td>
+<td>水平带洞遮罩 → 竖直幕墙</td>
+<td>✅ 幕墙成立</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>2026-10-29 早「黑色区块硬切太难受了，摄像机会弹一下」</td>
+<td>门洞留口 + 镜头出门收起整圈 + 去掉房间夹取</td>
+<td>❌</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>2026-10-29 晚「进门的时候会看到外边的房间，黑色覆盖还是先还原」</td>
+<td>幕墙回到整圈密闭 + 恒显</td>
+<td>✅</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>2026-10-29 晚「别改了。这个黑幕是垂直的啊 摄像机碰撞这个别改了。保留」</td>
+<td>只还原幕墙（垂直密闭恒显），夹取保留</td>
+<td>✅ 当前</td>
+</tr>
+</tbody>
+</table>
+<p><strong>第 2 条为什么必错</strong>（这不是调参能救的）：</p>
+<ul>
+<li><p>幕墙只围<strong>当前房间</strong>。镜头一旦离开这个圈，视线就绕到黑墙背后 ——</p>
+<p>看到的是隔壁房间、走廊、墙外地面，正是业主第二张截图里的画面；</p></li>
+<li><p>而镜头跟在角色后 <code>CAMERA_DEFAULT_TRAILING_M = 4.914m</code>，玩家跨门时它必然还在旧房间，</p>
+<p>所以"镜头会出圈"不是偶发，是<strong>每次过门都发生</strong>；</p></li>
+<li><p>门洞留口再加一层漏：洞口对着的就是外面那间，留口等于直接放弃房间边界。</p></li>
+</ul>
+<p><strong>结论：黑幕只改"还原"，镜头碰撞（房间夹取）保留。</strong></p>
+<p>业主 2026-10-29 晚有两句话，第二句是对第一句的更正：</p>
+<blockquote>
+<p>「我只要你把黑幕的出现时机还原……摄像机镜头碰撞这个怎么也给我加回来了。」</p>
+<p>「别改了。这个黑幕是垂直的啊 摄像机碰撞这个别改了。保留。」</p>
+</blockquote>
+<p>所以第 3 条返工只做<strong>幕墙</strong>：改回垂直整圈密闭、恒显。镜头那条 <code>_clamp_flow_camera_into_room()</code></p>
+<p><strong>保留</strong>（本来就是对的，之前是我误删）。</p>
+<p>最终形态：</p>
+<pre class="text"><code>幕墙 `FlowViewWalls`：垂直、整圈密闭、恒显，四面各一整块（-1m → 26m），零缺口
+镜头 `_clamp_flow_camera_into_room()`：瞬时夹在当前房间足迹内缩 0.55m 内，只动 x/z</code></pre>
+<p>门墙处也保持已算好的镜头朝向和俯角。开关门使用相同的房间足迹，具体结算顺序见<a href="../03_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%8E%A9%E5%AE%B6%E4%B8%8E%E6%93%8D%E4%BD%9C.html#63-%E8%BF%9C%E5%BE%81%E9%97%A8%E5%A2%99%E7%9A%84%E9%95%9C%E5%A4%B4%E8%BE%B9%E7%95%8C2026-11-30">玩家与操作 §6.3</a>。</p>
+<p>两者是配套的：幕墙恒显且密闭 ⇒ 镜头贴到房间边界时，看到的是自己这间；</p>
+<p>镜头不越出房间 ⇒ 不会绕到黑墙背面。</p>
+<p>试过并<strong>已撤销</strong>的改法：</p>
+<table>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>为什么撤</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>门洞留口 <strong>+ 镜头出圈收起</strong></td>
+<td>收起那一半才是漏的原因（业主截图）；单留口、不收起是可以的 —— 见 §2.1.2.2</td>
+</tr>
+<tr class="even">
+<td>镜头出圈时收起幕墙</td>
+<td>收起即无遮挡 ⇒ 看见隔壁房间</td>
+</tr>
+<tr class="odd">
+<td>把夹取改成阻尼（0.5s 收敛）</td>
+<td>那 0.5s 镜头还在旧框里，过门会拖一段，观感不如瞬时换框</td>
+</tr>
+<tr class="even">
+<td>干脆删掉夹取</td>
+<td>业主明确「保留」，且删了镜头会跟出房间</td>
+</tr>
+</tbody>
+</table>
+<p>校验（<code>probe_expedition03_playable</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>断言</th>
+<th>判据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>curtain_area == expect</code></td>
+<td>每面三角形面积 == 「整面 − 门洞」，两边都要对：开小了是黑块，开大了是漏</td>
+</tr>
+<tr class="even">
+<td><code>curtain_door_holes == lanes</code></td>
+<td>门洞数 == 墙体门洞数（该开的地方开了没有）</td>
+</tr>
+<tr class="odd">
+<td><code>covered_bad == 0</code></td>
+<td>每个洞覆盖「门中心 ± 门洞净宽/2」（开够宽，不是一条缝）</td>
+</tr>
+<tr class="even">
+<td><code>curtain_always_on</code></td>
+<td>镜头强行挪到房间外，幕墙仍然可见</td>
+</tr>
+<tr class="odd">
+<td><code>camera_clamp outside=0</code></td>
+<td>每间房 × 四角内缩 1.5m 的站位，镜头都不许越出该房足迹（允许半墙厚 0.14m）</td>
+</tr>
+<tr class="even">
+<td><code>camera_clamp height_drift</code></td>
+<td>夹取只动 x/z，高度漂移 ≤ 0.02m</td>
+</tr>
+</tbody>
+</table>
+<h5 id="2122-门洞处必须开口2026-10-30">2.1.2.2 门洞处必须开口（2026-10-30）</h5>
+<p>业主：「想办法把门的位置不要有黑幕」。</p>
+<p>上一次（§2.1.2.1 第 3 条）为了修"进门能看见外面房间"，把门洞也一起封了。</p>
+<p>封完之后门洞里是一块黑 —— 但那块黑其实分两层，只有一层该封：</p>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>是什么</th>
+<th>该怎么处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>门后</td>
+<td>走廊 / 下一间的<strong>实体</strong>，被自己的墙与灯照亮</td>
+<td>让它透出来（门洞就该透）</td>
+</tr>
+<tr class="even">
+<td>幕墙</td>
+<td>贴在墙外的一圈纯黑竖直面</td>
+<td>门洞处<strong>必须开口</strong>，否则它挡在门后</td>
+</tr>
+</tbody>
+</table>
+<p>关键在于：漏的根因是<strong>镜头跑出房间</strong>（幕墙收起又或者围在别处），</p>
+<p>不是"幕墙开了口"。只要镜头仍被夹在当前房间内（§2.1.6），</p>
+<p>门洞开口就只是"门该有的样子"。</p>
+<p>三条实现约束：</p>
+<ol type="1">
+<li><p><strong>洞的位置读门扇实际几何，不读 <code>lane_m</code> 声明。</strong></p>
+<p>实测一间 25×25 的 <code>boss_foyer</code>，<code>wall_door_lane_south</code> 声明是 0（墙面中心），</p>
+<p>而门扇实际在中心偏 −5m 处。按声明切洞 ⇒ 洞开在空心、门洞正对的那块幕墙原封不动。</p>
+<p>现在 <code>DungeonRoom3D.get_wall_door_lanes(side)</code> 直接量 <code>RoomDoor3D.global_position</code>，</p>
+<p>同侧多门也天然覆盖；只有在门扇还没建出来时才退回声明值。</p></li>
+<li><p><strong>洞的上沿 = 实际门槛 + 2.8m，不是门洞净高、实体高墙顶或幕墙上沿。</strong></p>
+<p>两个边界各被业主退回过一次，都是"上沿放错位置"： | 上沿 | 表现 | 判定 | | ------------ | ---------------------------------------------------------------------------------- | ---- | | 2.5m（门洞净高） | 门洞上方 2.5→26m 是一堵<strong>悬空黑墙</strong>，比墙顶还低 0.3m，露出一圈凭空多出来的黑 | ❌ | | 26m（挖到顶） | 洞上方的口子通到天，俯视时视线越过 2.8m 墙顶从口子里穿出去，看到门后那间的墙面 —— 屏幕上一个漏斗状亮梯形（业主 2026-10-30「为什么上面有一块」） | ❌ | | <strong>2.8m（墙顶）</strong> | 洞只在"门洞 → 自己房间墙顶"这一段开；墙顶以上与其他三面同一套判据 | ✅ 当前 | 为什么开到墙顶仍能看见门后：相机 10.26m、门洞净高 2.5m，穿过门洞的视线在幕墙</p>
+<p>平面（墙外 0.16m）上的高度最大约 <code>2.5 − (10.26 − 2.5) × 0.16 / 5.5 ≈ 2.28m</code>，</p>
+<p>远低于 2.8m 的洞上沿。实测像素级漏光 <strong>2</strong>（上限 500）。</p></li>
+<li><p><strong>洞宽要留视差余量 <code>FLOW_VIEW_DOOR_HOLE_BLEED_M = 0.60m</code>。</strong></p>
+<p>幕墙在墙外 0.30m 处，门洞在幕墙平面上的投影以镜头为中心放大</p>
+<p><code>(d + 0.30) / d</code>；镜头最近可贴到 d = 0.55m ⇒ 门洞半宽 1.1m 在幕墙上要占 1.70m。</p>
+<p>洞<strong>偏大无害</strong>（超出部分被墙垛实体挡住），洞<strong>偏小就是一条黑边</strong>。</p></li>
+</ol>
+<p>配套：门后那间 5×5 连通小间原本<strong>一盏灯都没有</strong>（实测 9 间里 8 间为 0），</p>
+<p>洞开了也是看进一个没光的盒子。<code>_ensure_flow_passage_lighting()</code> 按几何判据</p>
+<p>（<code>max(x,y) ≤ 8m</code> + flow 开关，不认 room_id）补一盏窄范围灯：范围 4.5m（小间半对角</p>
+<p>3.54m，不外溢）、能量 3.0、高 2.35m。</p>
+<blockquote>
+<p>⚠️ 范围不能放大：<code>gl_compatibility</code> 每物体最多 8 盏灯，9m 范围会让九盏灯盖住</p>
+<p>隔壁战斗房、把房间顶灯挤出预算，房间反而更暗（实测过）。</p>
+</blockquote>
+<p><strong>为什么必须竖直、不能是水平面</strong>（这是本关返工最多的一处，两个原因都成立）：<strong>为什么必须竖直、不能是水平面</strong>（这是本关返工最多的一处，两个原因都成立）：</p>
+<ol type="1">
+<li><p><strong>视差</strong>。水平遮罩在 Y = 2.88m、相机在 10.26m，视线穿过平面的交点比地面落点</p>
+<p>更靠近相机（约 0.72 倍）。于是"世界坐标的洞"和"屏幕上的洞"永不重合：</p>
+<p>洞外扩就露出墙外地面（业主红框那条缝），洞内缩就把墙顶剖面盖黑。</p>
+<p>挪相机位置缝宽还会变 —— <strong>这个形状无解</strong>，试过 0.35m 外扩 / 0.05m 外扩 / 0.35m 内缩，都不对。</p></li>
+<li><p><strong>观感</strong>。业主 2026-10-28：「顶部横截面可以露出来，这样更有顶视角游戏的感觉」。</p>
+<p>水平面在墙顶上方 0.08m，正好把房间四周的墙顶剖面整圈盖掉 ——</p>
+<p>房间看着像个"顶被掀了的盒子"，反而没有顶视角厚度。</p></li>
+</ol>
+<p>竖直幕墙两个问题都没有：从房间内看向房间外的任何视线都必然穿过它（与相机位置无关），</p>
+<p>而它是竖直的，俯视时完全不遮挡墙顶水平剖面。</p>
+<blockquote>
+<p><strong>为什么之前没发现这条缝</strong>：门板一直挡在门洞里（升降门只抬起 0.32m，视觉上门洞始终被盖住）。</p>
+<p>门改成双扇对开之后门洞真的通了，缝就从门洞透出来了 —— 这是"改了 A 暴露了 B"的典型。</p>
+</blockquote>
+<p>三条踩过的坑：</p>
+<ul>
+<li><p>材质必须 <code>disable_fog = true</code>。unshaded <strong>不等于</strong>不参与环境雾，漏了这一步</p>
+<p>遮罩会被染成灰蓝，看上去仍然像"墙外有一层远景"。</p></li>
+<li><p><strong>挂载点不能挂在 <code>Blocks/Expedition</code> 下</strong>。那是楼层几何容器，<code>visible</code> 归楼层流送管，</p>
+<p>装配后实测 <code>is_visible_in_tree()</code> 为 <code>false</code> —— 遮挡跟着一起失效。现在直接挂场景根。</p></li>
+<li><p><strong>换房重建时必须先 <code>remove_child()</code> 再 <code>queue_free()</code></strong>。<code>queue_free()</code> 是延迟的，</p>
+<p>名字要到帧末才释放；紧接着 <code>add_child</code> 同名新节点，Godot 会因重名把<strong>新</strong>节点</p>
+<p>改成匿名 <code>@MeshInstance3D@NNN</code>，于是它既搜不到名字、又被当成"塔楼高墙穿房"报假红。</p>
+<p>另外清理要按<strong>名字前缀全树扫描</strong>（挂载点在历史上变过），不能只看当前 parent。</p></li>
+</ul>
+<p>不选"隐藏非当前房间"：壳体可见是流送契约，改它会把走廊、隔壁门扇、相机门代理一起卷进来。</p>
+<p>当时不选「加高墙」修漏景：这是相机视线问题。现行外围高墙是后续明确的体验调整，仍不替代黑幕。</p>
+<h4 id="213-入口安全房的e-退出战局">2.1.3 入口安全房的「[E] 退出战局」</h4>
+<p>入口房那道<strong>封闭抵达门</strong>（<code>door_targets</code> 该侧为空串）是主动弃局入口。契约沿用</p>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-19_standalone_safe_room_exit_contract.md">独立关卡出生安全房离场契约</span>：</p>
+<p>背包 / 主副武器 / 装备背包全部丢失，保险格按规则保留，返回 99F 基地场景。</p>
+<p>flow 关卡上这扇门原本<strong>没有门扇</strong>：程序化壳体只按端口建门扇，而这扇门不属于任何拓扑边，</p>
+<p>只在 <code>doors</code> / <code>door_targets</code> 里登记过 —— <code>_get_configured_base_door_bindings()</code> 取</p>
+<p><code>get_door_node(side)</code> 得到 null，整条交互静默消失（远征01 因为门画在静态美术 TSCN 里，绕过了这个坑）。</p>
+<p>现在给入口房补一条<strong>无目标端口</strong>（<code>retreat_&lt;side&gt;</code>，不参与 <code>connections</code>），让它走正常门扇构建路径。</p>
+<h4 id="214-内容洗牌normalhub-必须钉成战斗房">2.1.4 内容洗牌：<code>NORMAL</code>/<code>HUB</code> 必须钉成战斗房</h4>
+<p>EGT 骨架已经用 <code>kind</code> 指定了每间房的职责，不需要再走塔楼那套"一层里摊开各种功能房"的内容洗牌。</p>
+<p>漏钉的实测后果：15 间"内容房"里只有 3 间是 <code>COMBAT</code>，其余被洗成 TRAP / STORAGE / EVENT / SCAVENGE</p>
+<p>—— 不刷怪，于是"进房封门、清完开门"几乎从不发生，玩家看到的就是<strong>门从来不关、怪也没有</strong>。</p>
+<blockquote>
+<p><strong>走过的一段弯路（记在这里防复发）</strong>：白盒阶段为"没有刷怪、门打不开会卡死"，</p>
+<p>曾把门洞做成 5m <strong>纯通洞</strong>（<code>open_passage</code>，不建门扇）。那是把"缺刷怪"的临时状态</p>
+<p>固化成了关卡设计。现在刷怪链路是通的（<code>_spawn_room_enemies</code> 对任何非无怪房都会</p>
+<p>刷，且<strong>生成失败时自动放行房间</strong>，不会留锁门），门就该是门。</p>
+</blockquote>
+<h4 id="215-门扇开合双扇对开slide">2.1.5 门扇开合：双扇对开（<code>slide</code>）</h4>
+<p>业主 2026-10-28：「这个门，帮我做成左右打开的。」</p>
+<p>本关的门扇<strong>不是升降</strong>，是<strong>两扇向左右滑进门洞两侧墙体</strong>。</p>
+<p>远征03使用已有公馆门<code>ENV-EXP03-MANOR-DOOR-DOUBLE</code>（黄铜双开实木门），由本关独立<code>DungeonTheme3D</code>表现资源的<code>door_panel_visual_scene</code>引用；该字段为空的关卡继续沿原选择规则使用塔楼/基地门。开合方式仍由<code>RoomDoor3D.set_opening_style()</code>选择，外观不拥有门权限或门态：</p>
+<table>
+<thead>
+<tr class="header">
+<th>方式</th>
+<th>谁用</th>
+<th>表现</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>lift</code>（缺省）</td>
+<td>塔楼、基地99F、远征01/02</td>
+<td>门板整体垂直抬起 0.32m</td>
+</tr>
+<tr class="even">
+<td><code>slide</code></td>
+<td><strong>远征03 的 <code>procedural_shell</code> 房间</strong></td>
+<td>两扇各覆盖半个门洞，向左右滑出</td>
+</tr>
+</tbody>
+</table>
+<p>几何口径（<code>RoomDoor3D</code> 常量）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>每扇可视宽度</td>
+<td><code>门洞宽 × 0.55</code>（= 1.21m）</td>
+<td>系数 <code>SLIDE_PANEL_WIDTH_SCALE = 1.10</code></td>
+</tr>
+<tr class="even">
+<td>两扇中心初位</td>
+<td>±0.55m（= 1/4 门洞宽）</td>
+<td>关门态，中间重叠 0.11m</td>
+</tr>
+<tr class="odd">
+<td>开门行程</td>
+<td>左右各 1.16m</td>
+<td>门板内缘退到门洞边线之外</td>
+</tr>
+<tr class="even">
+<td>右扇门厚偏移</td>
+<td>0.008m</td>
+<td>重叠区不同 z，避免共面闪烁</td>
+</tr>
+<tr class="odd">
+<td><strong>公馆木门尺寸</strong></td>
+<td><strong>高2.8m；门芯厚0.32m；双面包络厚约0.627m</strong></td>
+<td>高度与公馆墙顶齐平；门芯略厚于0.30m墙核心，沿原轨道滑动</td>
+</tr>
+<tr class="even">
+<td>碰撞</td>
+<td>单块覆盖整个门洞，不跟门板走</td>
+<td>开完立即放行；半开时人钻不过去</td>
+</tr>
+</tbody>
+</table>
+<p><strong>远征03普通木门使用公馆实木门v019</strong>：门高2.8m封住原0.3m门顶空隙；门芯从0.12m增至0.32m，双面装饰包络约0.627m。正反面均有凸起木饰框/凹板（高差约0.085m）、厚0.018m的黄铜菱花及外挑把手；主色为比地毯暗一档的暗红（公共色盘#29070E），凹板#240310，黄铜饰边保持。源与独立优化Blend、稳定GLB和Prefab同步更新；沿用左右X0.55的适配、开门行程与原滑轨。碰撞、感应开合、权限和存档仍归RoomDoor3D，白盒2.2×2.5m门洞判定不随视觉高度改变。Boss仪式封印门保持独立组件契约。</p>
+<p>此前塔楼门扇厚0.18m，基地滑升门体厚0.88m，后者不适合窄墙双滑门：</p>
+<p>后者滑到门洞两侧时会凸出 0.28m 墙厚整整 0.31m，玩家看到的是"一整块门体贴在墙外面"</p>
+<p>（业主 2026-10-28 报的原话就是"门看起来贴在墙外面"）。所以 <code>_door_panel_visual()</code></p>
+<p>原先对<code>slide</code>一律返回塔楼门扇，造成公馆仍显示装甲门；现改为主题显式门外观优先、空值回退原规则。配置只影响远征03，远征01继续使用原表现资源。初始接入见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_expedition03_manor_doors.md">公馆门接入记录</span>，当前资产尺寸、双面暗红表现与验收见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-06_expedition03_wood_door.md">木门v019更新</span>。</p>
+<p><strong>为什么可视宽度不是精确的 0.5</strong>：门板美术是「一整扇 2.2m 的门」，四周留了边框内缩。</p>
+<p>直接压成 50% 时，两扇拼起来的<strong>可见板面</strong>只有约 2.0m —— 中间会露出一条深色竖缝</p>
+<p>（实测截图能看到，缝宽约占单扇 7%）。放大到 1.10 系数后中间有真实重叠，缝消失。</p>
+<p>超出门洞的两端（各 0.055m）整块落在墙体内部，被深度测试挡住，不会露出来。</p>
+<p><strong>为什么不用"裁剪一半"</strong>：需要给美术材质加 <code>discard</code>，会丢掉 PaletteUV 色盘</p>
+<p>（<code>preserve_authored_palette</code> 的契约），代价大于收益。</p>
+<p><strong>为什么滑出门洞看不见</strong>：门洞两侧是 0.28m 厚的实墙，门扇只有 0.18m 厚，滑出去的部分</p>
+<p>整块在墙体内部 —— 观感就是"门滑进墙里"，不需要给墙开门槽，也不会与墙面共面打架。</p>
+<blockquote>
+<p><strong>关门时中间那条亮线不是缝</strong>：把两扇材质换成纯色无光照后实测 80 列全是纯色、</p>
+<p>非纯色 0 列 —— 几何完全覆盖。那条亮线是门板美术自带的发光竖条（原本在单扇门中央，</p>
+<p>压扁后跟着落在每扇中央）。别再调宽度系数"修缝"，那条路是死路。</p>
+</blockquote>
+<p><strong>落点</strong>：<code>TowerDescent3D._append_plan_room_record()</code> 对 <code>procedural_shell</code> 房间写</p>
+<p><code>record["door_opening_style"] = "slide"</code>；其余关卡<strong>不写这个字段</strong> ⇒ <code>RoomDoor3D</code> 用缺省</p>
+<p>升降，行为逐字不变。</p>
+<h4 id="216-相机不做墙碰撞后自动复位">2.1.6 相机：不做"墙碰撞后自动复位"</h4>
+<p>业主 2026-10-28：「摄像机会被自动复位（就是场景墙碰撞后）的那个功能。去掉。」</p>
+<p>塔楼原有的镜头避让是：墙进入镜头通道 ⇒ 镜头抬高 0.30m，并把沿后方轴的距离从 3.1m</p>
+<p>收到 0.15m，离开墙再弹回。玩家感知是「贴墙镜头突然跳到头顶，走开又弹回来」。</p>
+<p>本关<strong>完全关掉这条路径</strong>（<code>_update_camera_lower_wall_lift()</code> / <code>_update_camera_stair_slab_drop()</code></p>
+<p>在 <code>_flow_rules_active</code> 时把目标锁死在基准值，平滑仍在跑 ⇒ 是"回到原位"而不是"瞬跳"）。</p>
+<p>关掉之后镜头严格按「角色 + 后方 4.914m」跟随，贴墙背对房间中心时会落到墙外 ——</p>
+<p>所以补一条<strong>边界限制</strong>（不是碰撞避让，业主指定保留）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>约束范围</td>
+<td>当前房间足迹内缩 0.55m</td>
+<td><code>FLOW_CAMERA_ROOM_INSET_M</code></td>
+</tr>
+<tr class="even">
+<td>改动维度</td>
+<td><strong>只夹水平 x/z</strong></td>
+<td>高度、俯角、跟随距离基准一律不动（实测高度漂移 0.000m）</td>
+</tr>
+<tr class="odd">
+<td>是否探测墙体</td>
+<td><strong>否</strong></td>
+<td>只按房间地板边界夹取</td>
+</tr>
+<tr class="even">
+<td>生效时机</td>
+<td><strong>瞬时</strong></td>
+<td>过门那一帧完成；阻尼版实测会拖 0.2~0.5s，已被否</td>
+</tr>
+</tbody>
+</table>
+<p>业主 2026-10-28 反对的是「墙碰撞就抬升收拢」，2026-10-29 对房间夹取的原话是</p>
+<p>「摄像机镜头碰撞这个别改了。保留」—— 两者不冲突：<strong>抬升/收拢不要，边界夹取要</strong>。</p>
+<p>探针 <code>camera_clamp</code> 是这条契约的守卫：每间房四角内缩 1.5m 的站位，镜头全部在足迹内</p>
+<p>（允许半墙厚 0.14m），高度漂移 0.000m。</p>
+<h2 id="3-房型库与房间分工">3. 房型库与房间分工</h2>
+<p>新版布局以找出口为主。普通房四种动线、刷怪和离房目标见<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E5%8A%A8%E7%BA%BF%E9%87%8D%E6%8E%92.html">远征03房间动线重排</a>。B 型穿越陈设已实装，A/C/D 与新刷怪、离房规则仍为设计目标。宝箱房、小商店和 Boss 门使用下列现行规格。</p>
+<p>穿越房沿用公馆的圆桌对座、沙发会客、地毯、书柜、边柜和台灯组合。六张骨架的 <code>n03</code> 固定 40×30 m，<code>n06</code> 固定 30×40 m；其他普通节点抽到同规格也共用该陈设。四边用成组陈列柜封闭，只有本局真实门口留出宽 5 m 的接入段并连到内侧通道，中央书架截断横穿，局部通行净宽上限 7 m。所有合法门位均能按门口变体接入。空间坐标、导航与后续玩法边界见<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E5%8A%A8%E7%BA%BF%E9%87%8D%E6%8E%92.html#b-%E5%9E%8B%E5%AE%B6%E5%85%B7%E4%B8%8E%E7%AB%AF%E5%8F%A3%E5%B0%BA%E5%AF%B8">穿越施工</a>。</p>
+<h3 id="31-房型映射表">3.1 房型映射表</h3>
+<p>本关<strong>不发明新房型语义</strong>，而是把《挺进地牢》第一层的 9 类房间节点，逐一映射到 ShellStorm2 已有的房型/内容类型上。</p>
+<p>映射是<strong>一对一</strong>的：Gungeon 有几类，本关就有几类，不多不少。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>Gungeon 节点</th>
+<th>本关 <code>kind</code></th>
+<th><code>room_type</code></th>
+<th><code>content_type</code></th>
+<th><code>role</code></th>
+<th>是否刷怪</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>ENTRANCE</code> 起点</td>
+<td><code>ENTRANCE</code></td>
+<td><code>SAFE_ROOM</code></td>
+<td><code>STAIR_LOBBY</code></td>
+<td><code>stair_entry</code></td>
+<td>否</td>
+<td>唯一弃局门</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>EXIT</code> 通往下一层</td>
+<td><code>EXIT</code></td>
+<td><code>EXTRACTION_ROOM</code></td>
+<td><code>EXTRACTION</code></td>
+<td><code>extraction</code></td>
+<td>否</td>
+<td><strong>本关映射为撤离房</strong>（单层无下一层）</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td><code>BOSS</code></td>
+<td><code>BOSS</code></td>
+<td><code>BOSS_ROOM</code></td>
+<td><code>BOSS</code></td>
+<td><code>boss</code></td>
+<td>首领</td>
+<td>—</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>Boss Foyer</code> 前厅</td>
+<td><code>BOSS_FOYER</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>EVENT</code></td>
+<td><code>boss_prep</code></td>
+<td>否</td>
+<td>战前整备，不放钥匙锁</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td><code>REWARD</code> 奖励房</td>
+<td><code>REWARD</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>STORAGE</code></td>
+<td><code>main</code></td>
+<td>无常驻敌群</td>
+<td>每张骨架 2 间，拟态按开箱规则触发</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>SHOP</code> 商店</td>
+<td><code>SHOP</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>MERCHANT</code></td>
+<td><code>main</code></td>
+<td>否</td>
+<td>商人终端房；每张骨架恰好 1 间</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td><code>NORMAL</code> 战斗房</td>
+<td><code>NORMAL</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>COMBAT</code></td>
+<td><code>main</code></td>
+<td>是</td>
+<td>数量随骨架 7~8 间</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td><code>HUB</code> 枢纽房</td>
+<td><code>HUB</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>COMBAT</code></td>
+<td><code>main</code></td>
+<td>是</td>
+<td>多出口；骨架的分叉点</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td><code>CONNECTOR</code> 连接房</td>
+<td><code>CONNECTOR</code></td>
+<td><code>COMMON_ROOM</code></td>
+<td><code>TRAP</code></td>
+<td><code>main</code></td>
+<td>是</td>
+<td>无专属敌人、常带环境危险</td>
+</tr>
+</tbody>
+</table>
+<p><strong>三条映射裁决（改动需重开）：</strong></p>
+<ol type="1">
+<li><p><strong><code>EXIT</code> → 撤离房，不是下行门。</strong> 远征是单层，没有下一层。Gungeon 的 <code>EXIT</code> 是"本层结束、进入下一层"，</p>
+<p>本关把它落在"本层结束、结算离场"，语义位置一致、机制按远征口径。<strong>不得</strong>为对齐名字而新增下行门。</p></li>
+<li><p><strong><code>SHOP</code> → <code>MERCHANT</code>（2026-10-30 落地；此前是"待施工"。）</strong></p>
+<p>原裁决写的是"复用 <code>EVENT</code> 房型 + 商人终端"，理由是 <code>ROOM_TYPES_WITH_HOSTILES</code> 与内容类型白名单里都没有 <code>SHOP</code>。</p>
+<p>那条理由只对了一半：<strong>白名单要的是 <code>room_type</code>，而 flow 房间的运行时 <code>room_type</code> 取自 <code>content_type</code></strong></p>
+<p>（<code>room_from_source()</code> 的 <code>type</code> 字段 → <code>TowerDescent3D._append_tower_record()</code>），</p>
+<p>而 <code>content_type</code> 并没有走那份 4 项白名单。所以不存在"必须先改 <code>GameDesignConfig</code>"这道门。</p>
+<p>改成 <code>MERCHANT</code> 而不是 <code>EVENT</code>，是因为 <code>EVENT</code> 房的终端走的是</p>
+<p><code>Dungeon3D._on_service_activated()</code> 的 <code>"event"</code> 分支 → <code>_resolve_event_room()</code></p>
+<p>（随机 CURSE / BLESSING / TRADE / GAMBLE / REVEAL / SUMMON），<strong>打开的是随机事件而不是商店</strong>。</p>
+<p>只有 <code>room_type == "MERCHANT"</code> 才会命中 <code>"merchant"</code> 分支 → <code>_open_merchant()</code>。</p>
+<p>实证：改之前每张 flow 都有 1 间 <code>shop</code> 房，但它的 <code>content_type</code> 是空串 →</p>
+<p>被 <code>_assign_content_types_data_driven()</code> 洗成 <code>COMBAT</code> / <code>STORAGE</code> / <code>TRAP</code>，</p>
+<p>于是 <code>DungeonRoom3D._build_detail()</code> 里 <code>if room_type in ["MERCHANT","UPGRADE","EVENT"]</code></p>
+<p>永远不成立，<strong>服务点一个都没建过，商人 UI 一次都没打开过</strong> —— 且没有任何报错。</p>
+<p>症状就是「商店房在、门能进、里面是空的」。</p></li>
+<li><p><strong><code>CONNECTOR</code> 用 <code>TRAP</code> 而不是 <code>EVENT</code>。</strong> <code>TRAP</code> 在 <code>ROOM_TYPES_WITH_HOSTILES</code> 内，</p>
+<p>能带环境危险 + 少量敌人；<code>EVENT</code> 是非敌对房、要点终端才结算，语义不符。</p></li>
+</ol>
+<h3 id="32-房间规格总表">3.2 房间规格总表</h3>
+<p>六张骨架共用以下九类节点。宝库使用独立 <code>reward_15x15</code> 模板，沿用安全房的固定陈设，中央留一块地毯摆宝箱。商店按骨架固定选规格，<code>flow_02</code>、<code>flow_04</code> 使用大店，其余四张使用小店。小店设交易、陈列和等候三块空间，见<a href="%E8%BF%9C%E5%BE%8103%E6%88%BF%E9%97%B4%E5%8A%A8%E7%BA%BF%E9%87%8D%E6%8E%92.html#%E7%89%B9%E6%AE%8A%E6%88%BF%E6%96%BD%E5%B7%A5">特殊房施工</a>。</p>
+<table>
+<thead>
+<tr class="header">
+<th><code>kind</code></th>
+<th>模板 <code>template_id</code></th>
+<th>尺寸 宽×深 (m)</th>
+<th style="text-align: right;">格数</th>
+<th style="text-align: right;">面积 m²</th>
+<th style="text-align: right;">门数（典型）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>ENTRANCE</code></td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td style="text-align: right;">3×3</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">2（前门 + 弃局门）</td>
+</tr>
+<tr class="even">
+<td><code>EXIT</code></td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td style="text-align: right;">5×5</td>
+<td style="text-align: right;">625</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><code>BOSS</code></td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td style="text-align: right;">10×8</td>
+<td style="text-align: right;">2000</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td><code>BOSS_FOYER</code></td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td style="text-align: right;">5×5</td>
+<td style="text-align: right;">625</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="odd">
+<td><code>REWARD</code></td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td style="text-align: right;">3×3</td>
+<td style="text-align: right;">225</td>
+<td style="text-align: right;">1–3</td>
+</tr>
+<tr class="even">
+<td><code>SHOP</code></td>
+<td><code>shop_20x15</code> / <code>office_60x70</code></td>
+<td>20 × 15 / 30 × 40</td>
+<td style="text-align: right;">4×3 / 6×8</td>
+<td style="text-align: right;">300 / 1200</td>
+<td style="text-align: right;">1–3</td>
+</tr>
+<tr class="odd">
+<td><code>NORMAL</code></td>
+<td><strong>通常 4 选 1</strong>；n03/n06 固定（见下）</td>
+<td>25×25 / 40×30 / 30×40 / 45×40</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">625 / 1200 / 1200 / 1800</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td><code>HUB</code></td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td style="text-align: right;">9×8</td>
+<td style="text-align: right;">1800</td>
+<td style="text-align: right;">3~4</td>
+</tr>
+<tr class="odd">
+<td><code>CONNECTOR</code></td>
+<td><code>connector_10x30</code> / <code>connector_30x10</code>（布局时二选一）</td>
+<td>10 × 30 / 30 × 10</td>
+<td style="text-align: right;">2×6 / 6×2</td>
+<td style="text-align: right;">300</td>
+<td style="text-align: right;">2</td>
+</tr>
+</tbody>
+</table>
+<p><strong><code>NORMAL</code> 模板池（<code>content_template_pool</code>）：</strong> <code>std_25x25</code>（625 m²）/ <code>db_70x50</code>（1200 m²）/</p>
+<p><code>office_60x70</code>（1200 m²）/ <code>corridor_45x40</code>（1800 m²）。</p>
+<p>池子权重均等 ⇒ <strong>同一张骨架，每局内容房的大小也不同</strong>，但它不改变房间数量与拓扑。</p>
+<h3 id="33-房间数量公式本关的预算式">3.3 房间数量公式（本关的预算式）</h3>
+<pre class="text"><code>N = 固定开销 + NORMAL + HUB + CONNECTOR
+固定开销 = 入口1 + 撤离1 + Boss前厅1 + Boss1 + 宝箱房2 + 商店1 = 7</code></pre>
+<p>验算六张骨架（全部成立，误差 0）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>骨架</th>
+<th style="text-align: right;">7</th>
+<th style="text-align: right;">NORMAL</th>
+<th style="text-align: right;">HUB</th>
+<th style="text-align: right;">CONNECTOR</th>
+<th style="text-align: right;">N</th>
+<th>与游戏实测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flow_01</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>16</strong></td>
+<td>16 ✓</td>
+</tr>
+<tr class="even">
+<td><code>flow_02</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>17</strong></td>
+<td>17 ✓</td>
+</tr>
+<tr class="odd">
+<td><code>flow_03</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>17</strong></td>
+<td>17 ✓</td>
+</tr>
+<tr class="even">
+<td><code>flow_04</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;"><strong>17</strong></td>
+<td>17 ✓</td>
+</tr>
+<tr class="odd">
+<td><code>flow_05</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"><strong>17</strong></td>
+<td>17 ✓</td>
+</tr>
+<tr class="even">
+<td><code>flow_06</code></td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><strong>18</strong></td>
+<td>18 ✓</td>
+</tr>
+</tbody>
+</table>
+<p><strong>合计 102 间，平均 17.0 间/局</strong> —— 与《挺进地牢》第一层的 6 张 flow 完全一致（16/17/17/17/17/18，均值 17.0）。</p>
+<blockquote>
+<p>这条公式记录房间数量预算。动线重排按每间房的停留目标和敌群压力分配难度。固定开销保证每局都有 Boss、两个宝箱位和一个商店。</p>
+</blockquote>
+<h3 id="34-面积区间不是准入判据">3.4 面积区间（不是准入判据）</h3>
+<p>面积只报数。表内统计骨架声明的房间，包含固定房、枢纽和连接房。运行时补出的通道和注入房另计。</p>
+<pre class="text"><code>A = Σ(非 NORMAL 节点面积) + Σ(NORMAL 面积),  NORMAL ∈ {625, 1200, 1800}</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th>骨架</th>
+<th style="text-align: right;">非 NORMAL 节点面积</th>
+<th style="text-align: right;">NORMAL 间数</th>
+<th>面积区间 m²</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flow_01</code></td>
+<td style="text-align: right;">7825</td>
+<td style="text-align: right;">7</td>
+<td>12200–20425</td>
+</tr>
+<tr class="even">
+<td><code>flow_02</code></td>
+<td style="text-align: right;">7225</td>
+<td style="text-align: right;">8</td>
+<td>12225–21625</td>
+</tr>
+<tr class="odd">
+<td><code>flow_03</code></td>
+<td style="text-align: right;">8125</td>
+<td style="text-align: right;">7</td>
+<td>12500–20725</td>
+</tr>
+<tr class="even">
+<td><code>flow_04</code></td>
+<td style="text-align: right;">8725</td>
+<td style="text-align: right;">8</td>
+<td>13725–23125</td>
+</tr>
+<tr class="odd">
+<td><code>flow_05</code></td>
+<td style="text-align: right;">6625</td>
+<td style="text-align: right;">7</td>
+<td>11000–19225</td>
+</tr>
+<tr class="even">
+<td><code>flow_06</code></td>
+<td style="text-align: right;">8125</td>
+<td style="text-align: right;">8</td>
+<td>13125–22525</td>
+</tr>
+</tbody>
+</table>
+<p>六张骨架的理论面积范围为 <strong>11,000–23,125 m²</strong>。两间宝库合计减少 1950 m²，使用小商店的骨架再减少 900 m²。</p>
+<hr>
+<h2 id="4-六张骨架">4. 六张骨架</h2>
+<h3 id="41-骨架清单">4.1 骨架清单</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>flow_id</code></th>
+<th>名称</th>
+<th>设计特征</th>
+<th style="text-align: right;">房间</th>
+<th style="text-align: right;">NORMAL</th>
+<th>环</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flow_01</code></td>
+<td>基础版</td>
+<td>中心双路环 + 宝箱汇聚点</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">7</td>
+<td><code>n06 → reward_02</code></td>
+</tr>
+<tr class="even">
+<td><code>flow_02</code></td>
+<td>双翼</td>
+<td>单枢纽扇出两条长翼，中段闭环</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">8</td>
+<td><code>n03 → n07</code></td>
+</tr>
+<tr class="odd">
+<td><code>flow_03</code></td>
+<td>双路通 Boss</td>
+<td>中段分叉，两条路都通向 Boss 前厅</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td><code>n06 → hub_02</code></td>
+</tr>
+<tr class="even">
+<td><code>flow_04</code></td>
+<td>四小翼</td>
+<td>单枢纽扇出四条短支路</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">8</td>
+<td><code>n04 → hub_02</code></td>
+</tr>
+<tr class="odd">
+<td><code>flow_05</code></td>
+<td>快 Boss</td>
+<td>主线极短、Boss 提前，两条危险支链</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td><code>n05 → n06</code></td>
+</tr>
+<tr class="even">
+<td><code>flow_06</code></td>
+<td>标准变体</td>
+<td>两路汇聚，一条危险死路</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">8</td>
+<td><code>n04 → n06</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>六张骨架覆盖了 Gungeon 第一层的全部形态</strong>：<code>flow_01</code>≈Flow_01、<code>flow_02</code>≈TwoBigWings、</p>
+<p><code>flow_03</code>≈TwoPathsToBoss、<code>flow_04</code>≈FourSmallWings、<code>flow_05</code>≈QuickBoss、<code>flow_06</code>≈StandardVariant。</p>
+<p>名称与配额来源见 §11.3。</p>
+<h3 id="42-单张骨架的读法以-flow_01-为例">4.2 单张骨架的读法（以 <code>flow_01</code> 为例）</h3>
+<pre class="text"><code>entry ── n01 ── n02 ── hub_01
+                        ├─ n03 ── reward_01
+                        └─ n04 ─┬─ boss_foyer ── boss ── exit
+                                └─ hub_02 ─┬─ n05 ── n06 ── reward_02
+                                           └─ n07 ── shop
+
+回连边（单向，箭头即唯一通行方向）：
+    reward_01 ──► n01
+    reward_02 ──► hub_02</code></pre>
+<ul>
+<li><p><strong>16 间房 / 17 条边 = 15 树边 + 2 回连边 ⇒ 2 个环</strong>（<code>E − N + 1</code>）。</p></li>
+<li><p><strong>两条回连边都是「宝箱 → 回到主干」</strong>：Gungeon 的手法是把宝箱放在<strong>单向环的末端</strong> ——</p>
+<p>进去是一条路，出来只能绕一圈，玩家不会走回头路。这与"宝藏放在死路尽头"的区别是</p>
+<p><strong>不需要多建一间房、多铺一条走廊</strong>。</p></li>
+<li><p><code>hub_01</code> 有 4 条出边、<code>hub_02</code> 有 3 条 ⇒ 它们必须是 <code>HUB</code> 房型（多门位），</p>
+<p>不能退化成 <code>std_25x25</code>。</p></li>
+<li><p>门数分布逐张对照 <code>第一层房间位清单.csv</code>，断言在</p>
+<p><code>scripts/build_expedition03_level_plan.py</code> 的 <code>EXPECTED_DEGREES</code>。</p></li>
+</ul>
+<blockquote>
+<p>每张骨架的<strong>完整节点清单（102 行）</strong>见本页<strong>附录 A</strong>，逐行列 <code>node_id / kind / 模板 / 尺寸 / 父房</code>。</p>
+</blockquote>
+<h3 id="43-环的表达方式">4.3 环的表达方式</h3>
+<p>本关采用 Gungeon 的两层拓扑：</p>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>字段</th>
+<th>谁读它</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>树</td>
+<td><code>parent_key</code> / <code>tree_edges[]</code></td>
+<td>摆位器与拓扑</td>
+<td>已支持</td>
+</tr>
+<tr class="even">
+<td>环</td>
+<td><code>loop_edges[]</code> / 计划里的 <code>connections</code></td>
+<td><code>EgtFlowAssembler</code> 组装 + <code>TowerDescent3D</code> 声明边</td>
+<td><strong>已实现</strong>（2026-10-28）</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong><code>parent_key</code> 不能表达环</strong>：它每个房间只有一个父，边数恒等于 <code>N − 1</code>。</p>
+<p>所以 flow 的计划里<strong>另有一份 <code>connections</code>（无向边清单，存运行时 id）</strong>，</p>
+<p>运行时优先按它声明拓扑，再回退 <code>parent_key</code>（21 → 原为只读 parent_key，</p>
+<p>结果 flow 模式 <code>_declared_edges = 0</code>、一扇门都不建）。</p>
+</blockquote>
+<p><strong>回连边的三条硬约束</strong>（违反即拒绝生成，不靠人工审）：</p>
+<ol type="1">
+<li><p><strong>不得成为某个节点的唯一入口。</strong> 回连边的终点必须已有树父房（<code>check_expedition03_flow_quotas.py</code> 已断言）。</p></li>
+<li><p><strong>不得跳过 Boss 前厅或 Boss 房。</strong> 回连边两端必须都在 <code>boss_foyer</code> 之前，或都在之后。</p></li>
+<li><p><strong>必须可几何闭合成环。</strong> 拼装期若两端房间不相邻（无法共用墙或无法铺 ≤30m 走廊），</p>
+<p>该回连边<strong>丢弃并记 <code>closure_skipped</code></strong>，不得为它强行挪房或拉超长走廊。</p>
+<p>丢弃只影响"能不能绕近路"，不影响房间数与主线可达性。</p></li>
+</ol>
+<hr>
+<h2 id="5-生成管线五段全部用于本关">5. 生成管线（五段，全部用于本关）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>做什么</th>
+<th>随机？</th>
+<th>本关参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 抽骨架</td>
+<td>从 6 张 flow 里等概率抽一张</td>
+<td>★</td>
+<td><code>hash(run_seed, level_id, 0) % 6</code></td>
+</tr>
+<tr class="even">
+<td>2 变换 + 注入</td>
+<td>替代链 / 支路二选一 / <strong>注入特殊房</strong> / 选房间模板</td>
+<td>★★</td>
+<td>见 §5.1、§6</td>
+</tr>
+<tr class="odd">
+<td>3 切复合对象</td>
+<td>找最小环切出，剩下是树</td>
+<td>—</td>
+<td>每张骨架 1 个环复合对象 + 若干树</td>
+</tr>
+<tr class="even">
+<td>4 分别拼装</td>
+<td>树 DFS 回溯、环两端往中间合</td>
+<td>半随机</td>
+<td>复用现有 <code>_place_recursive</code></td>
+</tr>
+<tr class="odd">
+<td>5 总装</td>
+<td>从连接最多的房间出发拼回整图</td>
+<td>半随机</td>
+<td>环复合对象优先（最紧）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="51-第-2-段的四个操作在本关的取值">5.1 第 2 段的四个操作在本关的取值</h3>
+<table>
+<thead>
+<tr class="header">
+<th>操作</th>
+<th>本关取值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>替代链</strong>（把 1 个节点换成 2~3 间）</td>
+<td><strong>关闭</strong>（<code>expand_rooms: 0</code>）</td>
+<td>Gungeon 只在后期大层用；本关若开启会破坏 §3.3 的配额恒等式，与"一一对照"直接冲突</td>
+</tr>
+<tr class="even">
+<td><strong>支路二选一</strong></td>
+<td><strong>关闭</strong></td>
+<td>全游戏只用两次，本关不在其中</td>
+</tr>
+<tr class="odd">
+<td><strong>注入特殊房</strong></td>
+<td><strong>开启</strong>，3 条规则</td>
+<td>见 §6</td>
+</tr>
+<tr class="even">
+<td><strong>选房间模板</strong></td>
+<td><strong>开启</strong>，<code>NORMAL</code> 从 4 池等权抽</td>
+<td>这是本关"同骨架不同手感"的来源</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ <strong>替代链与配额是一对矛盾。</strong> 若将来要在本关开启替代链，必须先改 §3.3 的公式，</p>
+<p>并把 <code>check_expedition03_flow_quotas.py</code> 的参照表改成区间而不是定值 —— 那是重新冻结，不是微调。</p>
+</blockquote>
+<hr>
+<h2 id="6-注入规则">6. 注入规则</h2>
+<p>注入 = 在骨架已经定下来、但还没有坐标的时候，按 <code>{类型, 锚点, 概率, 条件}</code> 往图上插节点。</p>
+<p><strong>它只加节点、不改树的边</strong>，所以不影响 §3.3 的房型配额计算基准。</p>
+<h3 id="61-三条规则本关启用">6.1 三条规则（本关启用）</h3>
+<table>
+<thead>
+<tr class="header">
+<th><code>inject_id</code></th>
+<th>类型</th>
+<th>锚点</th>
+<th style="text-align: right;">概率</th>
+<th>作用域</th>
+<th>条件</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>inj_secret_room</code></td>
+<td>普通隐藏房</td>
+<td><strong>死胡同优先</strong>；1/5 概率挂到任意房间</td>
+<td style="text-align: right;"><strong>0.9</strong></td>
+<td>每层共享</td>
+<td>无</td>
+</tr>
+<tr class="even">
+<td><code>inj_npc_secret_room</code></td>
+<td>NPC 隐藏房</td>
+<td><strong>开局预抽</strong>（run 级）</td>
+<td style="text-align: right;">0.2（<code>EMPTY</code> 权重 0.8）</td>
+<td><strong>整局一次</strong></td>
+<td>无</td>
+</tr>
+<tr class="odd">
+<td><code>inj_fireplace</code></td>
+<td>壁炉房（藏层入口）</td>
+<td>死胡同优先</td>
+<td style="text-align: right;">1.0</td>
+<td>每层共享</td>
+<td>无</td>
+</tr>
+</tbody>
+</table>
+<h3 id="62-两条来自-gungeon-的关键机制">6.2 两条来自 Gungeon 的关键机制</h3>
+<p><strong>① 隐藏房分两套抽，互不占用。</strong></p>
+<p>普通隐藏房每层独立掷 90%；NPC 隐藏房<strong>整局开局抽一次</strong>、预留给将来某一层，<code>EMPTY</code> 权重 0.8。</p>
+<p>结果：不会出现"五层连着都没刷到"的极端局，也不会一层堆两个。<strong>本关单层，所以 <code>run</code> 级规则退化为一次掷骰。</strong></p>
+<p><strong>② 概率与锚点的分工。</strong></p>
+<p>概率回答"有没有"，锚点回答"挂在哪"。死胡同优先这条<strong>同时</strong>解释了 Gungeon 的</p>
+<p>「壁炉房通常在死胡同」和「隐藏房通常在死胡同」—— 它们是同一套落点偏好的两个消费方。</p>
+<h3 id="63-本关的锚点定义">6.3 本关的锚点定义</h3>
+<table>
+<thead>
+<tr class="header">
+<th>锚点</th>
+<th>定义</th>
+<th>可用房型</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>dead_end</code></td>
+<td>出边数 = 0 的节点</td>
+<td>任何 <code>main</code> 房</td>
+</tr>
+<tr class="even">
+<td><code>any_room</code></td>
+<td>任意节点</td>
+<td>除 <code>ENTRANCE</code> / <code>EXIT</code> / <code>BOSS</code></td>
+</tr>
+<tr class="odd">
+<td><code>run_level_preroll</code></td>
+<td>开局抽定，不随层</td>
+<td>见 ①</td>
+</tr>
+</tbody>
+</table>
+<h3 id="64-注入房不计入-33-的配额">6.4 注入房<strong>不计入</strong> §3.3 的配额</h3>
+<p>隐藏房与壁炉房是<strong>附加</strong>节点，不在 <code>room_quota</code> 里，也不进 <code>flow_*.json</code> 的 <code>nodes[]</code>。</p>
+<p>它们的数量期望是：每层 <code>0.9 + 0.2 + 1.0 ≈ 2.1</code> 间（含 NPC 隐藏房的整局摊薄）。</p>
+<p>⇒ <strong>实际单局房间数 = 16<del>18（骨架）+ 0</del>3（注入）</strong>。文档与验收断言都必须写这个区间，不要写死 16~18。</p>
+<hr>
+<h2 id="7-随机性边界写清楚什么变什么不变">7. 随机性边界（写清楚"什么变、什么不变"）</h2>
+<h3 id="71-每局会变">7.1 每局会变</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>随机项</th>
+<th>自由度</th>
+<th>约束</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>抽哪张骨架</td>
+<td>6 选 1</td>
+<td>等概率</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>NORMAL</code> 用哪个模板</td>
+<td>4 选 1</td>
+<td>只改大小，不改数量与拓扑</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>整房摆位与朝向</td>
+<td>平移 + 0/90/180/270</td>
+<td>保持端口世界坐标重合、朝外方向相反</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>环能不能闭合</td>
+<td>能 / 丢弃</td>
+<td>丢弃记 <code>closure_skipped</code>，不挪房</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>隐藏房 / 壁炉房有没有、挂哪</td>
+<td>0~3 间</td>
+<td>见 §6</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>内容类型在池内分配</td>
+<td>见池</td>
+<td><code>content_type_pool</code></td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>易碎小物件撒点（2026-10-29）</td>
+<td>每房 3~6 件、五个品类轮转</td>
+<td>房内留边 0.9m、离门 2.4m、彼此 1.1m；见 §7.4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="72-每局不变硬约束">7.2 每局不变（硬约束）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>固定开销</td>
+<td>入口1 + 撤离1 + Boss前厅1 + Boss1 + 宝箱房2 + 商店1 = <strong>7</strong></td>
+</tr>
+<tr class="even">
+<td>每张骨架的房型多重集</td>
+<td>见 §3.3 表，<strong>逐张定值</strong></td>
+</tr>
+<tr class="odd">
+<td>房间尺寸</td>
+<td>按 §3.2 的规格与模板池，商店规格由骨架决定</td>
+</tr>
+<tr class="even">
+<td>主路可达性</td>
+<td>入口 → 撤离恒通，且<strong>必过 Boss 前厅与 Boss</strong></td>
+</tr>
+<tr class="odd">
+<td>Boss 唯一性</td>
+<td>每局 1 个 Boss，不可被任何支路或回连边绕过</td>
+</tr>
+<tr class="even">
+<td>宝箱房数量</td>
+<td>恒 2 间（可能在环上、可能是死路尽头）</td>
+</tr>
+<tr class="odd">
+<td>商店数量</td>
+<td>恒 1 间</td>
+</tr>
+<tr class="even">
+<td>层数</td>
+<td>单层，无下行楼梯、无电梯</td>
+</tr>
+</tbody>
+</table>
+<h3 id="73-确定性复现">7.3 确定性复现</h3>
+<pre class="text"><code>layout_id = hash(run_seed + level_id + floor_rule_version + flow_id)
+flow_id   = hash(run_seed, level_id, 0) % 6</code></pre>
+<p>同一 <code>run_seed</code> 必须复现<strong>完全相同的骨架、模板、坐标与注入结果</strong>。</p>
+<p><code>layout_id</code> <strong>包含 <code>flow_id</code></strong> —— 否则两张不同骨架会撞同一个存档指纹（01/02 是单骨架，没有这个问题）。</p>
+<h3 id="74-易碎小物件的随机撒点2026-10-29">7.4 易碎小物件的随机撒点（2026-10-29）</h3>
+<p>罐子 / 书本堆 / 花瓶 / 椅子 / 木箱（见<a href="%E5%9C%BA%E6%99%AF%E5%8F%AF%E4%BA%A4%E4%BA%92%E4%BD%8E%E6%A8%A1%E7%89%A9%E4%BB%B6%E8%AE%BE%E8%AE%A1.html">场景可交互低模物件设计</a>）会撒进本关房间。</p>
+<p><strong>这不是关卡专属分支</strong>：<code>level_plan.json</code> 顶层写了 <code>interactive_clutter</code> 段，<code>DungeonRoom3D</code> 就按这段数据撒点；</p>
+<p>任何关卡写同款段效果一致，代码里没有 <code>expedition_03</code> 这个字符串。</p>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th>值</th>
+<th>为什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>per_room_min/max</code></td>
+<td>3 / 6</td>
+<td>少于 3 看不出「这房有杂物」，多于 6 在 25×25 里开始拥挤</td>
+</tr>
+<tr class="even">
+<td><code>exclude_room_types</code></td>
+<td><code>STAIR_LOBBY</code>、<code>BOSS</code></td>
+<td>安全房已摆固定五件；Boss 房有自身构图，不该被杂物破坏</td>
+</tr>
+<tr class="odd">
+<td><code>min_room_size_m</code></td>
+<td>8.0</td>
+<td>5×5 十字路口四面都是门，门净空会把整间房清空 ⇒ <strong>显式跳过</strong>，不让它「碰巧过滤成 0 件」</td>
+</tr>
+<tr class="even">
+<td><code>wall_margin_m</code></td>
+<td>0.9</td>
+<td>留出贴墙设施与玩家擦身空间</td>
+</tr>
+<tr class="odd">
+<td><code>door_clearance_m</code></td>
+<td>2.4</td>
+<td>不堵门，也不挡清房后的通行</td>
+</tr>
+<tr class="even">
+<td><code>min_spacing_m</code></td>
+<td>1.1</td>
+<td>不叠成一堆</td>
+</tr>
+</tbody>
+</table>
+<p><strong>种子口径</strong>：<code>rng.seed = hash([room_seed, "interactive_clutter", room_id])</code>。房间流送卸载重建、读档后位置逐格不变</p>
+<p>—— 玩家离开再回来不会看到罐子自己换地方。这条由探针 <code>E3_CLUTTER_DRIFT</code> 逐件比对位置与朝向，0 处漂移。</p>
+<p>实测（种子 100990）：17 间房、75 件、10 间 5×5 走廊房显式跳过、2 间排除；27 扇门仍全通（<code>blocked=0</code>，<code>reachable=27/27</code>）。</p>
+<h3 id="75-随机家具与可搜索容器2026-10-30-修正判据">7.5 随机家具与可搜索容器（2026-10-30 修正判据）</h3>
+<p>家具 / 可搜容器<strong>不是</strong>本关配置项，是 <code>DungeonRoom3D._build_content()</code> 的人造陈设。 本轮修的是<strong>判据用错了量</strong>，不是"值设小了"：</p>
+<table>
+<thead>
+<tr class="header">
+<th>问题</th>
+<th>修复前</th>
+<th>修复后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>档位</td>
+<td><code>_append_plan_room_record()</code> 一律传 <code>tower_cell</code>（15m 格子）⇒ 45×40 的大厅与 5×10 的走廊同档</td>
+<td>flow 房间按真实面积取档（见下）</td>
+</tr>
+<tr class="even">
+<td>尺寸下限</td>
+<td>无 ⇒ 5×5 十字路口也塞 3 件，通道堵成迷宫</td>
+<td>短边 &lt; 8m 不布置（与 §7.4 杂物同一判据）</td>
+</tr>
+<tr class="odd">
+<td>专属陈设</td>
+<td>只有 <code>FACILITY</code>/<code>STAIR_LOBBY</code>/<code>BOSS</code> 排除 ⇒ 商店房随机家具挡在服务台前</td>
+<td>增加 <code>MERCHANT</code>/<code>EXTRACTION</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>档位推导</strong>（<code>DungeonRoom3D.size_class_for_dimensions()</code>）：阈值取四档房间面积 （<code>ROOM_DIMENSIONS</code>：396 / 832 / 1496 / 2352 ㎡）<strong>相邻两档的几何平均</strong>， 因为面积比才是等距的：</p>
+<pre class="text"><code>&lt; 574㎡   → small   (3 件)
+&lt; 1115㎡  → medium  (5 件)
+&lt; 1876㎡  → large   (7 件)
+≥ 1876㎡  → arena   (9 件)</code></pre>
+<p><strong>只对 flow 房间生效</strong>：判据是 <code>spec.procedural_shell</code>（<code>FloorPlanGenerator</code> 只在 flow 分支置真）。塔楼模块壳与远征01/02 继续 <code>tower_cell</code>，行为逐字不变。</p>
+<p>实测（同 seed）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>房间</th>
+<th>尺寸</th>
+<th>档位</th>
+<th>家具</th>
+<th>可搜</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>boss</code></td>
+<td>50×40</td>
+<td>arena</td>
+<td>0（BOSS 排除）</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td><code>hub_01</code> / <code>n04</code>~<code>n06</code></td>
+<td>45×40</td>
+<td>large</td>
+<td><strong>7</strong>（原 3）</td>
+<td>2~5</td>
+</tr>
+<tr class="odd">
+<td><code>room_01</code> / <code>n07</code> / <code>n08</code></td>
+<td>40×30</td>
+<td>large</td>
+<td><strong>7</strong>（原 3）</td>
+<td>3~5</td>
+</tr>
+<tr class="even">
+<td><code>reward_01</code> / <code>reward_02</code></td>
+<td>40×30</td>
+<td>large</td>
+<td><strong>9</strong>（SCAVENGE/STORAGE +2，原 5）</td>
+<td>3~4</td>
+</tr>
+<tr class="odd">
+<td><code>n02</code> / <code>n03</code> / <code>boss_foyer</code></td>
+<td>25×25</td>
+<td>medium</td>
+<td><strong>5</strong>（原 3）</td>
+<td>2~3</td>
+</tr>
+<tr class="even">
+<td><code>shop</code></td>
+<td>30×40</td>
+<td>large</td>
+<td><strong>0</strong>（原 3）</td>
+<td>0</td>
+</tr>
+<tr class="odd">
+<td><code>exit</code></td>
+<td>25×25</td>
+<td>medium</td>
+<td><strong>0</strong>（原 3）</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td><code>conn_01</code></td>
+<td>10×30</td>
+<td>small</td>
+<td>3</td>
+<td>2</td>
+</tr>
+<tr class="odd">
+<td><code>cr00_entry_n01</code> / <code>cr03_*</code></td>
+<td>5×10</td>
+<td>small</td>
+<td><strong>0</strong>（原 3）</td>
+<td>0</td>
+</tr>
+<tr class="even">
+<td>5×5 十字路口 ×5</td>
+<td>5×5</td>
+<td>small</td>
+<td><strong>0</strong>（原 3）</td>
+<td>0</td>
+</tr>
+</tbody>
+</table>
+<p><strong>未数据化</strong>：家具数量/尺寸/掉落仍是代码里的公式，没有像 §7.4 那样进 <code>level_plan</code>。 如果以后要按关卡调（比如 "本关家具密度减半"），走 <code>interactive_clutter</code> 同款数据段 才是正路；本轮只修错误判据，不扩机制。</p>
+<h4 id="751-本关已整段关闭2026-10-30-晚">7.5.1 本关已整段关闭（2026-10-30 晚）</h4>
+<p>业主看完 §7.5 的实测表后要求：「把程序生成的这些箱子每个房间都去掉。」</p>
+<p>关法是一条数据段，不是代码里的关卡判断：</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="er">"furnishing":</span> <span class="fu">{</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"schema"</span><span class="fu">:</span> <span class="st">"shellstorm2.battle.room_furnishing"</span><span class="fu">,</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"enabled"</span><span class="fu">:</span> <span class="kw">false</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>透传链：<code>FloorPlanGenerator</code> plan 顶层 → <code>TowerDescent3D._append_plan_room_record()</code> → 房间 record <code>procedural_furniture_enabled=false</code> → <code>Dungeon3D</code> / <code>TowerDescent3D</code> 两处 <code>configure()</code> → <code>DungeonRoom3D._build_content()</code> 把 <code>prop_count</code> 归零。 未写本段的关卡沿用缺省 <code>true</code>，塔楼与远征01/02 行为逐字不变。</p>
+<p>关闭后实测（seed 100990）：29 个房间 <strong>家具 0 件、可搜索容器 0 件</strong>（原 103 / 52）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>不受影响</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Boss 房构图 / 服务台 / 撤离信标</td>
+<td>各自专门分支，不进家具循环</td>
+</tr>
+<tr class="even">
+<td>易碎小物件（§7.4）</td>
+<td>走 <code>interactive_clutter</code> 另一段，17 间房 68 件</td>
+</tr>
+<tr class="odd">
+<td>宝箱（<code>chest_placements</code>）</td>
+<td>走 <code>_build_treasure_chests()</code>，与家具无关</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>⚠️ 安全房<strong>中央那五件固定易碎陈设</strong>不在本段的"不受影响"之列 —— 它由 <code>furnishing.fixed_lobby_clutter_enabled</code>（同段第二个键）单独控制，见 §7.5.3。</p>
+</blockquote>
+<p>两条实现上的坑，写下来免得下次重踩：</p>
+<ol type="1">
+<li><code>prop_count += 2</code>（<code>STORAGE</code> / <code>SCAVENGE</code> / <code>BASEMENT</code>）必须排在关闭判据<strong>之前</strong>。 第一版排在之后，这两类房各被 <code>+2</code> 抵回来 ⇒ <code>reward_01</code> / <code>fireplace_room_inj2</code> 各剩 2 件。</li>
+<li>易碎件数量随开关联动：撒点洗牌消耗的随机数个数 = <strong>候选点数</strong>，去掉家具后候选变多 ⇒ <code>wanted = randi_range(3, 6)</code> 抽到的值随之改变 ⇒ 75 → 68 件，位置也不同。 这是"家具在/不在"的连带效应，不是漂移（<code>E3_CLUTTER_DRIFT</code> 仍为 0）。</li>
+</ol>
+<h4 id="752-固定陈设与门墙分离2026-11-01-用户确认">7.5.2 固定陈设与门墙分离（2026-11-01 用户确认）</h4>
+<p><strong>目标所有权：门墙、门位与连接归关卡种子/装配；陈设固定归游戏实际引用的正式房间TSCN。</strong> 本段覆盖旧运行时按门位重排公馆陈设的行为，不重新开启§7.5.1已关闭的随机家具/可搜索容器。</p>
+<ul>
+<li>正式TSCN独占陈设实例（包括历史 <code>Furn_*</code> 节点）的增删、父子层级、局部Transform、启用及碰撞引用/覆写；作者灯光同样归正式文件。共享Prefab继续拥有模型、材质和组件碰撞定义。</li>
+<li>运行时只能实例化作者保存的内容，不得按 <code>Furn_*</code> 名字、<code>furnishing_generated</code> 标记或主题配方删除、重建、平移、旋转、缩放或隐藏陈设。文件中没有陈设就保持空；缺少主题/陈设不触发生成兜底。</li>
+<li>同一正式资源被不同种子或多个房间实例引用时，陈设保持同一局部布局；门墙依据本局合法端口装配。房间整体的世界摆位/旋转仍由关卡拥有，不把它们误作房内陈设修改。</li>
+<li>制作时对共享结构契约给出的<strong>全部合法门位集合</strong>保留门前净空；不能只避开本次种子已经使用的门。制作器、工具与验收调用同一查询，不复制第二套门位/净空公式。</li>
+<li>任一合法门位与固定陈设冲突，视为制作验收失败：修改具体陈设节点、复核碰撞/通行并记录差异。禁止通过运行时重排/删除/隐藏陈设收口，也不把不合格陈设保存成能进入运行池的候选。</li>
+<li>未另获具体房间改造授权时，现行正式资源仅对冲突节点做外科式调整；用户明确授权的房间美化可在限定文件内重新布置陈设，保留结构与无关作者内容、稳定组件引用，不整屋重烘焙。默认陈设配方仅可用于新房初始化/审查候选，不能覆盖正式编辑结果。</li>
+</ul>
+<p>验收必须对照正式TSCN与真实加载结果，覆盖作者手改后的跨种子、房间流送卸载重建、读档恢复及空陈设，不依赖生成器自报“重建完成”。可打碎物件的破坏进度沿既有状态所有者恢复，不改变宝箱、掉落、刷怪、门状态机或存档规则。</p>
+<p>文件格式统一到Godot文本PackedScene/TSCN及兼容的组/metadata语义；原58份正式文件及本批新增7份通道均为 <code>format=3</code>、Node3D根和稳定Prefab引用（工坊现计65份，远征03计25份）；远征03采用ArtComponents，旧关卡分组保留兼容。远征01、02、99的既有玩法包装不因格式整理而复制、迁移或改造。工坊的唯一正式文件入口与兼容边界见<a href="%E7%BB%84%E4%BB%B6%E5%9C%BA%E6%99%AF%E7%BC%96%E8%BE%91%E5%99%A8%E8%AE%BE%E8%AE%A1.html">组件场景编辑器设计 r8</a>。</p>
+<h4 id="753-大中小三间房的参考图美化">7.5.3 大中小三间房的参考图美化</h4>
+<p>来源：用户提供的四张公馆参考图，授权从现有正式房间中挑选大、中、小各一间，在Godot直接编辑。继承§7.5.2的门墙/陈设所有权，采用已有复古公馆稳定Prefab，保持人尺度及单位缩放。</p>
+<table>
+<thead>
+<tr class="header">
+<th>房间资源</th>
+<th>构图与组合</th>
+<th>通行与灯光</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>stair_lobby_15x15_703e12bd9aa8_4955df.tscn</code></td>
+<td>15×15m迎宾休息角：窄桌/来客登记、书架/行李车、红绒沙发/边几、红毯和绿植</td>
+<td>中央通道与所有合法门前净空；桌面暖光和迎宾柔光</td>
+</tr>
+<tr class="even">
+<td><code>event_25x25_ba83cdc666fb_a653bb.tscn</code></td>
+<td>25×25m藏品会客室：红毯上双沙发/扶手椅/圆几/花器成组，另一侧书柜/陈列窄桌/文件、长条毯组织展廊</td>
+<td>中央事件设施保留，左右功能带分开；桌灯局部照明和展廊补光</td>
+</tr>
+<tr class="odd">
+<td><code>combat_45x40_6351962d84c2_68065f.tscn</code></td>
+<td>45×40m红毯接待大堂：接待台/办公椅/档案书柜，左右两组会客岛，后场四组档案陈列，中央跑毯</td>
+<td>横纵通行带与中央战斗空间保留；接待、会客、档案和中庭分层暖光</td>
+</tr>
+</tbody>
+</table>
+<p>底层木地板/石材沿用现有<code>ManorShellPlan</code>配方，不以本轮房间编辑改变关卡生成逻辑；地毯作为固定地面陈设分区，表面高于地砖避免被覆盖。所有新增家具碰撞在正式TSCN内显式保存并核查，灯光为房间视觉照明，不新增交互、掉落或状态机能力。既有交互设施及其规则仍由游戏拥有；视觉文件不复制交互设备。</p>
+<p>三份资源仍是同一运行路径，不另存种子专用或工具专用房间。其余15份不参与此次美化。结构保留、单位缩放、边界、家具互穿、全部合法门前净空、跨种子加载/流送、实际关卡画面及正式入口检查记录见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_expedition03_three_room_styling.md">三房美化与验收</span>。</p>
+<hr>
+<h4 id="754-三房易碎设施陈列">7.5.4 三房易碎设施陈列</h4>
+<p>2026-11-03追加台灯/家具联动：正式218盏台灯直接命中或从桌上摔落均爆裂，周围火焰伤害持续5秒；家具连续3次命中震落实际桌面物，规则由<a href="%E5%9C%BA%E6%99%AF%E5%8F%AF%E4%BA%A4%E4%BA%92%E4%BD%8E%E6%A8%A1%E7%89%A9%E4%BB%B6%E8%AE%BE%E8%AE%A1.html">可交互物件设计r9</a>拥有，与r8书架/盆栽共用房间状态账，不改本页原摆位。</p>
+<p>来源：用户要求将套件中的易碎组件作为设施增加布置，提升可破坏反馈。在§7.5.3三间正式房间中固定摆放共享易碎罐子、花瓶、书本堆、椅子、木箱，目标数量小房24、中房48、大堂96；用户补充要求沿墙边、非通道角落为主，约92%（22/44/88件）位于距最近房边3.2m内，其余2/4/8件作中部点缀。沿墙只取全部合法门槽之间的空段，按书籍/陶器/箱椅设施组陈列，保持单位缩放、落地、不与家具互穿，保留主通道及全部合法门前净空。</p>
+<p>布局/稳定节点名由正式TSCN拥有，运行时房间只复用已有易碎件认领与<code>breakable_clutter</code>状态账：子弹击碎、玩家碰撞破碎、材质分类碎片及流送/恢复均沿既有能力；不新增伤害、掉落、刷新规则（<strong>2026-11-02 追加</strong>：破碎新增「10% 掉 1 枚 1–10 金币」，契约归<a href="%E5%9C%BA%E6%99%AF%E5%8F%AF%E4%BA%A4%E4%BA%92%E4%BD%8E%E6%A8%A1%E7%89%A9%E4%BB%B6%E8%AE%BE%E8%AE%A1.html">可交互物件设计 r7</a>，本页的数量与摆位不因此改动），不复制组件几何或改游戏逻辑。易碎件不挡玩家（受击layer4/玩家接触Area），不因此把它们摆进门口或主要行走线。固定摆位不随地图种子改变，重复实例的状态按各自房间分别记录。</p>
+<p>后续墙边丰富度按用户要求增加书架、柜体：小/中/大房固定家具8/12/20组，分别为衣柜2/3/3、书架4/6/12、窄桌2/3/5，配套黄铜壁灯、台灯和画框；直接复用现有组件；该陈设批次原不新增交互。2026-11-03用户追加的开放式书架及三种盆栽受击/倒塌/碎裂规则由<a href="%E5%9C%BA%E6%99%AF%E5%8F%AF%E4%BA%A4%E4%BA%92%E4%BD%8E%E6%A8%A1%E7%89%A9%E4%BB%B6%E8%AE%BE%E8%AE%A1.html">可交互物件设计r8</a>拥有，四件正式Prefab复用原摆位接入，角色接触不触发破坏。易碎件在这些家具旁重新布置，仍保持墙边占比与总数量，柜架不得压入合法门前净空。</p>
+<p>验收要求：三份正式文件的数量/类型/单位缩放/摆位、全部合法门前净空、实际关卡加载认领、真实Projectile3D命中五类组件、玩家接触破碎、重复破碎幂等、碎片及受击碰撞关闭、流送与新实例回灌后不复原。数量增加后的碎片量和画面也须检查；目标设备性能验收独立记录。详见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_expedition03_destructible_facilities.md">易碎设施布局验收</span>。</p>
+<h4 id="755-入口安全屋出生点归中与中央五件撤除2026-11-03">7.5.5 入口安全屋：出生点归中与中央五件撤除（2026-11-03）</h4>
+<p>来源：业主「玩家进入后要出现在安全屋的正中间。还有中间那五个易碎物品，之前说了要拿掉，还在。帮我拿掉。」</p>
+<p>两件事占的是<strong>同一处空间</strong> —— 中央五件的落点全在房心 ±1.9 m 内（<code>breakable_jar</code> 2.16 m 是最远一件）， 而出生点原本正是朝前门偏 4 m。只改一件会让玩家落地时和罐子叠在一起，所以两件同批改。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>改动</th>
+<th>落点</th>
+<th>生效范围</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>出生点落房心</td>
+<td><code>TowerDescent3D._expedition_entry_spawn_offset()</code> 的 ID 名单加入 <code>expedition_03</code></td>
+<td>仅 03；02 与后续新关仍走「偏 4 m」默认分支</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>中央五件整批不摆</td>
+<td>关卡数据 <code>furnishing.fixed_lobby_clutter_enabled=false</code></td>
+<td>仅 03；缺省 true = 塔楼与 01 照旧五件</td>
+</tr>
+</tbody>
+</table>
+<p>第二条<strong>是能力段不是关卡分支</strong>：代码只认 <code>furnishing</code> 里的键，不认识关卡 ID （门禁 <code>scripts/check_level_decoupling.py</code> 约束）。透传链与 §7.5.1 的 <code>enabled</code> 同一条：<code>FloorPlanGenerator</code> plan 顶层 → <code>TowerDescent3D._append_plan_room_record()</code> → 房间 record → <code>Dungeon3D</code> / <code>TowerDescent3D</code> 两处 <code>configure()</code> → <code>DungeonRoom3D._build_interactive_clutter()</code> 的 STAIR_LOBBY 固定分支提前返回。</p>
+<blockquote>
+<p>📌 <strong>只关固定那五件，不动随机撒点。</strong> 后者走 <code>interactive_clutter</code>（§7.4）， 仍按原规则撒 713 件 / 18 间房；三段验收里逐条对照过，未误伤。 同理，正式 TSCN 里那 24 件作者易碎设施也不受影响。</p>
+</blockquote>
+<p>排查记录：2026-11-02 的开发记录曾声称已加 <code>fixed_lobby_clutter_enabled</code> 并关闭 03 中央五件， 但<strong>全仓代码与关卡数据里从来没有这个键</strong>（全历史 <code>git log -S</code> 为空，各分支 <code>git grep</code> 均无命中）—— 记录写了、实现没落地，所以业主一直看得见那五件。本轮按记录把它真正实现并接到数据。</p>
+<p>验收见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-03_expedition03_safe_room_center.md">安全屋出生点与中央五件</span>： 改前 4 条红（偏移 4.000 m、中央 5 件、流送重建后复现），改后全绿； <code>layout_id</code> 与 11-02 记录逐字相同（<code>f00_b5641fb3a7ead30d</code>）⇒ 既有存档不失配。</p>
+<h4 id="756-其余房间通道主题与室内遮光">7.5.6 其余房间、通道主题与室内遮光</h4>
+<p>来源：用户继续授权其余房间和通道差异化布置，并补充中小房卧室、适度放大小摆件、大房以陈设组织动线、四周与顶部遮光。主题、尺度、地面、照明、所有权与独立验收契约见<a href="%E8%BF%9C%E5%BE%8103%E5%85%B6%E4%BD%99%E6%88%BF%E9%97%B4%E4%B8%8E%E9%80%9A%E9%81%93%E9%99%88%E8%AE%BE.html">其余房间与通道陈设</a>。</p>
+<p>其余15份正式房间按仪式厅、更衣客房、馆藏、档案、备货、候车和宴席等用途布置，7种已观察到的连接尺寸使用同一原型键正式文件，不按种子复制；狭窄5m通道以跑毯与高位壁灯组织交通，不强塞柜体或易碎件。25×25更衣客房承载卧室；小摆件可按用户授权放大到1.25倍，并同步完整变换验收。大房增加中间陈列岛和隔架，保持主轴、横道与既有玩法设施空间。</p>
+<p>遮光由远征03场景的<code>IndoorLightEnvelope</code>按真实地图包络生成四壁/顶盖，模型仅投影、不遮俯视镜头；每块必须带静态世界layer=1、mask=0的BoxShape3D，与<a href="../06_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%80%AA%E7%89%A9%E7%B2%BE%E8%8B%B1%E4%B8%8EBoss.html#731-%E5%B0%81%E9%A1%B6%E4%BB%B6%E9%A1%B6%E7%9B%96%E9%81%AE%E5%85%89%E7%A1%AC%E5%A5%91%E7%BA%A6--2026-10-12-%E5%AE%9A">怪物受光§7.3.1</a>同用物理遮挡判据。太阳保持启用，屋顶和外围挡板应同时阻断渲染直射与怪物身体采样射线；不能用关闭太阳或修改怪物日照规则替代封顶。</p>
+<p>顶盖底面按用户要求置于房间基准Y+12m、厚1m，高于约10.26m的默认相机，避免夹在相机与角色之间触发蓝色透视轮廓。外围挡板随包络高度延伸；保留layer1太阳遮挡与原有相机/角色遮挡规则。</p>
+<p>房间灯开关状态唯一归<code>DungeonRoom3D</code>及其原有开关/<code>room_light_on</code>存档字段。正式TSCN中的Omni/Spot重点灯和场景补光经<code>register_supplemental_room_light(Light3D)</code>登记到所属房间，保留作者颜色、范围、变换和原始能量，开灯恢复该能量、关灯归零；继承房间流送启停，detail重建与读档后重新同步，不能只依赖开关事件。有效局部灯登记到既有怪物光源注册表，关闭后不能继续产生人工受光。未登记的其他场景灯沿原行为。补光仍由03节点创建，开关事实不复制到表现节点；卸载清理光源登记。原3份保留房与其余作者文件均不重烘焙，不改生成、门位、敌人规则或存档schema。验收覆盖房间和通道中心/边缘太阳射线、开关关/开、流送/状态恢复及真实渲染A/B。</p>
+<h5 id="7561-关灯底光2026-11-04-用户指定">7.5.6.1 关灯底光（2026-11-04 用户指定）</h5>
+<p>用户反馈「关灯后场景全黑」，要求「多一点点灯光，不要全黑」。理由不成立在数值不够：顶盖已在12m封掉全部直射，关灯时03只剩作者重点灯，而公馆家具是深色哑光材质，纯黑下连门洞与家具边界都读不出。</p>
+<p><strong>通道结论（实测，不可再用环境光）</strong>：<code>Environment.ambient_light_energy</code> 在本工程对03画面<strong>无效</strong>。同一机位固定、全28间房同步取值，能量 0 / 0.8 / 5 / 20 四档的画面中位亮度与90分位逐档不变；把 ambient 染成纯红并给到20，像素最大R通道仍等于G通道（0.953），即完全未被染红。因此03的关灯底光<strong>只能走 <code>OmniLight3D</code></strong>。</p>
+<p><strong>实现</strong>：<code>IndoorLightEnvelope._add_dark_fill()</code> 每间房建一盏 <code>IndoorEnvelopeDarkFill</code>（<code>dark_fill_energy</code> 默认 <strong>0.15</strong>，<code>omni_range = 短边 × 1.35</code>，位于房内 Y+4.5m，色温偏暖）。三条硬边界：</p>
+<ol type="1">
+<li><strong>不进 <code>register_supplemental_room_light</code></strong> —— 该接口在关灯时把能量归零，底光会被一起熄灭。判据用灯上的 <code>indoor_envelope_dark_fill</code> meta，在 <code>_register_room_light</code> 唯一入口处拦截（<code>add_child</code> 前写 meta，因为 <code>add_child</code> 会同步触发 <code>_on_node_added</code>）。</li>
+<li><strong>不进 <code>EnemyIllumination3D.LOCAL_LIGHT_GROUP</code>，也不作为 <code>KIND_LOCAL_LIGHT</code> 进空间注册表</strong> —— 这两条是怪物判「人造光」的仅有两个候选源（<code>_refresh_light_cache</code> 走注册表，降级路径走组）。底光一旦命中任一条，关灯房间会被判人工照明，关灯潜行规则整体失效。</li>
+<li><strong>不投影</strong> —— 无影弱光不产生第二套假影子，也省一份阴影开销。</li>
+</ol>
+<p><strong>这条排除是硬要求，没有数值余度。</strong> 按 <code>_theoretical_contribution()</code> 推导：底光 energy 0.15、位于房内 Y+4.5m、<code>omni_range = 短边×1.35</code>、<code>attenuation 0.6</code>；怪物站在房中心时距离约 4.35m，<code>remaining = 1 − 4.35/20.25 = 0.785</code>，<code>0.15 × 0.785^0.6 ≈ 0.13</code>，而 <code>minimum_light_contribution = 0.035</code> —— <strong>是阈值的 3.7 倍</strong>。也就是说"能量低所以判不到"不成立；唯一让判定保持黑暗的就是这两条排除。</p>
+<p><strong>实测证据</strong>（<code>--headless</code>，全层关灯）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>检查</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>28 盏底光中入 <code>LOCAL_LIGHT_GROUP</code> 的数量</td>
+<td><strong>0</strong></td>
+</tr>
+<tr class="even">
+<td>28 盏底光中作为 <code>KIND_LOCAL_LIGHT</code> 进注册表的数量</td>
+<td><strong>0</strong>（同期注册表共 175 盏局部灯）</td>
+</tr>
+<tr class="odd">
+<td>房中心 + 四角/贴墙共 5 个位置，怪物传感器状态</td>
+<td><strong>5/5 <code>darkness</code></strong></td>
+</tr>
+<tr class="even">
+<td>底光能量强行拉到 <strong>20</strong>（133 倍）后同一位置</td>
+<td>仍 <code>darkness</code>，<code>sun_exposure_ratio = 0</code></td>
+</tr>
+<tr class="odd">
+<td>阳性对照：开房灯，同 5 个位置</td>
+<td>4/5 <code>artificial_light</code>（证明传感器本身有效，黑暗不是假绿）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>变异测试</strong>（证明断言会失败，不是摆设）：把底光 <code>add_to_group(LOCAL_LIGHT_GROUP)</code> 后重跑，<code>start</code> 与 <code>shop</code> 两间房立即报 <code>off room still artificially lit</code>，同时 28 条「底光入组」断言全红（1293 项、86 失败）；把 <code>_register_room_light</code> 的 meta 守卫改成 <code>false</code> 后，56 条审计断言全红、并伴随 28 条「底光被开关熄灭」。两次变异事后均已还原，最终 1293 项 / 2 项既有失败。</p>
+<p><strong>数值依据</strong>：全部为<strong>与验收同口径</strong>的中位亮度（<code>verify_expedition03_indoor_lighting._luma</code>：step=8、x∈[1/4,3/4]、y∈[1/3,4/5]），同机位、28间房同步取值，开灯对照 0.1982。</p>
+<table>
+<thead>
+<tr class="header">
+<th>energy</th>
+<th>0（纯黑）</th>
+<th><strong>0.15（当前）</strong></th>
+<th>0.25</th>
+<th>0.40</th>
+<th>开灯</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>中位亮度</td>
+<td>0.0074</td>
+<td><strong>0.0122</strong></td>
+<td>0.0213</td>
+<td>0.0377</td>
+<td>0.1982</td>
+</tr>
+<tr class="even">
+<td>占开灯比例</td>
+<td>3.7%</td>
+<td><strong>6.2%</strong></td>
+<td>10.7%</td>
+<td>19.0%</td>
+<td>100%</td>
+</tr>
+</tbody>
+</table>
+<p>用户两次定档：先按「多一点点灯光」取 0.40（可辨认地面/沙发/书架轮廓），再看图后要求<strong>再暗到 0.15</strong>。0.15 下仍能看出墙面受光面与少量地砖纹路、家具只剩暗轮廓 —— 保留「房间有底光」的事实，但潜行关灯的视觉收益完整。</p>
+<p>0.15 是当前下界附近的实用值：再降到 0.10 以下，画面已与纯黑（0.0074）区分不出。上界 0.6 以上是开灯档一半亮度，关灯失去意义。</p>
+<p><strong>验收口径调整</strong>：<code>verify_expedition03_indoor_lighting</code> 原断言「关灯后所有灯能量为0」按设计必然被底光打破，<strong>不放宽阈值</strong>，改为把底光从 <code>raw</code> 中单列，并新增四条正向断言（关灯后仍亮 &gt;0、未入 <code>LOCAL_LIGHT_GROUP</code>、未作为 <code>KIND_LOCAL_LIGHT</code> 进注册表、不投影）。拆分后 1293 项、剩余 2 项失败为 <code>ExtractionBeacon3D</code> 灯开关<strong>既有问题</strong>，与改动前逐字相同。真实渲染 <code>INDOOR_RENDER</code> 关灯 0.0129 / 开灯 0.2242 / 无遮挡 0.2552（比值判据由原本的 3 倍口径自然通过）。</p>
+<h2 id="8-实现状态2026-10-28">8. 实现状态（2026-10-28）</h2>
+<p><strong>本关已可进图游玩。</strong> 这一节原先是施工清单（"停在阶段 A 之前"），已作废 ——</p>
+<p>三个阶段里 A/B 都已完成，C 在当前骨架尺度下没有必要。</p>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>状态</th>
+<th>落点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A 骨架拓扑（抽骨架 + 组装）</td>
+<td><strong>已完成</strong></td>
+<td><code>EgtFlowAssembler</code> + <code>FloorPlanGenerator._generate_flow_floor()</code></td>
+</tr>
+<tr class="even">
+<td>B 回连边真正建门</td>
+<td><strong>已完成</strong></td>
+<td>计划新增 <code>connections</code> → <code>TowerDescent3D._prepare_floor_bundle()</code> 声明边</td>
+</tr>
+<tr class="odd">
+<td>C 复合对象切分</td>
+<td>未做</td>
+<td>当前骨架每张 16~18 房，环是短的，不需要先切后拼</td>
+</tr>
+</tbody>
+</table>
+<h3 id="81-三条管线职责不越界">8.1 三条管线（职责不越界）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>做什么</th>
+<th>管什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>EgtFlowAssembler</code></td>
+<td>拓扑 → 带坐标的房间表</td>
+<td>只管形状与连通</td>
+</tr>
+<tr class="even">
+<td><code>EgtPlanBridge</code></td>
+<td>房间表 → 壳体区块输入</td>
+<td>只管换算、平移、补走廊房</td>
+</tr>
+<tr class="odd">
+<td><code>FloorPlanGenerator._generate_flow_floor()</code></td>
+<td>区块 → 本工程 <code>floor_source</code></td>
+<td>只管命名、端口、内容类型、房门规则</td>
+</tr>
+</tbody>
+</table>
+<h3 id="82-已知遗留不影响游玩">8.2 已知遗留（不影响游玩）</h3>
+<ul>
+<li><strong>模板池 10 个</strong>（参考约 300 个），同局会复用；只影响"每局不重样"的观感。</li>
+<li><strong>房间是程序化白盒壳体</strong>（4 段墙 + 地砖），不是官方美术。</li>
+<li><strong>复合对象切分（阶段 C）未做</strong>：当前不使用"先切图再拼装"的算法。</li>
+<li>跨层预算 <code>scope: "run"</code> 的注入只记录、不执行。</li>
+</ul>
+<h3 id="83-验收改这一层必跑">8.3 验收（改这一层必跑）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>套件</th>
+<th>验什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>probe_expedition03_entry_chain</code></td>
+<td>选关 → 读取界面 → 进关 → 落地</td>
+</tr>
+<tr class="even">
+<td><code>probe_expedition03_playable</code></td>
+<td>门洞可穿 / 房间可达 / 无塔楼高墙穿房 / 地砖不共面 / <strong>幕墙几何（贴足迹、上沿高于相机、下沿沉地）+ 面积等于整面（无缺口）+ 恒显 + 像素级漏光 ≤ 500</strong> / <strong>镜头不被墙复位 + 各房四角站位全部夹在足迹内且不动高度</strong> / 退出门按 E 链路 / <strong>退出门内侧 EXIT 灯牌落位（唯一/贴地/朝上/切向对齐）</strong> / <strong>门扇为双扇对开且左右行程到位</strong> / 房门规则 / 进房时序（落门延迟 → 静默 → 出怪 → 清房开门）</td>
+</tr>
+<tr class="odd">
+<td><code>capture_expedition03_curtain</code></td>
+<td>真实渲染取证：房里远端 → 门前 0.6m → 跨过后 0.6m/1.5m 六档取景 + 关幕墙对照图，逐帧打印 <code>cam_in_room</code>，人工确认"过门不露外面、门洞能看见下一间"</td>
+</tr>
+<tr class="even">
+<td><code>probe_expedition03_exit_sign_visual</code></td>
+<td><strong>真实渲染</strong>：入口安全屋退出门 + 地面 EXIT 灯牌三档机位（业主同种子俯视图 / 走近 / 贴近）</td>
+</tr>
+<tr class="odd">
+<td><code>probe_expedition03_runtime</code></td>
+<td>真实加载场景后房间与网格数</td>
+</tr>
+<tr class="even">
+<td><code>verify_expedition03_room_whitebox</code></td>
+<td>房型组件与通道规格</td>
+</tr>
+<tr class="odd">
+<td><code>verify_egt_flow_assembler</code> / <code>verify_egt_plan_bridge</code> / <code>verify_flow_floor_generation</code></td>
+<td>组装 / 换算 / 端到端生成</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="9-设计边界这一关不做什么">9. 设计边界：这一关不做什么</h2>
+<table>
+<thead>
+<tr class="header">
+<th>不做</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>新增房型模板</td>
+<td>9 个房型全部复用远征01 的已登记模板；本关价值在<strong>拓扑</strong>，不在<strong>新房间</strong></td>
+</tr>
+<tr class="even">
+<td>开启替代链（1 节点→2~3 间）</td>
+<td>会破坏 §3.3 的配额恒等式</td>
+</tr>
+<tr class="odd">
+<td>多层 / 下行楼梯 / 电梯</td>
+<td>单层终结于撤离</td>
+</tr>
+<tr class="even">
+<td>手画整层版图</td>
+<td>那是 01/02 的路线，本关要验证的是骨架随机</td>
+</tr>
+<tr class="odd">
+<td>让回连边承担"唯一入口"</td>
+<td>违反 §4.3 约束 1，会造成不可达房间</td>
+</tr>
+<tr class="even">
+<td>在通用机制里写 <code>"expedition_03"</code></td>
+<td>违反<a href="../%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范 §3</a></td>
+</tr>
+<tr class="odd">
+<td><strong>房间钥匙 / 命运卡</strong></td>
+<td>本关规则独立（§2.1）：Gungeon 第一层没有锁门，也没有那套局内经济</td>
+</tr>
+<tr class="even">
+<td><strong>塔楼的 5m 栅格走廊连接器几何</strong></td>
+<td>flow 房间是 25m 级白盒、门位在半个模块上；硬补就会在房间里立起 11.9m 墙</td>
+</tr>
+<tr class="odd">
+<td><strong>把"没有刷怪"当成设计前提</strong></td>
+<td>刷怪链路是通的；门打不开是 bug，不是玩法（§2.1 弯路段）</td>
+</tr>
+<tr class="even">
+<td><strong>两层地砖叠在同一平面</strong></td>
+<td>房间自带 <code>Floor</code> 与楼层通用砖都在 Y=0 ⇒ 共面闪面（附录 B.2）</td>
+</tr>
+<tr class="odd">
+<td><strong>墙碰撞触发的镜头自动复位/收拢</strong></td>
+<td>本关明确不要（附录 D.2）。<strong>房间边界夹取则要保留</strong>（业主 2026-10-29 指定），两者是两回事</td>
+</tr>
+<tr class="even">
+<td><strong>给门扇做"裁剪一半"的美术</strong></td>
+<td>需要 <code>discard</code>，会丢 PaletteUV 色盘；用 1.10 系数压扁同一份美术（附录 D.1）</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="10-配套美术资产">10. 配套美术资产</h2>
+<p><strong>早期模板复用方案（历史设计依据）</strong>：下表记录最初按远征01模板对位的方案，不代表当前正式美术文件清单。当前远征03采用复古公馆组件与25份正式TSCN布局，路径和文件状态以《房间运行登记》为准。</p>
+<table>
+<thead>
+<tr class="header">
+<th>模板</th>
+<th>在远征01 的状态（转述自场景分账本）</th>
+<th>本关用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>safe_15x15</code></td>
+<td>已接入</td>
+<td>入口</td>
+</tr>
+<tr class="even">
+<td><code>extraction_25x25</code></td>
+<td>壳体 TSCN 已有，正式房型源待闭环</td>
+<td>撤离</td>
+</tr>
+<tr class="odd">
+<td><code>boss_50x40</code></td>
+<td>已接入</td>
+<td>Boss</td>
+</tr>
+<tr class="even">
+<td><code>boss_foyer</code></td>
+<td>入口竞技场的共享门使用 <code>ENV-EXP03-MANOR-WALL-DOOR-BOSS</code> 金框及 <code>ENV-EXP03-BOSS-DOOR-RITUAL</code> 钢门扇</td>
+<td>Boss 前整备房</td>
+</tr>
+<tr class="odd">
+<td><code>connector_10x30</code></td>
+<td>窄长连接房（长轴南北），白盒已出</td>
+<td>CONNECTOR 池</td>
+</tr>
+<tr class="even">
+<td><code>connector_30x10</code></td>
+<td>窄长连接房（长轴东西），白盒已出</td>
+<td>CONNECTOR 池</td>
+</tr>
+<tr class="odd">
+<td><code>std_25x25</code></td>
+<td>通用壳体接入，82 实例源未转正</td>
+<td>Boss前厅 / NORMAL 池</td>
+</tr>
+<tr class="even">
+<td><code>db_70x50</code></td>
+<td><code>db_01</code> 已接入，<code>db_02</code> 待制作</td>
+<td>宝箱房 / NORMAL 池</td>
+</tr>
+<tr class="odd">
+<td><code>office_60x70</code></td>
+<td>已接入</td>
+<td>商店 / NORMAL 池</td>
+</tr>
+<tr class="even">
+<td><code>corridor_45x40</code></td>
+<td>已接入（<code>l_turn</code> / <code>u_turn</code>）</td>
+<td>HUB / NORMAL 池</td>
+</tr>
+<tr class="odd">
+<td><code>bridge_60x50</code></td>
+<td>已接入（多层几何）</td>
+<td><strong>本关不使用</strong></td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><strong>早期方案的代价：</strong> 单纯复用远征01美术会沿用同一外观；当前复古公馆美术已独立装配，不能再用“美术成本≈0”描述当前实现。</p>
+<p>如果要做视觉区分，正确顺序是「先换房型资产」而不是「先做骨架随机」——</p>
+<p>骨架随机换的是<strong>空间关系</strong>，换不了<strong>房间长相</strong>。</p>
+</blockquote>
+<p>资产状态以<span class="local-ref" title="原工程路径（本次未同步）：../../../assets/registry/README.md">场景分账本</span>为准，本表只做对位，不自行判定完成度。</p>
+<hr>
+<h2 id="11-落地要连带做的事">11. 落地要连带做的事</h2>
+<p>本表保留施工清单及历史白盒成果；下列生成器与关卡场景状态已按当前代码更正。历史白盒不等于工坊当前正式房间列表，当前25份布局以《房间运行登记》为准；未在本轮验证的其他施工项不据此转为完成。</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>要改的</th>
+<th>现状</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>设计源 L1/L2 + <code>flows/</code></td>
+<td><strong>已落</strong>（<code>scripts/build_expedition03_level_plan.py</code> 可重跑）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>8 个模板副本</td>
+<td><strong>已复制</strong>到 <code>data/level_plans/expedition_03/room_templates/</code></td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>配额门禁</td>
+<td><strong>已建并通过</strong> + 反向对照</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td><code>mode = "flow"</code> 生成器</td>
+<td><strong>已接入</strong>（<code>EgtFlowAssembler</code> + <code>EgtPlanBridge</code>；整关回归仍为partial）</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>回连边建门</td>
+<td><strong>未施工</strong>（阶段 B）</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td><code>EXPEDITION_LEVELS</code> 登记</td>
+<td><strong>已登记</strong>（<code>nav_order = 20</code>、<code>nav_visibility = hidden</code>）—— 正式情报室隐藏，改由 99F 基地 Esc → 场景测试 → 远征03（测试）进入</td>
+</tr>
+<tr class="odd">
+<td>6b</td>
+<td>情报室入口本体</td>
+<td><strong>已隐藏</strong>：<code>HologramCity3D.SITE_ANCHORS</code> 仍按 <code>level_id</code> 保留定义，本关不再进入正式情报室可见列表</td>
+</tr>
+<tr class="even">
+<td>6c</td>
+<td>关卡场景 <code>ExpeditionLevel03_3D.tscn</code></td>
+<td><strong>已创建并接入</strong>（完整可玩回归限制见开发记录）</td>
+</tr>
+<tr class="odd">
+<td>6d</td>
+<td><strong>10 份房间白盒 TSCN</strong></td>
+<td><strong>已完成（2026-10-27，二次修订）</strong>：<code>room_instances/expedition_03/rt_*_static_layout.tscn</code>。10 份按 <strong>(模板 × 外轮廓变体)</strong> 组织（旧版误为 9 份且全按包围盒矩形做）。<strong>4 份是非矩形轮廓</strong>：<code>l_turn</code> 1050 m²（缺东南角 30×15）、<code>u_turn</code> 1500 m²（西侧内岛 30×10）、<code>db_01</code> 1050 m²、<code>db_02</code> 975 m²。地面只铺落在轮廓内的格、墙沿轮廓边建、门只开在轮廓外墙的合法槽上。端口数由六张骨架的节点度数反推（<code>NORMAL</code> 取四选一池最大值，入口安全屋 +1 弃局门）。生成器 <code>scripts/build_whitebox_room_tscn.py</code></td>
+</tr>
+<tr class="even">
+<td>6d-2</td>
+<td><strong>9 份通道白盒 TSCN</strong></td>
+<td><strong>已完成（2026-10-27）</strong>：<code>cr_*_static_layout.tscn</code>。6 档直廊（5/10/15/20/30/45 m）+ 拐角 / T 字 / 十字各一份，净宽 5 m、两端端口。按「走廊就是一间很窄的房间」建模，与房间同契约。清单 <code>data/level_plans/expedition_03/corridor_catalog.json</code></td>
+</tr>
+<tr class="odd">
+<td>6d-3</td>
+<td><strong>5 型门白盒</strong></td>
+<td><strong>已完成（2026-10-27）</strong>：<code>common_components/whitebox_doors/wb_door_*_panel.tscn</code>。<code>normal</code> / <code>locked</code> / <code>boss</code> / <code>secret</code> / <code>cell</code>，共用 2.2×2.5 门洞与底面中心原点契约，差异在辨识件与访问策略。<code>secret</code> 走 <code>SecretDoor3D</code>（可打碎的墙），其余走 <code>RoomDoor3D</code>。策略表 <code>data/level_plans/expedition_03/door_catalog.json</code></td>
+</tr>
+<tr class="even">
+<td>6d-4</td>
+<td><strong>门的开合方式</strong></td>
+<td><strong>已完成（2026-10-28）</strong>：复用 <code>ENV-EXP03-MANOR-DOOR-DOUBLE</code>（2026-11-01替换旧塔楼门外观），<code>RoomDoor3D.set_opening_style("slide")</code> 走双扇对开（§2.1.5）。缺省 <code>lift</code> 不变，塔楼与远征01/02 不受影响</td>
+</tr>
+<tr class="odd">
+<td>6d-5</td>
+<td><strong>Boss 房前金框钢门</strong></td>
+<td><strong>已接入（2026-11-06）</strong>。前厅路径进竞技场的共享边双端使用 3.0×2.5 m 净口，固定金框套 5 m 墙槽，钢门双扇由 <code>RoomDoor3D</code> 驱动。若前厅与竞技场隔着通道，特殊门位于通道进竞技场的一端。</td>
+</tr>
+<tr class="even">
+<td>6e</td>
+<td>房间美术（地砖 / 墙板 / 陈设 / 灯 / 门扇本体）</td>
+<td><strong>未做</strong>（白盒 <code>metadata/whitebox_excludes</code> 已逐项声明）</td>
+</tr>
+<tr class="odd">
+<td>6f</td>
+<td><strong>模板 → 壳 的运行时解析</strong></td>
+<td><strong>未做</strong>：<code>TowerDescent3D.expedition_static_layout_path()</code> 找的是 <code>f00_&lt;runtime_room_id&gt;_static_layout.tscn</code>（按房间号烘焙），而 <code>rt_*</code> / <code>cr_*</code> 是按模板组织的共享壳。要把它们接进游戏，需要一个按「模板 × 变体」选壳的解析层，目前不存在</td>
+</tr>
+<tr class="even">
+<td>6g</td>
+<td><strong>门的装配规则</strong></td>
+<td><strong>未做</strong>：门表只声明 5 种门与策略，「哪个房间位的哪条边落哪种门」还没有规则源（对应挺进地牢 <code>chanceToLock</code> 那一层）</td>
+</tr>
+<tr class="odd">
+<td>6h</td>
+<td><strong>通道接入生成器</strong></td>
+<td><strong>未做</strong>：<code>_build_tower_horizontal_corridor()</code> 仍按 5m 模块程序化铺，未改为实例化 <code>cr_*</code> 壳</td>
+</tr>
+<tr class="even">
+<td>7</td>
+<td><code>verify_expedition_level03_flow.gd</code></td>
+<td><strong>未建</strong>（建好后必须注册进 <code>run_verification_suite.sh</code> 的 <code>core</code>）</td>
+</tr>
+<tr class="odd">
+<td>8</td>
+<td><code>check_level_decoupling.py</code></td>
+<td>新增关卡后必须重跑，确认 <code>Dungeon3D</code> 里没有 <code>expedition_03</code> 字面量</td>
+</tr>
+</tbody>
+</table>
+<h3 id="111-必跑验收施工后">11.1 必跑验收（施工后）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>验收</th>
+<th>证明什么</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>python3 scripts/check_expedition03_flow_quotas.py</code></td>
+<td>6 张骨架的房型配额仍与游戏参照一一对应</td>
+</tr>
+<tr class="even">
+<td><code>verify_expedition_level03_flow</code></td>
+<td>本关能起、布局合法、16~18 房 + 注入</td>
+</tr>
+<tr class="odd">
+<td><code>verify_expedition_level01_flow</code></td>
+<td><strong>旧关卡没被弄坏</strong></td>
+</tr>
+<tr class="even">
+<td><code>verify_fate_economy_service</code></td>
+<td>通用机制未被按 ID 分支污染</td>
+</tr>
+<tr class="odd">
+<td><code>python3 scripts/check_level_decoupling.py</code></td>
+<td>通用容器里没有关卡 ID 字面量</td>
+</tr>
+<tr class="even">
+<td><code>python3 scripts/check_documentation_contracts.py</code></td>
+<td>文档链接与功能行完整</td>
+</tr>
+</tbody>
+</table>
+<h3 id="112-待裁决">11.2 待裁决</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>事项</th>
+<th>需要谁定</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>D1</td>
+<td>壁炉房（藏层入口）在本关是<strong>纯装饰</strong>还是真的通往某个隐藏内容</td>
+<td>业主</td>
+</tr>
+<tr class="even">
+<td>D2</td>
+<td><del>宝箱房是否吃钥匙（Gungeon 是吃这把钥匙的）</del> <strong>已裁决（2026-11-07，业主）：「开启方式是直接开启，不需要使用钥匙」</strong> —— 宝箱免钥匙直开，开启后只把奖励散落到地上；高级宝箱100%生成命运卡专用掉落物，玩家主动交互掉落物后再进入命运卡购买界面。整条房间钥匙经济在本关退役（见 §B.4）。资产已落地；奖励解析、命运卡掉落物与完整接线待施工。</td>
+<td>资产已落地；玩法链 partial</td>
+</tr>
+<tr class="odd">
+<td>D3</td>
+<td><del>商店房用现有局内商人，还是做独立的"固定货架 + 明码标价"</del> <strong>已定（2026-10-30）：用现有局内商人</strong> —— <code>room_type = MERCHANT</code> → <code>_open_merchant()</code> → <code>MerchantUI</code>，货架 6 件由 <code>LootModule.generate_merchant_goods(tier, 6)</code> 生成、价格 ±10% 浮动，购买扣 <code>GameManager.currency</code> 并占真实背包格。实测三个种子均可开可买。独立货架/明码标价未做</td>
+<td>✅ 已落地</td>
+</tr>
+<tr class="even">
+<td>D5</td>
+<td>宝箱拟态（<code>egt_mimic</code>）何时接回 —— <del>等宝箱正式设计</del> <strong>已裁决（2026-10-30，业主选了"拟态接回"）</strong>：宝箱本体四段（钥匙/掉落/命运卡/品质）过完验收后接回，改为「宝箱本体在按下 E 那一帧变成怪」，每箱独立掷 20%，<del>钥匙照扣</del>（2026-11-05 起不扣钥匙）、物资在怪肚子里（击杀后掉）。见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T12</a></td>
+<td>业主</td>
+</tr>
+<tr class="odd">
+<td>D4</td>
+<td>是否允许注入房突破 18 房上限（当前设计允许，最多 21）</td>
+<td>业主</td>
+</tr>
+</tbody>
+</table>
+<h3 id="113-数据来源">11.3 数据来源</h3>
+<p>六张骨架的<strong>房型配额</strong>不是拍脑袋定的，是《挺进地牢》第一层 <code>Keep of the Lead Lord</code></p>
+<p>的 6 张 flow 逐张统计的结果（本机解包 28 张 flow 图后按节点标签分类）：</p>
+<blockquote>
+<p>原始资料与实测统计已随工程入库：<span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/README.md">挺进地牢 · 随机关卡生成逻辑</span>。</p>
+<p>28 张骨架图在<span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/flow图集.html">图集</span>，逐条配额在 <span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/flow清单.csv">flow清单.csv</span>。</p>
+<p>该区是<strong>外部作品资料</strong>：无 FeatureID、不作本工程验收真源 —— 下表是本关自己的裁决结果，不是它的转抄。</p>
+</blockquote>
+<table>
+<thead>
+<tr class="header">
+<th>本关骨架</th>
+<th>对应游戏骨架</th>
+<th style="text-align: right;">房间数</th>
+<th style="text-align: right;">NORMAL</th>
+<th style="text-align: right;">HUB</th>
+<th style="text-align: right;">REWARD</th>
+<th style="text-align: right;">CONNECTOR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>flow_01</code></td>
+<td><code>F1_Castle_Flow_01</code></td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td><code>flow_02</code></td>
+<td><code>F1_Castle_Flow_02_TwoBigWings</code></td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><code>flow_03</code></td>
+<td><code>F1_Castle_Flow_03_TwoPathsToBoss</code></td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td><code>flow_04</code></td>
+<td><code>F1_Castle_Flow_04_FourSmallWings</code></td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td><code>flow_05</code></td>
+<td><code>F1_Castle_Flow_05_QuickBoss</code></td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td><code>flow_06</code></td>
+<td><code>F1_Castle_Flow_06_StandardVariant</code></td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>每张游戏骨架另有恒定的 1 入口 / 1 出口 / 1 Boss 前厅 / 1 Boss / 1 商店，合计 7 间 —— 与本关固定开销完全一致。</p>
+<blockquote>
+<p>这份参照表同时硬写在 <code>scripts/check_expedition03_flow_quotas.py</code> 里。它<strong>独立于本仓库数据</strong>，</p>
+<p>所以改数据不会让参照值跟着漂；门禁才不是空转。</p>
+</blockquote>
+<hr>
+<h2 id="12-与其他文档的关系">12. 与其他文档的关系</h2>
+<h3 id="121-同类关卡">12.1 同类关卡</h3>
+<table>
+<thead>
+<tr class="header">
+<th>关卡</th>
+<th>关系</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01 设计</a></td>
+<td>单骨架、13 房、主路一线到底；本关复用它的 8 个模板与摆位器</td>
+</tr>
+<tr class="even">
+<td><a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A102%E8%AE%BE%E8%AE%A1.html">远征关卡02 设计</a></td>
+<td>破旧医院，三层独立楼层、每层独立场景（旧版旅馆已清理）；与本关无共用设计</td>
+</tr>
+</tbody>
+</table>
+<h3 id="122-施工与规范">12.2 施工与规范</h3>
+<ul>
+<li>生成器、门、流送、存档：<a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a></li>
+<li>版图 schema、门槽公式、受约束随机作用域：<a href="../05.2_%E5%85%B3%E5%8D%A1%E7%89%88%E5%9B%BE%E7%99%BD%E7%9B%92%E4%B8%8E%E7%94%9F%E6%88%90%E8%A7%84%E8%8C%83.html">关卡版图白盒与生成规范</a></li>
+<li>新区块与房型归属：<a href="../05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html">关卡区块设计</a></li>
+<li>新增关卡流程与解耦红线：<a href="../%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范</a></li>
+<li>文档治理规则：<a href="../../DOCUMENTATION_STANDARD.html">文档驱动开发规范</a></li>
+</ul>
+<h3 id="123-本文与施工页的分工">12.3 本文与施工页的分工</h3>
+<p>本页只写<strong>目标</strong>：这一关应该长什么样、每局变什么、边界在哪。</p>
+<p>「flow 模式生成器实现了没有、怎么实现、当前跑到哪一步」一律在</p>
+<p><a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">05 §3.0</a> 与本页 §8 的施工清单里，两处都不得把计划写成已完成。</p>
+<hr>
+<h2 id="13-改本关之前先读这一节">13. 改本关之前先读这一节</h2>
+<ol type="1">
+<li><p><strong>配额是硬契约。</strong> 改 §3.3 任何一个数字，先跑 <code>check_expedition03_flow_quotas.py</code>；</p>
+<p>它红着就说明"一一对照"已经断了，此时不要继续改几何。</p></li>
+<li><p><strong>环只声明、不建门</strong>（阶段 A）。看到 <code>loop_edges</code> 出现在数据里，不要以为游戏里已经能绕圈。</p></li>
+<li><p><strong>注入房不在配额里。</strong> 单局房间数是 <code>16~18 + 0~3</code>，任何写死 18 的断言都会误报。</p></li>
+<li><p><strong><code>layout_id</code> 必须含 <code>flow_id</code>。</strong> 六张骨架共用同一份 L2，不含 <code>flow_id</code> 会让不同骨架撞档。</p></li>
+<li><p><strong>运行入口必须与生成模式一致。</strong> 当前 <code>runtime_enabled = true</code>，正式入口走 <code>mode = "flow"</code> 的 <code>EgtFlowAssembler</code> / <code>EgtPlanBridge</code>；<code>floor_00.json</code> 仅为兜底样例，不得把它按固定 <code>authored</code> 版图替代正式随机生成。此前关闭入口等待生成器施工的约束已完成其阶段用途。</p></li>
+</ol>
+<hr>
+<h2 id="附录-a六张骨架的完整节点清单102-行">附录 A：六张骨架的完整节点清单（102 行）</h2>
+<blockquote>
+<p>由 <code>scripts/build_expedition03_level_plan.py</code> 从 <code>flows/*.json</code> 展开，与设计源逐字一致。</p>
+<p>改数据后重跑脚本可再生成；本表<strong>不是</strong>第二份真源。</p>
+</blockquote>
+<a id="flow_01-基础版16-间"></a><h3 id="flow_01--基础版16-间">flow_01 · 基础版（16 间）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">#</th>
+<th><code>node_id</code></th>
+<th><code>kind</code></th>
+<th>中文</th>
+<th>模板</th>
+<th>尺寸 (m)</th>
+<th>父房</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>entry</code></td>
+<td><code>ENTRANCE</code></td>
+<td>入口</td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td><code>—</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>n01</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>entry</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>hub_01</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>n02</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td><code>reward_01</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td><code>n03</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td><code>n04</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>n03</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td><code>n05</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td><code>n06</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n05</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td><code>reward_02</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n04</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td><code>hub_02</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>reward_02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td><code>n07</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_02</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td><code>shop</code></td>
+<td><code>SHOP</code></td>
+<td>商店</td>
+<td><code>shop_20x15</code></td>
+<td>20 × 15</td>
+<td><code>n07</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td><code>boss_foyer</code></td>
+<td><code>BOSS_FOYER</code></td>
+<td>首领前厅</td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td><code>shop</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td><code>boss</code></td>
+<td><code>BOSS</code></td>
+<td>首领</td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td><code>boss_foyer</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td><code>exit</code></td>
+<td><code>EXIT</code></td>
+<td>撤离</td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td><code>boss</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>回连边（不在上表的父房列里）：</strong> <code>n06 → reward_02</code></p>
+<a id="flow_02-双翼17-间"></a><h3 id="flow_02--双翼17-间">flow_02 · 双翼（17 间）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">#</th>
+<th><code>node_id</code></th>
+<th><code>kind</code></th>
+<th>中文</th>
+<th>模板</th>
+<th>尺寸 (m)</th>
+<th>父房</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>entry</code></td>
+<td><code>ENTRANCE</code></td>
+<td>入口</td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td><code>—</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>n01</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>entry</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>hub_01</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>n02</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td><code>n03</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>n02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td><code>reward_01</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n03</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td><code>n04</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td><code>n05</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>n04</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td><code>reward_02</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n05</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td><code>conn_01</code></td>
+<td><code>CONNECTOR</code></td>
+<td>连接房</td>
+<td><code>connector_10x30</code> / <code>connector_30x10</code></td>
+<td>见模板</td>
+<td><code>n04</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td><code>n06</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td><code>n07</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n06</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td><code>n08</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>n07</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td><code>shop</code></td>
+<td><code>SHOP</code></td>
+<td>商店</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n08</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td><code>boss_foyer</code></td>
+<td><code>BOSS_FOYER</code></td>
+<td>首领前厅</td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td><code>shop</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td><code>boss</code></td>
+<td><code>BOSS</code></td>
+<td>首领</td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td><code>boss_foyer</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td><code>exit</code></td>
+<td><code>EXIT</code></td>
+<td>撤离</td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td><code>boss</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>回连边（不在上表的父房列里）：</strong> <code>n03 → n07</code></p>
+<a id="flow_03-双路通-boss17-间"></a><h3 id="flow_03--双路通-boss17-间">flow_03 · 双路通 Boss（17 间）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">#</th>
+<th><code>node_id</code></th>
+<th><code>kind</code></th>
+<th>中文</th>
+<th>模板</th>
+<th>尺寸 (m)</th>
+<th>父房</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>entry</code></td>
+<td><code>ENTRANCE</code></td>
+<td>入口</td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td><code>—</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>n01</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>entry</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>hub_01</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>n02</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td><code>reward_01</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td><code>n03</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td><code>n04</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>n03</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td><code>hub_02</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n04</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td><code>n05</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td><code>n06</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n05</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td><code>shop</code></td>
+<td><code>SHOP</code></td>
+<td>商店</td>
+<td><code>shop_20x15</code></td>
+<td>20 × 15</td>
+<td><code>hub_02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td><code>n07</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>shop</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td><code>boss_foyer</code></td>
+<td><code>BOSS_FOYER</code></td>
+<td>首领前厅</td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td><code>n07</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td><code>boss</code></td>
+<td><code>BOSS</code></td>
+<td>首领</td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td><code>boss_foyer</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td><code>exit</code></td>
+<td><code>EXIT</code></td>
+<td>撤离</td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td><code>boss</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td><code>conn_01</code></td>
+<td><code>CONNECTOR</code></td>
+<td>连接房</td>
+<td><code>connector_10x30</code> / <code>connector_30x10</code></td>
+<td>见模板</td>
+<td><code>hub_02</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td><code>reward_02</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>conn_01</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>回连边（不在上表的父房列里）：</strong> <code>n06 → hub_02</code></p>
+<a id="flow_04-四小翼17-间"></a><h3 id="flow_04--四小翼17-间">flow_04 · 四小翼（17 间）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">#</th>
+<th><code>node_id</code></th>
+<th><code>kind</code></th>
+<th>中文</th>
+<th>模板</th>
+<th>尺寸 (m)</th>
+<th>父房</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>entry</code></td>
+<td><code>ENTRANCE</code></td>
+<td>入口</td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td><code>—</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>n01</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>entry</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>hub_01</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>n02</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td><code>reward_01</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td><code>n03</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td><code>n04</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>n03</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td><code>n05</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td><code>reward_02</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n05</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td><code>n06</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td><code>n07</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n06</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td><code>hub_02</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n07</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td><code>n08</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td><code>shop</code></td>
+<td><code>SHOP</code></td>
+<td>商店</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n08</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td><code>boss_foyer</code></td>
+<td><code>BOSS_FOYER</code></td>
+<td>首领前厅</td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td><code>shop</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td><code>boss</code></td>
+<td><code>BOSS</code></td>
+<td>首领</td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td><code>boss_foyer</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td><code>exit</code></td>
+<td><code>EXIT</code></td>
+<td>撤离</td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td><code>boss</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>回连边（不在上表的父房列里）：</strong> <code>n04 → hub_02</code></p>
+<a id="flow_05-快-boss17-间"></a><h3 id="flow_05--快-boss17-间">flow_05 · 快 Boss（17 间）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">#</th>
+<th><code>node_id</code></th>
+<th><code>kind</code></th>
+<th>中文</th>
+<th>模板</th>
+<th>尺寸 (m)</th>
+<th>父房</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>entry</code></td>
+<td><code>ENTRANCE</code></td>
+<td>入口</td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td><code>—</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>n01</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>entry</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>hub_01</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>conn_01</code></td>
+<td><code>CONNECTOR</code></td>
+<td>连接房</td>
+<td><code>connector_10x30</code> / <code>connector_30x10</code></td>
+<td>见模板</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td><code>n02</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>conn_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td><code>reward_01</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n02</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td><code>n03</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td><code>n04</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>n03</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td><code>conn_02</code></td>
+<td><code>CONNECTOR</code></td>
+<td>连接房</td>
+<td><code>connector_10x30</code> / <code>connector_30x10</code></td>
+<td>见模板</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td><code>n05</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>conn_02</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td><code>reward_02</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n05</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td><code>n06</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n04</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td><code>shop</code></td>
+<td><code>SHOP</code></td>
+<td>商店</td>
+<td><code>shop_20x15</code></td>
+<td>20 × 15</td>
+<td><code>n06</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td><code>n07</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>shop</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td><code>boss_foyer</code></td>
+<td><code>BOSS_FOYER</code></td>
+<td>首领前厅</td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td><code>n07</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td><code>boss</code></td>
+<td><code>BOSS</code></td>
+<td>首领</td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td><code>boss_foyer</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td><code>exit</code></td>
+<td><code>EXIT</code></td>
+<td>撤离</td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td><code>boss</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>回连边（不在上表的父房列里）：</strong> <code>n05 → n06</code></p>
+<a id="flow_06-标准变体18-间"></a><h3 id="flow_06--标准变体18-间">flow_06 · 标准变体（18 间）</h3>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">#</th>
+<th><code>node_id</code></th>
+<th><code>kind</code></th>
+<th>中文</th>
+<th>模板</th>
+<th>尺寸 (m)</th>
+<th>父房</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td><code>entry</code></td>
+<td><code>ENTRANCE</code></td>
+<td>入口</td>
+<td><code>safe_15x15</code></td>
+<td>15 × 15</td>
+<td><code>—</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td><code>n01</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>entry</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td><code>hub_01</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td><code>n02</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td><code>reward_01</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>n02</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">6</td>
+<td><code>n03</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">7</td>
+<td><code>n04</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>db_70x50</code></td>
+<td>40 × 30</td>
+<td><code>n03</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td><code>conn_01</code></td>
+<td><code>CONNECTOR</code></td>
+<td>连接房</td>
+<td><code>connector_10x30</code> / <code>connector_30x10</code></td>
+<td>见模板</td>
+<td><code>n04</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">9</td>
+<td><code>n05</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_01</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td><code>n06</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>office_60x70</code></td>
+<td>30 × 40</td>
+<td><code>n05</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">11</td>
+<td><code>hub_02</code></td>
+<td><code>HUB</code></td>
+<td>枢纽房</td>
+<td><code>corridor_45x40</code></td>
+<td>45 × 40</td>
+<td><code>n06</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">12</td>
+<td><code>n07</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>hub_02</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">13</td>
+<td><code>n08</code></td>
+<td><code>NORMAL</code></td>
+<td>战斗房</td>
+<td><code>（池）</code></td>
+<td>25 × 25</td>
+<td><code>n07</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">14</td>
+<td><code>shop</code></td>
+<td><code>SHOP</code></td>
+<td>商店</td>
+<td><code>shop_20x15</code></td>
+<td>20 × 15</td>
+<td><code>n08</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">15</td>
+<td><code>reward_02</code></td>
+<td><code>REWARD</code></td>
+<td>宝箱房</td>
+<td><code>reward_15x15</code></td>
+<td>15 × 15</td>
+<td><code>shop</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">16</td>
+<td><code>boss_foyer</code></td>
+<td><code>BOSS_FOYER</code></td>
+<td>首领前厅</td>
+<td><code>std_25x25</code></td>
+<td>25 × 25</td>
+<td><code>reward_02</code></td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">17</td>
+<td><code>boss</code></td>
+<td><code>BOSS</code></td>
+<td>首领</td>
+<td><code>boss_50x40</code></td>
+<td>50 × 40</td>
+<td><code>boss_foyer</code></td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">18</td>
+<td><code>exit</code></td>
+<td><code>EXIT</code></td>
+<td>撤离</td>
+<td><code>extraction_25x25</code></td>
+<td>25 × 25</td>
+<td><code>boss</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>回连边（不在上表的父房列里）：</strong> <code>n04 → n06</code></p>
+<p><strong>合计 102 行 / 6 张骨架，平均 17.0 间。</strong></p>
+<hr>
+<h2 id="附录-b2026-10-28-修复记录业主实测报单">附录 B：2026-10-28 修复记录（业主实测报单）</h2>
+<p>业主带着截图报了四条，逐条都是"只有真的走进去才看得见"的问题。</p>
+<p>这一节记根因，防止后人再用同样的方式改回去。</p>
+<h3 id="b1-历史故障进房后刷出-119m-的墙和空阻挡已废弃方案">B.1 历史故障：进房后刷出 11.9m 的墙和空阻挡（已废弃方案）</h3>
+<blockquote>
+<p>本节的11.9m塔楼墙只记录历史穿房缺陷，禁止把该组件接入03。现行高墙由公馆2.8m下段和独立上段构成；它只位于本房外缘且不进入可走层，见<a href="%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">墙体路由</a>。</p>
+</blockquote>
+<p><strong>根因</strong>：塔楼的走廊连接器（<code>TowerDescent3D._build_tower_horizontal_corridor</code>）与</p>
+<p>楼层台座外墙（<code>TowerFloorStage3D._build_outer_shell</code>）是 <strong>5m 栅格 + 11.9m 高</strong> 的一套几何。</p>
+<p>它按 <code>_room_door_world_position()</code> 取门位铺墙，而 flow 房间的门位落在<strong>半个模块</strong>上</p>
+<p>（15m 墙的门在 lane −2.5），塔楼模型表达不了 ⇒ 在房间内部凭空铺出 11.9m 墙，</p>
+<p>连同 <code>CorridorWallCollision_*</code> 一起（就是"空阻挡"）。</p>
+<p><strong>修法</strong>：给"墙体由房间自己生成"立一条判据</p>
+<p>（<code>_room_walls_owned_by_static_layout()</code> 扩展为也认 <code>room_owns_walls</code>），</p>
+<p>命中就<strong>完全不建连接器几何</strong>。静态布局（01/02）与程序化壳（03）共用同一个结论。</p>
+<p><strong>防回归</strong>：<code>probe_expedition03_playable</code> 断言「&gt;5m 高的墙不得与任何房间足迹相交」。</p>
+<h3 id="b2-靠墙边缘闪面">B.2 靠墙边缘闪面</h3>
+<p><strong>根因</strong>：房间自带 <code>Floor</code>（顶面 Y=0），楼层台座也铺一层通用砖（同样 Y=0）——</p>
+<p>两套砖共面 z-fighting。原来的可视砖挖洞判据只认 <code>type == "STAIR_LOBBY"</code>，</p>
+<p>而 flow 的入口房 type 是 <code>SAFE_ROOM</code>、其余是 <code>COMMON_ROOM</code>，一个都命中不了。</p>
+<p>（01/02 靠静态布局那条路绕开了这个坑，所以只在新的 flow 关卡上暴露。）</p>
+<p><strong>修法</strong>：<code>_stair_lobby_visual_holes()</code> 增加一条：<code>procedural_shell</code> 房间按</p>
+<p><code>custom_dimensions</code> <strong>精确挖掉</strong>通用砖。承重碰撞不受影响（它只吃 <code>_hole_rects()</code>）。</p>
+<p><strong>防回归</strong>：同一条验收断言「每个房间足迹被地砖洞覆盖 ≥99%」。</p>
+<a id="b3-进房关门-清怪开门"></a><h3 id="b3-进房关门--清怪开门">B.3 进房关门 / 清怪开门</h3>
+<p><strong>根因</strong>：机制在项目里是齐的（<code>set_room_seal</code> / <code>_mark_room_cleared</code>），</p>
+<p>flow 关卡缺三样东西：<strong>门扇没建</strong>（门洞是 5m 通洞）、<strong>没有封门触发</strong>、</p>
+<p><strong>清房不自动开门</strong>。</p>
+<p><strong>修法</strong>（见 §2.1 的落点表）。</p>
+<p><strong>防回归</strong>：验收会真的进一间房、断言"已封锁且 0 扇门开着"，再清房、</p>
+<p>断言"已解封且门自动打开"。</p>
+<h3 id="b4-房间钥匙2026-11-05-起整条退役">B.4 房间钥匙（2026-11-05 起整条退役）</h3>
+<p><strong>历史根因（已退役）</strong>：<code>Dungeon3D._door_policy_for_edge()</code> 的旧默认值曾是</p>
+<p><code>requires_clear/requires_key/triggers_fate</code> 全 true，flow 关卡没有任何覆盖。</p>
+<p><strong>历史修法（仅记录迁移来源）</strong>：<code>TowerDescent3D._flow_rules_active</code> 为真时曾返回</p>
+<p><code>{clear: true, key: false, fate: false}</code> —— 只留"清房"这一条（它是 EGT 的房门语义），</p>
+<p>钥匙与命运卡都关掉。入口那一跳（entry→room_01）仍按 <code>_expedition_entry_gate_edges</code></p>
+<p>全放行，开局不会卡。</p>
+<p><strong>第二轮（2026-11-05，业主）</strong>：「宝箱开启方式是直接开启……不需要使用钥匙」+</p>
+<p>「远征03 的这个钥匙掉落可以全部去掉，不需要钥匙掉落」。门本来就不吃钥匙，</p>
+<p>于是<strong>钥匙在本关没有任何消费口</strong> —— 留着任何一把都是「永远花不掉的垃圾道具」</p>
+<p>（同 <code>_room_produces_room_key()</code> 在 2026-09-22 对和平区的结论）。因此整条经济一起拆：</p>
+<table>
+<thead>
+<tr class="header">
+<th>来源 / 消费口</th>
+<th>处理</th>
+<th>落点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>宝箱开箱</td>
+<td><strong>免钥匙直接开启</strong>，<code>requires_key</code> 字段从箱子与放置层删除</td>
+<td><code>TreasureChest3D</code> / <code>FloorPlanGenerator._chest_placements_for</code></td>
+</tr>
+<tr class="even">
+<td>钥匙小子（<code>egt_keybullet_kin</code>）必掉钥匙</td>
+<td>删该行 ⇒ 与其它普通怪同口径（只掉铸币）</td>
+<td><code>monster_drop_table.rows</code></td>
+</tr>
+<tr class="odd">
+<td>历史清房 20% 拾取物池里的「普通钥匙」（权重 24.36）</td>
+<td>2026-11-05 已删；本行仅保留迁移证据，当前不再从 <code>clear_rewards.pickup.pool</code> 读取钥匙或清房拾取物</td>
+<td>历史 <code>clear_rewards.pickup.pool</code></td>
+</tr>
+<tr class="even">
+<td>清房钥匙掉落（<code>RoomKeyPickup3D</code>）</td>
+<td>本关不再生成（门策略无 key ⇒ <code>_room_produces_room_key()</code> 本就为假，另加能力闸兜底）</td>
+<td><code>Dungeon3D._room_key_economy_enabled()</code></td>
+</tr>
+<tr class="odd">
+<td>开局初始钥匙 1 把</td>
+<td>本关清零</td>
+<td><code>TowerDescent3D._build_expedition_records</code></td>
+</tr>
+<tr class="even">
+<td>命运卡「太阳钥印」(<code>grant_room_key</code>)</td>
+<td>不进本关报价池（否则是付钱买一张空卡）</td>
+<td><code>Dungeon3D._gate_expedition_fate_offer</code></td>
+</tr>
+<tr class="odd">
+<td>状态栏「钥匙已掉落」</td>
+<td>无钥匙经济时不写这句</td>
+<td><code>Dungeon3D</code> 三处清房文案</td>
+</tr>
+</tbody>
+</table>
+<p><strong>当前判据是「普通钥匙全局退役」</strong>：历史 <code>_room_key_economy_enabled()</code> 仅供旧调用与探针读取，恒为假；历史 <code>economy.room_keys_enabled</code> 不再被运行时读取。所有关卡均不得生成、搜索、消费或保底普通房间钥匙。<code>door_catalog.json</code> 中上锁门、首领门和牢房门的旧 <code>requires_key</code> 仅是白盒门型参考，不是正式门的消费规则；Boss 下行权限与剧情稀土钥匙仍按专属契约处理。</p>
+<p>出现 <code>"expedition_03"</code> 字面量（<code>check_level_decoupling.py</code> 会拦）。</p>
+<p><strong>当前掉落规则（2026-12-02）</strong>：普通战斗/内容房<strong>进房掷 3 处点位、33% 出 1 只普通宝箱</strong>（清房不再产出）；两间独立 <code>REWARD</code> 宝箱房各保留 1 只高级宝箱（固定箱房不参与点位判定）；Boss 阵亡另保底 1 只高级宝箱。普通箱与高级箱分别按 <code>ChestRewardService</code> 双档解析，均只散落奖励、<strong>不再生成命运卡凭据</strong>；普通房清怪完成时自动开三选一购买页。旧 <code>clear_rewards.pickup.pool</code> 百分比与钥匙行仅作历史迁移记录，不作为本关当前奖励口径。\n\n<strong>防回归</strong>：<code>probe_expedition03_playable</code> 断言「key_locked = 0 且 fate_gated = 0」；</p>
+<p><code>tools/_egt_chest_probe</code> 应断言「开局 0 把、开箱不扣、开启只散落奖励、不直接弹购买界面；高级宝箱生成命运卡专用掉落物，需主动交互后才进入购买事务」。双档奖励解析、pending/散落/恢复、拟态冻结/击杀边界和角色生产链已由独立专项覆盖；完整远征03回归、完整存档往返和真实渲染仍保持partial；</p>
+<p><code>tools/_egt_drop_probe</code> 断言「钥匙小子 0% 掉物品、清房池里没有 <code>item_room_key</code>」。</p>
+<hr>
+<h2 id="附录-c2026-10-28-报单第二轮视野与手感">附录 C：2026-10-28 报单（第二轮：视野与手感）</h2>
+<p>业主第二轮报的是<strong>观感与节奏</strong>，不是"能不能走"。三条都只有真的玩起来才看得见。</p>
+<h3 id="c1-墙外可被观察">C.1 墙外可被观察</h3>
+<p><strong>现象</strong>：站在房间里能看见隔壁房间的墙与地砖（截图里红框圈出的就是隔壁房与走廊）。</p>
+<p><strong>根因</strong>：不是墙矮。房间壳体 <code>set_stream_state()</code> 明确规定<strong>永久可见</strong>（流送契约），</p>
+<p>相机在 10m 高、俯角 −60°，视线必然越过 2.8m 墙顶落到别处的地面上。</p>
+<p>当时业主确认 2.8m 墙高没问题：这段追溯的是<strong>相机视线</strong>缺陷。现行外围高墙另见<a href="%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">墙体路由</a>。</p>
+<p><strong>修法</strong>：<del><code>FlowViewMask</code> —— 一层只给当前房间挖洞的纯黑水平面（Y = 2.88m）</del></p>
+<p>→ <strong>已废弃，改为 <code>FlowViewWalls</code> 竖直幕墙</strong>。水平面有视差（洞外扩就露墙外地面、</p>
+<p>洞内缩就盖住墙顶剖面），且会把墙顶横截面整圈盖黑。详见 §2.1.2 与附录 E。</p>
+<p>洞 = 当前房间足迹（含 0.35m 墙厚余量），其余区域全黑；换房时重建（洞跟着走）。</p>
+<p>判据：相机永远高于遮罩，所以遮罩挡住的就是"墙外的一切"。</p>
+<p>两个坑：</p>
+<ol type="1">
+<li><p><strong><code>disable_fog = true</code> 必须写</strong>。unshaded ≠ 不参与环境雾，实测漏掉时遮罩被染成</p>
+<p>灰蓝（采样 56,68,78），看上去仍然像"墙外有一层远景"。</p></li>
+<li><p><strong>洞只能给当前房间</strong>。第一版给所有房间挖洞 —— 等于没做，整层房间全都露着。</p></li>
+</ol>
+<p>不选"隐藏非当前房间"：壳体可见是流送契约，改它会把走廊、隔壁门扇、相机门代理一起卷进来。</p>
+<p><strong>防回归</strong>：<code>probe_expedition03_playable</code> 断言「恰好 1 间房（当前房）头顶不被遮，</p>
+<p>其余全部被遮」以及「当前房不得被遮」。</p>
+<a id="c2-进房时序落门延迟-关门后的静默"></a><h3 id="c2-进房时序落门延迟--关门后的静默">C.2 进房时序：落门延迟 + 关门后的静默</h3>
+<p>业主原话：「包括一些进门后多少时间产生关门，而且我记得还有带一个短暂的停顿。」</p>
+<table>
+<thead>
+<tr class="header">
+<th>段</th>
+<th>常量</th>
+<th>值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>进门 → 落门</td>
+<td><code>FLOW_ROOM_SEAL_DELAY_S</code></td>
+<td>0.30s</td>
+<td>门扇落下时碰撞启用，贴门框关会夹人；也给玩家两步路看清房间</td>
+</tr>
+<tr class="even">
+<td>贴门洞时多等</td>
+<td><code>FLOW_ROOM_SEAL_DOORWAY_WAIT_S</code></td>
+<td>最多 0.90s</td>
+<td>宁可晚关也不夹人；走出房间则不锁</td>
+</tr>
+<tr class="odd">
+<td>落门 → 出怪</td>
+<td><code>FLOW_ROOM_SPAWN_PAUSE_S</code></td>
+<td>0.45s</td>
+<td>"落锁"的反馈窗口：门砸下来、房间静一下、敌人才出场</td>
+</tr>
+</tbody>
+</table>
+<p><strong>根因（原来的顺序是反的）</strong>：<code>super(room)</code> 里 <code>_spawn_room_enemies()</code> 立刻刷怪，</p>
+<p>而封门在它之后 —— 玩家看到的是"怪先出现、门才落"。</p>
+<p><strong>修法</strong>：flow 关卡覆盖 <code>_spawn_room_enemies()</code>，把刷怪推迟到 <code>_stage_flow_room_entry()</code></p>
+<p>里落门之后再执行（<code>_flow_spawn_passthrough</code> 做一次性放行）。</p>
+<p>同时 <code>_prepare_revealed_hostile_room()</code> 在 flow 关卡返回 false —— 塔楼的"门一开就预刷下一间"</p>
+<p>会提前置真 <code>_spawned_rooms</code>，真正的进房反倒什么都不做。</p>
+<blockquote>
+<p><strong>一个必须避开的坑</strong>：覆盖 <code>_spawn_room_enemies()</code> 时不能只是"吞掉调用"。</p>
+<p>它同时被 <code>_repair_hostile_room_progress()</code> 复用（重进未清房时补刷）——</p>
+<p>吞掉的话，玩家在落门延迟窗口里快步走出去一次，该房就永远停在</p>
+<p><strong>无怪、未清、门也锁不上</strong>。必须改成"排程"，让重进房能重新走一遍时序。</p>
+</blockquote>
+<p><strong>防回归</strong>：验收断言「进房瞬间未封锁」「约 100ms 内封锁」「落门时存活数为 0」</p>
+<p>「静默结束后存活数 &gt; 0」「清房后门自动全开」。</p>
+<h3 id="c3-初始房间的退出战局">C.3 初始房间的「退出战局」</h3>
+<p><strong>现象</strong>：入口安全房那道门按 E 毫无反应。</p>
+<p><strong>根因</strong>：flow 关卡走<strong>程序化壳体</strong>，门扇只按 <code>connection_ports</code> 建</p>
+<p>（<code>_build_door_for_port</code>）。而这扇"封闭抵达门"不属于任何拓扑边，只在</p>
+<p><code>doors</code> / <code>door_targets</code> 里登记过 → 一个门扇都不建 →</p>
+<p><code>_get_configured_base_door_bindings()</code> 取 <code>get_door_node(side)</code> 得到 null →</p>
+<p><code>[E] 退出战局</code> 整条交互静默消失。远征01 因为门画在静态美术 TSCN 里，绕过了这个坑。</p>
+<p><strong>修法</strong>：<code>_append_closed_arrival_door_port()</code> 给入口房补一条<strong>无目标端口</strong></p>
+<p>（<code>retreat_&lt;side&gt;</code>，不写进 <code>connections</code>），让它走正常门扇构建路径。</p>
+<p>落门后 <code>_open_all_flow_doors()</code> 会把它<strong>显式关掉</strong>（连通门全开、封闭门全关）——</p>
+<p>它是气闸，开着等于在墙上开个通向房间外的洞。</p>
+<p><strong>契约</strong>不变，见 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-19_standalone_safe_room_exit_contract.md">独立关卡出生安全房离场契约</span>：</p>
+<p>背包 / 主副武器 / 装备背包全部丢失，保险格保留，返回 99F 基地场景。</p>
+<p><strong>防回归</strong>：验收走完整交互链 —— 站到门内侧 1.2m → <code>get_interaction_candidate()</code> 必须是</p>
+<p><code>configured_expedition_retreat</code> → <code>perform_interaction()</code> → <code>HUD/ExpeditionExitWarning</code> 出现。</p>
+<h3 id="c4-顺带修好的一条内容洗牌把战斗房洗没了">C.4 顺带修好的一条：内容洗牌把战斗房洗没了</h3>
+<p><code>FLOW_KIND_CONTENT</code> 只钉了入口 / 撤离 / Boss / 前厅四种，<code>NORMAL</code> 与 <code>HUB</code> 留空，</p>
+<p>于是走塔楼的内容洗牌。实测 15 间"内容房"里只有 3 间是 <code>COMBAT</code>，</p>
+<p>其余变成 TRAP / STORAGE / EVENT / SCAVENGE —— 不刷怪，"进房封门"几乎从不发生。</p>
+<p>现在 <code>NORMAL</code> / <code>HUB</code> 钉成 <code>COMBAT</code>：EGT 骨架本来就用 <code>kind</code> 指定了职责，不需要再洗一次。</p>
+<hr>
+<h2 id="附录-d2026-10-28-报单第三轮门与镜头">附录 D：2026-10-28 报单（第三轮：门与镜头）</h2>
+<p>业主第三轮两条，都是<strong>手感</strong>：门要左右开、镜头不要被墙弹。</p>
+<h3 id="d1-门扇改成双扇对开">D.1 门扇改成双扇对开</h3>
+<p>本小节记录2026-10-28历史实现；当前公馆门资产选择以§2.1.5为准，双滑门运动机制保留。</p>
+<p><strong>做法</strong>：<code>RoomDoor3D</code> 新增开合方式（<code>lift</code> / <code>slide</code>），缺省仍是升降 —— 塔楼、基地99F、</p>
+<p>远征01/02 逐字不变。远征03 由 <code>TowerDescent3D</code> 对 <code>procedural_shell</code> 房间下发 <code>slide</code>。</p>
+<p><strong>第一次做错的点</strong>：把整扇门按 50% 压扁，两扇拼起来只有约 2.0m 可见板面，<strong>中间露出竖缝</strong></p>
+<p>（截图放大可见）。根因是门板美术四周有边框内缩，不是几何算错。</p>
+<p>改成 <code>SLIDE_PANEL_WIDTH_SCALE = 1.10</code>（每扇 1.21m），中间产生 0.11m 真实重叠，缝消失。</p>
+<p><strong>第二个坑</strong>：重叠区两扇同 z 会 z-fighting。右扇沿门厚让开</p>
+<p><code>SLIDE_PANEL_DEPTH_OFFSET_M = 0.008</code>。</p>
+<p><strong>第三个坑（最花时间）</strong>：改完之后门是"贴在墙外面"的。根因不是开合逻辑，是<strong>门板美术选错</strong>：</p>
+<p>入口房属于 <code>authored_layout_peaceful</code>，<code>_door_panel_visual()</code> 原本给它基地 99F 的滑升门体 ——</p>
+<p>那是"门体"不是"门板"，可视厚度 <strong>0.88m</strong>，而程序化房间墙厚只有 0.28m。滑到门洞两侧时</p>
+<p>凸出 0.31m，露出一整块蓝色门体。修法：<code>slide</code> 一律用塔楼 A 套门扇（厚 0.18m）。</p>
+<p>验据：<code>slide_panel_thickness worst=0.180 worst &lt; wall=0.28</code>。</p>
+<p><strong>一个不是 bug 的现象</strong>：关门时中间有一条亮竖线。把两扇材质换成纯色无光照后实测</p>
+<p>80 列全是纯色、非纯色 0 列 —— 几何完全覆盖，那条线是<strong>门板美术自带的发光竖条</strong></p>
+<p>（原本在单扇门中央，压扁后落在每扇中央）。这条记在这里，避免后人再花一轮去"修缝"。</p>
+<p><strong>数值自证</strong>（探针）：关门态两扇中心 <code>±0.55m</code>、开门态 <code>±1.71m</code>，行程 1.16m，</p>
+<p>门板内缘在开门后完全退出 2.2m 门洞；门板可视包络 <code>0.18×2.49×1.21m</code>，</p>
+<p>厚度 0.18m &lt; 墙厚 0.28m ⇒ 开门后整块落在墙内。</p>
+<h3 id="d2-去掉墙碰撞后自动复位的镜头">D.2 去掉"墙碰撞后自动复位"的镜头</h3>
+<p><strong>关掉的两条</strong>（只在 <code>_flow_rules_active</code> 时）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>函数</th>
+<th>原行为</th>
+<th>现在</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_update_camera_lower_wall_lift()</code></td>
+<td>墙进镜头 → 抬高 0.30m + 后方轴 3.1m→0.15m</td>
+<td>目标锁死基准值，平滑归零</td>
+</tr>
+<tr class="even">
+<td><code>_update_camera_stair_slab_drop()</code></td>
+<td>楼板/天花板压镜头</td>
+<td>探针一并关掉</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不能只删调用</strong>：删掉之后镜头严格跟随，贴墙时会落到房间外 —— 而房间外是黑幕，</p>
+<p>玩家会看到一片黑。所以补 <code>_clamp_flow_camera_into_room()</code>：只夹水平 x/z 到房间足迹内缩</p>
+<p>0.55m 处，<strong>不改高度、不改俯角、不探测墙体</strong>。这是边界限制，不是碰撞避让。</p>
+<p><strong>验收</strong>（<code>probe_expedition03_playable</code> A 段）：</p>
+<pre><code>PLAYABLE camera lift=0.000 trailing=4.914 base=4.914 wall_detected=false
+PLAYABLE camera_clamp pos=(9.400001, 10.0, 2.5) inside=true/true</code></pre>
+<h3 id="d3-账本">D.3 账本</h3>
+<p>《关卡场景账本》第 239 行 <code>ENV-TOWER-DOOR-LEAF-5M</code> <strong>原地更新</strong>（不新增资产、不改路径与 SHA）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>改动</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>I 状态/动画</td>
+<td><code>godot_runtime</code> → <code>godot_runtime / lift / slide_dual</code></td>
+</tr>
+<tr class="even">
+<td>N 规格</td>
+<td>补双扇对开的门板宽度（1.21m）与行程（±1.16m）口径</td>
+</tr>
+<tr class="odd">
+<td>Y 备注</td>
+<td>追加本轮变更说明（含 1.10 系数的原因）</td>
+</tr>
+</tbody>
+</table>
+<p>《域变更日志》追加 <strong>v0.1.51</strong>。基线只重算该行指纹与列 9/14/25 的列指纹</p>
+<p>（<code>sheet_digests</code>、<code>category_counts</code>、<code>asset_count</code> 逐项断言与改前相同）。</p>
+<blockquote>
+<p>记录一个操作教训：第一版账本脚本不幂等，重跑一次就把备注写了两遍、日志多了一行。</p>
+<p>现在脚本里加了「备注已含标记则跳过」「目标版本号已存在则终止」两道闸。</p>
+<p>另：<code>v0.1.49</code> 早在第 53 行用过，版本号必须从历史里取下一个空号，不能写死。</p>
+</blockquote>
+<hr>
+<h2 id="附录-e2026-10-28-报单第四轮墙外那条浅带">附录 E：2026-10-28 报单（第四轮：墙外那条浅带）</h2>
+<h3 id="e1-现象">E.1 现象</h3>
+<p>业主截图：房间边上一圈浅灰蓝的带子，透过它能看到<strong>另一个房间的地板</strong>。红框标在墙根下方。</p>
+<h3 id="e2-为什么改门之前没有">E.2 为什么"改门之前没有"</h3>
+<p>不是门的问题，是<strong>门把缝挡住了</strong>。升降门只抬起 0.32m，视觉上门洞始终被门板盖住 ——</p>
+<p>墙根那条缝一直存在，只是从门洞透不出来。门改成双扇对开之后门洞真的通了，缝就露出来了。</p>
+<p>典型的"改了 A 暴露了 B"。</p>
+<h3 id="e3-根因水平遮罩有视差这个形状无解">E.3 根因：水平遮罩有视差，这个形状无解</h3>
+<p>原来的遮挡是一层带洞的<strong>水平</strong>平面（<code>FlowViewMask</code>，Y = 2.88m）。相机在 10.26m、</p>
+<p>俯角约 −60°，一条射向墙外地面的视线与这个平面的交点，比它在地面的落点<strong>更靠近相机</strong></p>
+<p>（约 0.72 倍）。于是"世界坐标的洞"与"屏幕上的洞"永远对不上：</p>
+<table>
+<thead>
+<tr class="header">
+<th>洞口相对房间足迹</th>
+<th>结果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>外扩 0.35m（原实现）</td>
+<td>墙根外约 0.5m 的地面在屏幕上仍落在洞里 ⇒ <strong>露出隔壁地砖</strong>（业主红框）</td>
+</tr>
+<tr class="even">
+<td>外扩 0.05m</td>
+<td>缝变窄但仍在；且相机一动缝宽就变</td>
+</tr>
+<tr class="odd">
+<td>内缩 0.35m</td>
+<td>缝没了，但<strong>墙顶横截面被整圈盖黑</strong>，房间成了"顶被掀的盒子"</td>
+</tr>
+</tbody>
+</table>
+<p>三种都试过，都不对 —— 因为问题不在数值，在<strong>这个遮挡面是水平的</strong>。</p>
+<h3 id="e4-修法改成竖直幕墙">E.4 修法：改成竖直幕墙</h3>
+<p><code>FlowViewWalls</code>：贴当前房间<strong>墙外表面</strong>的一圈纯黑竖直面，Y 从 −1m 到 26m。</p>
+<ul>
+<li><p><strong>没有视差</strong>：从房间内看向房间外的任何视线，都必然穿过"墙外表面"那一圈，</p>
+<p>与相机位置无关；</p></li>
+<li><p><strong>不挡墙顶剖面</strong>：它是竖直的，俯视时只在墙外立着，房间四周 0.28m 宽的</p>
+<p>墙顶横截面完整可见 —— 正是业主 2026-10-28 要的「这样更有顶视角游戏的感觉」。</p></li>
+</ul>
+<p>水平遮罩整体删除（<code>_build_flow_view_mask()</code> 现在只转发到 <code>_build_flow_view_walls()</code>）。</p>
+<h3 id="e5-顺带挖出的三个坑">E.5 顺带挖出的三个坑</h3>
+<table>
+<thead>
+<tr class="header">
+<th>坑</th>
+<th>现象</th>
+<th>原因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>挂在 <code>Blocks/Expedition</code> 下</td>
+<td>遮挡时灵时不灵</td>
+<td>那是楼层几何容器，<code>visible</code> 归流送管，装配后实测 <code>is_visible_in_tree() = false</code>。改挂场景根</td>
+</tr>
+<tr class="even">
+<td><code>queue_free()</code> 后就建同名节点</td>
+<td>新幕墙变成匿名 <code>@MeshInstance3D@NNN</code>，还被判成"塔楼高墙穿房"</td>
+<td><code>queue_free</code> 延迟，名字帧末才释放；Godot 因重名把<strong>新</strong>节点改名。改为先 <code>remove_child()</code> 再 <code>queue_free()</code></td>
+</tr>
+<tr class="odd">
+<td>清理只看当前 parent</td>
+<td>旧位置的幕墙永远残留（27m 高的墙，AABB 包住房间）</td>
+<td>挂载点在历史上变过。改为按名字前缀<strong>全树扫描</strong></td>
+</tr>
+</tbody>
+</table>
+<h3 id="e6-防回归像素级判据">E.6 防回归：像素级判据</h3>
+<p>观感这种东西，几何断言证明不了。<code>probe_expedition03_playable</code> 加了一条<strong>像素级</strong>测量：</p>
+<p>对贴墙的四个站位，逐像素从相机发一条物理射线（掩码 1 = 墙/地），一条像素算"漏"必须三条件同时成立：</p>
+<ol type="1">
+<li>射线终点在<strong>房间足迹之外的地面</strong>上（y ≤ 0.35m）；</li>
+<li>该像素<strong>不是黑的</strong>；</li>
+<li><strong>关掉幕墙后该像素明显变亮</strong>（Δ亮度 ≥ 0.05）。</li>
+</ol>
+<p>第 3 条不能省：墙顶剖面本来就该可见，它的射线会从墙顶边缘擦过去落在墙外地面，</p>
+<p>但显示的是房间自己的墙顶，幕墙开关对它毫无影响 —— 只看 ①② 会误判成漏光</p>
+<p>（第一版探针就这么误报了几千个像素）。</p>
+<p>结果：<code>wall_leak ≈ 102</code>（上限 <code>WALL_LEAK_LIMIT = 500</code>），四站位稳定复现同一量级。</p>
+<p><strong>为什么不是 0</strong>：全屏约 6400 个采样点里剩下的这一百来个是<strong>几何边缘的混合像素</strong> ——</p>
+<p>幕墙顶边与远处交界被抗锯齿平均、以及"纯视觉件没有碰撞"（像素显示的是房间自己的构件，</p>
+<p>但物理射线从它的碰撞空隙穿出去落到墙外地面）。它们的共同特征是**关掉幕墙后亮度只涨</p>
+<p>0.05~0.09**；而真实漏缝会涨 0.1~0.4、且是<strong>5000+ 个采样点</strong>。两档差一个数量级，</p>
+<p>所以上限取 500（对噪声 4 倍余量、对真漏缝 10 倍余量）。</p>
+<blockquote>
+<p>第一版把上限设 30，结果带渲染时稳定 52~~103 —— 一个<strong>永远红</strong>的断言比没有断言更糟。</p>
+<p>后来把"视觉上算黑"的阈值从 0 提到 0.06（≈15/255，肉眼就是黑的）才把</p>
+<p>幕墙顶边那圈 0.027~~0.031 的抗锯齿像素排除掉。</p>
+</blockquote>
+<p>headless 下拿不到渲染图像，这条自动 SKIP（按 <code>DisplayServer.get_name() == "headless"</code> 判，</p>
+<p><strong>不能靠 <code>get_image()</code> 返回 null</strong> —— dummy 渲染器会先报 <code>ERROR: Parameter "t" is null</code> 再返回 null）。</p>
+<h3 id="e7-验收侧顺带修掉的两条假红">E.7 验收侧顺带修掉的两条假红</h3>
+<p>改完后 headless 与带渲染两种跑法<strong>结论不同</strong>，说明不是代码问题而是测试竞态：</p>
+<table>
+<thead>
+<tr class="header">
+<th>假红</th>
+<th>真因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>带渲染时 <code>25/27 门洞被墙封死</code></td>
+<td>门扇碰撞走 <code>set_deferred("disabled", ...)</code>，帧末才生效；测试同帧投射线读到旧状态。开门后等两个 <code>physics_frame</code> 并重新取 <code>direct_space_state</code></td>
+</tr>
+<tr class="even">
+<td><code>落门之后没有刷怪</code> / <code>没有封门</code></td>
+<td>选样房时先花 900ms 探"这间会不会刷怪"，而<strong>探查本身消耗掉了落门时序</strong>。改为探查与测量合并成同一轮，进房那一刻就记时</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e8-验收">E.8 验收</h3>
+<pre><code>PLAYABLE view_curtain=true room=start
+PLAYABLE curtain rect=[P: (-5.16, -5.16), S: (15.32, 15.32)] y=[-1.00..26.00] cam_y=10.00
+PLAYABLE curtain_drift=0.160 (expect=[P: (-5.0, -5.0), S: (15.0, 15.0)])
+PLAYABLE wall_leak=103 limit=500
+PLAYABLE_OK</code></pre>
+<p>连跑 6 次稳定（含与 <code>probe_expedition03_entry_chain</code> 交替跑）。</p>
+<h3 id="83-怪物层2026-10-29-起">8.3 怪物层（2026-10-29 起）</h3>
+<p>本关的怪物<strong>不在本页定义</strong>，全部登记在<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#t1-%E6%80%AA%E7%A7%8D%E8%A1%A833-%E7%A7%8D%E7%AC%AC%E4%B8%80%E5%B1%82%E5%85%A8%E8%A6%86%E7%9B%96">怪物设计 §T1</a>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>33 种</strong>复刻怪的数值、攻击规格、资产占位</td>
+<td><a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计</a> §T1 / §T2 / §T3</td>
+</tr>
+<tr class="even">
+<td>关卡级数值</td>
+<td><code>data/level_plans/expedition_03/level_plan.json</code> 的 <code>monster_rules</code>（<strong><code>enemy_pool</code> 已删除</strong>）</td>
+</tr>
+<tr class="odd">
+<td><strong>逐房编成</strong></td>
+<td>同文件顶层 <code>spawn_roster</code>，见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T5</a></td>
+</tr>
+<tr class="even">
+<td>数据来源（EGT 第一层实测）</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/第一层怪物数据表.md">第一层怪物数据表</span></td>
+</tr>
+<tr class="odd">
+<td>明确没做到原作的六处</td>
+<td><a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T6</a></td>
+</tr>
+<tr class="even">
+<td>资产登记 / 无损基线</td>
+<td>敌人账本《资产主表》<strong>r21~r53</strong>（33 行，<code>制作状态=程序占位</code>）+ <code>scripts/refresh_ledger_baseline_egt_enemies.py</code>，清单见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T7</a></td>
+</tr>
+<tr class="odd">
+<td><strong>数值口径（2026-10-30 四轮）</strong></td>
+<td>血量 = EGT × 10（系数按「保持击杀发数」反推，与玩家枪无关，出厂枪换成豌豆手枪后不动）；<strong>伤害统一 17 = 玩家 1/6 血，爆炸不例外</strong>；<strong>弹速 6 m/s</strong>（7.5 fast / 4.5 追踪·弹跳 / 3.15 蛋），锚点是反编译 <code>Speed(6f)</code>，弹程 22m。唯一生成器 <code>tools/retune_egt_monsters.py</code>。可躲性门禁 <code>tools/_egt_dodgeability_probe.gd</code>。见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T0.2 / §T2.5</a></td>
+</tr>
+<tr class="even">
+<td><strong>敌弹观感（2026-10-30）</strong></td>
+<td>关卡级 <code>monster_rules.projectile.visual_scale = 2.0</code>（业主「怪物的子弹大小也放大一倍」）：<strong>只放大看得见的弹体</strong>，判定仍是 0.12 m 基准球。链路 关卡 → <code>MonsterInjector._projectile_look_overrides()</code> → 怪物 config → <code>Projectile3D.visual_scale</code>，门禁 <code>tools/_egt_enemy_projectile_look_probe.gd</code> 逐层断言。其它关卡不配置 = 1.0。</td>
+</tr>
+<tr class="odd">
+<td><strong>行动节奏（2026-10-31）</strong></td>
+<td>33 只<strong>逐只实测</strong>后微调（<code>tools/_egt_ai_flow_probe.gd</code>）：前摇/后摇按骨架定档（volley 单发 0.20/0.12，霰弹 0.18 后摇，爆炸/冲撞 0.26/0.08）⇒ 每轮死时间 0.72→0.32 s；<del>前摇不再急刹（压 35% 速度踱步）</del> <strong>2026-11-09 改为进前摇即刹停</strong>（<code>ATTACK_STANCE_BRAKE_MPS2 = 55</code>，站住出手、打完再走）、转向 8→2.6/s 保留；丢目标 idle 2.2→0.9 s；逃跑型方向粘性 + 顶墙侧溜；游荡绕玩家（半径 4.5）；房间节拍器改轮转。<strong>静帧占比 27.6%→12.1%（远程组 32.6%→10.0%），6 秒出手 34→62 次</strong>，周期本身未变（频率原本是对的）。见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T2.9</a></td>
+</tr>
+<tr class="even">
+<td><strong>掉落（2026-10-29；钥匙行 2026-11-05 删除；2026-11-09 当前口径）</strong></td>
+<td>普通怪<strong>不掉装备、不掉弹药</strong>，只掉铸币；<strong>自爆族 6 只连铸币都不掉</strong>；弹药与拾取物不再按旧 <code>clear_rewards</code> 百分比作为当前清房口径，改由进房三处点位（33%）的普通宝箱承载；<del>钥匙小子必掉钥匙</del> <strong>钥匙小子已与其他普通怪同口径（2026-11-05 钥匙全退役）</strong>、运气小子必掉随机拾取物。普通战斗/内容房进房掷 3 处点位，33% 出 1 只普通宝箱（清房不再产出）；Boss 阵亡必掉 1 只高级宝箱。<strong>无怪房（走廊 <code>connector</code> / 商店 / Boss 前厅 / 宝箱房 / 两间隐藏注入房）一律不参与清房掉落 —— 它们从未有敌群可清</strong>；判据是 <code>authored_layout_peaceful</code>，不是房型名（走廊运行时 <code>room_type</code> 为空串、商店是 <code>MERCHANT</code>、前厅是 <code>UPGRADE</code>）。2026-11-09 前每间通道房会白送一只 <code>drop_&lt;room_id&gt;</code> 箱，见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-09_expedition03_corridor_clear_drop_chest.md">记录</span>。数据在 <code>monster_drop_table</code>（<code>legacy_fallback=false</code>）/ <code>clear_drops</code> / <code>treasure_chests</code> / <code>monster_rules.currency</code>，见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T8</a></td>
+</tr>
+<tr class="odd">
+<td>掉落原作事实</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/普通怪掉落.md">普通怪掉落</span></td>
+</tr>
+<tr class="even">
+<td><strong>宝箱房（2026-10-29；2026-11-08 当前口径）</strong></td>
+<td>2 间 <code>REWARD</code> 房各 1 只高级宝箱，<strong>免钥匙直接开启</strong>；开箱有前置与后置过渡：抖动 → 蓄力 → 砰（盖子弹开 / 箱体上跳 / 光爆 / 音效 / 短镜头冲击）→ 余韵；奖励已从箱体爆点沿约 1.35s、峰值约 2.5m 的空间弧线飞向箱体外 1.75—3.80m 确定性环带，落点经过房间边界、支撑面、静态净空、箱体及同批/已有奖励间距校验；合法点不足时保留 pending，不缩回箱心。<strong>不直接弹命运卡购买界面</strong>。高级箱固定生成 1 枚命运卡专用掉落物、5—8 件非枪物品和 1 把非近战枪；玩家主动点击/按键交互专用凭据后才进入统一三选一事务。每箱20%是拟态，拟态沿同一冻结奖励恢复/击杀散落链，不直接购卡。配置在 <code>clear_drops</code> / <code>treasure_chests</code>，实体 <code>TreasureChest3D</code>，场景落地与恢复由 <code>Dungeon3D</code> 协调，结算入口为 <code>Dungeon3D._on_chest_open_requested()</code>。命运卡生产视觉另有 1.45 倍放大、无阴影紫色局部光和上升发光方块粒子；Forward+ 独立取证已通过，但完整真实关卡构图和整关回归仍 partial。见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T9.2</a></td>
+</tr>
+<tr class="odd">
+<td><strong>宝箱拟态（2026-10-30；2026-11-08 当前口径）</strong></td>
+<td>每只箱子独立掷 20% 是拟态：<strong>开箱那一帧变成 <code>egt_mimic</code></strong>，<strong>不扣钥匙</strong>；奖励在拟态快照中冻结，击杀后才按同一奖励账进入待落地散落流程，仍不直接生成购买界面或额外发卡。拟态死亡<strong>不构成清房</strong>（否则宝箱房会被记成"已清内容房"、提前满足撤离门解锁）。冻结快照、击杀结算与恢复链已专项验证；奖励落点与弧线飞行已接入并通过专项/独立 Forward+ 取证，完整真实关卡构图仍待验收。见 <a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T12</a></td>
+</tr>
+</tbody>
+</table>
+<p><strong>当前编排状态（2026-10-29 已换代）</strong>：本关<strong>不再</strong>走「房型公式刷怪」。</p>
+<p>每个战斗房的敌群由 <code>spawn_roster</code> <strong>逐房点名</strong>，与原作「每张房间模板手作编排」同构</p>
+<p>（见<span class="local-ref" title="原工程路径（本次未同步）：../reference/挺进地牢/随机关卡生成逻辑.md">随机关卡生成逻辑 §7</span>）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>闸门</th>
+<th>值</th>
+<th>效果</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>spawn_roster.spawn_boxes_only</code></td>
+<td><code>true</code></td>
+<td>战斗房必须有盒，没盒就不刷（不回退公式）</td>
+</tr>
+<tr class="even">
+<td><code>monster_rules.enemy_pool</code></td>
+<td><strong>已删除</strong></td>
+<td>公式拿不到池子</td>
+</tr>
+<tr class="odd">
+<td><code>_apply_expedition_surplus()</code></td>
+<td>对该层返回 0</td>
+<td>不再补原生怪进手作房间</td>
+</tr>
+</tbody>
+</table>
+<p><strong>覆盖度</strong>：33 种非 Boss 敌人 <strong>全部实装且全部有出场编成</strong>（22 个 <code>box_egt_*</code> 敌群盒）。</p>
+<p>编成按 node 推进排难度：<code>n01</code> 入门 → <code>hub_01</code> 中量 → <strong><code>hub_02</code> 顶点</strong>（四组混编：</p>
+<p>双霰 + 辅助护卫 + 子弹榴弹王 + 重型双人）→ <code>n05</code> 缓冲 → <code>n07</code> 商店前。</p>
+<p>10 个 COMBAT node 全覆盖，另有 <code>n08</code>（三张骨架才有）与 <code>NORMAL</code>/<code>HUB</code> kind 兜底。</p>
+<p><strong>首批之后的形态变化</strong>（第二批 21 只并入时的取舍）：</p>
+<ul>
+<li><p>单房盒子数保持 2~4 组，<strong>不靠加盒子加难度</strong> —— 换的是每组的种类更丰富。</p></li>
+<li><p>逃跑型（钥匙/运气小子）只放在 <code>n06</code> 与 <code>HUB</code> 兜底：它们会自己消失，</p>
+<p>放太早会让玩家学到"不用打死也能过关"。</p></li>
+<li><p>拟态怪只放在 <code>n07</code>（商店前）：它是唯一"主动靠近才触发"的敌人，</p>
+<p>放在必经之路上会让第一次遇到的人认为是 bug。</p></li>
+<li><p>抓握大师只在 <code>HUB</code> 兜底：它"场上还有别人时无敌"这条规则需要护卫配合才讲得通。</p></li>
+</ul>
+<p>已知缺口：</p>
+<ul>
+<li><p><strong>Boss 未做</strong>（子弹王 / 加特林海鸥 / 扳机兄弟），走 Boss 专属链，不在本批。</p></li>
+<li><p><strong>壁炉房无怪（待裁定）</strong>：EGT 的壁炉房要打赢才能进隐藏层，我们现在是纯入口</p>
+<p>（注入房 <code>content_type</code> 为空 ⇒ 已归 <code>FLOW_PEACEFUL_KINDS</code>）。</p></li>
+<li><p><strong>六处保真度差异</strong>（钥匙掉落 / 房间重置 / 开箱现形 / 线状爆炸 / 字母图案 / 穿墙链），</p>
+<p>逐条见<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html">怪物设计 §T6</a>。</p></li>
+<li><p>美术全部为<strong>占位资产</strong>（5 套模型顶 33 只怪），替换时不得动数值。</p></li>
+</ul>
+<hr>
+<h2 id="附录-f2026-10-29-报单第五轮入口安全屋的出口标识">附录 F：2026-10-29 报单（第五轮：入口安全屋的出口标识）</h2>
+<h3 id="f1-现象">F.1 现象</h3>
+<p>业主截了一张入口安全屋的图，用红框圈住<strong>退出门</strong>，原话：「远征关卡03的安全屋的</p>
+<p>回去的路这里。没有摆放远征01用的退出关卡的功能。帮我摆进去。那个 exit 的物品也要摆进来。」</p>
+<p>一句话里两个诉求：</p>
+<table>
+<thead>
+<tr class="header">
+<th>诉求</th>
+<th>实际状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>「退出关卡的功能」</td>
+<td><strong>本来就有</strong>，见 F.2</td>
+</tr>
+<tr class="even">
+<td>「那个 exit 的物品」= <code>ENV-BATTLE-EXIT-NEON-SIGN</code> 地面灯牌</td>
+<td><strong>真的缺</strong>，见 F.3</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f2-先排除的退出战局交互没有丢">F.2 先排除的：「退出战局」交互没有丢</h3>
+<p>实测（<code>probe_expedition03_playable</code>）：</p>
+<pre><code>PLAYABLE retreat_door side=east has_leaf=true prompt=[E] 退出战局
+PLAYABLE retreat_interact mode=configured_expedition_retreat opened=true overlay=true</code></pre>
+<p>门扇在、交互候选在、二次确认面板也弹得出来。所以这一轮<strong>不动</strong> <code>_append_closed_arrival_door_port()</code></p>
+<p>与 <code>_get_configured_base_door_bindings()</code> 的 <code>expedition_retreat</code> 绑定 —— 它们已经是好的。</p>
+<p>业主看到"没有退出功能"，是因为<strong>门外没有任何视觉标识</strong>：一扇关着的门 + 门外黑幕，</p>
+<p>在俯视相机下与普通房门无差别，玩家不知道那是弃局出口。</p>
+<h3 id="f3-根因第三条建壳路径漏摆灯牌">F.3 根因：第三条建壳路径漏摆灯牌</h3>
+<p><code>_build_safe_room_exit_sign()</code> 有三个调用点，原先只有两个：</p>
+<table>
+<thead>
+<tr class="header">
+<th>建壳路径</th>
+<th>谁走</th>
+<th>摆灯牌</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>_build_safe_room_shell()</code>（v007 动态壳体）</td>
+<td>塔楼模块壳安全屋</td>
+<td>✅ 一直有</td>
+</tr>
+<tr class="even">
+<td><code>_build_shell()</code> 静态布局分支（远征01/02）</td>
+<td>有 <code>f00_*_static_layout.tscn</code> 的房</td>
+<td>✅ 2026-10-12 补过</td>
+</tr>
+<tr class="odd">
+<td><code>_build_shell()</code> <strong>程序化壳体分支</strong></td>
+<td><strong>远征03 的 flow 房间</strong></td>
+<td>❌ 从来没人补</td>
+</tr>
+</tbody>
+</table>
+<p>修法：在程序化壳体分支的建门之后补一次，判据只按 <code>room_type == "STAIR_LOBBY"</code>，</p>
+<p><strong>不认关卡 ID</strong>（任何走程序化壳的安全房都同样成立，符合<a href="../%E5%85%B3%E5%8D%A1%E6%8E%A5%E5%85%A5%E8%A7%84%E8%8C%83.html">关卡接入规范</a>的「按能力分支」）。</p>
+<p>顺手把 <code>safe_room_exit_sign</code> / <code>safe_room_exit_sign_direction</code> 两条房间 meta 收进</p>
+<p><code>_build_safe_room_exit_sign()</code> 内部统一写 —— 原来只有 v007 那条路径写，快照里看不到</p>
+<p>远征03 有没有牌。</p>
+<h3 id="f4-落位数值实测">F.4 落位数值（实测）</h3>
+<p>退出门在东墙（<code>east</code>），房间 15×15、走行面 Y=0：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>门扇局部坐标</td>
+<td><code>(7.50, 0.00, 0.00)</code></td>
+</tr>
+<tr class="even">
+<td>灯牌中心局部坐标</td>
+<td><code>(6.67, 0.045, 0.00)</code></td>
+</tr>
+<tr class="odd">
+<td>法向退让</td>
+<td><code>7.5 − 0.45(避门垛) − 0.76(牌高) = 6.29</code> 起，中心到 6.67</td>
+</tr>
+<tr class="even">
+<td>切向偏差</td>
+<td><strong>0.00 m</strong>（与门扇同线）</td>
+</tr>
+<tr class="odd">
+<td>牌底 y</td>
+<td><code>−0.000</code>（贴走行面，厚 0.09 平铺，无隐形台阶）</td>
+</tr>
+<tr class="even">
+<td>发光面朝向</td>
+<td><code>(0, 1, 0)</code> 朝上</td>
+</tr>
+</tbody>
+</table>
+<h3 id="f5-防回归">F.5 防回归</h3>
+<p><code>probe_expedition03_playable</code> 的退出门段落新增 <code>PLAYABLE exit_sign ...</code>，断言五条：</p>
+<p>唯一一块 / <code>visual_only</code> / 无 <code>StaticBody3D</code> / 发光面朝上且贴走行面 / 切向对齐门扇且比门更靠房内。</p>
+<p>缺任一条即 <code>PLAYABLE_FAIL</code>。远征01/02 的既有探针</p>
+<p>（<code>probe_expedition_start_exit_sign</code>）同时复跑，两条静态布局路径的分支未受影响。</p>
+<p>本轮固定陈设实现、结构审计与验证记录见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_fixed_room_furnishing.md">远征03固定陈设开发记录</span>，未执行项与状态以记录为准。</p>
+<p>正式房间布局登记见场景账本《房间运行登记》：25份现行文件的路径、SHA-256、1903件陈设（含703件易碎设施）与584份家具阻挡碰撞（含§7.5.3–7.5.5美化；受击体不计入家具阻挡）；组件资产主表保持独立。原批同步见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_room_ledger_sync.md">设计与房间账本同步</span>，本批见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-01_remaining_themed_rooms.md">其余房间与通道记录</span>。</p>
+<h3 id="商人设施外观2026-11-02">商人设施外观（2026-11-02）</h3>
+<p>远征03商人设施复用99F基地自动贩卖机的正式PackedScene中Visual、StaticBody3D、InteractionShape与提示锚点，保持单位缩放。表现由DungeonTheme3D.merchant_visual_scene配置，空值保留旧终端；ServiceStation3D继续拥有交互，Dungeon3D局内商店继续拥有库存与购买，不运行BaseFacility根脚本或基地菜单。模型/AssetID/哈希不变，仅新增消费映射。回滚清空主题覆写即可。</p>
+<h3 id="显示器boss接入契约2026-11-02">显示器Boss接入契约（2026-11-02）</h3>
+<p>来源：用户明确要求远征03使用远征01显示器Boss，关卡逻辑和Boss战斗阶段相同。沿用03的50×40公馆竞技场与随机拓扑，<code>boss</code>节点指派<code>boss_monitor002</code>（资产<code>ENM-BOSS-MONITOR002-3D</code>），不复制模型或战斗控制器。此前未制作的子弹王/加特林海鸥/扳机兄弟仍保留为未来设计，不代表显示器Boss未接入。</p>
+<p>内容唯一登记在<code>data/level_plans/expedition_03/floors/floor_00.json</code>的<code>key=boss</code>房间；flow生成器按稳定key透传显式<code>boss_content_id</code>、<code>boss_reinforcement_plan</code>、<code>spawn_placements</code>和<code>encounter</code>，覆盖自动敌群编成，不覆盖几何/门位/和平房语义；没有显式字段的关卡继续沿用原生成结果。六张flow共用一份内容，不复制六份配置。03目前无对应art_source设计投影源，不另造平行源。</p>
+<p>战斗契约复用<a href="Boss002%E6%98%BE%E7%A4%BA%E5%99%A8%E6%8A%80%E8%83%BD%E8%AE%BE%E8%AE%A1.html">Boss002显示器技能设计</a>和远征01现行数据：10米内触发出场，出场完成显示血条并开始战斗；66%/33%生命阈值切换三阶段，技能袋/动画/受击/死亡仍归Enemy3D与MonitorBossCombat。Boss生命覆盖复制01当前<code>monster_rules.stats.per_kind.boss</code>，不采用历史验收里的旧52000值。增援时间、数量递增、并发上限与抛射参数逐值等于01。01战斗中心局部z=-22.5，03平移+22.5至原点；四个触发盒和十个增援锚点同量平移，保持间距，不复制深井地形。</p>
+<p>第一波box_boss_arena，第二波box_room_spread与box_corner_ambush，第三波box_wall_arc。Boss死后停止追加增援，仍需清完已有随从与后两波才清房，仅结算一次；进房封门，清房沿03既有自动开门策略放行（不把01钥匙门强塞给03），终点STANDARD撤离，不发塔楼下行权限/额外BOSS_KILL信标。01配置不改。</p>
+<p>失败/回滚：未知内容ID和越界出生点交现有LevelPlanValidator拒绝；恢复本次前的boss房四字段与boss数值覆写即可退回未指派状态。本次战斗字段不进入既有几何layout_id；旧局已经保存的清房状态仍保持，不强制重刷，正式接入验收使用新战局。独立验收<code>verify_expedition03_monitor_boss_flow</code>覆盖随机生成透传、正式进房、阶段/增援、三波清房与出口；旧01流程与命运经济做回归，运行结果单列开发记录。</p>
+<h3 id="更衣客房床组尺度2026-11-03">更衣客房床组尺度（2026-11-03）</h3>
+<p>用户指定双人床至少放大1.5倍：正式25×25更衣客房两床XYZ统一×1.5，碰撞随实例同步；四床头柜和四灯×1.25，柜灯中心距床中心2.2m、Z=-6.65m；台灯底面随柜面同步，独立灯位同步；两卧室地毯水平×1.5，床尾凳Z=-3.1m。布局归正式TSCN，不重建组件源或修改配方。</p>
+<p>台灯/插花桌面布局修订（2026-11-03）：94处台灯/插花重叠：29处并排、33处仅花、32处仅台灯；8份正式布局修订。家具每次受击令实际桌面物弹性晃动，不扣小物耐久/引爆，达到3连击再震落。 正式布局所有权及运行受击状态沿原契约，世界原点/床组新尺寸保留。</p>
+<h2 id="v024-正式房型与实拍索引">v024 正式房型与实拍索引</h2>
+<p>从基地远征入口选择「无限公馆」，经加载页进入 <span class="local-ref" title="原工程路径（本次未同步）：../../../scenes/ExpeditionLevel03_3D.tscn">正式场景</span>。<span class="local-ref" title="原工程路径（本次未同步）：../../../data/level_plans/expedition_03/level_plan.json">白盒计划</span>决定尺寸与连接；按功能重排，不要求旧家具逐件对应。表内列出每份正式文件的一个实际抽图样本，编号随种子变化；组件数量为该次装配，不是所有门位的固定数量。时间对应 S3 验收片，<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-12-16_exp03_manor_s3_v024.md">验证边界</span>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>骨架 / 房号（种子）</th>
+<th>白盒尺寸与正式文件</th>
+<th>陈设与动线</th>
+<th>实装公馆组件</th>
+<th>视频入点与截图</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>flow_04 / start（100990）</td>
+<td>15×15 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/stair_lobby_15x15_703e12bd9aa8_4955df.tscn">stair_lobby_15x15_703e12bd9aa8_4955df.tscn</span></td>
+<td>入口 · 迎宾书房：西侧接待、东侧沙发与小桌对景，保留房心、退局门与两种门前接近线。</td>
+<td>bookcase×5、candelabra×1、console×2、desk_documents×1、entrance_mat×1、floor_wood×9、luggage_cart×1、painting×3、pennant×2、plant_compact×2、rug_bedroom×2、side_table×2、sofa×1、table_lamp×4、wall_corner_l×4、wall_door×2、wall_lamp×6、wall_standard×2、wardrobe×2、writing_desk×1</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/01.jpg">00:00:00.000</span></td>
+</tr>
+<tr class="even">
+<td>flow_04 / cr00_entry_n01（100990）</td>
+<td>5×5 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_5x5_e715d2f554c1_30c1c2.tscn">room_5x5_e715d2f554c1_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>floor_stone×1、rug_runner×1、wall_door×2、wall_lamp×4、wall_standard×2</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/02.jpg">00:00:03.733</span></td>
+</tr>
+<tr class="odd">
+<td>flow_04 / room_01（100990）</td>
+<td>30×40 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/combat_30x40_5fbbae7662fe_e86e98.tscn">combat_30x40_5fbbae7662fe_e86e98.tscn</span></td>
+<td>南北阅廊 · 对读：保留五米主路、入口回折和四阅读龛；将两组花几换成双人长案，书椅朝案。</td>
+<td>armchair×8、bookcase×44、coffee_table×4、console×32、desk_documents×26、floor_stone×48、flower_arrangement×4、painting×2、pennant×2、plant_compact×28、rug_lounge×4、side_table×2、sofa×2、table_lamp×30、wall_corner_l×4、wall_door×2、wall_standard×10、wall_window×8、wardrobe×44</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/03.jpg">00:00:06.467</span></td>
+</tr>
+<tr class="even">
+<td>flow_04 / reward_01（100990）</td>
+<td>15×15 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/storage_15x15_94b04661833c_3e5f15.tscn">storage_15x15_94b04661833c_3e5f15.tscn</span></td>
+<td>宝库 · 双侧鉴定台：独立陈列桌与左右鉴定台围绕单张宝箱毯；不用沙发占据开箱面。</td>
+<td>bookcase×5、candelabra×1、console×2、desk_documents×1、floor_stone×9、luggage_cart×1、painting×3、pennant×2、plant_compact×2、rug_bedroom×1、side_table×2、table_lamp×4、wall_corner_l×4、wall_door×2、wall_lamp×6、wall_standard×2、wardrobe×2、writing_desk×1</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/04.jpg">00:00:13.700</span></td>
+</tr>
+<tr class="odd">
+<td>flow_04 / shop（100990）</td>
+<td>30×40 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/merchant_30x40_f2a374f5465f_d77c54.tscn">merchant_30x40_f2a374f5465f_d77c54.tscn</span></td>
+<td>大商店 · 四区售卖：四块柜岛和十字通道不变；南侧改成核账与取货两列。</td>
+<td>bookcase×2、console×10、desk_documents×13、floor_wood×48、luggage_cart×2、office_chair×1、pennant×2、plant_compact×7、reception_desk×1、rug_bedroom×2、rug_lounge×1、rug_runner×3、table_lamp×13、wall_corner_l×4、wall_door×2、wall_standard×10、wall_window×8、wardrobe×83、writing_desk×2</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/08.jpg">00:00:31.567</span></td>
+</tr>
+<tr class="even">
+<td>flow_04 / secret_room_inj1（100990）</td>
+<td>40×30 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/scavenge_40x30_a0eceb3887c9_23641e.tscn">scavenge_40x30_a0eceb3887c9_23641e.tscn</span></td>
+<td>操作间 · 四站调度：保留实体隔间与原有侧路，两端为操作书案，内区为交接台。</td>
+<td>bookcase×24、console×14、desk_documents×18、floor_stone×24、floor_wood×24、luggage_cart×4、office_chair×4、painting×2、plant_compact×9、rug_bedroom×8、table_lamp×16、wall_corner_l×4、wall_door×2、wall_lamp×2、wall_standard×38、wall_window×8、wardrobe×21、writing_desk×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/09.jpg">00:00:38.833</span></td>
+</tr>
+<tr class="odd">
+<td>flow_04 / fireplace_room_inj2（100990）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/storage_25x25_95769e85e209_3e5f15.tscn">storage_25x25_95769e85e209_3e5f15.tscn</span></td>
+<td>行李库 · 分拣台：北侧运输车与南侧分拣席斜向配对，横向通行带不堆物。</td>
+<td>bench×2、console×5、desk_documents×5、floor_stone×25、luggage_cart×2、plant_compact×4、portmanteau×2、rug_bedroom×2、table_lamp×5、wall_corner_l×4、wall_door×1、wall_standard×11、wardrobe×5</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/10.jpg">00:00:44.433</span></td>
+</tr>
+<tr class="even">
+<td>flow_03 / cr00_entry_n01（7）</td>
+<td>5×10 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_5x10_d4a53812df19_30c1c2.tscn">room_5x10_d4a53812df19_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>floor_stone×2、rug_runner×2、wall_door×2、wall_lamp×4、wall_standard×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/11.jpg">00:00:51.733</span></td>
+</tr>
+<tr class="odd">
+<td>flow_03 / room_01（7）</td>
+<td>40×30 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/combat_40x30_18c0881f3934_e86e98.tscn">combat_40x30_18c0881f3934_e86e98.tscn</span></td>
+<td>东西阅廊 · 长案：沿长廊两侧布置相反方向的双人阅览区；入口留开，侧龛铺短毯。</td>
+<td>armchair×8、bookcase×43、coffee_table×4、console×33、desk_documents×25、floor_stone×48、flower_arrangement×4、painting×2、pennant×2、plant_compact×27、rug_lounge×4、side_table×2、sofa×2、table_lamp×29、wall_corner_l×4、wall_door×3、wall_standard×9、wall_window×8、wardrobe×42</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/12.jpg">00:00:55.800</span></td>
+</tr>
+<tr class="even">
+<td>flow_03 / n02（7）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/combat_25x25_38083aa33b1a_897612.tscn">combat_25x25_38083aa33b1a_897612.tscn</span></td>
+<td>寄存厅 · 两道错列：保留三处宝箱横向净空，北侧行李改为对角，南侧两张交接桌错开。</td>
+<td>console×3、desk_documents×5、floor_stone×25、luggage_cart×4、pennant×2、plant_compact×5、rug_bedroom×2、table_lamp×5、wall_corner_l×4、wall_door×3、wall_standard×9、wardrobe×4、writing_desk×2</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/13.jpg">00:01:03.133</span></td>
+</tr>
+<tr class="odd">
+<td>flow_03 / n05（7）</td>
+<td>45×40 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/combat_45x40_6351962d84c2_007418.tscn">combat_45x40_6351962d84c2_007418.tscn</span></td>
+<td>宴会廊 · 围岛画廊：完整保留围岛、唯一入口和可倒柜；内展台绕岛布置，两侧布置候席和旗饰。</td>
+<td>bench×8、bookcase×1、candelabra×2、casement×2、console×6、curtain_window×2、desk_documents×4、fireplace×1、floor_stone×72、flower_arrangement×6、painting×4、pennant×2、plant_compact×8、rug_bedroom×4、rug_runner×10、table_lamp×6、wall_door×3、wall_standard×35、wall_window×16、writing_desk×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/14.jpg">00:01:10.333</span></td>
+</tr>
+<tr class="even">
+<td>flow_03 / conn_01（7）</td>
+<td>30×10 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_30x10_cf3d5a630a1c_30c1c2.tscn">room_30x10_cf3d5a630a1c_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>console×6、floor_stone×12、flower_arrangement×4、plant_compact×3、rug_runner×6、table_lamp×4、wall_door×2、wall_lamp×4、wall_standard×14</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/15.jpg">00:01:17.867</span></td>
+</tr>
+<tr class="odd">
+<td>flow_03 / hub_01（7）</td>
+<td>45×40 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/combat_45x40_6351962d84c2_68065f.tscn">combat_45x40_6351962d84c2_68065f.tscn</span></td>
+<td>红毯大堂 · 双厅接待：保留接待台与两翼封边，东西会客席错位，中央红毯前后留门。</td>
+<td>armchair×4、bookcase×19、console×1、desk_documents×5、floor_stone×30、floor_wood×42、flower_arrangement×2、luggage_cart×1、office_chair×1、painting×6、pennant×2、plant_compact×8、plant_large×6、reception_desk×1、rug_bedroom×4、rug_lounge×3、rug_runner×4、side_table×8、sofa×4、table_lamp×14、tea_long×2、wall_door×3、wall_lamp×15、wall_standard×6、wall_window×25、wardrobe×3、writing_desk×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/16.jpg">00:01:25.067</span></td>
+</tr>
+<tr class="even">
+<td>flow_03 / cr04_n06_reward_02（7）</td>
+<td>10×5 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_10x5_33335543dae5_30c1c2.tscn">room_10x5_33335543dae5_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>floor_stone×2、rug_runner×2、wall_door×2、wall_lamp×4、wall_standard×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/17.jpg">00:01:32.233</span></td>
+</tr>
+<tr class="odd">
+<td>flow_03 / shop（7）</td>
+<td>20×15 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/merchant_20x15_327ac0ee6b3c_d77c54.tscn">merchant_20x15_327ac0ee6b3c_d77c54.tscn</span></td>
+<td>小商店 · 双柜等候：双柜与终端不动，两侧小桌和等候座形成相对的两组；中央保持排队空间。</td>
+<td>bench×2、bookcase×2、candelabra×2、console×2、desk_documents×4、floor_wood×12、painting×2、pennant×2、plant_compact×2、reception_desk×2、rug_bedroom×1、side_table×2、table_lamp×2、wall_door×1、wall_lamp×2、wall_standard×5、wall_window×8、wardrobe×2</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/18.jpg">00:01:36.300</span></td>
+</tr>
+<tr class="even">
+<td>flow_03 / secret_room_inj1（7）</td>
+<td>40×30 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/storage_40x30_ef3f827636f7_3e5f15.tscn">storage_40x30_ef3f827636f7_3e5f15.tscn</span></td>
+<td>档案库 · 封区环行：守住原封闭书架环；内侧卡片柜成对转向，外侧环路及书架反馈不变。</td>
+<td>bookcase×86、console×2、desk_documents×6、floor_stone×48、painting×2、plant_compact×6、table_lamp×6、wall_corner_l×4、wall_door×2、wall_standard×18、writing_desk×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/19.jpg">00:01:42.433</span></td>
+</tr>
+<tr class="odd">
+<td>flow_03 / fireplace_room_inj2（7）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/trap_25x25_99212e763067_d2426a.tscn">trap_25x25_99212e763067_d2426a.tscn</span></td>
+<td>小陷阱厅 · 错列封存：东、西两列封存台错开，危险区与中心无新阻挡。</td>
+<td>console×4、desk_documents×8、floor_stone×25、pennant×2、plant_compact×3、rug_runner×2、table_lamp×8、wall_corner_l×4、wall_door×1、wall_standard×11、wardrobe×6、writing_desk×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/20.jpg">00:01:49.867</span></td>
+</tr>
+<tr class="even">
+<td>flow_05 / conn_01（2026）</td>
+<td>10×30 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_10x30_a81bd0123e9c_30c1c2.tscn">room_10x30_a81bd0123e9c_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>console×6、floor_stone×12、flower_arrangement×4、plant_compact×3、rug_runner×6、table_lamp×4、wall_door×2、wall_lamp×4、wall_standard×14</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/21.jpg">00:01:57.267</span></td>
+</tr>
+<tr class="odd">
+<td>flow_05 / secret_room_inj1（2026）</td>
+<td>40×30 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/trap_40x30_29d67dbb9bda_d2426a.tscn">trap_40x30_29d67dbb9bda_d2426a.tscn</span></td>
+<td>大陷阱厅 · 双区残席：保留两块封区和七张沙发边界，弃置茶几与散座围合，再留出陷阱通路。</td>
+<td>armchair×4、bookcase×48、console×14、desk_documents×4、floor_stone×48、flower_arrangement×9、pennant×2、plant_compact×4、rug_runner×2、sofa×7、table_lamp×10、tea_long×2、wall_corner_l×4、wall_door×1、wall_standard×19、wardrobe×5</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/22.jpg">00:02:02.867</span></td>
+</tr>
+<tr class="even">
+<td>flow_05 / fireplace_room_inj2（2026）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/event_25x25_ba83cdc666fb_a653bb.tscn">event_25x25_ba83cdc666fb_a653bb.tscn</span></td>
+<td>沙龙 · 会客与藏品：西侧会客区以长案为中心，东侧展廊分段铺毯，避免侵占中部事件位置。</td>
+<td>armchair×2、bench×1、bookcase×12、candelabra×2、console×5、desk_documents×2、floor_wood×25、flower_arrangement×1、painting×5、plant_compact×2、plant_large×4、rug_lounge×1、rug_runner×3、side_table×4、sofa×2、table_lamp×7、tea_long×1、wall_corner_l×4、wall_door×1、wall_lamp×9、wall_standard×9、wall_window×2、wardrobe×3</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/23.jpg">00:02:10.667</span></td>
+</tr>
+<tr class="odd">
+<td>flow_05 / cr01_hub_01_boss_foyer（2026）</td>
+<td>15×5 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_15x5_9c66fb907802_30c1c2.tscn">room_15x5_9c66fb907802_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>floor_stone×3、rug_runner×3、wall_door×2、wall_lamp×4、wall_standard×6</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/24.jpg">00:02:17.867</span></td>
+</tr>
+<tr class="even">
+<td>flow_02 / cr00_entry_n01（3）</td>
+<td>5×15 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/room_5x15_834885ac6f21_30c1c2.tscn">room_5x15_834885ac6f21_30c1c2.tscn</span></td>
+<td>连接走廊：保留原尺寸和摆位，仅更新表现。</td>
+<td>floor_stone×3、rug_runner×3、wall_door×2、wall_lamp×4、wall_standard×6</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/25.jpg">00:02:22.967</span></td>
+</tr>
+<tr class="odd">
+<td>flow_02 / secret_room_inj1（3）</td>
+<td>40×30 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/event_40x30_24e9d88c229b_a653bb.tscn">event_40x30_24e9d88c229b_a653bb.tscn</span></td>
+<td>陈列室 · 四组展桌：四个展位按对角分组，两组座椅向展品转折，中部留出独立观察区。</td>
+<td>bench×6、bound_books×4、candelabra×4、console×20、desk_documents×8、floor_wood×48、flower_arrangement×10、painting×2、plant_compact×9、rug_bedroom×8、table_lamp×14、tea_long×4、wall_corner_l×4、wall_door×2、wall_standard×16、wall_window×2</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/26.jpg">00:02:28.067</span></td>
+</tr>
+<tr class="even">
+<td>flow_02 / fireplace_room_inj2（3）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/scavenge_25x25_7fda840577df_23641e.tscn">scavenge_25x25_7fda840577df_23641e.tscn</span></td>
+<td>清点室 · 双排书案：四套桌椅重组为面向中路的清点工位，台灯和账簿放在各桌长边。</td>
+<td>console×5、desk_documents×9、floor_stone×16、floor_wood×9、office_chair×4、painting×2、plant_compact×4、rug_bedroom×4、table_lamp×9、wall_corner_l×4、wall_door×1、wall_standard×3、wall_window×8、wardrobe×5、writing_desk×4</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/27.jpg">00:02:35.167</span></td>
+</tr>
+<tr class="odd">
+<td>flow_02 / boss_foyer（3）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/upgrade_25x25_2154658c5c32_1b559c.tscn">upgrade_25x25_2154658c5c32_1b559c.tscn</span></td>
+<td>前厅 · 客房和梳写台：北侧双床和灯柜保持成套，南侧长几对坐；独立书桌与通往首领的门分离。 东墙两组衣柜改为内侧并排，北墙柜体与盆栽收至相邻门槽之间，保留各自实体。</td>
+<td>armchair×2、bed×2、bench×2、console×4、desk_documents×5、floor_wood×25、flower_arrangement×1、luggage_cart×1、nightstand×4、painting×3、pennant×2、plant_compact×3、rug_bedroom×3、table_lamp×9、tea_long×1、wall_corner_l×4、wall_door×2、wall_standard×2、wall_window×8、wardrobe×4、writing_desk×1</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/28.jpg">00:02:42.200</span></td>
+</tr>
+<tr class="even">
+<td>flow_02 / boss（3）</td>
+<td>50×40 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/boss_50x40_b7446dc46356_c6c134.tscn">boss_50x40_b7446dc46356_c6c134.tscn</span></td>
+<td>仪式厅 · 双翼观礼：主轴留给首领；两翼圆桌对称改长桌和花台，观礼椅向台心内收。</td>
+<td>armchair×9、console×22、desk_documents×6、floor_stone×48、floor_wood×32、flower_arrangement×15、painting×1、pennant×2、plant_compact×5、rug_bedroom×4、rug_lounge×1、rug_runner×3、table_lamp×17、tea_long×4、wall_corner_l×4、wall_door×1、wall_door_boss×1、wall_standard×26</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/29.jpg">00:02:49.633</span></td>
+</tr>
+<tr class="odd">
+<td>flow_02 / exit（3）</td>
+<td>25×25 m · <span class="local-ref" title="原工程路径（本次未同步）：../../../assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_03/runtime_rooms/extraction_25x25_6f808c2e0839_ea81ed.tscn">extraction_25x25_6f808c2e0839_ea81ed.tscn</span></td>
+<td>撤离厅 · 双侧候席：中轴留给撤离信标，左右候席向内，保留盲巷、书柜、封区和端口让位。</td>
+<td>bench×6、bookcase×35、console×7、desk_documents×1、floor_wood×25、flower_arrangement×4、luggage_cart×2、pennant×2、plant_compact×5、rug_bedroom×2、table_lamp×5、wall_corner_l×4、wall_door×2、wall_standard×18、wardrobe×15</td>
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition03/v024/30.jpg">00:02:56.467</span></td>
+</tr>
+</tbody>
+</table>
+</main><script src="/world-map-return.js"></script></body></html>

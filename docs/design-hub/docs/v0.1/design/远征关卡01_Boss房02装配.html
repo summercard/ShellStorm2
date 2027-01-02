@@ -1,0 +1,95 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征关卡01 Boss房02装配契约</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征关卡01 Boss房02装配契约</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（2项）</summary><ul class="toc"><li><a href="#远征关卡01-boss房02装配契约">远征关卡01 Boss房02装配契约</a></li><li><a href="#平台原型归属">平台原型归属</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征关卡01_Boss房02装配.md</p><h1 id="远征关卡01-boss房02装配契约">远征关卡01 Boss房02装配契约</h1>
+<p>FeatureID：ASSET-PIPELINE / WORLD-BLOCKS。来源：用户参考图及2026-10-13导入、独立TSCN、测试99替换要求。版本：源v027，游戏0.1.0。</p>
+<p>正式布局由Godot TSCN拥有。原Boss房01保留；远征01已通过专属绑定壳选用Boss房02。测试关卡99的运行房间ID仍为boss，当前已引用02。</p>
+<ul>
+<li>房间资产：<code>ENV-EXPEDITION-L01-BOSS-ROOM-02</code>；<code>ENV-EXPEDITION-L99-BOSS-ROOM-02</code> 为历史绑定条目，不是第二份资产。</li>
+<li>正式布局：<code>assets/art/environments/tower_zones/expedition/runtime/room_instances/expedition_01/f00_boss_room_02_static_layout.tscn</code>。</li>
+<li>可直接F6运行：<code>scenes/Expedition01BossRoom02_3D.tscn</code>，引用正式布局并附验收相机与环境。</li>
+<li>99绑定：<code>assets/art/environments/tower_zones/expedition/runtime/room_instances/99/f00_boss_static_layout.tscn</code>；由既有<code>TowerDescent3D.expedition_static_layout_path("99","boss")</code>解析。</li>
+<li>组件：46个独立GLB和PackedScene，652实例。稳定运行路径无版本号，组件来源与优化清单为<code>art_source/environments/tower_zones/expedition/source/room_types/boss_room_B/v027/import_manifest.json</code>。</li>
+<li>Blender房间坐标变换为Godot <code>(x,z,-(y+22.5))</code>，足迹中心(0,-22.5,0)、平台走面Z=0。围护80×100m、Z=-36..36；平台25×25m、侧桥各20×5m。Godot侧端口local(-40,0,-22.5)/(40,0,-22.5)，高位入口local(0,12,50)。</li>
+<li><strong>独立房型预览的原始地面网格</strong>（<code>room_instances/expedition_01/boss_room_02_walk_surface.tscn</code>，生成器<code>scripts/build_boss_room02_walk_surface.py</code>，102三角面）。覆盖平台25×25、东西走道各20×5、楼梯50m坡道、高位平台10m，顶面处处连续、<strong>无一处竖直面</strong>：平台与走道同为<code>y=0</code>（走道抬到与平台齐平⇒零台阶）；楼梯<code>y=0.24z+2.505</code>（对齐可见坡面，实测斜率0.24）；梯脚在平台上用0.44m过渡0→0.105、梯顶1m过渡12.105→11.965；高台11.965。 走面组件只留外观（<code>deck_armor_5m</code>/<code>deck_emblem_5m</code>/<code>bridge_deck_5m</code>/<code>bridge_threshold</code>的承重盒、<code>stair_flight_5m</code>的凸坡、<code>stair_landing_5m</code>的底板一律<code>CollisionShape3D.disabled=true</code>；<strong>扶手与栏杆柱保留</strong>，它们挡的是侧向跌落）。停用只关形状、不删节点⇒<code>collision_shape_count</code>与实测节点数不变，既有验收口径不受影响。栏杆、门框、壳体其余碰撞仍由组件Prefab拥有，门框分段碰撞，纯景观无交互碰撞。99楼层台座在整个房间足迹让出视觉与承重，避免填平深井、共面地板及两套承重。 依据：<code>scripts/probe_boss_room02_walk_surface.gd</code>（碰撞面 vs 可见面逐点实测）与<code>scripts/probe_boss_room02_walk_traverse.gd</code>（用真身<code>move_and_slide</code>实跑三条线）。</li>
+<li>99的Boss/普通敌人刷怪候选取25块平台地板标记；导航由房间TSCN声明实际平台与桥面多边形，运行导航仍由DungeonRoom3D创建。深井空白区域不作导航面。</li>
+<li>99高位入口及东侧出口的外门扇视觉挂到同一边唯一RoomDoor3D，东侧内门预览上移打开并关闭独立碰撞。西侧出口未连接目标，保留封闭。门权限、清房、钥匙、命运及动作状态仍由旧运行系统负责；模型开口5.02×6.225m仅调整表现包络和门碰撞。</li>
+<li>三屏授权贴图是公共色盘之外的明确例外；GLB仍不携带images/textures，外部运行屏图最长边1024。扫描shader使用TIME动画，电子画面内容仍为贴图；未来可替换动画贴图/视频输入。</li>
+<li>100踏步灯和80栏杆竖灯独立Prefab，可调用<code>set_lit(bool)</code>，实例带<code>chase_index</code>。这里交付控制接口，不包含角色下楼触发实现。</li>
+<li>失败时停止导入或装配，不回退旧美术伪称完成；独立组件源不变证据、母版保存差异复核及源/优化/GLB哈希由导入清单追溯。</li>
+</ul>
+<p>账本由ledger_index.json解析场景域，资产主表与3D-场景通用登记房间和每组件。验收入口：<code>scripts/verify_boss_room02_runtime.gd</code>、<code>scripts/probe_boss_room02_level99.tscn</code>、<code>tests/verification/verify_test_level_99_flow.tscn</code>。交付证据见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-13_boss_room02_godot_import.md">开发记录</span>。</p>
+<p>99空间接口：入口安全房保持原中心(2.5,0,2.5)及东侧到达门；普通房中心(2.5,0,−32.5)，北侧背面接Boss高处入口。Boss根坐标(2.5,−12,−95)，高入口世界(2.5,0,−45)，平台世界高度−12。东侧桥接撤离房(55,−12,−117.5)。两侧均定义为出口，西侧暂未连接，保持关门。入口到普通房保留原有15m走廊，Boss两条边显式端口三轴重合。</p>
+<p><code>floor_offset_m</code>为房间相对楼层标高，<code>connection_ports.height_m</code>为门口相对房间标高。多标高房声明<code>anchor_policy=static_port_layout</code>，由成对端口锚定，保留5m尺寸约束并验证端口位置、高度及反向法线；不把前房移动到侧面来迁就壳体网格。非默认标高进入几何指纹，旧零标高关卡的指纹计算保持一致。</p>
+<p>雾气所有者为TowerAtmosphere3D，普通区域沿用既有参数；99房间TSCN的<code>metadata/fog_profile</code>声明Boss距离雾<strong>0.015</strong>、体积雾<strong>0.01</strong>、颜色<code>Color(0.1,0.025,0.04)</code>和2秒过渡（业主2026-10-13定值）。</p>
+<p>四个语境的实测值（<code>scripts/probe_fog_profiles.gd</code>，读<code>Environment</code>实际值与重放源<code>presentation_volumetric_fog_density</code>，两者一致）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>语境</th>
+<th>距离雾</th>
+<th>体积雾</th>
+<th>雾色</th>
+<th>体积雾 / 主塔</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主塔（塔内非基地，远征普通同此）</td>
+<td>0.030</td>
+<td>0.009</td>
+<td><code>Color(0.40,0.48,0.55)</code></td>
+<td>1.00×</td>
+</tr>
+<tr class="even">
+<td>主塔 · 99F基地壳体内</td>
+<td>0.012</td>
+<td>0.0035</td>
+<td>同上</td>
+<td>0.39×</td>
+</tr>
+<tr class="odd">
+<td><strong>Boss房02</strong></td>
+<td><strong>0.015</strong></td>
+<td><strong>0.01</strong></td>
+<td><code>Color(0.10,0.025,0.04)</code></td>
+<td><strong>1.11×</strong></td>
+</tr>
+</tbody>
+</table>
+<p>🔴 <strong>Boss房体积雾(0.01)高于主塔室外档(0.009)</strong> —— 业主明确指定，非笔误：Boss房要的正是「比塔外更浑」的空中体积感（暗红雾色下灯光一打层次很重）。距离雾则是外面的50%。两者不按同一比例，各自独立调。根据当前房间切入，离开恢复普通参数；房间参数供后续调光使用，不撤除整关雾气。楼梯和高处平台共9个走面多边形；下沉撤离房单独建立−12m承重及地砖，楼层0m旧板让位。</p>
+<ul>
+<li><p>Boss房02为<strong>常亮房</strong>：不给玩家关灯入口。声明是房间级事实，写在静态布局的<code>metadata/authored_room_light_switch = false</code>上——共享房根<code>f00_boss_room_02_static_layout.tscn</code>和完整共享场景的根节点；99 旧路径仅作无覆写的兼容引用。<code>DungeonRoom3D</code>在壳体加载时读取该声明：为<code>false</code>时<strong>摘除</strong>已认领的静态墙面开关，且<strong>不再</strong>自建运行时开关（否则「摘掉」只是名义上的），灯组一律点亮。查找口径为「根优先、命中即止」并向下找一层，使同一份共享房被任意关卡绑定时表现一致。只动「有无开关」与「亮不亮」，灯型/能量/范围/阴影/数量一概不变。</p></li>
+<li><p><strong>原始房型的竞技场门控与镜头（历史装配规格；01/99 正式覆写见下）</strong>：控制器<code>src/world3d/BossRoom02ArenaGate3D.gd</code>，挂载点<code>ArenaGate</code>（房间TSCN，三处槽位<code>Gate_*</code>）。</p>
+<ul>
+<li><strong>过场镜头</strong>：进楼梯下坡3m（房间局部z=37，且只认楼梯通道|x|≤2.5）起，镜头在6s内平滑推到「俯仰−30°/前后+1.2m/平移0」的构图并保持。该姿态与调试面板共用同一组偏移量（<code>Player3D.animate_camera_pose_offsets()</code>），所以<strong>面板里对出来的那一帧能被剧本1:1复现</strong>——实测机位由「高出玩家9.994m」降到<strong>7.179m</strong>（更低更宽）。离开房间后复位并重新武装。</li>
+<li><strong>激活带</strong>：下平台2m（局部z=−12）一条<strong>横贯平台宽度</strong>的带（只判z，天然覆盖整宽）；实体落在平台范围内（|x|≤12.5、z≥−35）才计。带的位置必须横贯，否则玩家可从侧边绕过。</li>
+<li><strong>三处护栏</strong>：北侧楼梯口<code>x=0,z=−10.28</code>、西桥口<code>x=−12.22,z=−22.5</code>、东桥口<code>x=+12.22,z=−22.5</code>，各用一节<code>deck_barrier_5m</code>（5×1.12×0.52m）。这三处<strong>正是平台围栏原本空出的三格</strong>（周边17节同款护栏的空档），因此升起后与既有围栏同语言。收起时沉到走面下<strong>2.6m</strong>并<strong>停用碰撞形状</strong>；升起时长1.4s、降下1.1s。⚠️ 沉降深度<strong>不能按「比护栏高一点」取</strong>：护栏自身高1.12m，早期取1.6m时顶面仍在−0.48m，而玩家胶囊向下延伸约0.9m ⇒ 横向移动照样被挡住（实测封场前就被拦在<code>z=−10.85</code>/<code>x=∓11.68</code>）。且只清碰撞层不够可靠，<code>CollisionShape3D.disabled</code>才是硬开关。</li>
+<li><strong>开闸条件</strong>：<strong>首领一死</strong>即开闸（业主 2026-10-14 裁定）。判据是<code>Dungeon3D.is_room_boss_defeated(room_id)</code>，<strong>不是</strong><code>room.cleared</code>——后者还要求增援与波次全清，护栏会一直拖到「残留小怪也清光」才落，与业主口径不符。Boss倒下即视为这场仗打完，<strong>残留增援不拦人</strong>（玩家可以带着追兵走出去）。首领已死后再进房间<strong>不重演过场、也不再封场</strong>。护栏降下后三处恢复通行。</li>
+<li>护栏实例挂在<code>ArenaGate</code>下、<strong>不进<code>Components</code>组</strong>，故<code>layout_instance_total</code>（652）与组件逐件断言不受影响。</li>
+<li>验收：<code>scripts/probe_boss_room02_arena_gate.gd</code>，<strong>三个实例</strong>——门控实例（触发线前后、镜头姿态、封场后三个出口逐条冲、离房复位）；<strong>首领之死实例</strong>（走真实击杀路径杀首领，且刻意补一只<strong>残留小怪</strong>使<code>room.cleared</code>仍为false，验「首领一死即开闸」与旧「房间肃清才开闸」的分界）；无门控对照组（摘掉门控后三出口本来通）。⚠️ 首领落点在平台正中<code>(0,0,−22.5)</code>，正是冲出口的起点，故<strong>只在首领之死实例里刷</strong>，早刷会把拦截变成「被首领身体挡住」的假绿、对照组直接变红（实测过）。</li>
+</ul></li>
+</ul>
+<p>房间归属和高位恢复位置以同一走面体积验证，不将高处楼梯误认作房外；远征内部高差不改变逻辑楼层，地图显示按房间标高。</p>
+<h2 id="平台原型归属">平台原型归属</h2>
+<p><a href="%E8%BF%9C%E5%BE%8101%E6%AD%A6%E8%A3%85%E5%B9%B3%E5%8F%B0%E9%A6%96%E9%A2%86%E8%AE%BE%E8%AE%A1.html">武装平台首领</a> 作为远征 01 的独立首领登记，模型、动画和账本归该首领。</p>
+<p>远征01与99均直接加载远征01目录下的 <code>f00_boss_static_layout.tscn</code>，该完整房间覆写北侧外壳墙 z=-70 m（在上一版 z=-55 m 的基础上再向北 15 m），以已有 v015 墙件与板件闭合东西转角和顶底缝。<strong>外壳墙深度不是二阶段穿模的变量</strong>：2026-12-04 曾按此假设两次加深到 -95 / -125 m，实际排查后确认真正会穿的是屏组后方的<strong>后方墙组</strong>（<code>matrix_bay_5m</code> / <code>matrix_bus_5m</code> / <code>matrix_foundation_5m</code>、三条缆束，以及六座 <code>后方矩阵凸出塔_*</code>，原停在 z≈-40），加深外壳墙对穿模没有作用，两次加深已全部回退，改由该墙组整体北移 9.9 m 到 z≈-50 解决。凸出塔的 slug 是 <code>compute_tower_tall</code> / <code>compute_tower_stepped</code>，第一轮按 <code>matrix_</code> 前缀筛选时被漏掉，2026-12-04 同一位移量补齐（-41.1 → -51.0、-41.8 → -51.7）。两关地图连接不改。共同覆写用分块实际承重取代基础一体地网；仅外圈断地，内侧九格连续承重。停机后东走廊整体回伸，由独立 5 米全结构格栅节段接到保留区东缘。两阶段移除甲板外围附加栏和三处升降栏，走廊自带扶栏原样装配。共享房取消楼梯压低镜头；常规战斗沿用远征01普通房默认机位，接管使用固定剧情镜头，覆盖北侧击破、抓抛和平台启动；交战恢复玩家机位。三巨屏的外壳、画面、反射灯及外壳阻挡随北臂启动一同后退 6 m，退到位后最北面几何 z≈-42.4，到墙组最靠南的横向桥架（-48.1）仍有 5.7 m 净空，到凸出塔南面（-48.38）5.96 m。屏组停止位置来自剧情阶段；首战用原位，重刷出舱或恢复二阶段用后位。关卡逻辑足迹仍为 80×100 m，扩展部分是围护和镜头净空，不新增走面。</p>
+<h3 id="共享房三块后壁大屏">共享房三块后壁大屏</h3>
+<ul>
+<li>左诊断、中央数据核心、右波形沿用原三张纹理和一份材质程序。监控、扫描、诊断、状态告警每 3 秒轮换；相邻屏时钟错开，切换只在屏内扫过，不弹出 HUD，也不改变房间照明。短距离读图纹，普通玩法机位能看到时优先读大轮廓和颜色。</li>
+<li>显示器击破、机械起升、首次真实断地分别给一次短撕裂／局部失锁，中央屏用大符号区分失联、上线和坍塌，辅屏延迟回稳。普通期不整屏白闪，不做连续快速黑白切换。接管被打断回到可重播状态；读档取稳定状态，不补播旧干扰。</li>
+<li>遭遇仍是阶段的唯一来源；大屏只消费阶段及断地事实，不反向触发战斗、镜头、字幕或剧情。只改现有三块的材质参数，不增节点、视口、纹理或光源；独立房型仍保留旧屏面效果。</li>
+</ul>
+</main></body></html>

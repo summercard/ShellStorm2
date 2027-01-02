@@ -175,6 +175,13 @@ def scene_path(key, level_id=DEFAULT_LEVEL):
 def scene_hashes(floor):
     """只跟踪正式场景及文本场景/资源直接递归引用，不扫描无关资产。"""
     pending = [scene_path(room["key"], floor["level_id"]) for room in floor["rooms"]]
+    target = target_for(floor["level_id"])
+    plan = target.floor.parent.parent / "level_plan.json"
+    if read_json(plan).get("furnishing", {}).get("reactive_vault"):
+        if plan.read_bytes() != (target.runtime_floor.parent.parent / plan.name).read_bytes():
+            raise ValueError("设施装配的关卡计划与运行投影不一致，停止出图")
+        pending.extend((plan, ROOT / "src/world3d/ReactiveVaultProp3D.gd",
+                        ROOT / "src/world3d/ReactivePropParts3D.gd"))
     result = {}
     while pending:
         path = pending.pop().resolve()
@@ -184,7 +191,7 @@ def scene_hashes(floor):
         if not path.is_file():
             raise ValueError(f"底图资源缺失: {key}")
         raw = path.read_bytes()
-        if path.suffix in (".tscn", ".tres", ".gd", ".gdshader", ".import"):
+        if path.suffix in (".tscn", ".tres", ".gd", ".gdshader", ".import", ".json"):
             raw = raw.replace(b"\r\n", b"\n")
         result[key] = hashlib.sha256(raw).hexdigest()
         if path.suffix in (".tscn", ".tres"):

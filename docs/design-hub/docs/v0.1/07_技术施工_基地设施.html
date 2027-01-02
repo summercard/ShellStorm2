@@ -1,0 +1,437 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜基地设施 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜基地设施 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（12项）</summary><ul class="toc"><li><a href="#技术施工基地设施-v01">技术施工｜基地设施 v0.1</a></li><li><a href="#1-职责与边界">1. 职责与边界</a></li><li><a href="#2-当前正式设施">2. 当前正式设施</a></li><li><a href="#22-远征情报室正式关卡入口2026-09-18-主线修订">2.2 远征情报室：正式关卡入口（2026-09-18 主线修订）</a></li><li><a href="#3-设施统一契约">3. 设施统一契约</a></li><li><a href="#4-长期进度数据">4. 长期进度数据</a></li><li><a href="#5-设施专项要求">5. 设施专项要求</a></li><li><a href="#6-施工阶段">6. 施工阶段</a></li><li><a href="#7-验收标准">7. 验收标准</a></li><li><a href="#8-本轮实现与验收2026-08-06">8. 本轮实现与验收（2026-08-06）</a></li><li><a href="#9-全界面统一设计语言2026-08-07">9. 全界面统一设计语言（2026-08-07）</a></li><li><a href="#10-99层设施功能资产转移2026-09-12">10. 99层设施功能资产转移（2026-09-12）</a></li></ul></details><p class="source">来源：docs/v0.1/07_技术施工_基地设施.md</p><h1 id="技术施工基地设施-v01">技术施工｜基地设施 v0.1</h1>
+<p><code>BASE-SHOP</code> 的交易目标规则以<a href="design/%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地经济与存档结算设计</a>为主；本页保留设施入口、正式资产映射、现行接口与验收差距。其他设施设计尚按本页明确来源段落及各独立玩法页查阅。</p>
+<p>系统编号：5<br>
+上级设计：<a href="README.html#10-%E6%A0%B8%E5%BF%83%E7%B3%BB%E7%BB%9F%E4%BA%94%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD">游戏设计文档 §10</a></p>
+<p><span style="color:#6B7280"><strong>[E21 暂缓｜2026-09-12]</strong> 基地节点规模、角色移动表现和锁定环的目标版本尚未冻结，本阶段保留现状与旧验收证据，不把旧基线失败显示为红色错误。后续先形成可审阅的基地表现设计，再同步场景与验收断言。</span></p>
+<p><span style="color:#2E7D32"><strong>[E22–E24 当前资产基线]</strong> 99F结构、墙面与剩余设施以 <code>asset_import_manifest_v001.json</code> 的 <code>base99_source_policy</code>、当前运行布局及对应资产账本为权威来源。被现行布局替换的 V021 节点、坐标和46包数量基线统一标为**（旧资产）**；专项验收已更新到当前结构ID、v022墙面坐标与v004的45个根子节点。</span></p>
+<p><span style="color:#2E7D32"><strong>[正式设施倍率修订｜2026-08-20]</strong> 99层五件正式模型设施——远征情报室（2026-09-18 起以中央圆形全息平台为载体，取代原墙边终端）、枪械工坊、保险柜、命运卡收藏室、自动贩卖机——不再使用旧70%表现缩放，内部表现倍率与美术布置根缩放均为1。旧70%规则只保留给尚未重制的通用占位设施；交互区域、功能脚本、存档、灯光和设施ID均未改变。</span></p>
+<h3 id="尺寸参数版本记录历史值不得覆盖">尺寸参数版本记录（历史值不得覆盖）</h3>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/07_基地设施_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<p>现行正式设施作者Transform必须保留；五件正式设施设计基线为<code>base_size_multiplier=1.0</code>、美术布置根缩放<code>1,1,1</code>，运行时不再乘旧0.70倍率。通用占位设施内部倍率仍为0.70，交互区、标签和灯光不跟随该历史缩放。后续具体资产替换读取本文件对应设施契约。</p>
+<p><strong>[用户修订｜2026-10-12]</strong> 基地门关闭后不再播放“欢迎回到基地”的系统播报；门的自动开关与通行行为沿用既有规则。</p>
+<h2 id="1-职责与边界">1. 职责与边界</h2>
+<p>基地系统负责长期成长的操作入口：准备行动、处理带出物、通过金币解锁枪械工坊许可、管理保险、查看精英档案和进入训练/远征。蓝图碎片与普通房间钥匙已退役，不作为基地物品库存。设施场景只显示与交互，业务规则由独立服务处理，最终写入由存档系统执行。</p>
+<h2 id="2-当前正式设施">2. 当前正式设施</h2>
+<table>
+<thead>
+<tr class="header">
+<th><code>facility_id</code></th>
+<th>设施</th>
+<th>当前功能</th>
+<th>施工判断</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>mission_operations</code></td>
+<td>远征情报室</td>
+<td>选择关卡并传送（切换地图经读取界面）进入远征关卡</td>
+<td><span style="color:#2E7D32">中央全息平台入口、菜单、读取界面与地图切换已实装</span></td>
+</tr>
+<tr class="even">
+<td><code>training_range</code></td>
+<td>地下训练靶场</td>
+<td>独立测试枪身、弹药与组合，离场不保留</td>
+<td>已实装并有隔离验证</td>
+</tr>
+<tr class="odd">
+<td><code>weapon_workshop</code></td>
+<td>枪械工坊</td>
+<td>解锁枪身、子弹和配件蓝图</td>
+<td><span style="color:#2E7D32">已实装；升级提交已原子化</span></td>
+</tr>
+<tr class="even">
+<td><code>vault</code></td>
+<td>保险柜</td>
+<td>格子化管理长期仓储与随身背包（下局带入）</td>
+<td><span style="color:#2E7D32">格子、点击/拖拽转移已实装并验收</span></td>
+</tr>
+<tr class="odd">
+<td><code>monster_archive</code></td>
+<td>怪物档案</td>
+<td>查看已遭遇精英的等级、持有物、夺取货币与悬赏</td>
+<td>99F二楼42号双屏电脑</td>
+</tr>
+<tr class="even">
+<td><code>fate_collection</code></td>
+<td>命运卡收藏室</td>
+<td>浏览命运卡片</td>
+<td>48张可玩牌已实装；78张完整塔罗图鉴待施工</td>
+</tr>
+<tr class="odd">
+<td><code>base_vending</code></td>
+<td>自动贩卖机</td>
+<td>使用金币购买无限库存商品、出售随身背包/保险柜物品</td>
+<td><span style="color:#2E7D32">交易、界面与3D模型已实装并验收</span></td>
+</tr>
+<tr class="even">
+<td><code>base_recovery</code></td>
+<td>状态恢复舱</td>
+<td>按缺失比例消耗基地能源，恢复HP与手电电量</td>
+<td><span style="color:#2E7D32">能源、恢复事务、界面与3D入口已实装</span></td>
+</tr>
+<tr class="odd">
+<td><code>avatar_wardrobe</code></td>
+<td>角色衣柜</td>
+<td>预览并保存六类纯表现外观</td>
+<td><span style="color:#2E7D32">近景镜头、方形选项、存档与3D入口已实装</span></td>
+</tr>
+</tbody>
+</table>
+<p>99层正式美术映射（2026-09-12）：<code>vault → 47_窄型电池柜</code>、<code>weapon_forge → 49_02_游戏输出_整合模型_v020</code>、<code>monster_archive → 42__02_游戏输出_整合模型</code>、<code>base_vending → 72_SUPPLY24H自动补给机</code>、<code>base_recovery → 45_MEDICAL医疗柜</code>、<code>avatar_wardrobe → 36_墨绿三人休闲沙发</code>。六项均通过独立 <code>BaseFacility3D</code> 包装场景挂接原菜单，资产包保持纯视觉与碰撞；默认交互区按源碰撞包围盒每侧外扩 <code>0.8m</code>，档案终端采用独立正面热区。BaseWorld3D 仍保留赛博储物站、复古电视站和旧自动贩卖机映射。</p>
+<p>99F二楼42号双屏电脑绑定 <code>monster_archive</code>。走到电脑正面按 E 或手柄交互键打开怪物档案。锁定交互盒为 3.8×1.9×1.8 米，包装局部中心为 (2.15, -0.7, 1.72) 米，提示锚在显示器上方。49号实体位点负责武器改造。命运卡收藏可在旧 BaseWorld3D 的独立设施访问。</p>
+<p>99层基地室内的远征情报室仍是正式选关设施，但2026-12-08起新档先锁定。玩家从97F手作附楼末门进入远征00，最终首领胜利成功存档后才开放情报室；独立的塔3天台入口保留。塔楼不因此开放连续下行的新楼层。正式塔内99层基地仍包含行动流程相关设施与撤离信标，长期基地菜单通过同一服务读取数据。</p>
+<h2 id="22-远征情报室正式关卡入口2026-09-18-主线修订">2.2 远征情报室：正式关卡入口（2026-09-18 主线修订）</h2>
+<p><strong>2026-12-08 首战门槛</strong>：<code>BaseFacilityService.is_mission_operations_unlocked()</code> 查询原 <code>BaseData.boss_defeated</code>，或旧档已有首把稀土钥匙的合法永久状态。新档未完成首战时<strong>设施头顶不显示任何锁定文案</strong>（2026-12-10 业主指令，原「远征情报室已锁定 · 击败首个Boss后开启」已去掉；原因仍保留在快照 <code>availability_reason</code> 供探针与正式 UI 读取），按 E 不发激活信号；菜单直接打开和出发提交也重新校验同一快照。首领事实来自目录授权关卡的最终胜利房账，持久写入仍由 <code>BaseManager</code> 所有。为兼容原数据库行动，目录同时认00与01的最终首领胜利，测试99不授予；新主线的首战直达00。断电优先拒绝，胜利不改变总供电权限。设施开放后正式可见目标（数据库 01、破旧医院 02、未知区域 04）仍按各自主线权限判断；无限公馆（03）与 00/99 从正式情报室隐藏，03 的稀土钥匙规则、安装计数与旧档显式权限保留。专项：<code>verify_central_expedition_hologram_facility</code>、<code>verify_hologram_unlock</code>、<code>probe_base_facility_label_presentation</code>，以及 <a href="design/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E8%AE%BE%E8%AE%A1.html">远征00 首战端到端</a>。</p>
+<p><strong>现行表现契约（2026-09-29 r2 起，后续按全息城市主设计修订）</strong>：可用状态下 E 键触发平台上方的连续近景镜头与世界空间全息城市，不再显示平面选关弹窗。正式目标顺序为 <code>expedition_01 / expedition_02 / expedition_04</code>，03、00与99隐藏；编辑器测试入口在 99F 基地地面 Esc → 场景测试（远征03/00/99），不经过情报室也不写入正式权限。鼠标、方向键/WASD、手柄选择与确认，Esc/B 平滑返程。细则及唯一状态所有者见<a href="design/%E8%BF%9C%E5%BE%81%E5%85%A8%E6%81%AF%E5%9F%8E%E5%B8%82%E4%BA%A4%E4%BA%92%E8%AE%BE%E8%AE%A1.html">远征全息城市交互设计</a>。下面历史菜单/五房描述不是现行表现验收依据；场景入口、读取界面与携带物交接仍适用。当前专项为 <code>verify_expedition_hologram_city</code>（真实窗口，<code>-- --tower</code> 验正式宿主）。</p>
+<p><span style="color:#1565C0"><strong>[用户设计｜2026-09-19]</strong> 玩家在99F基地室内与中央的圆形全息设备平台交互，打开远征情报室菜单，选择关卡后由“传送进入远征关卡”做<strong>切换地图</strong>，先经读取界面再进入对应远征关卡。这是当前正式关卡入口；塔楼内的连续爬楼路线整体保留为后续隐藏关卡，不再作为进入关卡的途径。</span></p>
+<p><span style="color:#2E7D32"><strong>[2026-09-26 补充｜出发带走基地当前状态]</strong> 传送是「切换地图」而不是「清空重来」：落盘后会给快照打上出发交接标记（<code>Dungeon3D.MISSION_OPERATIONS_DEPARTURE_CARRY_KEY</code>），目的地图据此把 99F 基地的背包 / 主副枪 / 装备背包 / 快捷栏 / 保险格 / HP / 手电电量 / 金币 / 房间钥匙按原实例带进关卡；世界、房间与坐标仍由目的地图自己的出生点生成。契约与门禁见 <a href="09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09 §3.2</a>。</span></p>
+<pre class="text"><code>99F基地 Blocks/Base
+→ 中央圆形全息设备平台“51_圆形全息设备平台_资产包”按 E（提示“[E] 打开远征情报室”）
+→ RogueMapSelectMenu（res://scenes/RogueMapSelectMenu.tscn）
+→ “传送进入副本”＝ 切换地图 → 目标关卡场景</code></pre>
+<ul>
+<li>中央平台由 <code>src/base3d/HologramExpeditionFacility3D.gd</code> 包装为 <code>BaseFacility3D</code>，绑定 <code>facility_id = mission_operations</code>，保留原全息动画循环，不复制一套设施脚本。</li>
+<li>交互热区对准圆盘中心（局部 <code>(5, 0, -1.72)</code>），交互提示与快照摘要均指向“远征情报室”（摘要自 2026-09-29 起不再常驻显示，见 §2.1）。<code>BaseFacilityService</code> 摘要为“中央全息平台 · 1张独立肉鸽地图”。</li>
+<li>旧的墙边“远征情报终端”已从 <code>scenes/TowerDescent3D.tscn</code> 与 <code>zone_base</code> 中移除，避免出现第二条重复入口；不得重新添加。</li>
+<li>设施目录动作由信息展示改为菜单：<code>action_kind = ACTION_MENU</code>、<code>action_path = res://scenes/RogueMapSelectMenu.tscn</code>。菜单只负责选择与切换场景，不生成关卡内容。</li>
+<li><strong>已实装｜2026-09-19</strong>：远征关卡为单层 7 房（入口安全房15×15 + room_01…05 各25×25 + 撤离房间25×25），含 <code>STANDARD</code> 撤离信号塔；见<a href="05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼 §3.0</a>。</li>
+<li>验收：<code>verify_central_expedition_hologram_facility</code> 覆盖中央平台包装、<code>facility_id</code>、E 键热区、提示与“旧终端不存在”；<code>verify_expedition_level01_flow</code> 覆盖目录动作、菜单冒烟、读取界面、关卡流程与撤离契约（<strong>已注册进 <code>core</code> 套件</strong>）。</li>
+</ul>
+<h3 id="21-现状审计代码核对至2026-08-31">2.1 现状审计（代码核对至2026-08-31）</h3>
+<ul>
+<li><span style="color:#2E7D32"><strong>[历史基线｜2026-08-06]</strong> 当时八栋设施已有正式 3D 交互入口；2026-08-31移除命运占卜屋与基地管理终端后，现行目录为9项，其中99F实体设施为8项（训练场只存在于旧主基地场景）。</span></li>
+<li><span style="color:#2E7D32"><strong>[2026-08-31]</strong> <code>BaseFacilityCatalog</code> 为九项设施提供稳定 ID、动作类型、路径、颜色和升级映射；<code>fate_divination / base_console</code>不再属于正式目录或3D布置，旧存档字段与菜单资源仅作兼容保留。</span></li>
+<li><span style="color:#2E7D32"><strong>[历史基线｜2026-08-31]</strong> 3D 设施牌曾显示名称与实时摘要，金色表示有待办、青绿色表示正常、红色表示不可用。</span></li>
+<li><span style="color:#2E7D32"><strong>[2026-09-29 起｜业主口径]</strong> 头顶常驻设施牌退役：99F 基地设施头顶不再有常驻漂浮文字，只保留设施可用时靠近出现的黄色 <code>[E] …</code> 交互提示；该提示字号放大到 <code>34</code>（资产原值 24/26）、锚点比素材原值抬高 <code>0.6 m</code>，因此落在退役名字牌锚点之上。摘要数据仍由同一快照维护 —— <code>NameLabel</code> 节点与其 <code>text</code>/<code>modulate</code> 保留，仅供快照契约与离线验收读取，运行时不显示。</span></li>
+<li><span style="color:#2E7D32"><strong>[本轮完成]</strong> 升级流程改为一次内存变更和一次原子存档；写入失败时资源和等级同时回滚。</span></li>
+<li><span style="color:#2E7D32"><strong>[本轮完成]</strong> 第九设施 <code>base_vending</code> 已接主基地与99层基地；购买/出售、固定货架、3D图标、存档回滚及出口墙边长方体模型已通过专项验收。</span></li>
+<li><span style="color:#2E7D32"><strong>[2026-08-20]</strong> 第十、十一设施<code>base_recovery / avatar_wardrobe</code>已接主基地与99层基地；前者恢复HP与手电并消费基地能源，后者只改变角色视觉槽并写入同一基地档。</span></li>
+<li><span style="color:#2E7D32"><strong>[更新至2026-08-31]</strong> 99层八个普通基地设施不再随楼层或房间流送整批启停；交互Area、统一候选协议和实体阻挡常驻，模型继续由场景可见性系统处理。远征情报室与枪械工坊的交互盒固定朝向房间中心的可站立正面，设施位置、旋转、缩放保持作者值。跨楼层电梯仍保留访问楼层判定。</span></li>
+</ul>
+<p><code>greenhouse / scrapyard / blackmarket</code> 对应字段只保留用于读取旧存档，不再属于正式基地设施，也不得重新出现在新设施目录中。</p>
+<h2 id="3-设施统一契约">3. 设施统一契约</h2>
+<p>99 层基地的美术摆放使用独立子场景 <code>assets/art/environments/tower_zones/base/runtime/zone_base.tscn</code>，并作为 <code>Blocks/Base/Art</code> 实例直接挂在 <code>scenes/TowerDescent3D.tscn</code> 中。美术人员打开塔楼主场景即可调整设施位置、装饰、局部灯光、阴影与 99 层电梯锚点；运行时 <code>TowerDescent3D</code> 把 <code>Art</code> 实例桥接到生成的设施房间，稳定 <code>facility_id</code>、激活信号、电梯玩法、菜单和存档契约保持在原有代码层。四区块及命名规则见<a href="05.1_%E5%85%B3%E5%8D%A1%E5%8C%BA%E5%9D%97%E8%AE%BE%E8%AE%A1.html">关卡区块设计</a>。</p>
+<p><span style="color:#1565C0"><strong>[用户美术权威规则｜2026-08-13]</strong> 塔楼主场景中每个基地设施手工保存的放大/缩小、旋转和位移均为最终摆放结果。运行时桥接只允许连接功能信号、刷新交互区和读取锚点；禁止恢复资产默认Transform、禁止自动朝向房间中心、禁止因导入前向轴判断而旋转模型。即使自动朝向检查认为设施背向房间，也必须保留作者值，由美术人员在主场景中决定正面。</span></p>
+<p><span style="color:#EF6C00"><strong>[Codex补充]</strong> 每项设施实现以下领域接口。</span></p>
+<pre class="text"><code>FacilityDefinition
+  facility_id
+  display_name
+  description
+  action_kind(menu / scene / info)
+  action_path
+  legacy_building_type(optional)
+  color
+
+FacilityQuery
+  get_availability(facility_id, profile_snapshot)
+  get_summary(facility_id, profile_snapshot)
+  get_snapshot(facility_id, profile_snapshot)
+
+FacilityCommand
+  validate(command, profile_snapshot)
+  execute(command, transaction_context)
+  return FacilityResult(success, changes, reason)</code></pre>
+<p><code>BaseFacility3D</code> 只向<code>PlayerInteractionController3D</code>提供候选，并在被选中执行时发出设施 ID 和交互请求。<code>BaseWorld3D</code> 只打开对应 UI/场景并刷新摘要；它不能实现工坊、保险或精英档案规则。</p>
+<p>基地普通设施的表现、实体阻挡和交互入口属于常驻场景合同：房间流送不得关闭设施根节点、<code>InteractionShape</code>或<code>StaticBody3D</code>。角色未进入Area时设施不提供候选；进入多个Area时由统一控制器按优先级和距离只选一个目标。阁楼与一楼之间的垂直距离由各设施自身交互盒自然隔离，不再增加全局“设施激活”状态。电梯因服务多个楼层，可继续依据访问房间启停其面板。</p>
+<p>设施快照至少包含 <code>facility_id / display_name / description / available / availability_reason / action_kind / action_path / level / summary / attention</code>。管理终端必须读取该快照；<code>BaseFacility3D</code> 也继续用同一快照维护 <code>NameLabel</code> 的文字与状态色（节点自 2026-09-29 起不显示）以及黄色交互提示的可用/不可用文案，不能分别维护名称和状态。</p>
+<p>升级命令按“校验设施 → 校验资源 → 内存变更 → 单次原子存档”执行。若存档失败，资源和等级一起回滚并返回明确原因。</p>
+<h2 id="4-长期进度数据">4. 长期进度数据</h2>
+<p>当前 <code>BaseData</code> 保存局数、撤离、击杀、七类建筑解锁与等级、枪械工坊 Tier/已解锁档案、资源点、保险柜、命运预选、下局带入和撤离战利品；蓝图碎片与普通房间钥匙不作为库存或长期物品。</p>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> <code>BaseManager</code> 提供读取、修改和保存接口。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 设施命令返回变更集，由一次存档事务统一提交；菜单不能连续多次写盘造成部分成功。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 解锁成本、升级成本和功能参数逐步迁移到数据库/配置资源，代码只验证公式与上限。</span></li>
+</ul>
+<p>七类旧建筑字段继续兼容历史存档；新设施目录仅把工坊、占卜屋、保险柜、档案室映射到仍有意义的等级字段。温室、废品回收和黑市字段不再驱动正式入口或界面。</p>
+<h2 id="5-设施专项要求">5. 设施专项要求</h2>
+<h3 id="51-枪械工坊">5.1 枪械工坊</h3>
+<p>读取 <code>武器</code> 表的蓝图 Tier 和资源成本。解锁后只改变长期蓝图许可；实际局内掉落由掉落服务根据许可过滤。</p>
+<p>完整现行功能、接口、成本和剩余原子事务见<a href="07.1_%E7%8E%A9%E6%B3%95%E7%B3%BB%E7%BB%9F_%E6%9E%AA%E6%A2%B0%E5%B7%A5%E5%9D%8A.html">玩法系统｜枪械工坊</a>。本节只保留基地设施层的入口约束。</p>
+<h3 id="52-命运占卜屋">5.2 命运占卜屋</h3>
+<p>保存稳定命运卡 ID，而不是当前运行时 <code>fate_card_####</code>。行动开始消费预选后，要么成功注入本局，要么回滚到基地档。</p>
+<p>78张塔罗迁移后，收藏数仍计78而不是156；每个收藏条目共用同一卡名与稳定ID，内部分别记录“正位已见 / 逆位已见”和对应解读。</p>
+<h3 id="53-保险柜">5.3 保险柜</h3>
+<p>区分长期保险柜、单局保险格、下局待带入和撤离待处理四种集合。移动物品使用事务 ID，避免重复领取或同时存在于两个集合。</p>
+<p>保险柜界面固定采用左右两组格子：左侧为长期保险柜；在99层行动基地，右侧必须直接绑定 I 键正在使用的同一个 <code>InventoryModule</code>，名称显示“当前背包（与I键一致）”，容量包含已装备背包扩展；只有独立主基地不存在行动库存时，右侧才回退为 <code>12</code> 格“下局带入”。每个物品必须占据可见格子，格子展示同源 3D 物品预览、名称、数量及实例摘要；空格也保留边框和序号。</p>
+<p><span style="color:#2E7D32"><strong>[2026-08-31 容量修订]</strong> 长期保险柜基础容量由2格提升为20格，设施等级仍在20格基础上追加；容量是运行时派生值，不改变<code>BaseData.vault_items</code>存档结构，旧档直接获得新基础容量。左栏改为4列滚动网格并明确显示“基础20格”。</span></p>
+<ul>
+<li>单击已占用格：自动转移至另一侧首个可用格；消耗品优先合并同 ID 未满堆叠。</li>
+<li>拖拽已占用格到另一栏任意格：执行同一套转移规则；拖拽预览显示物品名称和来源。</li>
+<li>目标容量不足时原物品保持原位并显示原因；同一集合内拖放不会复制物品。</li>
+<li>99层当前背包的改变必须立即反映到 I 键界面；独立主基地“下局带入”中的物品在下一局开始时进入局内背包。保险柜物品跨局保存且不会自动带入。</li>
+<li>枪械、背包等独立物品始终保留实例 ID 和完整构筑；药品等堆叠物品按 <code>stack_max</code> 合并，转移整组数量。</li>
+</ul>
+<p><span style="color:#2E7D32"><strong>[已实装并验收]</strong> 枪械已作为完整 <code>WeaponInstance</code> 在保险柜、下局待带入、撤离战利品与局内集合间移动；深拷贝与实例 ID 唯一性校验防止永久命运槽、弹药、子弹模块和配件丢失或复制。</span></p>
+<p>枪械工坊、保险柜和商店展示武器时必须同时显示枪型、实例短 ID、命运槽占用和当前装配，出售或丢弃前以实例 ID 二次确认。</p>
+<p><span style="color:#2E7D32"><strong>[已实装基础表现]</strong> 保险柜和商店已经显示实例短 ID、命运槽与装配摘要；保险柜出售采用同一实例二次点击确认。工坊并排比较、主动丢弃确认和更完整的来源拆分仍待增强。</span></p>
+<h3 id="54-怪物档案室">5.4 怪物档案室</h3>
+<ul>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 展示 12 只唯一精英的独立档案、成长、夺取枪械与历史。</span></li>
+<li><strong>现行登记规则</strong>。只有首次确认遭遇或存在既有逃脱、击杀记录的精英出现在列表。档案显示等级、状态、历史和持有资产。传闻、轮廓和实时位置情报保留为后续设计。</li>
+</ul>
+<h3 id="55-基地灯光与交互">5.5 基地灯光与交互</h3>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 99 层灯光开关位于入口侧并与开门交互保持距离；开关只切换中央主灯的能量。</span></li>
+<li><span style="color:#2E7D32"><strong>[回归修复并验收｜2026-08-13]</strong> Compatibility渲染后端中，运行房间的开关不得用 <code>Light3D.visible=false</code> 关灯；该操作重开后可能只恢复属性而没有重新进入实际光照集群，表现为灯具能量/范围正常但地板不受光。当前开关始终保留灯的渲染实例，只将能量归零，房间流送停用时才隐藏灯具根；重开恢复初始能量、范围、阴影和地面照度，不删除/重建灯节点。</span></li>
+</ul>
+<h4 id="551-99f照明参数版本记录">5.5.1 99F照明参数版本记录</h4>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th style="text-align: right;">旧版 <code>facility_lighting_v1</code></th>
+<th style="text-align: right;">当前 <code>facility_lighting_v2</code>（2026-08-13）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开关控制顶灯</td>
+<td style="text-align: right;">4盏，位于 <code>(±10m, ±10m)</code></td>
+<td style="text-align: right;">1盏，位于基地中心</td>
+</tr>
+<tr class="even">
+<td>单灯能量</td>
+<td style="text-align: right;">主题 <code>fixture_energy × 3.00</code></td>
+<td style="text-align: right;">主题 <code>fixture_energy × 3.00</code>（铁境主题为8.1）</td>
+</tr>
+<tr class="odd">
+<td>单灯范围</td>
+<td style="text-align: right;"><code>max(fixture_range × 2.80, 33m)</code></td>
+<td style="text-align: right;"><code>max(fixture_range × 3.30, 28m)</code>（铁境主题为28.05m）</td>
+</tr>
+<tr class="even">
+<td>额外美术OmniLight</td>
+<td style="text-align: right;">3盏活动</td>
+<td style="text-align: right;">3个历史节点保留但运行时停用</td>
+</tr>
+<tr class="odd">
+<td>通用设施/99F电梯信标OmniLight</td>
+<td style="text-align: right;">活动</td>
+<td style="text-align: right;">停用真实灯，只保留自发光外观</td>
+</tr>
+<tr class="even">
+<td>99F活动OmniLight总数</td>
+<td style="text-align: right;">至少11盏候选</td>
+<td style="text-align: right;">1盏</td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#2E7D32"><strong>[单灯收敛｜现行合同核对至2026-08-27]</strong> 桌面正式后端已是Forward+，移动端配置仍为Compatibility。单灯方案最初用于规避Compatibility每个Mesh灯数竞争，现继续作为跨后端一致的性能与重开稳定性合同：99F只保留一盏中央可控顶灯，28m以上范围覆盖30×30m主体区；3盏历史美术灯默认停用，设施信标只使用自发光表现，不照射地板或参与怪物局部受光判定。</span></p>
+<ul>
+<li>相邻门和开关同时进入范围时，只显示统一控制器选中的一个提示；门优先级高于灯开关，输入锁定时两者均不可执行。</li>
+</ul>
+<h3 id="56-自动贩卖机">5.6 自动贩卖机</h3>
+<p><span style="color:#1565C0"><strong>[用户设计沿革]</strong> 自动贩卖机是正式基地设施，配套独立商店界面。早期提出“基础网格和代码材质长方体、出口墙边”的造型与位置；该造型目前只适用于旧 <code>BaseWorld3D</code> 兼容入口。<strong>当前正式99F游戏</strong>以 <code>facility_id=base_vending</code> 装配 SUPPLY24H 补给机 PackedScene（见 §2 的资产映射），交互盒和菜单仍沿用同一设施契约；不得再把早期长方体描述成99F正式资产。</span></p>
+<h4 id="商品与数据库对应">商品与数据库对应</h4>
+<table>
+<thead>
+<tr class="header">
+<th><code>shop_entry_id</code></th>
+<th><code>item_id</code></th>
+<th>商品</th>
+<th style="text-align: right;">基地购买价</th>
+<th style="text-align: right;">基地出售价</th>
+<th>库存</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>base_stock_baseball_bat</code></td>
+<td><code>weapon_baseball_bat</code></td>
+<td>废土棒球棍</td>
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">23</td>
+<td>无限</td>
+</tr>
+<tr class="even">
+<td><code>base_stock_pistol</code></td>
+<td><code>weapon_pistol</code></td>
+<td>豌豆手枪</td>
+<td style="text-align: right;">70</td>
+<td style="text-align: right;">35</td>
+<td>无限</td>
+</tr>
+<tr class="odd">
+<td><code>base_stock_shotgun</code></td>
+<td><code>weapon_shotgun</code></td>
+<td>散射喷壶</td>
+<td style="text-align: right;">110</td>
+<td style="text-align: right;">55</td>
+<td>无限</td>
+</tr>
+<tr class="even">
+<td><code>base_stock_rifle</code></td>
+<td><code>weapon_rifle</code></td>
+<td>步枪</td>
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">75</td>
+<td>无限</td>
+</tr>
+<tr class="odd">
+<td><code>base_stock_backpack_2</code></td>
+<td><code>equipment_backpack_2</code></td>
+<td>轻型腰包（+2格）</td>
+<td style="text-align: right;">55</td>
+<td style="text-align: right;">28</td>
+<td>无限</td>
+</tr>
+<tr class="even">
+<td><code>base_stock_health_potion</code></td>
+<td><code>item_health_potion</code></td>
+<td>治疗药水</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">20</td>
+<td>无限</td>
+</tr>
+<tr class="odd">
+<td><code>base_stock_battery_s</code></td>
+<td><code>item_battery_s</code></td>
+<td>小型电池</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">12</td>
+<td>无限</td>
+</tr>
+</tbody>
+</table>
+<p><a href="design/%E7%89%B9%E6%AE%8A%E9%81%93%E5%85%B7%E7%B3%BB%E7%BB%9F%E8%AE%BE%E8%AE%A1.html">特殊技能</a>由 I 键技能槽装配并在 99F 自动补满，不进货架。已有手雷／燃烧瓶／汽油瓶实体与救援兼容实体仅保留回收，单件价格分别为 <code>30 / 25 / 22</code>；商店事务不处理技能或技能次数。</p>
+<p>未列入购买货架但允许出售的现行内容由<a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html#93-%E5%87%BA%E5%94%AE">战斗与局内成长 §9.3</a>维护：断刃165/83、战斧240/120。普通房间钥匙已退役，不再出售、不再进入货架或其它交易；Boss下行权限与剧情稀土钥匙按各自专属契约处理。</p>
+<p>正式对应链为：<code>基地商店.shop_entry_id → 物品ID → ItemRegistry 静态定义 → item_instance_id → BaseData 所有权集合</code>。枪械在实例化时额外生成 <code>weapon_instance_id</code>，命运槽、弹药与配件跟随该枪保存。代码中的初始货架只能复刻数据库条目，不能另定价格。</p>
+<p>交易边界：<code>BaseShopService</code> 只做商品/售价/实例 ID/幂等日志规则，<code>BaseManager</code> 是金币、长期集合与磁盘写入者；99F 购买/出售当前背包时由设施传入 I 键同一个 <code>InventoryModule</code>，不是复制一份背包。命令参数、返回结构、128条幂等日志窗口、写盘回滚与并发 revision 未覆盖项统一见<a href="09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档结算 §5.6</a>。当前失败主要返回中文 <code>reason</code>，统一错误码与成交事件仍属未实现目标；界面不得把失败当成功。</p>
+<h4 id="商店界面">商店界面</h4>
+<ul>
+<li><span style="color:#2E7D32"><strong>[2026-12-09 主人要求：卡面只留「图标 + 名称 + 价格」]</strong> 左栏购买卡的卡面载明三项，不得再加说明行：3D 预览（复用背包 <code>ItemModelIcon3D</code>）、商品名、价格钮。原先卡面上的「类型 · 库存规则」行（如 <code>枪械 · ∞ 无限库存</code>）与短摘要行（如 <code>全新独立枪械 · 命运槽 0/8</code>、<code>装备后增加 2 个背包格</code>）已整体移除 —— 这两行与名称同宽重复，把 194×220 的卡撑到 220 高，一屏只能看 2 列 6 件。类型/库存/加成等细节改由名称本身或 tooltip 承载，不再占卡面。</span></li>
+<li><span style="color:#2E7D32">价格钮是卡上唯一主操作，文本只有价格本身（<code>◈ 45</code>）。<strong>买不起不改写按钮文字</strong>：价格保持在原位，靠「禁用 + 价格转 <code>PRISM_DANGER</code> 红 + tooltip 说明差额」表达，避免同一张卡出现两种排版高度。买得起 = 琥珀 <code>PRISM_WARN</code>，买不起 = 红，与主 HUD 的货币语义一致。</span></li>
+<li><span style="color:#2E7D32">卡片网格 3 列，单卡宽 129px（面板内容宽 404 − 2×8 列间距再分 3 列，向下取整不出横向滚动），高约 128px，一屏 3×5 = 15 件。改列宽/图标尺寸时同步改 <code>BaseVendingMenu.CARD_*</code> 常量，不要在多处写死像素。</span></li>
+<li>左栏“购买”：每次点击购买一个，成交后商品不售罄，金币充足时可连续购买；购买去向由顶部货币行与状态行说明。</li>
+<li>右栏“出售”：同时显示随身背包和保险柜中的可出售物品、来源、实例短 ID/数量、命运槽与装配摘要、出售价；枪械第一次点击进入确认，第二次才成交。</li>
+<li>顶部固定显示购买货币“金币”和真实目标容量；99层购买直接进入当前 I 键背包，独立主基地购买进入下局带入，消耗品优先堆叠。容量不足时不扣金币，也不会静默改存保险柜。</li>
+<li>主基地 HUD、99 层/战斗主 HUD 与贩卖机界面统一使用“金币”。局内拾取的金币在成功撤离后写入同一持久化余额；<code>extraction_points</code> 仅保留为旧档兼容字段名。</li>
+<li><code>Esc</code> 或关闭按钮退出。成功交易后同时刷新资源、容量、两栏和设施快照摘要（摘要自 2026-09-29 起不再常驻显示，但刷新链路必须保留）。</li>
+<li>货架由数据库的 <code>基地商店上架 + 基地货架顺序</code> 决定；未上架、价格非法或内容 ID 缺失的条目必须隐藏并报告诊断。</li>
+</ul>
+<h4 id="3d表现与空间约束">3D表现与空间约束</h4>
+<ul>
+<li>长方体机柜具有实体碰撞、深色金属外壳、青色发光顶牌、正面货窗/屏幕和橙色交互灯带。</li>
+<li>模型根遵循 <code>BaseFacility3D</code> 契约，业务仍只通过 <code>facility_id=base_vending</code> 进入，不把交易逻辑写进模型脚本。</li>
+<li>基地世界部署在出口墙边，机器包围盒与墙保持可见间距，交互区仅覆盖正面；导航验证保证玩家可以站在正面并顺利离开基地。</li>
+</ul>
+<h2 id="6-施工阶段">6. 施工阶段</h2>
+<ol type="1">
+<li><span style="color:#2E7D32"><strong>[已完成]</strong> 为既有八项设施分配稳定 <code>facility_id</code>，建立统一目录、快照查询与升级命令。</span></li>
+<li><span style="color:#2E7D32"><strong>[已完成]</strong> 将管理终端改为共享设施目录，移除正式界面中的旧建筑名称。</span></li>
+<li><span style="color:#2E7D32"><strong>[已完成]</strong> 在 3D 设施上显示实时摘要和状态色，菜单关闭后立即刷新。（2026-09-29：摘要改为后台维护、不再常驻显示；刷新链路不变。）</span></li>
+<li>将其余菜单内的业务修改逐步收敛到设施服务。</li>
+<li>将蓝图、卡片、物品和精英引用改为数据库稳定 ID。</li>
+<li>实现物品集合转移事务与重复领取防护。</li>
+<li><strong>[已完成]</strong> 99F二楼怪物档案接入精英名册服务。</li>
+<li>建立设施独立场景与存档回归测试。</li>
+<li><span style="color:#2E7D32"><strong>[已完成]</strong> 增加 <code>base_vending</code>、固定货架、买卖事务、出口墙边长方体模型与商店可视验收。</span></li>
+</ol>
+<h2 id="7-验收标准">7. 验收标准</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>九项设施具有唯一稳定 ID，定义、实时摘要与动作路径来自同一目录。</label></li>
+<li><label><input type="checkbox" checked>九项设施可分别查询和测试，不依赖基地场景中的硬编码节点名执行业务。</label></li>
+<li><label><input type="checkbox" checked>命运占卜屋与基地管理终端不再出现在目录、主基地或99F布置层。</label></li>
+<li><label><input type="checkbox" checked>工坊等设施升级与资源扣除是一次原子结果，保存失败时一起回滚。</label></li>
+<li><label><input type="checkbox" checked>3D 设施快照可读出当前状态/待办，功能菜单关闭后状态立即刷新；2026-09-29 起头顶常驻设施牌不显示，改由靠近时的黄色交互提示承载「可用 / 不可用原因」。</label></li>
+<li><label><input type="checkbox">命运预选使用稳定卡 ID，行动注入失败不会吞掉选择。</label></li>
+<li><label><input type="checkbox">保险柜、保险格、带入和撤离战利品之间没有复制或丢失。</label></li>
+<li><label><input type="checkbox">两把同型枪可由实例 ID 区分，跨集合移动后各自槽序和配件保持不变。</label></li>
+<li><label><input type="checkbox">训练场离场不修改资源、背包、局数、设施和精英档案。</label></li>
+<li><label><input type="checkbox" checked>怪物档案读取正式精英存档，首次确认后公开该条档案，保存成功后刷新。</label></li>
+<li><label><input type="checkbox" checked>99F基地实际活动OmniLight严格为1；中央灯范围不低于28m。Compatibility真实场景九点全部获得明显增亮（9/9），平均亮度为初始0.2891、关闭0.2396、重开0.2891，重开与初始一致。</label></li>
+<li><label><input type="checkbox">门与灯开关不会一次按键同时触发。</label></li>
+<li><label><input type="checkbox" checked>设施菜单关闭后玩家输入锁定完整释放。</label></li>
+<li><label><input type="checkbox">任一设施保存失败时显示原因并保留旧档。</label></li>
+<li><label><input type="checkbox" checked>自动贩卖机固定七类无限库存商品与正式内容定义一致；首位为45金币初级棒球棍，末位为小型电池。购买进入随身背包并可连续成交/堆叠，随身背包和保险柜均可按实例出售，失败时不会产生半笔交易。</label></li>
+<li><label><input type="checkbox" checked>保险柜采用左右格子界面；单击和拖拽均可在长期保险柜/24格随身背包之间原子转移，目标格不足时不丢失、不复制。</label></li>
+<li><label><input type="checkbox" checked>金币在贩卖机顶部、主基地 HUD 和塔楼主 HUD 常驻显示。</label></li>
+<li><label><input type="checkbox" checked>99层保险柜与贩卖机由塔楼显式注入 I 键的同一个 <code>InventoryModule</code>；两件物品复现场景在两个设施内均显示为两件。</label></li>
+<li><label><input type="checkbox" checked>BaseWorld3D保留出口墙边长方体自动贩卖机；TowerDescent99F的<code>base_vending</code>已于2026-09-12迁移到SUPPLY24H补给机包装，原菜单、交易与存档逻辑不变。</label></li>
+</ul>
+<h2 id="8-本轮实现与验收2026-08-06">8. 本轮实现与验收（2026-08-06）</h2>
+<p>历史内容已迁至<span class="local-ref" title="原工程路径（本次未同步）：development/history/07_基地设施_历史记录.md">独立开发记录</span>；其中数值与通过记录仅代表原记录时点。当前契约以本文件其他规范章节及<a href="MODULE_INDEX.html">功能契约索引</a>为准。</p>
+<h2 id="9-全界面统一设计语言2026-08-07">9. 全界面统一设计语言（2026-08-07）</h2>
+<p>正式界面以主战斗HUD为唯一视觉母版，基地设施不得各自使用灰色默认控件。共享语言如下：</p>
+<ul>
+<li>背景使用近黑深蓝分层；主要边框/标题使用霓虹青，交互成功使用薄荷绿，金币与价格使用金色，生命和丢弃/危险使用红色。</li>
+<li>面板使用细描边、小圆角和克制外发光；按钮必须有同体系的正常、悬停、按下、禁用状态，并统一接入<code>ui_hover/ui_click</code>。</li>
+<li>角色包裹采用左角色装备、右背包网格；主/副武器、背包装备、快捷物、普通物品和保险格均保持正方形图标格，格内只放模型、数量、短ID和必要状态。</li>
+<li>自动贩卖机左右仍为购买/出售语义，商品卡沿用正方形图标格；<span style="color:#2E7D32"><strong>2026-12-09 主人改口径</strong>：购买卡每张只显示商品模型、名称和一个价格钮，来源/类型/短摘要不再上卡面（详见 §5.6「商店界面」），列数由 2 列改为 3 列紧凑网格。</span></li>
+<li>保险柜、工坊、工作台、占卜、命运收藏、怪物档案、关卡选择、暂停、商人、撤离等界面统一通过<code>UIPalette</code>和<code>UIStyleFactory</code>应用同一配色与控件状态，不复制颜色常量。</li>
+<li><span style="color:#2E7D32"><strong>[2026-08-31]</strong> 通用面板、按钮、槽位以及保险柜遮罩的背景透明度统一约50%；边框、文字、物品模型与状态色不随底板一起变淡。</span></li>
+</ul>
+<p>已完成真实渲染验收：<code>tactical_inventory_ui.png</code>、<code>base_vending_menu.png</code>、<code>base_vault_grid.png</code>在1280×720下无控件重叠，物品图标保持正方形且与主HUD语言一致。</p>
+<h2 id="10-99层设施功能资产转移2026-09-12">10. 99层设施功能资产转移（2026-09-12）</h2>
+<table>
+<thead>
+<tr class="header">
+<th><code>facility_id</code></th>
+<th>99F运行资产</th>
+<th>玩法包装</th>
+<th>菜单</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>base_vending</code></td>
+<td><code>72_SUPPLY24H自动补给机_资产包</code></td>
+<td><code>east_supply_24h_station_facility_top3d_v001.tscn</code></td>
+<td><code>BaseVendingMenu.tscn</code></td>
+</tr>
+<tr class="even">
+<td><code>vault</code></td>
+<td><code>47_窄型电池柜_资产包</code></td>
+<td><code>narrow_battery_cabinet_facility_top3d_v001.tscn</code></td>
+<td><code>VaultMenu.tscn</code></td>
+</tr>
+<tr class="odd">
+<td><code>weapon_forge</code></td>
+<td><code>49_02_游戏输出_整合模型_v020</code></td>
+<td><code>weapon_workshop_station_facility_top3d.tscn</code></td>
+<td><code>WorkbenchMenu.tscn</code></td>
+</tr>
+<tr class="even">
+<td><code>monster_archive</code></td>
+<td><code>42__02_游戏输出_整合模型</code></td>
+<td><code>loft_computer_workstation_facility_top3d.tscn</code></td>
+<td><code>MonsterArchiveMenu.tscn</code></td>
+</tr>
+<tr class="odd">
+<td><code>base_recovery</code></td>
+<td><code>45_MEDICAL医疗柜_资产包</code></td>
+<td><code>medical_cabinet_facility_top3d_v001.tscn</code></td>
+<td><code>BaseRecoveryMenu.tscn</code></td>
+</tr>
+<tr class="even">
+<td><code>avatar_wardrobe</code></td>
+<td><code>36_墨绿三人休闲沙发_资产包</code></td>
+<td><code>loft_lounge_sofa_facility_top3d_v001.tscn</code></td>
+<td><code>WardrobeMenu3D.tscn</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>包装场景只负责模型定位、实体碰撞复用、<code>BaseFacility3D</code>状态牌和交互入口，不包含交易、恢复、换装或存档规则。</li>
+<li>包装根原点位于源碰撞包围盒中心，<code>SourcePackage</code>使用相反偏移保存原烘焙坐标；因此替换资产不会移动模型或碰撞。</li>
+<li>所有包装声明<code>interaction_shape_locked=true</code>，默认交互盒按源碰撞包围盒每侧外扩 <code>0.8m</code>，怪物档案采用上述独立正面盒。通用配置尊重锁定热区。</li>
+<li>TowerDescent99F现在包含8项常驻设施；独立BaseWorld3D的新旧设施入口保持原状。</li>
+<li>验收：<code>verify_tower_base_facility_persistent_flow</code>、<code>verify_tower_facility_inventory_binding</code>、<code>verify_formal_asset_placement_visual</code>与Godot编辑器无头编译通过。</li>
+</ul>
+</main></body></html>

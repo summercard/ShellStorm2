@@ -355,13 +355,6 @@ def furniture_record(fl, r, proto_id, slot, cx, cy, deg):
     return rec
 
 
-def _pts(origin, axis, spread, count):
-    ov = math.hypot(axis[0], axis[1]) or 1.0
-    ax = [axis[0] / ov, axis[1] / ov]
-    row = (count - 1) * 0.5
-    return [[origin[0] + ax[0] * (i - row) * spread, origin[1] + ax[1] * (i - row) * spread] for i in range(count)]
-
-
 def cover_clearances(n, room_key):
     """Reserve the room pivot, wave spawn points, and the entire trigger disc."""
     yield (0, 0), 0.9
@@ -377,7 +370,7 @@ def cover_clearances(n, room_key):
         return
     data = build_floor3_gameplay()
     door, fight, boss = data["flashlight_door"], data["corner_ambush"], data["miniboss"]
-    packs = [data["first_wave"], *data["dead_end_packs"]]
+    packs = [data["first_wave"], *data["dead_end_packs"], *data["red_groups"], *data["corridor_packs"]]
     if room_key == door["to_room_key"]:
         packs.append(door["rush"])
     if room_key == fight["room_key"]:
@@ -394,7 +387,7 @@ def cover_clearances(n, room_key):
             yield group["center_local_m"], group["radius_m"]
     for pack in packs:
         if pack.get("room_key", room_key) == room_key:
-            for point in _pts(pack["origin_local_m"], pack["axis_local_m"], pack["spread_m"], pack["count"]):
+            for point in pack["points"]:
                 yield point, 1.0
 
 
@@ -696,132 +689,8 @@ def write_design_sources():
 
 
 def build_floor3_gameplay():
-    """3F 门诊层玩法数据（v2 迷宫版）。坐标均为房间局部平面 (x, z) 米。"""
-    def _pack(room_key, count, origin, axis, spread, kind="melee_chaser"):
-        return {"room_key": room_key, "kind": kind, "count": count,
-                "origin_local_m": origin, "axis_local_m": axis, "spread_m": spread}
-    # 走廊节点小群：局部坐标沿走廊长轴排开（横廊沿 x，竖廊沿 y）
-    corridor_packs = [
-        _pack("m1", 2, [2.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("m2", 3, [0.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("t0", 2, [4.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("t1", 2, [12.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("t2", 2, [-2.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("b0", 2, [-4.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("b1", 2, [0.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("b2", 3, [2.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("m0", 2, [-2.0, 0.0], [1.0, 0.0], 1.6),
-        _pack("v5", 2, [0.0, -8.0], [0.0, 1.0], 1.6),
-        _pack("v1", 2, [0.0, -10.0], [0.0, 1.0], 1.6),
-        _pack("v2", 2, [0.0, -8.0], [0.0, 1.0], 1.6),
-        _pack("v6", 3, [0.0, 2.0], [0.0, 1.0], 1.6),
-        _pack("v3", 3, [0.0, 0.0], [0.0, 1.0], 1.6),
-        _pack("v4", 2, [0.0, 8.0], [0.0, 1.0], 1.6),
-    ]
-    # 20×20 房间守卫（死胡同/支线）
-    dead_end_packs = [
-        {"room_key": "room_20_a1", "count": 3, "kind": "melee_chaser", "origin_local_m": [-3.0, 0.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_b1", "count": 3, "kind": "melee_chaser", "origin_local_m": [0.0, -2.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_b3", "count": 3, "kind": "melee_chaser", "origin_local_m": [0.0, 2.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_b7", "count": 3, "kind": "melee_chaser", "origin_local_m": [0.0, -2.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_b8", "count": 4, "kind": "melee_chaser", "origin_local_m": [0.0, 3.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_a2", "count": 2, "kind": "melee_chaser", "origin_local_m": [-4.0, 0.0], "axis_local_m": [0.0, 1.0], "spread_m": 2.0},
-        {"room_key": "room_20_b4", "count": 2, "kind": "melee_chaser", "origin_local_m": [0.0, -3.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_b6", "count": 2, "kind": "melee_chaser", "origin_local_m": [0.0, 3.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-        {"room_key": "room_20_b5", "count": 3, "kind": "melee_chaser", "origin_local_m": [0.0, 2.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.8},
-    ]
-    # 转角厅（corner_hall 25×25）踩点封门两波：W1 病人僵尸×4 + 怪物护士(ranged_caster)×2；W2 重型胖僵尸占位×1 + 怪物护士×3
-    corner_ambush = {
-        "room_key": "corner_hall",
-        "trigger_local_m": [0.0, 0.0], "trigger_radius_m": 2.5,
-        "seal_on_trigger": True,
-        "zombie_kind": "melee_chaser", "zombie_name": "病人僵尸",
-        "nurse_kind": "ranged_caster", "nurse_name": "怪物护士",
-        "waves": [
-            {"id": "w1", "spawns": [
-                _pack("corner_hall", 4, [8.0, -8.0], [1.0, 1.0], 1.5),
-                dict(_pack("corner_hall", 2, [-5.0, 9.0], [1.0, 0.0], 1.6), kind="ranged_caster"),
-            ]},
-            {"id": "w2", "spawns": [
-                _pack("corner_hall", 1, [-5.0, 4.0], [1.0, 0.0], 1.0),
-                dict(_pack("corner_hall", 3, [6.0, 4.0], [0.0, 1.0], 1.6), kind="ranged_caster"),
-            ]},
-        ],
-    }
-    # 怪物护士天花板爬行演出（不可击杀、不进存活账）
-    # N1：首波清完后 2–3 s 从 room_01 的 10 m 手电门（世界 132.5,80）爬向 room_02（候诊长廊）
-    crawl_events = [
-        {"id": "n1", "trigger": "first_wave_cleared", "delay_sec": 2.2, "duration_sec": 3.0,
-         "kind": "ranged_caster", "display_name": "怪物护士",
-         "from_room_key": "room_01", "from_local_m": [2.5, -20.0], "to_room_key": "room_02", "to_local_m": [10.0, 17.0]},
-        {"id": "n2", "trigger": "corridor_enter", "room_key": "m1", "delay_sec": 0.8, "duration_sec": 2.5,
-         "kind": "ranged_caster", "display_name": "怪物护士", "from_local_m": [12.0, -3.0], "to_local_m": [-12.0, -3.0]},
-        {"id": "n3", "trigger": "corridor_enter", "room_key": "t1", "delay_sec": 0.8, "duration_sec": 2.5,
-         "kind": "ranged_caster", "display_name": "怪物护士", "from_local_m": [-12.0, -3.0], "to_local_m": [12.0, -3.0]},
-        {"id": "n4", "trigger": "corridor_enter", "room_key": "v1", "delay_sec": 0.8, "duration_sec": 4.0,
-         "kind": "ranged_caster", "display_name": "怪物护士", "from_local_m": [-3.0, -18.0], "to_local_m": [-3.0, 18.0]},
-        {"id": "n5", "trigger": "corridor_enter", "room_key": "b1", "delay_sec": 0.8, "duration_sec": 2.5,
-         "kind": "ranged_caster", "display_name": "怪物护士", "from_local_m": [-12.0, -3.0], "to_local_m": [12.0, -3.0]},
-        {"id": "n6", "trigger": "corridor_enter", "room_key": "b2", "delay_sec": 0.8, "duration_sec": 2.5,
-         "kind": "ranged_caster", "display_name": "怪物护士", "from_local_m": [12.0, -3.0], "to_local_m": [-12.0, -3.0]},
-    ]
-    return {
-        "schema": "shellstorm2.expedition02.floor3_gameplay", "schema_version": 2,
-        "level_id": "expedition_02", "floor_number": 3,
-        "labels": {"zombie": "病人僵尸", "nurse": "怪物护士"},
-        "first_wave": {
-            "room_key": "room_01", "kind": "melee_chaser", "count": 5,
-            # 东门看见近端病人，余下四只沿大厅对角线错峰抵达。
-            "origin_local_m": [1.0, 8.0], "axis_local_m": [-2.0, 1.0], "spread_m": 3.02,
-        },
-        "flashlight_door": {
-            "from_room_key": "room_01", "to_room_key": "room_02",
-            "trigger_distance_m": 7.5, "aim_dot_min": 0.68,
-            "rush": {
-                "kind": "melee_chaser", "count": 8,
-                "origin_local_m": [10.0, 13.0], "axis_local_m": [1.0, 0.0], "spread_m": 1.2,
-            },
-        },
-        "red_groups": [
-            {"id": "north", "room_key": "room_02", "kind": "melee_chaser", "count": 4,
-             "center_local_m": [6.0, -10.0], "radius_m": 5.0, "spread_m": 1.25, "axis_local_m": [1.0, 0.0]},
-            {"id": "south", "room_key": "room_02", "kind": "melee_chaser", "count": 4,
-             "center_local_m": [5.0, 10.0], "radius_m": 5.0, "spread_m": 1.25, "axis_local_m": [1.0, 0.0]},
-        ],
-        "medic": {
-            "room_key": "branch_a", "id": "exp02_f03_medic", "name": "药房值班员",
-            "role": "医药 AI · 守在第3层药房", "accent": [0.58, 0.86, 0.78],
-            "text": "迷宫里的病人都在爬……那些护士，她们不从地面来。药我留了一份，拿上就走吧，抢救室不是病房。",
-            "position_local_m": [-5.0, -4.0],
-            "supplies": [
-                {"item_id": "item_health_potion", "count": 1},
-                {"item_id": "item_battery_s", "count": 1},
-            ],
-        },
-        "corridor_packs": corridor_packs,
-        "dead_end_packs": dead_end_packs,
-        "corner_ambush": corner_ambush,
-        "crawl_events": crawl_events,
-        "miniboss": {
-            "room_key": "room_04", "boss_content_id": "boss_abyss_archivist_95",
-            "display_name": "抢救室吞噬者", "temporary_asset": True,
-            "max_hp": 520, "damage": 18, "speed": 2.2, "boss_scale": 0.92,
-            "position_local_m": [0.0, -8.0],
-            "minions": {
-                "kind": "melee_chaser", "count": 10,
-                "origin_local_m": [3.0, -3.0], "axis_local_m": [0.0, 1.0], "spread_m": 1.35,
-            },
-            "hook": {
-                "interval_sec": 3.2, "range_m": 16.0, "pull_speed_mps": 9.0, "eat_distance_m": 1.7,
-            },
-        },
-    }
-
-def main():
-    furnish = build_layout()
-    write_design_sources()
-    write_json(DATA / "gameplay/floor_03_gameplay.json", build_floor3_gameplay())
-
+    """场景重排只读手摆点位，避免用旧的等距直线覆盖逐房设计。"""
+    return json.loads((DATA / "gameplay/floor_03_gameplay.json").read_text(encoding="utf-8"))
 
 
 def merge_intervals(items):
@@ -1069,7 +938,6 @@ def raster_check(furnished_floors):
 def main():
     furnish = build_layout()
     write_design_sources()
-    write_json(DATA / "gameplay/floor_03_gameplay.json", build_floor3_gameplay())
 
     write_json(DATA / "furnishing_placement.json", build_furnishing_doc(furnish))
     geometry = build_geometry(furnish)

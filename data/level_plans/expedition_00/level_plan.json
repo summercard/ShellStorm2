@@ -54,6 +54,10 @@
   ],
   "furnishing": {
     "enabled": false,
+    "reactive_vault": {
+      "rooms": ["room_01", "room_02", "room_03", "room_04", "room_05", "room_06", "room_07", "room_08", "room_09", "room_10"],
+      "matrix_instances": ["room_04_Vault_01_data_core", "room_04_Vault_02_data_core"]
+    },
     "fixed_lobby_clutter_enabled": false
   },
   "generation_policy": {

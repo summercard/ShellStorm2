@@ -1,0 +1,202 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>玩法系统｜局内商人 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>玩法系统｜局内商人 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（6项）</summary><ul class="toc"><li><a href="#玩法系统局内商人-v01">玩法系统｜局内商人 v0.1</a></li><li><a href="#1-当前功能">1. 当前功能</a></li><li><a href="#2-所有者与数据链">2. 所有者与数据链</a></li><li><a href="#3-当前命令事件和失败语义">3. 当前命令、事件和失败语义</a></li><li><a href="#4-目标事务">4. 目标事务</a></li><li><a href="#5-继续开发范围">5. 继续开发范围</a></li></ul></details><p class="source">来源：docs/v0.1/04.1_玩法系统_局内商人.md</p><h1 id="玩法系统局内商人-v01">玩法系统｜局内商人 v0.1</h1>
+<p>交易与存档的跨功能目标规则先读<a href="design/%E5%9F%BA%E5%9C%B0%E7%BB%8F%E6%B5%8E%E4%B8%8E%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E8%AE%BE%E8%AE%A1.html">基地经济与存档结算设计</a>；本页保留局内商人专属玩法、现行r3货架与事务接口。两页冲突时区分已确定玩法与当前实现事实，不以施工现状自动改写目标。</p>
+<p>功能ID：<code>RUN-MERCHANT</code>。状态：<strong>[部分完成]</strong>。适用游戏工程：<code>0.1.0</code>。设计修订：r4.1。更新日期：2026-11-18。</p>
+<p>局内商人是行动内消费玩法。玩家进入商人服务点后，用本局金币购买该房间首次访问时确定的商品；成交物直接进入当前背包，首次成功交易可解锁交易条件撤离。本文区分当前运行行为与后续契约。首次真实接近 merchant 服务点的剧情教学另由稳定ID <code>nar_tutorial_run_vending_01</code> 维护：只说明本局金币、有限货架与偶有好货，不自动开店或购买，不改变本页交易事务。</p>
+<h2 id="1-当前功能">1. 当前功能</h2>
+<ul>
+<li>商人服务点由<code>Dungeon3D</code>打开<code>MerchantUI</code>适配器，复用99F的<code>BaseVendingMenu</code>页面，标题为“贩卖机”。</li>
+<li><code>LootModule.generate_merchant_goods(tier, 6)</code>从<code>ItemRegistry</code>读取符合商人层级且价格为正的内容，再按蓝图Tier过滤。</li>
+<li>每个商人房间本局最多生成6件商品，基础价格应用随机±10%浮动；武器先转换为具有唯一<code>weapon_instance_id</code>的完整实例。首开同步落档；关窗与读档不刷新未售货架。</li>
+<li>UI显示商品名、价格、金币余额、武器实例尾号与命运槽摘要；只发购买命令，不直接写金币或背包。</li>
+<li><code>RunMerchantService</code>检查会话、offer、武器实例、背包容量和金币；成功后完整物品入包并移除 offer，同步行动快照失败则回滚。</li>
+<li>成功交易由<code>Dungeon3D</code>解锁<code>TRADE</code>条件撤离；关闭面板后会话失效并恢复玩家输入。</li>
+</ul>
+<h3 id="11-共用贩卖机页面r4">1.1 共用贩卖机页面（r4）</h3>
+<p>来源：用户2026-11-03要求远征03贩卖机与99F界面一致，并排查交互页不可用。</p>
+<ul>
+<li>所有关卡的局内商人共用99F双侧页面：左侧真实<code>ItemModelIcon3D</code>商品卡与明确购买按钮，右侧显示同一个行动背包；1280×720与1920×1080均须可操作。</li>
+<li>页面只接收货架、余额和背包快照，并发出购买/关闭意图。局内余额明确写“本局金币”；有限货架、价格、武器实例、交易撤离与保存回滚继续归<code>RunMerchantService</code>及场景协调器。</li>
+<li>局内不开放基地仓库和出售命令。金币不足、连续空间不足须禁用购买并解释原因；成交与保存失败须在页面内显示结果。</li>
+<li>鼠标点击、焦点确认、<code>ui_cancel</code>/Esc、关闭后恢复玩家输入均为验收范围，不能只调用购买处理函数代替GUI验证。</li>
+<li>独立入口<code>verify_expedition_interaction_ui</code>使用真实渲染器，覆盖正式远征03的贩卖机、改造台页签、背包与大地图；事务及读档继续由既有两条商人专项覆盖。</li>
+</ul>
+<h3 id="12-作者锚点声明的服务点2026-11-15">1.2 作者锚点声明的服务点（2026-11-15）</h3>
+<p>来源：业主 2026-11-15「room08 中间地方增加一个自动贩卖机，局内用的，参考远征03」。</p>
+<ul>
+<li>房间静态布局 TSCN 里可以摆 <code>Marker3D</code> 并写 <code>metadata/service_station_config</code>，运行时由 <code>DungeonRoom3D._build_authored_service_stations()</code> 按锚点实例化服务点。位置与朝向是<strong>作者事实</strong>， 运行时只负责建点、接信号、套主题视觉，不重算落位。</li>
+<li>判据只看锚点与房型自建的那一套，<strong>不认房间 ID / 关卡 ID</strong>：任何房间的 TSCN 摆一个锚点就多一个服务点， 所以「普通战斗房里放一台局内贩卖机」不需要新增分支。同类型服务点已由房型自建存在时跳过，不建第二个。</li>
+<li>锚点可声明：<code>type</code>（必填）、<code>display_name</code>、<code>trade_extraction</code>（是否在成交后解锁交易撤离，缺省 <code>true</code>）。</li>
+<li><strong>交易撤离是逐服务点声明，不是「买过东西」的通用后果</strong>：摆在普通战斗房里的贩卖机写 <code>trade_extraction: false</code>，成交不会在该房开撤离点，关卡原有的「只有撤离房能结算」契约不变。 既有商人房（远征03 商店、塔楼商人）不写该键 ⇒ 行为逐字不变。</li>
+<li>货架仍按 <code>merchant_id = room_id</code> 持久化在本局存档：关窗、流送重建都不刷新已展示报价。</li>
+</ul>
+<h2 id="2-所有者与数据链">2. 所有者与数据链</h2>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>当前所有者</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>本局金币</td>
+<td><code>GameManager.currency</code>，<code>Dungeon3D</code>同步行动价值与自动快照</td>
+</tr>
+<tr class="even">
+<td>当前背包</td>
+<td>行动<code>InventoryModule</code></td>
+</tr>
+<tr class="odd">
+<td>商品候选</td>
+<td><code>ItemRegistry</code>与<code>LootModule</code></td>
+</tr>
+<tr class="even">
+<td>本局商人货架</td>
+<td><code>RunMerchantService._stocks[merchant_id]</code>；当前会话的<code>_offers</code>为可购买副本，<code>MerchantUI</code>只保存展示快照</td>
+</tr>
+<tr class="odd">
+<td>交易撤离条件</td>
+<td><code>Dungeon3D._trade_extraction_unlocked</code></td>
+</tr>
+</tbody>
+</table>
+<p>正式链路为<code>ServiceStation3D → Dungeon3D → LootModule → RunMerchantService → GameManager/InventoryModule → 同步行动快照与撤离条件 → MerchantUI展示</code>。商品视觉和UI不得另建物品定义或价格表。</p>
+<h2 id="3-当前命令事件和失败语义">3. 当前命令、事件和失败语义</h2>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>接口</th>
+<th>当前语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>命令</td>
+<td><code>RunMerchantService.open_session(session_id, merchant_id, goods)</code></td>
+<td>首开建立并保存最多6件货架；重开读取原货架，返回只读快照</td>
+</tr>
+<tr class="even">
+<td>命令</td>
+<td><code>purchase(session_id, offer_id, weapon_instance_id, ...)</code></td>
+<td>校验→扣金币→入包→移除报价→同步保存；失败回滚</td>
+</tr>
+<tr class="odd">
+<td>事件</td>
+<td><code>MerchantUI.purchase_command_requested(...)</code></td>
+<td>只提交购买意图，场景消费成功结果后刷新 UI</td>
+</tr>
+<tr class="even">
+<td>事件</td>
+<td><code>merchant_closed()</code></td>
+<td>关闭会话并恢复输入</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>ItemRegistry.get_merchant_goods(tier)</code></td>
+<td>返回层级允许、价格为正的候选</td>
+</tr>
+</tbody>
+</table>
+<p>购买由服务协调并同步提交行动快照；失败或重复请求不会二次扣款，武器实例对当前背包、保险、快捷栏、装备位及地面物做所有权检查。r3 已把同一局货架扩展为按房间持久化的行动状态；旧档缺货架字段可首次生成，坏货架字段拒绝交易。</p>
+<h2 id="4-目标事务">4. 目标事务</h2>
+<pre class="text"><code>purchase_run_merchant_item(session_id, offer_id, inventory_revision)
+→ 校验会话、货架实例、价格、余额和容量
+→ 在副本中扣金币、转移完整物品实例、移除offer并设置交易条件
+→ 提交一次行动快照
+→ 成功后发run_merchant_purchase_committed</code></pre>
+<p>失败码固定为<code>session_closed / offer_missing / stale_offer / insufficient_currency / inventory_full / inventory_rejected / save_failed</code>。任何失败都必须保持原金币、原背包、原货架和原撤离条件。</p>
+<h3 id="41-当前施工接口run-merchant-r2">4.1 当前施工接口（RUN-MERCHANT r2）</h3>
+<p><code>RunMerchantService</code> 是会话货架的唯一写者；<code>MerchantUI</code> 只展示 <code>get_offers_snapshot()</code> 与发出 <code>purchase_command_requested(session_id, offer_id, weapon_instance_id)</code>。<code>Dungeon3D</code> 持有服务并注入本局 <code>InventoryModule</code>、<code>GameManager</code> 和同步存档回调，成功后设置交易撤离条件并刷新 UI。货币余额的唯一写者仍是 <code>GameManager</code>，格位的唯一写者仍是 <code>InventoryModule</code>；服务只协调一次跨域转移。剧情教学控制器只查询当前房间真实 <code>merchant</code> 服务点的接近状态，不调用购买命令、不打开交易页、不修改货架。</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>session_id</code> / <code>offer_id</code></td>
+<td>一次打开生成一个临时会话；<code>offer_id</code>以房间ID和货位编号稳定标识报价。关窗后旧会话命令失效，重开/重载不改变未售报价。</td>
+</tr>
+<tr class="even">
+<td><code>weapon_instance_id</code></td>
+<td>武器报价和成交必须使用同一完整实例；调用方提交预期 ID，若与货架不符返回 <code>stale_offer</code>。普通物品为空。</td>
+</tr>
+<tr class="odd">
+<td><code>purchase(...)</code></td>
+<td>先校验会话、报价、价格、余额、格位/已有堆叠空间与实例唯一性；再扣金币、完整入包、移出 offer、同步提交行动快照。成功返回 <code>{success, code, item, offer_id, session_id}</code>；失败返回 <code>{success:false, code}</code>。</td>
+</tr>
+<tr class="even">
+<td>回滚</td>
+<td><code>inventory_rejected</code> 或 <code>save_failed</code> 时恢复原格位、金币、offer 和撤离条件；失败不发成交事件。<code>Dungeon3D</code> 的同步回调负责在保存前暂置撤离条件，保存失败时恢复。</td>
+</tr>
+</tbody>
+</table>
+<p>r2 的行动快照曾不保存未购买货架；r3 已由下节规则替换，不能再按旧行为实现。</p>
+<h3 id="42-同一局货架持久化run-merchant-r3">4.2 同一局货架持久化（RUN-MERCHANT r3）</h3>
+<p>参考同类局内商店的“商店是本局关卡状态”口径：Shattered Pixel Dungeon 在关卡生成时加入商店房，并将关卡物品堆保存到关卡存档；本项目据此选择“同一局同一商人货架不因关窗或重载刷新”，而不照搬其具体关卡结构。来源：<a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/master/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/RegularLevel.java">商店房生成</a>、<a href="https://github.com/00-Evan/shattered-pixel-dungeon/blob/master/core/src/main/java/com/shatteredpixel/shatteredpixeldungeon/levels/Level.java">关卡物品堆保存</a>。这是本项目对用户“参考其他游戏”的工程裁决，不声称所有同类游戏都这样实现。</p>
+<table>
+<thead>
+<tr class="header">
+<th>契约</th>
+<th>r3 规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>货架所有权</td>
+<td><code>RunMerchantService</code> 按稳定 <code>merchant_id = room_id</code> 持有本局各商人货架；同一房间当前只有一个商人站。UI会话是临时命令通道，关窗只关闭会话，不清货架。</td>
+</tr>
+<tr class="even">
+<td>首次生成</td>
+<td>首次打开该房商人时抽商品、计算浮动价格、生成武器实例和稳定 <code>offer_id</code>，在展示/允许购买前同步保存整份行动快照。首次写盘失败则恢复未开货架状态并拒绝打开，不能靠重进刷新已展示报价。</td>
+</tr>
+<tr class="odd">
+<td>后续打开/重载</td>
+<td>关窗重开或读档后展示同一批未成交报价、同一价格和 <code>weapon_instance_id</code>。已售 <code>offer_id</code> 保持缺席；售罄后显示空货架，不再抽新货。只有新的行动/新 <code>run_id</code> 才有新货架。</td>
+</tr>
+<tr class="even">
+<td>存档 schema</td>
+<td>行动快照新增 <code>merchant_stock = {schema:"run_merchant_stock_v1", stocks:{merchant_id:[{offer_id,item}]}}</code>；每个 offer 保留完整物品实例。旧档缺字段视为该行动尚未见过商人，可首次生成；字段存在但 schema/实例/报价无效时拒绝本行动的商人交易，不静默重抽。</td>
+</tr>
+<tr class="odd">
+<td>成交与幂等</td>
+<td>临时 <code>session_id</code> 每次打开都不同，旧会话命令无效；稳定 <code>offer_id</code> 从货架移除，和扣金币、入包、交易撤离条件在同一行动快照写盘。失败时恢复四者；重载后重复旧命令因旧会话或已售 offer 被拒绝，不能复制物品。</td>
+</tr>
+<tr class="even">
+<td>验收</td>
+<td>首开写盘失败、关窗重开不刷新、未买报价跨重载相同、买后重载缺席且所有权仅一份、购买写盘失败可重试、错误库存快照拒绝、旧档首次打开可生成。</td>
+</tr>
+</tbody>
+</table>
+<h2 id="5-继续开发范围">5. 继续开发范围</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>分层候选、蓝图过滤、六件货架和价格浮动已实现。</label></li>
+<li><label><input type="checkbox" checked>背包容量、金币不足、写入失败退款和唯一武器实例已实现。</label></li>
+<li><label><input type="checkbox" checked>成交移除商品、交易撤离条件和模态输入关闭已实现。</label></li>
+<li><label><input type="checkbox" checked>提取独立商人会话与交易服务，UI只提交命令和渲染快照。</label></li>
+<li><label><input type="checkbox" checked>将货币、物品、货架、撤离条件和行动保存合并为本次会话内可重试事务。</label></li>
+<li><label><input type="checkbox" checked>正式 3D 场景注入写盘失败，核对金币、精确格位、报价、撤离条件和存档修订号回滚；故障解除后重试并从磁盘恢复成交值。</label></li>
+<li><label><input type="checkbox" checked>独立事务专项覆盖关闭重开：新会话保留同一报价与武器实例，旧会话购买命令继续拒绝。</label></li>
+<li><label><input type="checkbox" checked>按 r3 完成跨重载同一报价/实例恢复、首开同步落档及已售幂等专项；容量拒绝和重复点击已有独立用例。</label></li>
+<li><label><input type="checkbox" checked>r3 冻结会话寿命与商人库存重载规则：报价首次生成后保持，关窗只换会话，新行动才重抽。</label></li>
+</ul>
+<p>关联：<a href="04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">战斗与局内成长</a>｜<a href="09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档结算</a>｜<a href="MODULE_INDEX.html">功能索引</a>。开发记录见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-09-12_g02_g04_independent_feature_docs.md">2026-09-12独立功能文档补齐</span>。</p>
+</main></body></html>

@@ -1,0 +1,721 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>剧情触发语义规范 + 跨局历史落盘 + 天台下线落点修复（方案）</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>剧情触发语义规范 + 跨局历史落盘 + 天台下线落点修复（方案）</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#剧情触发语义规范--跨局历史落盘--天台下线落点修复方案">剧情触发语义规范 + 跨局历史落盘 + 天台下线落点修复（方案）</a></li><li><a href="#0-现状实测施工前必须认账的事实">0. 现状实测（施工前必须认账的事实）</a></li><li><a href="#a-触发语义规范规则修改">A. 触发语义规范（规则修改）</a></li><li><a href="#b-跨局历史落盘规则修改">B. 跨局历史落盘（规则修改）</a></li><li><a href="#c-剧情表格规范载体">C. 剧情表格（规范载体）</a></li><li><a href="#d-天台下线修复bug-修改不改设计">D. 天台下线修复（bug 修改，不改设计）</a></li><li><a href="#e-施工分期影响面与验收">E. 施工分期、影响面与验收</a></li><li><a href="#f-待业主拍板的三点">F. 待业主拍板的三点</a></li></ul></details><p class="source">来源：docs/v0.1/design/2026-09-23_剧情触发语义规范与跨局历史_方案.md</p><a id="剧情触发语义规范-跨局历史落盘-天台下线落点修复方案"></a><h1 id="剧情触发语义规范--跨局历史落盘--天台下线落点修复方案">剧情触发语义规范 + 跨局历史落盘 + 天台下线落点修复（方案）</h1>
+<ul>
+<li>文档类型：<strong>设计变更方案（待业主确认后施工）</strong></li>
+<li>进度提示（2026-09-23，基线 <code>622d6c4a</code>）：B 的 <code>run</code> 跨局完成历史、D 的天台下线判据和 D.2 地面枪跨重启恢复已落地；A 的 <code>retry</code>/触发条件强校验、C 的剧情表格仍未落地。D.2 实施采用现有房间 <code>ground_items[]</code>，没有新增提案中的平行 <code>world_drops[]</code>；本页其余“现状”表格保留提案提出时的基线，现行事实以<a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">主设计</a>与<a href="../09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">存档交接</a>为准。</li>
+<li>术语核对：提案样例中使用的 <code>flow_end</code> 是待统一的方案写法；当前代码及主设计的完成结果值为 <code>flow.end</code>。后续若实施其余提案，先统一结果枚举与迁移规则，不把样例值直接写入运行档。</li>
+<li>日期：2026-09-23</li>
+<li>功能ID：<code>NARRATIVE-TRIGGER</code>（已有，见 <code>MODULE_INDEX.md</code> L22）；本方案为 <strong>r2 修订提案</strong></li>
+<li>主设计：<code>docs/v0.1/08_技术施工_剧情触发.md</code>（施工时把规则落进 §4.3 / §8.6 / §9，本文件不替代主设计）</li>
+<li>来源：业主 2026-09-23 要求 ——
+<blockquote>
+<p>「剧情工具这块要调整，写进剧情的都要标记触发条件；有一次性、有可重复、有未达成条件依然再次触发的方案，做灵活来但要有规范；最好有个剧情表格用来记录规则；这些都要记录到存档内。天台下线属于 bug 修改。」</p>
+</blockquote></li>
+</ul>
+<p>本方案分四块：<strong>A 触发语义规范</strong>（规则修改）、<strong>B 跨局历史落盘</strong>（规则修改）、<strong>C 剧情表格</strong>（规范载体）、<strong>D 天台下线修复</strong>（bug，不改设计）。</p>
+<hr>
+<h2 id="0-现状实测施工前必须认账的事实">0. 现状实测（施工前必须认账的事实）</h2>
+<h3 id="01-once-语义代码与文档已经打架">0.1 <code>once</code> 语义：代码与文档已经打架</h3>
+<table>
+<thead>
+<tr class="header">
+<th>值</th>
+<th><code>NarrativeScript3D</code> L24-26</th>
+<th><code>NarrativeDirector3D._try_fire()</code> L274-290 实际行为</th>
+<th>08 文档 §4.3 表格写法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>run</code></td>
+<td><code>ONCE_RUN</code></td>
+<td><code>fired_count &gt; 0</code> 即挡 ⇒ <strong>本局限一次</strong></td>
+<td>本局限一次 ✅ 一致</td>
+</tr>
+<tr class="even">
+<td><code>forever</code></td>
+<td><code>ONCE_FOREVER</code></td>
+<td>不挡，走 <code>cooldown</code> ⇒ <strong>每次满足都触发</strong></td>
+<td>每次满足都触发 ✅ 一致</td>
+</tr>
+<tr class="odd">
+<td><code>never</code></td>
+<td><code>ONCE_NEVER</code></td>
+<td><code>if once == ONCE_NEVER: return</code> ⇒ <strong>永不触发</strong></td>
+<td><strong>「不限制，仅受 <code>cooldown</code> 管」</strong> ❌ <strong>冲突</strong></td>
+</tr>
+</tbody>
+</table>
+<p><span style="color:#791F1F"><strong><code>never</code> 这一档实现与文档语义完全相反</strong>，必须本次一并裁定（本方案取「登记但永不自动触发」= 实现口径，理由见 §A.3）。</span></p>
+<h3 id="02-三条与本次目标直接相关的既有事实">0.2 三条与本次目标直接相关的既有事实</h3>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>事实</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td><code>trigger</code> <strong>可缺省</strong>，缺省即 <code>manual</code>（静默），作者不写触发条件也能过校验</td>
+<td><code>NarrativeScript3D._ingest_trigger()</code> L179-215</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td><code>once</code> 的 <code>fired_count</code> 只在 <strong>autoload 内存</strong>（<code>_armed</code>），<strong>不进存档</strong>；文档已把「续局会重复触发」写成 v0.2 已知接受项</td>
+<td><code>NarrativeDirector3D</code> L36 / 08 §8.6 / §9</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>08 §9 早已<strong>预留</strong>了落盘字段名：<code>BaseData.narrative_history</code>（「需走存档系统的事务，不在本版」）</td>
+<td>08 §9 第 4 条</td>
+</tr>
+</tbody>
+</table>
+<p>⇒ 本次不是发明新架构，而是<strong>把 v0.2 明确推迟的两件事做掉</strong>：触发条件必填 + 跨局历史落盘。</p>
+<h3 id="03-天台下线的两个缺陷只读诊断已实证见-workbuddymemory2026-09-231152_md">0.3 天台下线的两个缺陷（只读诊断已实证，见 <code>.workbuddy/memory/2026-09-23/1152_*.md</code>）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>缺陷</th>
+<th>位置</th>
+<th>现象</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A 判据混用</strong>：<code>_should_open_new_game_in_master_office()</code>（L732-745）最后一行直接 <code>return _should_start_on_rooftop_for_entry()</code>，而后者在「存档 <code>scope=="base"</code> 且 <code>current_room_id=="start"</code>」（= 上次在天台）时为真</td>
+<td><code>TowerDescent3D.gd</code> L732-745 × L713-726</td>
+<td>天台下线 → 上线被当成「新游戏开场」⇒ 落 98F 办公室 + <code>clear_all_equipped_weapons()</code> 收走枪</td>
+</tr>
+<tr class="even">
+<td><strong>B 地面枪不进存档</strong>：开场地上的那把枪是运行时临时节点，<code>build_runtime_save_snapshot()</code> 只存 <code>equipped_weapon_items</code>（空槽 = 空字典）</td>
+<td><code>Dungeon3D.gd</code> L364-411 / <code>TowerDescent3D.gd</code> L776-789</td>
+<td>没捡枪就下线 ⇒ 上线后手上、地上都没有枪，且永远不会再生成</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="a-触发语义规范规则修改">A. 触发语义规范（规则修改）</h2>
+<h3 id="a1-硬规则一触发条件必填">A.1 硬规则一：触发条件必填</h3>
+<p><span style="color:#791F1F"><strong>每条登记进 <code>NarrativeCatalog</code> 的剧本，必须在 <code>trigger</code> 里声明触发方式与语义档位；缺任一项 = 校验不过、整体拒绝加载（不半播）。</strong></span></p>
+<ul>
+<li>现在 <code>trigger</code> 缺省 = <code>manual</code> 要<strong>废掉</strong>：未写 <code>trigger</code> 的剧本直接判错。</li>
+<li><code>manual</code> 仍然保留为<strong>合法值</strong>（触发脚本驱动，08 §4.3），但必须<strong>显式写出</strong> <code>"kind": "manual"</code>。</li>
+<li>校验器给出明确错误码文案（照现有风格）： <code>「%s：缺少必填字段 trigger —— 每条剧情必须声明触发条件（event / point / manual 三选一）。」</code></li>
+</ul>
+<h3 id="a2-硬规则二四档消耗语义once-规范化">A.2 硬规则二：四档消耗语义（<code>once</code> 规范化）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>规范值</th>
+<th>中文名</th>
+<th>起播条件</th>
+<th><strong>消耗条件</strong>（决定"是否算播过"）</th>
+<th>落盘</th>
+<th>对应用户原话</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>run</code></td>
+<td>一次性（跨存档）</td>
+<td>条件满足 且 历史未完成</td>
+<td><strong>完整收口</strong> 才计入</td>
+<td>✅ 写 profile</td>
+<td>「有一次性的」</td>
+</tr>
+<tr class="even">
+<td><code>forever</code></td>
+<td>可重复</td>
+<td>条件满足 且 过冷却（可选 <code>max_times</code> 上限）</td>
+<td>不消耗</td>
+<td>不写（仅本局诊断计数）</td>
+<td>「有可以重复的」</td>
+</tr>
+<tr class="odd">
+<td><code>retry</code></td>
+<td><strong>未达成可重触发</strong>（新增）</td>
+<td>条件满足 且 历史未完成</td>
+<td><strong>只有完整收口才计入</strong>；中断/未完成/被抢占 ⇒ <strong>不计消耗</strong>，下次条件再成立仍会触发</td>
+<td>✅ 写 profile</td>
+<td>「有未达成条件依然再次触发的」</td>
+</tr>
+<tr class="even">
+<td><code>never</code></td>
+<td>禁用</td>
+<td><strong>永不起播</strong>（登记保留，供占位/调试/待启用）</td>
+<td>—</td>
+<td>不写</td>
+<td>（本次裁定，见 §A.3）</td>
+</tr>
+</tbody>
+</table>
+<p><strong>关键定义：「完整收口」的判定表</strong>（写在 <code>NarrativeDirector3D._finish(reason)</code> 一处，唯一判定点）</p>
+<table>
+<thead>
+<tr class="header">
+<th>收口路径</th>
+<th>reason 来源</th>
+<th>是否算「完成」</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>演到 <code>duration</code> 自然结束</td>
+<td><code>duration</code></td>
+<td>✅ 算</td>
+<td>内容全部播完</td>
+</tr>
+<tr class="even">
+<td><code>flow.end</code> cue</td>
+<td><code>flow_end</code></td>
+<td>✅ 算</td>
+<td>作者显式收口</td>
+</tr>
+<tr class="odd">
+<td>玩家 <code>skip()</code></td>
+<td><code>skip</code></td>
+<td>✅ 算</td>
+<td>玩家主动表示「我看过了」；不算会导致按跳过键的玩家被反复打断</td>
+</tr>
+<tr class="even">
+<td>被更高优先级剧本抢占（<code>_finish("interrupted")</code>）</td>
+<td><code>interrupted</code></td>
+<td>❌ <strong>不算</strong></td>
+<td>内容没演完，属"未达成"</td>
+</tr>
+<tr class="odd">
+<td><code>abort()</code>（死亡 / 撤离 / 场景卸载 / 解析失败）</td>
+<td><code>abort</code></td>
+<td>❌ <strong>不算</strong></td>
+<td>同上；这正是业主说的"未达成条件依然再次触发"</td>
+</tr>
+<tr class="even">
+<td>剧本加载或校验失败</td>
+<td>—</td>
+<td>❌ 不算</td>
+<td>压根没播</td>
+</tr>
+</tbody>
+</table>
+<h3 id="a3-never-的裁定">A.3 <code>never</code> 的裁定</h3>
+<p>取 <strong>「登记但永不自动触发」</strong>（= 现有实现口径），理由：</p>
+<ol type="1">
+<li>文档 §4.3 写的「不限制，仅受 <code>cooldown</code> 管」与 <code>forever</code> 完全重复，没有存在价值 —— 一档语义重复是规范缺陷。</li>
+<li>内容生产真实需要一个「先登记、暂不启用」的档位（对齐 <code>design_only</code> 内容不进运行池的既有纪律，见 <code>DOCUMENTATION_STANDARD</code> §4）。</li>
+<li>⇒ 本方案同步<strong>修正 08 §4.3 表格的 <code>never</code> 描述</strong>（文档向实现对齐，并说明为什么改）。</li>
+</ol>
+<h3 id="a4-触发条件可选补充require做灵活的落点">A.4 触发条件可选补充：<code>require</code>（"做灵活"的落点）</h3>
+<p>为了让 <code>retry</code> 档真正表达「条件未达成 ⇒ 不消耗」，<code>trigger</code> 允许一个<strong>可选</strong> <code>require</code> 块：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="er">"trigger":</span> <span class="fu">{</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"kind"</span><span class="fu">:</span> <span class="st">"event"</span><span class="fu">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"on"</span><span class="fu">:</span> <span class="st">"room_entered"</span><span class="fu">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"filter"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"room_id"</span><span class="fu">:</span> <span class="st">"floor_01_main_02"</span> <span class="fu">},</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"once"</span><span class="fu">:</span> <span class="st">"retry"</span><span class="fu">,</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"require"</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">"flag"</span><span class="fu">:</span> <span class="st">"opening_02_seen_zombies"</span> <span class="fu">}</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<ul>
+<li><code>require</code> <strong>只支持两种</strong>形态，<strong>不引入表达式引擎</strong>（08 §10 明确「条件表达式引擎不在范围」，本方案不破这条线）：
+<ul>
+<li><code>{"flag": "&lt;key&gt;"}</code> —— 读 <code>NarrativeDirector.get_flag()</code>（本局标记，既有机制）；</li>
+<li>代码驱动：触发脚本的 <code>check: Callable</code>（既有机制，08 §4.3）。</li>
+</ul></li>
+<li>语义：<code>require</code> 不满足 ⇒ <strong>判定为假、本轮跳过</strong>（与"条件不满足"同待遇），<strong>绝不写历史</strong>。</li>
+<li>校验规则：<code>once = "retry"</code> 时 <code>require</code> <strong>必填</strong>（否则 <code>retry</code> 与 <code>run</code> 完全等价，属作者笔误，直接判错）。</li>
+</ul>
+<h3 id="a5-兼容与迁移">A.5 兼容与迁移</h3>
+<ul>
+<li><strong>两个既有值不改名</strong>：<code>run</code> / <code>forever</code> 直接沿用为规范名 ⇒ <strong>现有内容零迁移</strong>（两条开场剧本的 <code>"once": "run"</code> 无需改）。</li>
+<li>新增 <code>retry</code>、修正 <code>never</code>；<code>NarrativeScript3D</code> 的合法值集合从 3 个变 4 个。</li>
+<li>校验器对<strong>旧档/旧内容</strong>不做静默兜底：<code>once</code> 非法值 ⇒ 判错（现有行为 L207-213 已如此，只是加了 <code>retry</code>）。</li>
+</ul>
+<hr>
+<h2 id="b-跨局历史落盘规则修改">B. 跨局历史落盘（规则修改）</h2>
+<h3 id="b1-数据所有者与字段唯一写入权">B.1 数据所有者与字段（唯一写入权）</h3>
+<p><span style="color:#1565C0"><strong>唯一所有者 = <code>BaseManager</code>（profile 长期档）。<code>NarrativeDirector</code> 只持有本局内存态，绝不直写文件。</strong></span></p>
+<p><code>BaseData</code> 新增字段（<strong>形状照抄既有 <code>elite_archive_records</code></strong>，L88-90 的注释纪律同样适用：只放 JSON 安全字段，<strong>不得放场景节点与玩家 weapon_instance_id</strong>）：</p>
+<pre class="gdscript"><code># 跨局剧情历史。键 = 稳定 narrative_id；值只含 JSON 安全字段。
+# 「完成」= 08 §4.3 定义的完整收口；被中断/中止不算（见方案 §A.2）。
+var narrative_history: Dictionary = {}</code></pre>
+<p>值结构：</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">"nar_tower_opening_01_wake"</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"completed_count"</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"first_completed_unix"</span><span class="fu">:</span> <span class="dv">1790134177</span><span class="fu">,</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"last_completed_unix"</span><span class="fu">:</span> <span class="dv">1790134177</span><span class="fu">,</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">"last_result"</span><span class="fu">:</span> <span class="st">"flow_end"</span></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>last_result</code> 取值 = 收口路径（<code>duration</code> / <code>flow_end</code> / <code>skip</code>），<strong>只允许这三者</strong>（不完整的收口不写入，故不会出现 <code>abort</code>）。</p>
+<h3 id="b2-存档兼容不升-save_version">B.2 存档兼容：<strong>不升 <code>SAVE_VERSION</code></strong></h3>
+<ul>
+<li><code>BaseData.SAVE_VERSION</code> 保持 <code>"2.0"</code>（<code>DOCUMENTATION_STANDARD</code> §4：存档 schema 与游戏版本是不同轴）。</li>
+<li><code>_to_dict()</code> 增加一行 <code>"narrative_history": narrative_history</code>；</li>
+<li><code>from_dict()</code> 增加 <code>if d.has("narrative_history") and d["narrative_history"] is Dictionary:</code> 分支 ⇒ <strong>旧档缺字段 = 空历史</strong>，与 <code>elite_archive_records</code> 同款先例。</li>
+<li><strong>已知副作用（明说）</strong>：老玩家升级后，历史上已看过的 <code>run</code> 档剧情会<strong>再播一次</strong>，之后永久不再播。这是"从无历史到有历史"的必然，<strong>接受并写入 08 文档</strong>，不做补齐。</li>
+</ul>
+<h3 id="b3-命令与查询basemanager-新增">B.3 命令与查询（<code>BaseManager</code> 新增）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>签名</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>命令</td>
+<td><code>commit_narrative_completion(narrative_id: String, result: String) -&gt; bool</code></td>
+<td>计数 +1、更新时间戳；内部走 <code>save_base("narrative_completed:&lt;id&gt;")</code>；<strong>写盘失败则回滚内存并返回 false</strong>（照抄 <code>save_base</code> L106-108 的回滚模式）</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>has_narrative_completed(narrative_id: String) -&gt; bool</code></td>
+<td>供 <code>_try_fire</code> 裁决（<code>completed_count &gt; 0</code>）</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>get_narrative_history(narrative_id: String) -&gt; Dictionary</code></td>
+<td>供验收与将来的"档案/回顾"系统复用</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>get_narrative_history_snapshot() -&gt; Dictionary</code></td>
+<td>全量只读投影，供验收断言</td>
+</tr>
+</tbody>
+</table>
+<h3 id="b4-写入时机与接线含-agents-存档隔离红线">B.4 写入时机与接线（含 AGENTS 存档隔离红线）</h3>
+<ul>
+<li><strong>写入点唯一</strong>：<code>NarrativeDirector3D._finish(reason)</code> 内，判定 <code>reason ∈ {duration, flow_end, skip}</code> 且当前剧本 <code>once ∈ {run, retry}</code> 时调用一次 <code>commit_narrative_completion()</code>。</li>
+<li><strong><code>forever</code> 档不写档</strong>（不消耗，写盘只增加 IO 与档体积）。</li>
+<li><span style="color:#791F1F"><strong><code>NarrativeDirector</code> 不得在 <code>_ready()</code> 触碰 <code>user://</code></strong>（<code>AGENTS.md</code> 存档隔离约定 + 08 §8.10）。</span>因此：
+<ul>
+<li><code>_arm_catalog_triggers()</code>（L95）<strong>不预读历史</strong>；</li>
+<li>触发裁决时<strong>惰性查询</strong> <code>BaseManager.has_narrative_completed(id)</code>（BaseManager 是 autoload 且注册在 <code>NarrativeDirector</code> 之前，<code>load_base()</code> 已完成）；</li>
+<li>这样读档路径与验收的"隔离用户目录"约定不冲突。</li>
+</ul></li>
+<li><strong>与既有 <code>reset_run_state()</code>（L597-606）的关系</strong>：两者<strong>并存、不互相取代</strong>。
+<ul>
+<li><code>_armed.fired_count</code> = 本局内存态（防同一局内重复播）；</li>
+<li><code>narrative_history</code> = 跨局持久态（防重开游戏重播）；</li>
+<li>裁决 = <strong>两者取并集</strong>：本局播过 <strong>或</strong> 历史上完成过 ⇒ 不再播。</li>
+<li>复位存档（<code>game_save_reset_completed</code>）会清空 profile ⇒ 历史自然为空 ⇒ 开场可重播，这比现有"仅内存归零"更彻底、更符合"新档"语义。</li>
+</ul></li>
+</ul>
+<h3 id="b5-失败收口">B.5 失败收口</h3>
+<table>
+<thead>
+<tr class="header">
+<th>失败场景</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>读不到字段（老档）</td>
+<td>视为未完成（会重播一次，已声明接受）</td>
+</tr>
+<tr class="even">
+<td>写盘失败</td>
+<td>内存回滚 + <code>push_error</code> + <strong>本局仍记内存态</strong>（同一局内不重复播）；下次上线可能重播，留痕不静默</td>
+</tr>
+<tr class="odd">
+<td><code>narrative_id</code> 已从 <code>NarrativeCatalog</code> 移除</td>
+<td>历史行<strong>不删</strong>（旧档可追溯），裁决时只按 id 查询，不遍历表 ⇒ 无副作用</td>
+</tr>
+<tr class="even">
+<td>历史字典被写坏（非 Dictionary）</td>
+<td><code>from_dict</code> 回落空字典 + <code>push_warning</code>；不阻断读档</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<h2 id="c-剧情表格规范载体">C. 剧情表格（规范载体）</h2>
+<h3 id="c1-落位">C.1 落位</h3>
+<p>内容数据库 <code>docs/v0.1/data/ShellStorm2_游戏内容数据库_v010.xlsx</code> 现有 8 张 sheet（总览 / 武器 / 命运卡 / 怪物与Boss / 精英怪 / 掉落物品 / 字段字典 / 基地商店），<strong>无剧情表</strong>。</p>
+<p>⇒ 新增第 9 张 sheet <strong>「剧情」</strong>，并在「总览」页登记本表。修改流程遵守 <code>DOCUMENTATION_STANDARD</code> §5：<strong>先备份 xlsx、逐字段对照、不批量接受</strong>。</p>
+<h3 id="c2-表结构12-列">C.2 表结构（12 列）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>列</th>
+<th>字段</th>
+<th>必填</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>剧情ID</td>
+<td>✅</td>
+<td>= <code>NarrativeCatalog</code> 的 key，稳定不改名（改名必须同时改登记表 + 存档历史键）</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>显示名</td>
+<td>✅</td>
+<td>中文名，仅供人读</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>触发方式</td>
+<td>✅</td>
+<td><code>event</code> / <code>point</code> / <code>manual</code></td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>触发条件</td>
+<td>✅</td>
+<td>event 写事件名+filter；point 写房间+偏移+半径；manual 写触发脚本路径</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>消耗语义</td>
+<td>✅</td>
+<td><code>run</code> / <code>forever</code> / <code>retry</code> / <code>never</code>（表内用中文列注：一次性 / 可重复 / 未达成可重触发 / 禁用）</td>
+</tr>
+<tr class="even">
+<td>6</td>
+<td>冷却(秒)</td>
+<td>⬜</td>
+<td>仅 <code>forever</code> 有意义</td>
+</tr>
+<tr class="odd">
+<td>7</td>
+<td>上限次数</td>
+<td>⬜</td>
+<td>仅 <code>forever</code>；空 = 无限</td>
+</tr>
+<tr class="even">
+<td>8</td>
+<td>附加条件</td>
+<td>⬜</td>
+<td><code>retry</code> 必填（<code>require</code> 的 flag key 或 <code>check</code> 所在脚本）</td>
+</tr>
+<tr class="odd">
+<td>9</td>
+<td>剧本文件</td>
+<td>✅</td>
+<td><code>data/narrative/*.json</code></td>
+</tr>
+<tr class="even">
+<td>10</td>
+<td>优先级</td>
+<td>✅</td>
+<td>与 JSON <code>priority</code> 一致</td>
+</tr>
+<tr class="odd">
+<td>11</td>
+<td>存档键</td>
+<td>✅</td>
+<td>= 剧情ID（跨局历史用的键，显式写出以防将来 id 与键分家）</td>
+</tr>
+<tr class="even">
+<td>12</td>
+<td>实现状态 / 备注</td>
+<td>✅</td>
+<td>绿=已实装 / 蓝=用户设计 / 橙=工程补充（沿用内容数据库配色约定）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="c3-四条既有开场剧本的填表样例施工时按此落表">C.3 四条既有开场剧本的填表样例（施工时按此落表）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>剧情ID</th>
+<th>显示名</th>
+<th>触发方式</th>
+<th>触发条件</th>
+<th>消耗语义</th>
+<th>冷却</th>
+<th>上限</th>
+<th>附加条件</th>
+<th>剧本文件</th>
+<th>优先级</th>
+<th>存档键</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nar_tower_opening_01_wake</code></td>
+<td>开场·办公室醒来</td>
+<td>event</td>
+<td><code>gameplay_started</code> + filter <code>room_id=floor_01_exit</code></td>
+<td>一次性（<code>run</code>）</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code>nar_tower_opening_01_wake.json</code></td>
+<td>10</td>
+<td>同ID</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td><code>nar_tower_opening_02_zombies</code></td>
+<td>开场·会议室初见小僵尸</td>
+<td>point</td>
+<td><code>point_room=floor_01_main_02</code>、<code>point_offset=[-14,0,0]</code>、<code>radius=2.5</code></td>
+<td>一次性（<code>run</code>）</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code>nar_tower_opening_02_zombies.json</code></td>
+<td>10</td>
+<td>同ID</td>
+<td>已实装</td>
+</tr>
+<tr class="odd">
+<td><code>nar_tower_opening_02_5_stairwell_blackout</code></td>
+<td>开场2.5·楼梯间提前关灯</td>
+<td>point</td>
+<td>世界坐标 <code>[42.501,-18,-17.0637]</code>（98F→99F 楼梯中段折角平台<strong>几何中心</strong>）、<code>radius=2.5</code></td>
+<td>一次性（<code>run</code>）</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code>nar_tower_opening_02_5_stairwell_blackout.json</code></td>
+<td>0</td>
+<td>同ID</td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td><code>nar_tower_opening_03_base_dark</code></td>
+<td>开场·抵达99F基地（关灯）</td>
+<td>point</td>
+<td><code>point_room=facility</code>、<code>point_offset=[10,0,-2.5]</code>、<code>radius=2.5</code></td>
+<td>一次性（<code>run</code>）</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td><code>nar_tower_opening_03_base_dark.json</code></td>
+<td>10</td>
+<td>同ID</td>
+<td>已实装</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p><code>nar_tower_opening_02_5_stairwell_blackout</code>（2026-10-09 新增）：99F 基地<strong>默认点亮</strong>是活契约 （<code>verify_tower_descent_flow</code> 断言），而剧本03 在玩家已站在基地内时才关灯 ⇒ 必然「先亮后暗」。 本段在玩家<strong>进入基地之前</strong>（98F→99F 楼梯间中段）就把基地灯关掉，只做 <code>scene.light on:false persist:true</code> 一件事， 不锁输入、不运镜。楼梯几何实测与种子无关（4 种子 path_points 逐字节相同），故可写死世界坐标。 ⚠️ 触发点必须取折角平台的<strong>几何中心</strong>：平台是 8m × 2.887m 的矩形，「内缘抄近道」与「外缘作者路径」 两条走法相距 2.887m；放外缘会让抄近道者差 0.387m 不触发（2026-10-09 实战修正）。</p>
+</blockquote>
+<blockquote>
+<p><code>nar_tower_opening_03_base_dark</code>（2026-10-09 新增）：从 98F 门厅东门上行进入 99F 归航基地东门内侧时触发； 基地转关灯（<code>scene.light persist:true</code>，跨局历史同 <code>run</code>），镜头以 <code>camera.pivot=light_switch</code> 对准东墙开关， 系统提示「打开房间的灯光」。完整落地记录见<a href="../08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">主设计 §13.9/§13.10</a>。</p>
+</blockquote>
+<h3 id="c4-三方一致性校验防漂移">C.4 三方一致性校验（防漂移）</h3>
+<p>表格是<strong>人的可读视图</strong>，代码真源仍是 <code>NarrativeCatalog.ENTRIES</code> + JSON。为防止三处漂移，新增校验：</p>
+<ul>
+<li>脚本：<code>scripts/check_narrative_contracts.py</code>（或并入既有 <code>check_documentation_contracts.py</code>），检查：
+<ol type="1">
+<li>表格每行的「剧情ID」都在 <code>NarrativeCatalog.ENTRIES</code> 里，且「剧本文件」路径与 <code>ENTRIES</code> 逐字一致；</li>
+<li>每行的「触发方式 / 消耗语义 / 优先级」与对应 JSON 的 <code>trigger.kind</code> / <code>trigger.once</code> / <code>priority</code> 一致；</li>
+<li><code>retry</code> 行必须有「附加条件」，且 JSON 里确有 <code>require</code>；</li>
+<li><code>ENTRIES</code> 里的每条 id 都在表内有行（反之亦然，双向覆盖）；</li>
+<li>表格不允许出现 <code>ENTRIES</code> 之外的 id（防止"表里写了但代码没登记"）。</li>
+</ol></li>
+<li>运行时机：<code>AGENTS.md</code> 交付前检查清单内（与 <code>check_documentation_contracts.py</code> 同级）。</li>
+</ul>
+<hr>
+<h2 id="d-天台下线修复bug-修改不改设计">D. 天台下线修复（bug 修改，不改设计）</h2>
+<blockquote>
+<p><strong>实施状态（2026-09-23 16:55 的阶段记录）</strong>：§D.1 已落地并通过验收（<code>verify_block00_floor98_assembly</code> K2 段 + 三组反向对照，见 <code>docs/v0.1/08</code> §13.8 与 <code>CHANGELOG.md</code>）。落地时与本文的差异：<strong>没有新增 <code>new_game_opening_played</code> 标记</strong>，改用「本档没有任何运行时快照」表达"从没进过场" ⇒ 零新增存档字段。此时 §D.2 尚未做；后续处理见下方当前实施说明。</p>
+</blockquote>
+<h3 id="d1-缺陷-a判据拆分">D.1 缺陷 A：判据拆分</h3>
+<p><strong>改法</strong>：<code>_should_open_new_game_in_master_office()</code>（L732-745）<strong>不再复用</strong> <code>_should_start_on_rooftop_for_entry()</code>，改为只认"真新档"：</p>
+<pre class="text"><code>真新档 = 非远征
+      且 spawn_target != SPAWN_BASE_99F（死亡/撤离返城不算）
+      且 not test_mode
+      且 BaseManager.should_start_on_rooftop()      # = not tutorial_completed</code></pre>
+<ul>
+<li>保留 <code>force_new_game_opening_for_test</code> 接缝（排在 test_mode 之前，行为不变）。</li>
+<li>保留 <code>_place_player_at_new_game_opening()</code> 的失败回退（房间拿不到 ⇒ 退回天台出生点，绝不半层落位）。</li>
+<li>⇒ <strong>效果</strong>：「上次在天台」不再触发开场分支；教程未完成的真新档行为<strong>逐值不变</strong>。</li>
+</ul>
+<p><strong>非战局落点（需业主一句确认）</strong>：修好后，非战局下线按存档 <code>scope=base</code> 的 <code>current_room_id</code> 分流：</p>
+<table>
+<thead>
+<tr class="header">
+<th>上次位置</th>
+<th>现状</th>
+<th>建议</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>facility</code>（99F 基地）</td>
+<td>落 99F 固定点 <code>FACILITY_LOGOUT_SPAWN</code></td>
+<td>不动</td>
+</tr>
+<tr class="even">
+<td><code>start</code>（100F 天台）</td>
+<td>落天台固定点 <code>ROOFTOP_LOGOUT_SPAWN</code>（L78）</td>
+<td><span style="color:#791F1F">业主原话是「非战局内下线，上线都回 99F 基地固定出生位置」⇒ 建议<strong>统一改落 99F 基地固定点</strong>，<code>ROOFTOP_LOGOUT_SPAWN</code> 仅保留给「教程未完成但已到过天台」的过渡情形（或不再用）。</span></td>
+</tr>
+</tbody>
+</table>
+<h3 id="d2-缺陷-b开场地上的枪原三选一方案">D.2 缺陷 B：开场地上的枪（原三选一方案）</h3>
+<p>当前实施选择 A 的所有权原则，但复用了已有 <code>active_run_snapshot.world_state.segment_runtime_state.&lt;room&gt;.ground_items[]</code>，并在 <code>scope=base</code> 重登时重建同地图世界；<code>spawn_key</code> 与地面实例一同入世界快照防止剧本中断重播复制。原提案下表保留为当时选型，不再是待拍板事项。</p>
+<table>
+<thead>
+<tr class="header">
+<th>方案</th>
+<th>做法</th>
+<th>代价</th>
+<th>评价</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A（推荐）</strong></td>
+<td>开场地上的枪写进 <code>active_run_snapshot</code> 新增字段 <code>world_drops[]</code>（位置 + 完整 item instance），上线时重建</td>
+<td>新增存档字段 + 重建逻辑；需先核实既有地面掉落是否已有存档载体（若无则本项即为其最小实现）</td>
+<td>通用（将来所有"地上值得留的东西"共用），且不动"开局没枪、枪在地上"的设计</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td>新档开场改为<strong>不丢地上</strong>，直接给玩家</td>
+<td>零新增存档字段</td>
+<td>违背 2026-09-22 业主明确要求（开局身上没枪 + 枪在地上），<strong>不建议</strong></td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td>收枪后登记"待拾取"，下线时兜底装回</td>
+<td>语义最绕、玩家会发现"枪自己回来了"</td>
+<td>观感最差，不推荐</td>
+</tr>
+</tbody>
+</table>
+<h3 id="d3-缺陷-b-的兜底无论选哪个方案都要做">D.3 缺陷 B 的兜底（无论选哪个方案都要做）</h3>
+<p><code>_reset_new_game_opening_loadout()</code> 在 <code>removed.is_empty()</code> 时（L783）现在只 <code>push_warning</code>。补一条<strong>明确的诊断 + 一致性断言</strong>：新档开场若"本来就没枪"，说明 <code>Player3D.start_with_weapon</code> 与开场口径已脱节，应当<strong>可被验收抓到</strong>（不能只留 warning）。</p>
+<hr>
+<h2 id="e-施工分期影响面与验收">E. 施工分期、影响面与验收</h2>
+<h3 id="e1-分期">E.1 分期</h3>
+<table>
+<thead>
+<tr class="header">
+<th>期</th>
+<th>内容</th>
+<th>依赖</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>规则冻结：本方案 → 08 主设计 §4.3（含 <code>never</code> 修正）/ §8.6（改为"已修"）/ §9（历史落盘 + 老档重播一次声明）；新增「剧情」sheet 定义</td>
+<td>业主确认本方案</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>代码：<code>NarrativeScript3D</code>（trigger 必填、四档 once、<code>retry</code> 需 <code>require</code>）；<code>NarrativeDirector3D</code>（裁决取并集、<code>_finish</code> 写历史）；<code>BaseData</code> + <code>BaseManager</code> 命令/查询</td>
+<td>期1</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>内容表：内容数据库新增第 9 张 sheet「剧情」+ 两条开场剧本填表 + <code>scripts/check_narrative_contracts.py</code></td>
+<td>期2 契约</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>bug：<code>TowerDescent3D</code> 判据拆分（+ 落点确认）+ 缺陷 B 方案落地</td>
+<td>期1（与期2 可并行）</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>验收：扩 <code>verify_narrative_timeline</code> + 新落点用例 + 复位档清空 + 全量回归</td>
+<td>期2-4</td>
+</tr>
+</tbody>
+</table>
+<h3 id="e2-影响面每条都要复跑">E.2 影响面（每条都要复跑）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>受影响处</th>
+<th>影响方式</th>
+<th>处置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>verify_narrative_timeline</code>（现 91 项）</td>
+<td>触发裁决改为"内存 ∪ 历史"，新增档位与必填校验</td>
+<td>扩段：四档语义正例 / <code>retry</code> 未完成可重触发 / 历史落盘与读回 / 老档无字段兼容</td>
+</tr>
+<tr class="even">
+<td><code>verify_opening_script_runtime</code>（25 项）</td>
+<td>两条开场剧本 <code>once=run</code> 现在<strong>跨局</strong>生效</td>
+<td>复跑；补"第二次进游戏开场不播"的断言</td>
+</tr>
+<tr class="odd">
+<td><code>verify_pause_game_save_reset_flow</code></td>
+<td>复位存档必须清空历史</td>
+<td>补断言：复位后 <code>narrative_history</code> 为空 ⇒ 开场可重播</td>
+</tr>
+<tr class="even">
+<td><code>verify_game_entry_flow</code> / <code>verify_block00_floor98_assembly</code> K 段</td>
+<td>开场落位判据变更</td>
+<td>补"天台上线不落办公室、不收武器"的正例 + "真新档仍落办公室"的反例</td>
+</tr>
+<tr class="odd">
+<td><code>verify_3d_performance_budget</code>（total 余量 11）</td>
+<td>新增常驻节点即劣化</td>
+<td><strong>零新增常驻节点</strong>（历史走 autoload + 存档，不建场景节点）</td>
+</tr>
+<tr class="even">
+<td><code>check_documentation_contracts.py</code> / 新增 <code>check_narrative_contracts.py</code></td>
+<td>新增契约检查</td>
+<td>交付前跑</td>
+</tr>
+<tr class="odd">
+<td>存档 schema</td>
+<td>新增 <code>narrative_history</code></td>
+<td><strong>不升 <code>SAVE_VERSION</code>（保持 2.0）</strong>；在文档登记为"新增可选字段"</td>
+</tr>
+<tr class="even">
+<td><code>AGENTS.md</code> 存档隔离</td>
+<td><code>NarrativeDirector</code> 不得在 <code>_ready</code> 读 <code>user://</code></td>
+<td>历史读取<strong>惰性</strong>（§B.4）；验收用例继续隔离 <code>APPDATA</code></td>
+</tr>
+</tbody>
+</table>
+<a id="e3-验收判据正常-拒绝-重试-读档-反向对照"></a><h3 id="e3-验收判据正常--拒绝--重试--读档--反向对照">E.3 验收判据（正常 / 拒绝 / 重试 / 读档 + 反向对照）</h3>
+<ul>
+<li><strong>四档语义</strong>：<code>run</code> 第二次不播；<code>forever</code> 每次满足都播且受冷却；<code>retry</code> 被 <code>abort</code> 后<strong>能再播</strong>、正常收口后<strong>不再播</strong>；<code>never</code> 永不播。</li>
+<li><strong>必填校验</strong>：缺 <code>trigger</code>、缺 <code>once</code>、<code>retry</code> 缺 <code>require</code>、<code>once</code> 非法值 ⇒ <strong>各有一条拒绝用例</strong>。</li>
+<li><strong>落盘</strong>：完整收口后 <code>BaseData.narrative_history</code> 出现该 id 且 <code>completed_count</code> 递增；<code>abort</code>/<code>interrupted</code> 后<strong>不出现</strong>。</li>
+<li><strong>读档</strong>：写盘 → 重载 <code>BaseData</code> → 裁决仍为"已播过"。</li>
+<li><strong>新档边界</strong>：复位存档 ⇒ 历史清空 ⇒ 开场可重播（现有 C5 用例升级为"走真实信号 + 历史清空"）。</li>
+<li><strong>老档兼容</strong>：构造缺 <code>narrative_history</code> 的 2.0 档 ⇒ 不报错、不判为坏档、行为 = 未播过。</li>
+<li><strong>落点 bug</strong>：正例（<code>scope=base/room=start</code> + <code>tutorial_completed=true</code>）<strong>不得</strong>走开场分支、<strong>不得</strong>清空武器；反例（真新档）行为逐值不变。</li>
+<li><strong>反向对照（每组必须精准变红后还原）</strong>：① 把新判据改回 <code>_should_start_on_rooftop_for_entry()</code> ⇒ 落点用例变红；② 让 <code>_finish</code> 在 <code>abort</code> 时也写历史 ⇒ <code>retry</code> 用例变红；③ 把裁决改成只看内存（不看历史）⇒ 跨局用例变红。</li>
+<li><strong>证据要求</strong>：写盘/读回类用例断言<strong>磁盘档内容</strong>（不是内存投影）；真实渲染类（开场画面）另附真机证据。</li>
+</ul>
+<hr>
+<h2 id="f-待业主拍板的三点">F. 待业主拍板的三点</h2>
+<ol type="1">
+<li><strong><code>never</code> 档</strong>：取「登记但永不自动触发」（本方案推荐），还是取文档原写的「不限制仅受冷却」？（推荐前者，理由见 §A.3）</li>
+<li><strong><code>skip</code> 算不算"完成"</strong>：本方案取<strong>算</strong>（玩家主动跳过 = 看过）。若你认为"跳过不算"，<code>retry</code> 档会比现在更常重播。</li>
+<li><strong>天台下线落点</strong>：是否按你原话<strong>统一回 99F 基地固定点</strong>（弃用 <code>ROOFTOP_LOGOUT_SPAWN</code>）？</li>
+</ol>
+<p>另附需你选一项的：<strong>缺陷 B 方案</strong>（A 地面枪进存档 / B 开场不丢地上 / C 下线兜底装回，推荐 A）。</p>
+</main></body></html>

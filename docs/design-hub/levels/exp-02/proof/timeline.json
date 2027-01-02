@@ -1,0 +1,1448 @@
+{
+  "schema": "exp02.replay.1",
+  "version": "H001",
+  "time": "seconds",
+  "source": [
+    "hospital.json",
+    "boss-plan.json",
+    "ward.js"
+  ],
+  "chapters": [
+    {
+      "id": 0,
+      "name": "门诊 · 北门的影子",
+      "floor": 3,
+      "start": 0,
+      "duration": 26.500865979381448,
+      "holds": [
+        {
+          "at": 21,
+          "len": 3,
+          "id": "intake",
+          "start": 4.3298969072164954
+        },
+        {
+          "at": 37.504200000000004,
+          "len": 3.5,
+          "id": "flash",
+          "start": 10.732824742268043
+        },
+        {
+          "at": 45.9042,
+          "len": 2.5,
+          "id": "rush",
+          "start": 15.96478350515464
+        }
+      ],
+      "keys": [
+        "entry",
+        "room_01",
+        "room_02"
+      ],
+      "transits": [
+        {
+          "id": "3/entry/room_01",
+          "at": [
+            145,
+            102.5
+          ],
+          "distance_m": 7.5
+        },
+        {
+          "id": "3/room_01/room_02",
+          "at": [
+            132.5,
+            80
+          ],
+          "distance_m": 42.9042
+        }
+      ]
+    },
+    {
+      "id": 1,
+      "name": "取药 · 另一扇门",
+      "floor": 3,
+      "start": 26.500865979381448,
+      "duration": 41.02847422680413,
+      "holds": [],
+      "keys": [
+        "room_02",
+        "branch_a",
+        "dispense",
+        "room_20_a4",
+        "v2",
+        "room_20_a5",
+        "m1",
+        "m2",
+        "room_20_b4"
+      ],
+      "transits": [
+        {
+          "id": "3/branch_a/room_02",
+          "at": [
+            122.5,
+            40
+          ],
+          "distance_m": 21.3132
+        },
+        {
+          "id": "3/branch_a/dispense",
+          "at": [
+            110,
+            26.75
+          ],
+          "distance_m": 46.9926
+        },
+        {
+          "id": "3/dispense/room_20_a4",
+          "at": [
+            100,
+            27.5
+          ],
+          "distance_m": 57.0357
+        },
+        {
+          "id": "3/room_20_a4/v2",
+          "at": [
+            80,
+            32.5
+          ],
+          "distance_m": 77.7766
+        },
+        {
+          "id": "3/room_20_a5/v2",
+          "at": [
+            80,
+            57.5
+          ],
+          "distance_m": 107.6179
+        },
+        {
+          "id": "3/m1/room_20_a5",
+          "at": [
+            87.5,
+            70
+          ],
+          "distance_m": 128.3588
+        },
+        {
+          "id": "3/m1/m2",
+          "at": [
+            55,
+            72.5
+          ],
+          "distance_m": 163.0159
+        },
+        {
+          "id": "3/m2/room_20_b4",
+          "at": [
+            37.5,
+            80
+          ],
+          "distance_m": 183.2826
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "name": "东闸 · 观察室",
+      "floor": 3,
+      "start": 67.52934020618558,
+      "duration": 16.102103092783505,
+      "holds": [],
+      "keys": [
+        "room_20_b4",
+        "room_20_b5",
+        "m1",
+        "m2",
+        "room_20_b4"
+      ],
+      "transits": [
+        {
+          "id": "3/room_20_b4/room_20_b5",
+          "at": [
+            50,
+            89
+          ],
+          "distance_m": 10.0604
+        },
+        {
+          "id": "3/m1/room_20_b5",
+          "at": [
+            62.5,
+            80
+          ],
+          "distance_m": 30.4912
+        },
+        {
+          "id": "3/m1/m2",
+          "at": [
+            55,
+            72.5
+          ],
+          "distance_m": 42.123
+        },
+        {
+          "id": "3/m2/room_20_b4",
+          "at": [
+            37.5,
+            80
+          ],
+          "distance_m": 62.3898
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "name": "换号 · 南闸抬起",
+      "floor": 3,
+      "start": 83.63144329896909,
+      "duration": 19.682325000000002,
+      "holds": [
+        {
+          "at": 0,
+          "len": 6.2,
+          "id": "turnstile",
+          "start": 0
+        }
+      ],
+      "keys": [
+        "room_20_b4",
+        "sterile",
+        "room_20_b6",
+        "b1"
+      ],
+      "transits": [
+        {
+          "id": "3/room_20_b4/sterile",
+          "at": [
+            33,
+            100
+          ],
+          "distance_m": 12.5756
+        },
+        {
+          "id": "3/room_20_b6/sterile",
+          "at": [
+            31.75,
+            105
+          ],
+          "distance_m": 18.0282
+        },
+        {
+          "id": "3/b1/room_20_b6",
+          "at": [
+            37.5,
+            125
+          ],
+          "distance_m": 41.8159
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "name": "抢救室 · 截断拖链",
+      "floor": 3,
+      "start": 103.3137682989691,
+      "duration": 28.368268041237116,
+      "holds": [
+        {
+          "at": 85.9411,
+          "len": 4.6,
+          "id": "hook",
+          "start": 17.719814432989693
+        }
+      ],
+      "keys": [
+        "b1",
+        "b0",
+        "room_04",
+        "exit_stair"
+      ],
+      "transits": [
+        {
+          "id": "3/b0/b1",
+          "at": [
+            10,
+            127.5
+          ],
+          "distance_m": 22.6501
+        },
+        {
+          "id": "3/b0/room_04",
+          "at": [
+            -35,
+            127.5
+          ],
+          "distance_m": 67.6501
+        },
+        {
+          "id": "3/exit_stair/room_04",
+          "at": [
+            -65,
+            127.5
+          ],
+          "distance_m": 102.4411
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "name": "住院 · 床区换线",
+      "floor": 2,
+      "start": 131.6820363402062,
+      "duration": 23.63758762886598,
+      "holds": [
+        {
+          "at": 97.00000000000088,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 2,
+            "key": "cross",
+            "event": "pursuit",
+            "radius": 2.4,
+            "at": [
+              82.5,
+              62.5
+            ],
+            "flashlight": true
+          },
+          "start": 20.000000000000185
+        }
+      ],
+      "keys": [
+        "entry",
+        "west",
+        "nw",
+        "n1",
+        "branch_c",
+        "visits",
+        "n2",
+        "cross"
+      ],
+      "transits": [
+        {
+          "id": "2/entry/west",
+          "at": [
+            45,
+            62.5
+          ],
+          "distance_m": 7.5
+        },
+        {
+          "id": "2/nw/west",
+          "at": [
+            52.5,
+            60
+          ],
+          "distance_m": 16.7987
+        },
+        {
+          "id": "2/n1/nw",
+          "at": [
+            52.5,
+            45
+          ],
+          "distance_m": 31.7987
+        },
+        {
+          "id": "2/branch_c/n1",
+          "at": [
+            57.5,
+            40
+          ],
+          "distance_m": 40.5189
+        },
+        {
+          "id": "2/branch_c/visits",
+          "at": [
+            65,
+            28
+          ],
+          "distance_m": 57.1466
+        },
+        {
+          "id": "2/n2/visits",
+          "at": [
+            82.5,
+            40
+          ],
+          "distance_m": 79.9203
+        },
+        {
+          "id": "2/cross/n2",
+          "at": [
+            82.5,
+            45
+          ],
+          "distance_m": 84.9203
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "name": "补电 · 南廊折返",
+      "floor": 2,
+      "start": 155.31962396907218,
+      "duration": 25.73692783505155,
+      "holds": [
+        {
+          "at": 58.80000000000034,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 2,
+            "key": "s2",
+            "event": "turn",
+            "radius": 2.4,
+            "at": [
+              100,
+              82.5
+            ],
+            "flashlight": true
+          },
+          "start": 12.123711340206256
+        },
+        {
+          "at": 86.00000000000072,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 2,
+            "key": "east",
+            "event": "crossfire",
+            "radius": 2.2,
+            "at": [
+              108,
+              62.5
+            ],
+            "flashlight": true
+          },
+          "start": 19.15195876288675
+        }
+      ],
+      "keys": [
+        "cross",
+        "s1",
+        "branch_e",
+        "issue",
+        "s2",
+        "se",
+        "east",
+        "exit_stair"
+      ],
+      "transits": [
+        {
+          "id": "2/cross/s1",
+          "at": [
+            82.5,
+            80
+          ],
+          "distance_m": 17.5
+        },
+        {
+          "id": "2/branch_e/s1",
+          "at": [
+            77.5,
+            85
+          ],
+          "distance_m": 26.2202
+        },
+        {
+          "id": "2/branch_e/issue",
+          "at": [
+            85,
+            96.5
+          ],
+          "distance_m": 42.4746
+        },
+        {
+          "id": "2/issue/s2",
+          "at": [
+            99,
+            85
+          ],
+          "distance_m": 61.6311
+        },
+        {
+          "id": "2/s2/se",
+          "at": [
+            102.5,
+            80
+          ],
+          "distance_m": 68.939
+        },
+        {
+          "id": "2/east/se",
+          "at": [
+            102.5,
+            65
+          ],
+          "distance_m": 83.939
+        },
+        {
+          "id": "2/east/exit_stair",
+          "at": [
+            115,
+            62.5
+          ],
+          "distance_m": 98.2151
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "name": "急诊 · 开门代价",
+      "floor": 1,
+      "start": 181.05655180412373,
+      "duration": 21.006804123711344,
+      "holds": [
+        {
+          "at": 27.7761,
+          "len": 2.8,
+          "id": "seal",
+          "start": 5.7270309278350515
+        }
+      ],
+      "keys": [
+        "entry",
+        "e",
+        "theatre",
+        "wash",
+        "branch_b",
+        "w"
+      ],
+      "transits": [
+        {
+          "id": "1/e/entry",
+          "at": [
+            115,
+            62.5
+          ],
+          "distance_m": 7.5
+        },
+        {
+          "id": "1/e/theatre",
+          "at": [
+            102.5,
+            65
+          ],
+          "distance_m": 21.7761
+        },
+        {
+          "id": "1/theatre/wash",
+          "at": [
+            95,
+            67.5
+          ],
+          "distance_m": 38.646
+        },
+        {
+          "id": "1/branch_b/wash",
+          "at": [
+            75,
+            77.75
+          ],
+          "distance_m": 61.5717
+        },
+        {
+          "id": "1/branch_b/w",
+          "at": [
+            67.5,
+            65
+          ],
+          "distance_m": 78.6079
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "name": "后院 · 最后一折",
+      "floor": 1,
+      "start": 202.06335592783506,
+      "duration": 8.555422680412372,
+      "holds": [],
+      "keys": [
+        "w",
+        "vw",
+        "m1",
+        "extraction"
+      ],
+      "transits": [
+        {
+          "id": "1/vw/w",
+          "at": [
+            62.5,
+            60
+          ],
+          "distance_m": 4.3601
+        },
+        {
+          "id": "1/m1/vw",
+          "at": [
+            62.5,
+            45
+          ],
+          "distance_m": 19.3601
+        },
+        {
+          "id": "1/extraction/m1",
+          "at": [
+            55,
+            42.5
+          ],
+          "distance_m": 28.6588
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "name": "叫号 · 西灯熄灭",
+      "floor": 0,
+      "start": 210.61877860824742,
+      "duration": 14
+    },
+    {
+      "id": 10,
+      "name": "换向 · 截住蛇尾",
+      "floor": 0,
+      "start": 224.61877860824742,
+      "duration": 19
+    },
+    {
+      "id": 11,
+      "name": "55% · 楼板断裂",
+      "floor": 0,
+      "start": 243.61877860824742,
+      "duration": 4
+    },
+    {
+      "id": 12,
+      "name": "蛇背 · 打断取食",
+      "floor": 0,
+      "start": 247.61877860824742,
+      "duration": 14
+    },
+    {
+      "id": 13,
+      "name": "失手 · 撞柱落梁",
+      "floor": 0,
+      "start": 261.61877860824745,
+      "duration": 12
+    },
+    {
+      "id": 14,
+      "name": "反噬 · 北口撤离",
+      "floor": 0,
+      "start": 273.61877860824745,
+      "duration": 12
+    }
+  ],
+  "branches": [
+    {
+      "id": -1,
+      "name": "北线 · 外环",
+      "floor": 3,
+      "start": null,
+      "duration": 54.5138,
+      "holds": [],
+      "keys": [
+        "m1",
+        "v2",
+        "t1",
+        "t2",
+        "v1",
+        "room_20_a2",
+        "t0",
+        "room_20_a1",
+        "v5",
+        "m0",
+        "room_20_b1",
+        "v6",
+        "room_20_b2",
+        "b0"
+      ],
+      "transits": [
+        {
+          "id": "3/m1/v2",
+          "at": [
+            72.5,
+            70
+          ],
+          "distance_m": 7.7134
+        },
+        {
+          "id": "3/t1/v2",
+          "at": [
+            72.5,
+            25
+          ],
+          "distance_m": 52.7134
+        },
+        {
+          "id": "3/t1/t2",
+          "at": [
+            55,
+            17.5
+          ],
+          "distance_m": 73.1513
+        },
+        {
+          "id": "3/t2/v1",
+          "at": [
+            22.5,
+            25
+          ],
+          "distance_m": 108.069
+        },
+        {
+          "id": "3/room_20_a2/v1",
+          "at": [
+            20,
+            32.5
+          ],
+          "distance_m": 117.3677
+        },
+        {
+          "id": "3/room_20_a2/t0",
+          "at": [
+            1.75,
+            25
+          ],
+          "distance_m": 139.3687
+        },
+        {
+          "id": "3/room_20_a1/t0",
+          "at": [
+            -25,
+            25
+          ],
+          "distance_m": 169.6187
+        },
+        {
+          "id": "3/room_20_a1/v5",
+          "at": [
+            -15,
+            32.5
+          ],
+          "distance_m": 183.1748
+        },
+        {
+          "id": "3/m0/v5",
+          "at": [
+            -12.5,
+            70
+          ],
+          "distance_m": 222.7601
+        },
+        {
+          "id": "3/m0/room_20_b1",
+          "at": [
+            -27.5,
+            80
+          ],
+          "distance_m": 242.7625
+        },
+        {
+          "id": "3/room_20_b1/v6",
+          "at": [
+            -15,
+            98.25
+          ],
+          "distance_m": 267.738
+        },
+        {
+          "id": "3/room_20_b2/v6",
+          "at": [
+            -15,
+            107.5
+          ],
+          "distance_m": 280.488
+        },
+        {
+          "id": "3/b0/room_20_b2",
+          "at": [
+            -27.5,
+            125
+          ],
+          "distance_m": 303.3847
+        }
+      ]
+    },
+    {
+      "id": -2,
+      "name": "南线 · 换药回环",
+      "floor": 3,
+      "start": null,
+      "duration": 66.88218333333333,
+      "holds": [],
+      "keys": [
+        "room_20_b4",
+        "v3",
+        "sterile",
+        "v4",
+        "room_20_b5",
+        "m1",
+        "v4",
+        "room_20_b8",
+        "b2",
+        "room_20_b7",
+        "sterile",
+        "room_20_b6",
+        "b1",
+        "v3",
+        "room_20_b3",
+        "m0",
+        "m2",
+        "room_20_b4"
+      ],
+      "transits": [
+        {
+          "id": "3/room_20_b4/v3",
+          "at": [
+            30,
+            85.5
+          ],
+          "distance_m": 11.1475
+        },
+        {
+          "id": "3/sterile/v3",
+          "at": [
+            30,
+            102.5
+          ],
+          "distance_m": 32.1445
+        },
+        {
+          "id": "3/sterile/v4",
+          "at": [
+            70,
+            102.5
+          ],
+          "distance_m": 72.1445
+        },
+        {
+          "id": "3/room_20_b5/v4",
+          "at": [
+            70,
+            97
+          ],
+          "distance_m": 81.1445
+        },
+        {
+          "id": "3/m1/room_20_b5",
+          "at": [
+            62.5,
+            80
+          ],
+          "distance_m": 101.4868
+        },
+        {
+          "id": "3/m1/v4",
+          "at": [
+            72.5,
+            80
+          ],
+          "distance_m": 115.0817
+        },
+        {
+          "id": "3/room_20_b8/v4",
+          "at": [
+            80,
+            112.5
+          ],
+          "distance_m": 149.8647
+        },
+        {
+          "id": "3/b2/room_20_b8",
+          "at": [
+            87.5,
+            125
+          ],
+          "distance_m": 165.5559
+        },
+        {
+          "id": "3/b2/room_20_b7",
+          "at": [
+            62.5,
+            125
+          ],
+          "distance_m": 195.0695
+        },
+        {
+          "id": "3/room_20_b7/sterile",
+          "at": [
+            54,
+            105
+          ],
+          "distance_m": 217.1302
+        },
+        {
+          "id": "3/room_20_b6/sterile",
+          "at": [
+            31.75,
+            105
+          ],
+          "distance_m": 242.8802
+        },
+        {
+          "id": "3/b1/room_20_b6",
+          "at": [
+            37.5,
+            125
+          ],
+          "distance_m": 263.8534
+        },
+        {
+          "id": "3/b1/v3",
+          "at": [
+            22.5,
+            125
+          ],
+          "distance_m": 282.3846
+        },
+        {
+          "id": "3/room_20_b3/v3",
+          "at": [
+            20,
+            87.5
+          ],
+          "distance_m": 321.6639
+        },
+        {
+          "id": "3/m0/room_20_b3",
+          "at": [
+            2,
+            80
+          ],
+          "distance_m": 342.4446
+        },
+        {
+          "id": "3/m0/m2",
+          "at": [
+            10,
+            72.5
+          ],
+          "distance_m": 354.4373
+        },
+        {
+          "id": "3/m2/room_20_b4",
+          "at": [
+            37.5,
+            80
+          ],
+          "distance_m": 384.3227
+        }
+      ]
+    },
+    {
+      "id": -3,
+      "name": "转诊厅 · 绕圈",
+      "floor": 3,
+      "start": null,
+      "duration": 25.3488,
+      "holds": [],
+      "keys": [
+        "m2",
+        "room_20_a3",
+        "corner_hall",
+        "t2",
+        "v1",
+        "m2"
+      ],
+      "transits": [
+        {
+          "id": "3/m2/room_20_a3",
+          "at": [
+            47.5,
+            70
+          ],
+          "distance_m": 17.3798
+        },
+        {
+          "id": "3/corner_hall/room_20_a3",
+          "at": [
+            47.5,
+            50
+          ],
+          "distance_m": 37.3798
+        },
+        {
+          "id": "3/corner_hall/t2",
+          "at": [
+            42.5,
+            25
+          ],
+          "distance_m": 64.692
+        },
+        {
+          "id": "3/t2/v1",
+          "at": [
+            22.5,
+            25
+          ],
+          "distance_m": 88.2279
+        },
+        {
+          "id": "3/m2/v1",
+          "at": [
+            22.5,
+            70
+          ],
+          "distance_m": 133.2279
+        }
+      ]
+    },
+    {
+      "id": -4,
+      "name": "北线 · 隔离室",
+      "floor": 2,
+      "start": null,
+      "duration": 46.09678333333333,
+      "holds": [
+        {
+          "at": 127.80000000000112,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 2,
+            "key": "east",
+            "event": "crossfire",
+            "radius": 2.2,
+            "at": [
+              108,
+              62.5
+            ],
+            "flashlight": true
+          },
+          "start": 21.300000000000185
+        },
+        {
+          "at": 189.5999999999976,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 2,
+            "key": "cross",
+            "event": "pursuit",
+            "radius": 2.4,
+            "at": [
+              82.5,
+              62.5
+            ],
+            "flashlight": true
+          },
+          "start": 33.0199999999996
+        }
+      ],
+      "keys": [
+        "west",
+        "up",
+        "n2",
+        "n1",
+        "branch_c",
+        "visits",
+        "branch_d",
+        "n3",
+        "ne",
+        "east",
+        "down",
+        "n3",
+        "n2",
+        "cross",
+        "s1",
+        "sw",
+        "west"
+      ],
+      "transits": [
+        {
+          "id": "2/up/west",
+          "at": [
+            72.5,
+            60
+          ],
+          "distance_m": 11.7781
+        },
+        {
+          "id": "2/n2/up",
+          "at": [
+            72.5,
+            45
+          ],
+          "distance_m": 26.7781
+        },
+        {
+          "id": "2/n1/n2",
+          "at": [
+            65,
+            42.5
+          ],
+          "distance_m": 36.0768
+        },
+        {
+          "id": "2/branch_c/n1",
+          "at": [
+            57.5,
+            40
+          ],
+          "distance_m": 45.3755
+        },
+        {
+          "id": "2/branch_c/visits",
+          "at": [
+            65,
+            28
+          ],
+          "distance_m": 61.0555
+        },
+        {
+          "id": "2/branch_d/visits",
+          "at": [
+            90,
+            27.5
+          ],
+          "distance_m": 86.0613
+        },
+        {
+          "id": "2/branch_d/n3",
+          "at": [
+            97.5,
+            40
+          ],
+          "distance_m": 101.9254
+        },
+        {
+          "id": "2/n3/ne",
+          "at": [
+            107.5,
+            45
+          ],
+          "distance_m": 115.5373
+        },
+        {
+          "id": "2/east/ne",
+          "at": [
+            107.5,
+            60
+          ],
+          "distance_m": 130.5373
+        },
+        {
+          "id": "2/down/east",
+          "at": [
+            97.5,
+            60
+          ],
+          "distance_m": 144.0373
+        },
+        {
+          "id": "2/down/n3",
+          "at": [
+            97.5,
+            45
+          ],
+          "distance_m": 159.0373
+        },
+        {
+          "id": "2/n2/n3",
+          "at": [
+            90,
+            42.5
+          ],
+          "distance_m": 168.336
+        },
+        {
+          "id": "2/cross/n2",
+          "at": [
+            82.5,
+            45
+          ],
+          "distance_m": 177.6347
+        },
+        {
+          "id": "2/cross/s1",
+          "at": [
+            82.5,
+            80
+          ],
+          "distance_m": 212.6347
+        },
+        {
+          "id": "2/s1/sw",
+          "at": [
+            67.5,
+            80
+          ],
+          "distance_m": 231.1347
+        },
+        {
+          "id": "2/sw/west",
+          "at": [
+            67.5,
+            65
+          ],
+          "distance_m": 246.1347
+        }
+      ]
+    },
+    {
+      "id": -5,
+      "name": "冷藏 · 低温连廊",
+      "floor": 1,
+      "start": null,
+      "duration": 22.508166666666668,
+      "holds": [
+        {
+          "at": 4.600000000000004,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 1,
+            "key": "ve",
+            "event": "flank",
+            "radius": 2.3,
+            "at": [
+              102.5,
+              52.5
+            ],
+            "flashlight": true
+          },
+          "start": 0.7666666666666674
+        }
+      ],
+      "keys": [
+        "e",
+        "ve",
+        "m3",
+        "rise",
+        "top",
+        "chill",
+        "branch_a",
+        "top",
+        "fall",
+        "m1"
+      ],
+      "transits": [
+        {
+          "id": "1/e/ve",
+          "at": [
+            102.5,
+            60
+          ],
+          "distance_m": 2.5
+        },
+        {
+          "id": "1/m3/ve",
+          "at": [
+            102.5,
+            45
+          ],
+          "distance_m": 17.5
+        },
+        {
+          "id": "1/m3/rise",
+          "at": [
+            97.5,
+            40
+          ],
+          "distance_m": 26.2202
+        },
+        {
+          "id": "1/rise/top",
+          "at": [
+            97.5,
+            25
+          ],
+          "distance_m": 41.2202
+        },
+        {
+          "id": "1/chill/top",
+          "at": [
+            99,
+            20
+          ],
+          "distance_m": 46.8415
+        },
+        {
+          "id": "1/branch_a/chill",
+          "at": [
+            85,
+            8
+          ],
+          "distance_m": 66.3141
+        },
+        {
+          "id": "1/branch_a/top",
+          "at": [
+            77.5,
+            20
+          ],
+          "distance_m": 81.9941
+        },
+        {
+          "id": "1/fall/top",
+          "at": [
+            62.5,
+            25
+          ],
+          "distance_m": 100.569
+        },
+        {
+          "id": "1/fall/m1",
+          "at": [
+            62.5,
+            40
+          ],
+          "distance_m": 115.569
+        }
+      ]
+    },
+    {
+      "id": -6,
+      "name": "中折 · 两次照圈",
+      "floor": 1,
+      "start": null,
+      "duration": 21.699583333333337,
+      "holds": [
+        {
+          "at": 74.40000000000056,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 1,
+            "key": "vm",
+            "event": "middle",
+            "radius": 2.3,
+            "at": [
+              82.5,
+              52.5
+            ],
+            "flashlight": true
+          },
+          "start": 12.400000000000093
+        },
+        {
+          "at": 88.40000000000076,
+          "len": 1.42,
+          "id": "beam",
+          "zone": {
+            "floor": 1,
+            "key": "m2",
+            "event": "sweep",
+            "radius": 2.2,
+            "at": [
+              78,
+              42.5
+            ],
+            "flashlight": true
+          },
+          "start": 16.15333333333346
+        }
+      ],
+      "keys": [
+        "e",
+        "s",
+        "wash",
+        "branch_b",
+        "w",
+        "s",
+        "vm",
+        "m2",
+        "m1"
+      ],
+      "transits": [
+        {
+          "id": "1/e/s",
+          "at": [
+            90,
+            62.5
+          ],
+          "distance_m": 12.5
+        },
+        {
+          "id": "1/s/wash",
+          "at": [
+            82.5,
+            65
+          ],
+          "distance_m": 21.7987
+        },
+        {
+          "id": "1/branch_b/wash",
+          "at": [
+            75,
+            77.75
+          ],
+          "distance_m": 37.7109
+        },
+        {
+          "id": "1/branch_b/w",
+          "at": [
+            67.5,
+            65
+          ],
+          "distance_m": 53.6614
+        },
+        {
+          "id": "1/s/w",
+          "at": [
+            75,
+            62.5
+          ],
+          "distance_m": 62.9601
+        },
+        {
+          "id": "1/s/vm",
+          "at": [
+            82.5,
+            60
+          ],
+          "distance_m": 72.2588
+        },
+        {
+          "id": "1/m2/vm",
+          "at": [
+            82.5,
+            45
+          ],
+          "distance_m": 87.2588
+        },
+        {
+          "id": "1/m1/m2",
+          "at": [
+            75,
+            42.5
+          ],
+          "distance_m": 96.5575
+        }
+      ]
+    }
+  ],
+  "gateEvents": [
+    {
+      "sec": 0,
+      "action": "amber"
+    },
+    {
+      "sec": 2.55,
+      "action": "lift_B"
+    },
+    {
+      "sec": 3.65,
+      "action": "B_clear"
+    },
+    {
+      "sec": 4.25,
+      "action": "lower_A"
+    },
+    {
+      "sec": 5.4,
+      "action": "A_shut"
+    },
+    {
+      "sec": 6.2,
+      "action": "walk"
+    }
+  ]
+}

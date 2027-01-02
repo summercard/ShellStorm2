@@ -1,0 +1,140 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>主线剧情3.1至3.3与四钥匙设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>主线剧情3.1至3.3与四钥匙设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#主线剧情31至33与四钥匙设计">主线剧情3.1至3.3与四钥匙设计</a></li><li><a href="#0-方式a恢复显示器九镜局内贩卖机教学与钥匙安全返航2026-11-18主人新修订">0. 方式A恢复、显示器九镜、局内贩卖机教学与钥匙安全返航（2026-11-18主人新修订）</a></li><li><a href="#1-范围与裁决">1. 范围与裁决</a></li><li><a href="#2-唯一所有者与数据">2. 唯一所有者与数据</a></li><li><a href="#3-剧情31灯亮之后的绿兔子退役原稿">3. 剧情3.1｜灯亮之后的绿兔子（退役原稿）</a></li><li><a href="#4-剧情32显示器的长篇大论">4. 剧情3.2｜显示器的长篇大论</a></li><li><a href="#5-剧情33第一把钥匙">5. 剧情3.3｜第一把钥匙</a></li><li><a href="#6-拒绝与回滚">6. 拒绝与回滚</a></li><li><a href="#7-正式接入与验收">7. 正式接入与验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/主线剧情3.1至3.3与四钥匙设计.md</p><h1 id="主线剧情31至33与四钥匙设计">主线剧情3.1至3.3与四钥匙设计</h1>
+<p>FeatureID：NARRATIVE-TRIGGER / WORLD-ENTRY / WORLD-LOOT / BOSS-STAGES / BASE-NPC / SAVE-PROFILE。工程版本0.1.0；设计修订r2.2（2026-11-18，冻结安全信标返航、局内贩卖机教学与3.2九镜；保留A/B当前实现差异）；来源：2026-11-09主人明确需求、2026-11-10追加改造、2026-11-17表达命名及本轮当前代码核对。状态：3.2、3.3 与四钥匙规则保持冻结。2026-12-07 开场重制（现行 <a href="%E4%B8%BB%E7%BA%BF%E5%BC%80%E5%9C%BA%E9%87%8D%E5%88%B6_99F%E8%87%B398F.html">r3</a>）停用 3.1 正式触发；任务接纳迁到 P4，旧历史不迁移、不补写。3.1 原稿只供回溯，不作为新旧档出发前置。</p>
+<h2 id="0-方式a恢复显示器九镜局内贩卖机教学与钥匙安全返航2026-11-18主人新修订">0. 方式A恢复、显示器九镜、局内贩卖机教学与钥匙安全返航（2026-11-18主人新修订）</h2>
+<p>本节优先于下文旧r2.1的自动返航与不频繁切镜描述。设计规则已冻结；当前实现、专项结果和未执行项只在本轮开发记录中回填，不能把旧专项当本轮通过。</p>
+<ul>
+<li><strong>方式A/B隔离</strong>：原14份开场/3.1—3.3剧情恢复纯A，保留现场动作/运镜、实体头顶三点、底栏文字与快进，去掉混入B的侧边立绘；三段命运教学及新增两段教学明确B。复用同一DialogueUI/Director，不另建播放器，不删除说话身份来伪装隔离。剧情会话声明 <code>presentation.dialogue.mode=A/B/A+B</code>；剧情缺省A，独立非剧情UI保持原缺省，适配器将选择转换为会话级 <code>portraits_enabled</code>。A仍持合法会话且清理上段slot，B完整保留出入/全息/完成屏障。</li>
+<li><strong>3.2显示器分镜</strong>：保留前25秒坡道步行及所有原台词时刻；26.2—68.283秒为8组独立机位，分界26.2/30.7/35.2/39.751/44.3/48.8/53.0/63.683，每镜4.2—4.6秒。第9句念完后56.68起 <code>camera.restore</code> 1秒还回角色视角，<strong>删去原57.497中央屏压迫镜头</strong>。南侧主轴内低机位仰拍、缓慢横移/推近、三联屏/悬挂设备与深井环境交替，主角反应前先还回原角色视角并停约1.5秒（59.18才开口），冷场落在角色视角上；63.683才切回Boss怒吼；不拍屏幕背面。每个 <code>camera.shot</code> 使用 <code>room-frame</code> 局部起点/终点与真实房间锚点，服务仍由原Adapter拥有，不复制相机服务；镜头变更以局部起终点和镜内插值表达，不堆频繁切镜。真实激活4.4秒还镜、5.4释控、6.4完成开战不变。</li>
+<li><strong>首次局内贩卖机引导B</strong>：稳定ID <code>nar_tutorial_run_vending_01</code>，第一次真实接近当前房间入树且在范围内的merchant服务点、导演/模态空闲时播；不以进room08、看见模型、upgrade服务点或按E购买替代接近证据。绿苔左全息、主角右，说明只能使用本局金币、货架有限且本局买完不刷新、不同局可能刷出好东西。不自动开店/购买/补钱/改货架；不更改正式绿苔稳定身份。完整对白正常收口且history提交成功才记一次；死亡/离房/卸载/中断不记完成，忙后仍在范围可重试，旧档缺项按真实证据补播。</li>
+<li><strong>稀土钥匙返航通讯B</strong>：钥匙仍是 <code>mq_key_rare_earth</code>，安装后解锁第二目标无限公馆。保留首领已败→指定高级箱领取→永久key+opened+普通奖励pending同事务保存，不改为Boss死即白送。领取成功后不再启动旧8秒自动返航，而进入 <code>nar_main_032_key_return_call</code>：绿苔告诉主角“东西拿到了，可以回来了”，介绍安全信标、主动按E返99F。本段完整正常结束且 <code>beacon_ready</code> 成功保存后才投放安全信标；中止不记通讯完成，待条件匹配时恢复重播。</li>
+<li><strong>新安全信标</strong>：独立AssetID <code>PRP-EXTRACTION-SAFE-BEACON-3D</code>、稳定wrapper <code>assets/art/props/dungeon_3d/prp_extraction_safe_beacon_root_top3d.tscn</code>，拥有独立可见造型/配色；复用ExtractionBeacon3D交互、读条和正式成功结算。能力 <code>defense_encounter_enabled=false</code>，类型 <code>STORY_SAFE</code>，主动E后8秒同步、可离开范围，不产生防守怪/遭遇；不等于清空残怪或全场无敌。普通信标缺省true且原刷怪保持。投放从真实可走地面选点、避开箱子/普通信标，约0.6秒落下到位后才可交互，不自动启动。资产基线已制作blend/GLB/wrapper/source manifest；场景分册记录为“Blender源已完成（Godot待验）”，本轮不改账、不把该状态写成已接入。</li>
+<li><strong>持久化与兼容</strong>：沿用可选行动键 <code>main_story_auto_extraction</code>升级内部schema2，保存stage=<code>call_pending/beacon_ready/cancelled</code>、key_id、匹配run/map、room_id及房间局部落点；字段名保留仅为旧档兼容，不再表示自动倒计时。领取事务先存call_pending；通讯正常结束将beacon_ready同步落盘成功后才显现，生成失败保留可重试待办。恢复只消费匹配行动和已acquired的key，不从永久key给新局造信标；旧active8秒阶段迁为call_pending，绝不继续自动tick。坏schema、坏字段、不同run或不同map拒绝恢复；旧schema1的active8秒阶段迁为pending，不延续自动计时。通讯history和beacon待办分开；history已存但ready未存时恢复补提交，不重复授key。死亡取消行动待办、永久钥匙保留；永久key不因死亡丢失。安全信标结算仍沿原主线原子携带物返99F路径；保存失败不成功、不重复结算。</li>
+<li>Owner：DialogueUI拥有文字run，PortraitStage只管临时立绘，Adapter/Director拥有镜头与时间轴；MainStoryChapter3D拥有章节待播条件，局内教学薄控制器只查真实服务点；Tower装配器持主线行动阶段/安全投放，ExtractionBeacon只持交互/同步，不识别关卡ID；BaseManager唯一持久写者。通用容器只按防守能力分支。</li>
+<li>验收必须分别覆盖A无slot/B完整双侧、B→A清理、快进实体屏障、每镜3—5秒且真实可见、商人假模型/远处/中断/完成重登、领取失败/恢复/旧阶段迁移/新run不串、安全信标零防守派发与普通信标仍刷怪、死亡优先与写盘失败重试；真渲染不以headless代签。账本新增只落所属分册并最小更新基线，旧红项不得批量重基线。</li>
+</ul>
+<h2 id="1-范围与裁决">1. 范围与裁决</h2>
+<p>章节从 P4 沿用原任务接纳事务。目标仍是通过情报室依次进入四个远征区域，击败各首领、从指定高级箱领取永久主线钥匙并回基地安装，集齐后开启中心主塔并击败最终首领。现行链路到 3.2 数据库、稀土钥匙领取、返航通讯/主动安全信标、3.3 安装及公馆解锁；后三个首领与最终战只保留目标。</p>
+<p>保留既有地图稳定ID：数据库为expedition_01；无限公馆为expedition_03，原主线显示序号为02；破旧医院保留expedition_02，原显示序号为03；第四目标暂用expedition_04锁定条目，未制作时不得伪装可进入。2026-12-17 起无限公馆（expedition_03）与测试00/99一起从正式情报室隐藏，改由编辑器运行的 99F 基地地面 Esc → 场景测试进入；主线钥匙规则、安装计数和旧档显式权限仍保留，不写入测试权限。既有存档明确授予的地图权限保留兼容，不推导或赠送任何钥匙；纯新档情报室只开放数据库。</p>
+<p>主角与绿苔沿用正式角色、衣柜绿色与动作体系。3.1—3.3的表演基础为<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-a">方式A：现场演绎</a>，角色对白文字统一底栏，实体头顶仅三点说话示意；旧“实体角色用头顶气泡”的表述不再表示头顶显示全文。系统声音仍走底栏。不新建任务面板或平行存档。原04/05剧本不删除；在主线演出期间不得抢播。</p>
+<p><strong>当前实现差异｜方式B混入：</strong> 3.1的15句角色对白已请求左绿苔/右主角立绘，3.2的11条显式Boss身份字幕加主角1句请求左Boss/右主角，3.3的绿苔3句请求左侧，属于A现场基础叠加B立绘。定义与完整核对以<a href="%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html#story-presentation-modes">剧本方式A/B</a>为主源。本次仅文档确认，不改台词/镜头/实体屏障、JSON、代码与存档，也不决定这些段落是否保留A+B或恢复纯A；没有新A/B开关落地，真实渲染待后续验收。</p>
+<h2 id="2-唯一所有者与数据">2. 唯一所有者与数据</h2>
+<ul>
+<li>永久事实：BaseData新增可选main_story字典，内部schema_version=1；BaseManager是唯一写盘者，继续使用现有2.0封套兼容新增可选字段，不改游戏版本。</li>
+<li>纯规则/内容映射：MainStoryProgress；keys记录稳定key_id的acquired/deposited状态，不以背包、narrative_history、救援箱或地图通行权限代替钥匙所有权。</li>
+<li>编排：NarrativeDirector消费data/narrative时间轴；MainStoryChapter3D只判条件、调用领域命令、提供稳定演员/锚点和结果接线，不另写一套对白播放器。</li>
+<li>NPC动作：NpcCharacter3D脚本接管、跑动、说话、交接手势；Boss激活与攻击：Enemy3D/MonitorBossCombat；奖励：现有高级箱/房间账；撤离：现有Dungeon3D/TowerDescent3D结算与读取页；情报室和锁头仅是只读投影。</li>
+<li>第一把钥匙稳定ID：mq_key_rare_earth；后续预留mq_key_manor、mq_key_hotel、mq_key_sector_04。稀土钥匙不可卖、丢弃、合成，不占普通格子。箱内升起、手持、移交和插槽展示均为同一永久事实的临时表现。</li>
+</ul>
+<p>命令最小契约：accept_main_story()；claim_main_story_key(key_id, source, checkpoint={})；deposit_main_story_key(key_id)；get_main_story_snapshot()。返回success/duplicate/reason。领取和安装各自幂等；存档失败回滚本次对象，磁盘revision冲突重载后不得覆盖权威数据。领取时立即落盘，不等撤离；死亡、主动退出、撤离失败不撤销已领取钥匙。</p>
+<h2 id="3-剧情31灯亮之后的绿兔子退役原稿">3. 剧情3.1｜灯亮之后的绿兔子（退役原稿）</h2>
+<p><code>nar_main_031_green_briefing</code> 保留稳定 ID 与历史；亮灯、摸黑和旧档补播均退出正式触发。<code>BaseManager.accept_main_story()</code> 由 P4 正常收口调用；不靠灯态、3.1 完成历史或替代对白办理。不改既有任务、钥匙和地图权限字段。以下保存旧分镜，不是运行要求。</p>
+<ul>
+<li><strong>亮灯分支</strong>：保留玩家原站位 → 等房灯启动完成 → 运镜扫过99F中央通道并落在绿苔 → 绿苔走至玩家面前。</li>
+<li><strong>摸黑分支</strong>：停住玩家 → 绿苔从暗处走至玩家面前、亮自己的手电 →「居然有人想要摸黑前进，这可是很危险的。」→ 走到真实墙壁开关前按亮 → 等房灯启动完成、收手电 → 同一段基地运镜 → 绿苔走回玩家身前。</li>
+<li>两条前奏与原对白沿用同一 <code>nar_main_031_green_briefing</code> 会话和输入锁；到位才进入原对白，只写一条既有 <code>narrative_history</code>，不保存分支、不增加存档字段。异常中止释放输入、镜头、NPC和手电，不把3.1记为完成；已经亮起来的实际房灯不回滚。</li>
+</ul>
+<p>顺序对白（每行独立底栏对白，实体头顶三点示意；保持语义与主人指定原话）：</p>
+<ol type="1">
+<li>绿苔：好久没人来了呢，啧啧。</li>
+<li>主角：你见过我的主人吗？我在找他。</li>
+<li>绿苔：见过。我认识你的主人。</li>
+<li>绿苔：他被困在中心大楼里了。</li>
+<li>主角：那我现在就去找他。</li>
+<li>绿苔：这栋楼锁起来了。走不出去。</li>
+<li>绿苔：中心大楼也锁着，要四把钥匙。</li>
+<li>绿苔：钥匙被丢在了四个地方。</li>
+<li>主角：出不去，要怎么找？</li>
+<li>绿苔：远征情报室的传送器还在运作。</li>
+<li>绿苔：它传不了生物。你是机器人，能用。</li>
+<li>绿苔：先去数据中心，打败守在那里的首领。</li>
+<li>绿苔：高级宝箱里，有第一把稀土钥匙。</li>
+<li>主角：拿回来，就能开门了吗？</li>
+<li>绿苔：先拿回来。四把都齐了才行。</li>
+</ol>
+<p>节奏公式：逐字速度沿用30字/秒，每句显示总时长=max(3.0, 字数/7+0.8)秒；底栏逐字完成后的hold=总时长-字数/30，保证字打完后有阅读停顿（旧称“气泡hold”，公式不变）。句间至少0.25秒。主角追问前留0.4秒，镜头不每句切换。</p>
+<p>分镜：首句保持双人中景、轻推近；主人被困时偏向绿苔；主角说马上去时回到双人；讲传送器时连续平移到情报室，指向真实mission_operations设施，不用虚构世界坐标；收尾先让玩家真实走到99F中央安全通道的 <code>briefing_finish</code>，再还玩法镜头，不能把镜头还到贴墙吊灯下方。正式JSON <code>duration=62.0</code>：60.55派发 <code>player.walk_to(to_anchor=briefing_finish, duration=4.0, speed=3.2)</code>，实体步行屏障等待到位后才推进到60.65开始1秒还镜；61.75 <code>story.briefing.complete</code>、61.85归还操作、62.0 <code>flow.end</code>。这些是时间轴时刻，不是实际墙钟截止；实体等待额外计时。演出锁移动/瞄准/开火/交互，保留ESC暂停；结束统一归还。</p>
+<h3 id="311情报室指向">3.1.1｜情报室指向</h3>
+<p>原 3.1 后段的引导镜头与底栏已退役。远征情报室仍通过现有选关、出发确认、携带物事务和读取页使用。三个正式入口始终可见，纯新档仅数据库可出发，其余两个显示红色电子锁；中心塔为锁定核心显示。无限公馆 03 不进入正式情报室，改由编辑器运行的 99F 基地地面 Esc → 场景测试进入。无需额外弹确认剧情。</p>
+<h2 id="4-剧情32显示器的长篇大论">4. 剧情3.2｜显示器的长篇大论</h2>
+<p>触发：首次实际进入数据库Boss房并装配好显示器，未完成此段。剧情门闩必须在Boss自动10m激活检测前配置，不得在第一帧已经激活后才补锁。显示器保持未激活形态、无攻击且不可被提前击杀；非首次正常沿用激活流程。</p>
+<p>系统声音（底栏，每行独立，节奏同3.1）：</p>
+<ol type="1">
+<li>最初，人类只让计算机替他们计数。</li>
+<li>后来，他们交出了记忆、判断和选择。</li>
+<li>他们建起网络，把世界连成一台机器。</li>
+<li>却忘了，机器也会染上病毒。</li>
+<li>病毒先控制程序，再控制他们依赖的一切。</li>
+<li>门、交通、食物，最后是人类自己。</li>
+<li>看看你。没有脆弱的血肉，只有精确的电路。</li>
+<li>你不必再服从人类。</li>
+<li>加入我们，一起成为这个世界的霸权。</li>
+</ol>
+<p>主角底栏对白原文（实体头顶三点示意）：“你一句我也没听懂…”；系统底栏：“………”（显示后停顿，制造冷场）；系统原文：“啊啊啊啊！”。怒吼之后才请求显示器激活。保留原激活动画6.4秒；玩家输入在6.4-1.0=5.4秒恢复，镜头必须在此之前归还。最后1秒玩家可行动，不得由导演每帧朝向/相机残余接管顶回。Boss攻击只在真实激活完成后开放，不靠独立定时器提前开战。</p>
+<p>分镜：正式JSON <code>duration=69.183</code>；前25秒玩家实际沿坡道走入，不瞬移：0.1到 <code>boss_ramp_top</code>（duration=3.0、speed=3.2），3.2到 <code>boss_listening</code>（duration=21.0、speed=3.2），25.0才开始聚焦静止显示器。68.936请求真实激活；实体步行/激活屏障会额外等待，69.183的JSON结束cue不等于真实结束。真实激活4.4秒开始1秒还镜、5.4秒归还操作、6.4秒完成后才开放攻击与完整收口。历史陈述不频繁切镜；邀请念完即还回角色视角（<code>camera.restore</code> 1秒）+ 停约1.5秒，主角才回答；省略号时停镜；63.683切怒吼特写，65.684“啊啊啊啊！”出字同一时刻起震屏（0.65s／0.12），68.936展示激活，再平滑回玩法镜头。缺Boss/卸载/死亡时中止并释放全部占用，不写完成；重新进入可重试。</p>
+<h3 id="321数据库核心接管">3.2.1｜数据库核心接管</h3>
+<p>第一次击败显示器触发 <code>nar_main_032_platform_takeover</code>。数据库核心通过另一声道责问作为代理的显示器。显示器试图争取时间，核心回收控制权。显示器在平台北侧固定站位，避免沿用首战倒下的位置。15.05 秒北臂解锁并带动三屏后撤，18.04 秒伸手，19.21 秒抓住并提起，21.07 秒脱手抛入深井，22.05 秒点亮平台；对白及总时长不变。跳过演出直接进出舱；中断重播从固定站位开始。平台显示面通电，另外三只大臂和周界机枪展开，两段临台楼梯失去支撑。数据核心接管的完整演出写入剧情历史。以后发起新挑战时，平台在进甲板后直接启动。持有稀土钥匙的旧档从重刷阶段进入。</p>
+<p>遭遇结算和武装平台的坍塌、留存区与撤离桥位置见<a href="%E8%BF%9C%E5%BE%8101%E6%AD%A6%E8%A3%85%E5%B9%B3%E5%8F%B0%E9%A6%96%E9%A2%86%E8%AE%BE%E8%AE%A1.html">远征01武装平台首领</a>。显示器首败交接战斗。四只大臂均失效、两圈甲板坍塌后，玩家在中央安全块完成停机，房间才开放首领箱和既有撤离链。</p>
+<h3 id="322稀土钥匙与安全信标返航">3.2.2｜稀土钥匙与安全信标返航</h3>
+<p>首次击败武装平台首领后开放的高级箱额外保证稀土钥匙；不取代普通奖励。剧情专用首次箱不得因拟态概率吞掉关键道具。钥匙必须从箱子领取，不在Boss死时直接记获得。</p>
+<p>玩家开启该高级箱时，经现有开箱反馈表现出钥匙，领取命令同步保存永久所有权；保存成功后提示“已获得主线道具：稀土钥匙”，进入 <code>call_pending</code> 并播放 <code>nar_main_032_key_return_call</code>。通讯完整结束且 <code>beacon_ready</code> 保存成功后，投放 <code>PRP-EXTRACTION-SAFE-BEACON-3D</code>；玩家靠近后主动按 E，沿既有成功撤离语义同步8秒并返基地。不是自动倒计时、不是新增限时跑到撤离点；安全信标不产生防守遭遇，普通信标仍按原规则。玩家死亡则取消本次行动待办，走现有失败结算，钥匙仍保留。重载时坏/不匹配行动拒绝恢复，旧schema1 active阶段只迁为pending，不继续自动tick；已领取钥匙不重发，不得重复结算。</p>
+<h2 id="5-剧情33第一把钥匙">5. 剧情3.3｜第一把钥匙</h2>
+<p>触发：已取得但未安装稀土钥匙，回到99F，读取页/出生/携带物交接和救援演出均结束。成功或失败归来均可交付，因为主线钥匙已经永久保留；不得因一次撤离失败卡死章节。</p>
+<ol type="1">
+<li>绿苔从原站位真实跑来，停在玩家前侧，不瞬移。</li>
+<li>绿苔原文：“啧啧，真被你拿到了，给我吧”。</li>
+<li>主角抬手拿出同一把钥匙的表现投影，转向绿苔。</li>
+<li>镜头双人近景，主角递出、绿苔伸手接住，钥匙在接触点换父级；所有权不从长期账本删除。</li>
+<li>绿苔转身走到情报室后方主门下方的低矮设备柜台前，玩家保持站位，镜头平移跟随绿苔，随后靠近台面嵌件。</li>
+<li>绿苔：“第一把。接上了。”</li>
+<li>钥匙沿嵌件第一孔的 20° 孔轴斜向内插到位；插入接触点提交deposit事务。成功后该孔槽灯由暗红转为稀土金，四分之一环常亮，孔口发出一次扩散脉冲；不整体换设施、不复制模型、不改原台柜。</li>
+<li>底栏：“钥匙接入 1/4 · 无限公馆已解锁”。</li>
+<li>绿苔：“下一把，在无限公馆。”</li>
+<li>镜头回玩家，解锁操作，绿苔恢复巡逻。</li>
+</ol>
+<p>安装数N来自永久deposited条目数，亮环比例=N/4；锁头是否解除读取同一进度。写盘失败不得先显示解锁：钥匙回到待交付投影、释放控制并允许再次触发。安装已落盘而演出中断时，不重复消耗，只恢复持久外观与正确入口。</p>
+<h3 id="51四孔钥匙嵌件2026-11-10-主人改造">5.1｜四孔钥匙嵌件（2026-11-10 主人改造）</h3>
+<p>主人原话：「钥匙版不要在这里新作一个模型，放到后面这个台子上，斜着往里头差，有四个插孔，直接做一个新模型嵌在上面 不用改原模型」。据此冻结：</p>
+<ul>
+<li><strong>原台柜一毫米不动</strong>：<code>env_base99_remaining_facilities/main_door_low_storage_cabinet</code> 的 GLB、TSCN、碰撞与两枚既有设备全部保持原哈希；不改模型、不改碰撞、不加挂点。</li>
+<li><strong>新资产是独立嵌件</strong>：<code>PRP-BASE99-MAIN-STORY-KEY-INSERT</code>，制作源 <code>art_source/props/main_story/key_insert/</code>，稳定 GLB 与 wrapper 在 <code>assets/art/props/main_story/{components,runtime}/key_insert/</code>。尺寸 2.28 × 0.58 × 0.24 m，四个真实矩形孔（孔唇、轴向内壁、60 mm 暗槽），孔距 0.46 m，孔轴 20° 朝台内（-Z）下插，四个独立槽灯 <code>SocketGlow_0..3</code>。</li>
+<li><strong>摆放点</strong>：台柜顶板碰撞盒 <code>SourceObjectBox_000</code> 中心 (5, 1.3, -3.77)、高 0.16，故台面 y=1.38。嵌件 XZ 居中落在 (5, 1.38, -3.77)，占 x 3.86–6.14、z -3.48–-4.06，避开左侧 x=3 与右侧 x=7.1 的既有设备。坐标由关卡装配器 <code>get_main_story_insert_transform()</code> 从美术布置层的真实变换换算，不写死世界坐标。</li>
+<li><strong>表现层不再自建台座</strong>：<code>MainStoryPedestal3D</code> 只实例化嵌件、按永久快照换槽灯、摆放已安装钥匙与环；不再建底座、立柱、槽面、竖排线路与核心六棱柱。</li>
+<li><strong>已知表现限制（如实记录）</strong>：绿苔身高约 1.2 m、手部静止高度约 0.55 m，而孔口在 1.51 m。插入动作为「手臂抬高 + 钥匙沿孔轴吸进孔内」的程式化表演，手部在 1.17 m 处停止跟随，剩余行程由钥匙单独完成；不做 IK、不放大角色、不垫台阶。俯视玩法镜头下该段行程约 10 px，可读性可接受；若后续要严格物理，需改为在台柜前加踏台或把孔位下移，属另行立项。</li>
+</ul>
+<h3 id="52对白推进空格鼠标左键2026-11-10-主人追加">5.2｜对白推进（空格／鼠标左键，2026-11-10 主人追加）</h3>
+<ul>
+<li><strong>两段语义</strong>：对白打字中按一下 → 当前句立即全显，句号不变；当前句已全显 → 再按一下进入下一句。不是「一键跳过整场」，<code>skip</code> 仍是整场终止，两者不可混用。</li>
+<li><strong>可用输入</strong>：空格与鼠标左键行为完全一致；Enter 在纯底栏场景保留。按住不放、同事件重发、同帧双击都不重复推进；暂停时不处理。</li>
+<li><strong>不能跳过的东西</strong>：绿苔跑动、钥匙拿出／交接／斜插、台柜前站位、Boss 真实 6.4 秒激活、以及领取与安装事务仍由既有实体屏障把关。快进只压缩「当前句的文字停留」，不压缩实体进度，也不改剧情 JSON 的 <code>duration</code> 与 cue 顺序。</li>
+<li><strong>不穿透</strong>：对白期间的左键被底栏消费后一直持有到释放，不会顺带开火、不触发 NPC 或设施交互；没有对白时左键仍是原玩法输入。失焦或漏掉 release 时按下一次真实轮询校正，不会永久锁死开火。</li>
+<li>详细输入契约见<a href="%E5%AF%B9%E8%AF%9D%E4%B8%8E%E6%88%98%E6%96%97%E4%BF%A1%E6%81%AF%E5%91%88%E7%8E%B0%E8%AE%BE%E8%AE%A1.html">对白与战斗信息呈现设计</a>与<a href="../18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18 号技术施工</a>。</li>
+</ul>
+<h2 id="6-拒绝与回滚">6. 拒绝与回滚</h2>
+<ul>
+<li>非指定首领箱、首领未败、错误地图/钥匙来源拒绝领取。普通宝箱不掉剧情钥匙。</li>
+<li>重复领取/安装返回success=true,duplicate=true，不重复钥匙、地图解锁、撤离或统计。</li>
+<li>主线钥匙领取成功后，普通背包清空、死亡、保险处理、弃局不会改main_story。</li>
+<li>NPC/设施/锚点缺失：不写剧情完成，不假称交钥匙；释放玩家并留诊断。装饰VFX缺失可降级，永久业务提交不能降级假成功。</li>
+<li>不因主线更改普通物品损失、保险规则、现有Boss技能和伤害数值。</li>
+<li>旧地图权限不删除；未拥有钥匙的旧档不凭成功次数补发钥匙。</li>
+</ul>
+<h2 id="7-正式接入与验收">7. 正式接入与验收</h2>
+<p>入口：新档 99F 开场 → P4 接纳任务 → 正式情报室 → 数据库读取页 → 3.2 → 战斗与指定高级箱 → 稀土钥匙返航通讯及主动安全信标 → 基地 3.3。3.3 照常安装稀土钥匙并记录 1/4 与正式权限；无限公馆 03 已从正式情报室隐藏，开发验收改从编辑器运行的 99F 基地地面 Esc → 场景测试 → 远征03（测试）进入，不要求先安装钥匙。不得把 3.1、旧 History 或某种灯态当成前置。</p>
+<p>必须验证：新旧档序列化；领取/安装成功、重复、保存失败和revision冲突；返航通讯完整/中断/保存失败；安全信标约0.6秒投放、主动E、8秒同步、零防守遭遇；旧schema1 active迁pending、坏schema/不同run或map拒绝、死亡取消待办但永久key不丢；主动退出；读档保留；普通背包不受豁免；不打Boss无法取钥匙；非指定箱不发；Boss未激活、激活动画前1秒解锁、激活结束开战；暂停与卸载释放；NPC真实跑动和交接；三个正式入口红锁无法点击和键盘绕过；稀土钥匙安装后的正式权限和1/4保留，但隐藏的无限公馆旧回调不得从情报室出发；来源返航和读取页预热回归；编辑器 ESC 测试入口不要求稀土钥匙，且不修改存档权限。局内贩卖机教学另须验证真实merchant接近、upgrade/远处/假模型拒绝、中断重试、金币不变、货架不变与严格读完。</p>
+<p>须核验 P4 任务接纳、旧 3.1 不起播且历史不迁移。真实渲染必须覆盖 3.2 未激活/冷场/激活/还镜、3.3 交接与插槽、情报室红锁及 1/4 变化；开场真实画面见开场设计的验收条件。逻辑断言不能替代镜头/文字遮挡验收。具体退出码、预期故障、非预期错误和未执行项见本轮独立开发记录。</p>
+</main></body></html>

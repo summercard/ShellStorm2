@@ -1,0 +1,14 @@
+{
+  "schema": "shellstorm2.level_concept_manifest",
+  "schema_version": 1,
+  "level_id": "expedition_02",
+  "level_name_zh": "破旧医院",
+  "created": "2026-12-16",
+  "note": "三层楼各一张楼层概念图（Gemini-Nano-Banana-3 文生图，2K，1:1）。仅作 S1 目标设计层的氛围/房型参考；后续 S2 正式三图（albedo/normal_gl/metallic）另走 shellstorm2-level-scene，本组图不是正式纹理。",
+  "generator": {"provider_id": "api-b10bb9a3-2daf-4c53-b4a9-752e1bb4", "model_id": "gemini-nano-banana-3"},
+  "images": [
+    {"floor": "3F", "theme": "门诊层", "file": "concept_3F_门诊层.jpg", "sha256": "4fcc462a46f06c65e9aaeb4b7dcd639d33aa2ac36896c050a7a1b1d74c91d1ee", "invocation_id": "6c5700b4-e88d-4439-b8ba-1e47a4baae29"},
+    {"floor": "2F", "theme": "住院层", "file": "concept_2F_住院层.jpg", "sha256": "82a2907f7f87021daf4e84dfb6fd0c597b762c8afc614cdf1eaef48b1d3d895a", "invocation_id": "0eba9457-c0f1-4d71-8064-5c9e83278d9c"},
+    {"floor": "1F", "theme": "地下层", "file": "concept_1F_地下层.jpg", "sha256": "d25865864c52da7f1999a2559489f111ce660d2a11de67f72c0a4797b2603ea2", "invocation_id": "e3989160-9e83-4d2c-b08b-598aa0f9c65b"}
+  ]
+}

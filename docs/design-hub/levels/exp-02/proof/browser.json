@@ -1,0 +1,158 @@
+{
+  "full": true,
+  "rooms": {
+    "1": 19,
+    "2": 21,
+    "3": 37
+  },
+  "samples": [
+    {
+      "i": 0,
+      "name": "门诊 · 北门的影子",
+      "draws": 69
+    },
+    {
+      "i": 1,
+      "name": "取药 · 另一扇门",
+      "draws": 35
+    },
+    {
+      "i": 2,
+      "name": "东闸 · 观察室",
+      "draws": 67
+    },
+    {
+      "i": 3,
+      "name": "换号 · 南闸抬起",
+      "draws": 73
+    },
+    {
+      "i": 4,
+      "name": "抢救室 · 截断拖链",
+      "draws": 64
+    },
+    {
+      "i": 5,
+      "name": "住院 · 床区换线",
+      "draws": 36
+    },
+    {
+      "i": 6,
+      "name": "补电 · 南廊折返",
+      "draws": 61
+    },
+    {
+      "i": 7,
+      "name": "急诊 · 开门代价",
+      "draws": 87
+    },
+    {
+      "i": 8,
+      "name": "后院 · 最后一折",
+      "draws": 62
+    },
+    {
+      "i": 9,
+      "name": "叫号 · 西灯熄灭",
+      "draws": 68,
+      "hp": 1
+    },
+    {
+      "i": 10,
+      "name": "换向 · 截住蛇尾",
+      "draws": 60,
+      "hp": 0.7
+    },
+    {
+      "i": 11,
+      "name": "55% · 楼板断裂",
+      "draws": 48,
+      "hp": 0.55
+    },
+    {
+      "i": 12,
+      "name": "蛇背 · 打断取食",
+      "draws": 66,
+      "hp": 0.55
+    },
+    {
+      "i": 13,
+      "name": "失手 · 撞柱落梁",
+      "draws": 56,
+      "hp": 0.25
+    },
+    {
+      "i": 14,
+      "name": "反噬 · 北口撤离",
+      "draws": 9,
+      "hp": 0
+    }
+  ],
+  "played": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14
+  ],
+  "gateSamples": 23,
+  "branches": 6,
+  "boss": {
+    "ok": true,
+    "errors": [],
+    "duration": 75,
+    "samples": 2251,
+    "topology": [
+      {
+        "gates": [],
+        "reached": 12,
+        "edges": 15,
+        "cycles": 4
+      },
+      {
+        "gates": [
+          "17A"
+        ],
+        "reached": 12,
+        "edges": 16,
+        "cycles": 5
+      },
+      {
+        "gates": [
+          "17B"
+        ],
+        "reached": 12,
+        "edges": 16,
+        "cycles": 5
+      },
+      {
+        "gates": [
+          "17A",
+          "17B"
+        ],
+        "reached": 12,
+        "edges": 17,
+        "cycles": 6
+      }
+    ],
+    "unsafeGates": 0,
+    "minWall": 1,
+    "minSnake": 2.6459835016760596,
+    "maxRideOffset": 1.58,
+    "scope": "30 Hz 预演路径，B1 玩家与蛇身、墙、门、射线，B2 脊背支撑范围、落石时点和北口净宽。"
+  },
+  "baseline": [
+    "http://127.0.0.1:8765/favicon.ico Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "errors": []
+}

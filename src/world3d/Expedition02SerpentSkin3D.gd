@@ -19,20 +19,13 @@ render_mode skip_vertex_transform,cull_disabled;
 uniform sampler2D ink : source_color,filter_nearest,repeat_disable;
 uniform sampler2D relief : filter_nearest,repeat_disable;
 uniform float exposure = 0.;
-uniform float bite = 0.;
 uniform float wound = -10.;
 uniform float feeding = 0.;
-uniform float girth = 1.;
 varying vec3 flags;
 void vertex(){
     flags = COLOR.rgb;
-    vec2 offset = UV2;
-    if (flags.r > .7) {
-        offset.x *= girth;
-        if (flags.b > .8) offset.y *= 1. + .08*bite;
-    }
     VERTEX = (MODELVIEW_MATRIX * vec4(VERTEX,1.)).xyz;
-    VERTEX.xy += offset;
+    VERTEX.xy += UV2;
     VERTEX.z += flags.b * 2.15;
     NORMAL = vec3(0.,0.,1.);
 }
@@ -64,7 +57,8 @@ const CLOSED := Vector3.ONE * 0.001
 
 var nurse_only := false
 var _rig := Skeleton3D.new()
-var _nurse := MeshInstance3D.new()
+var _nurse: MeshInstance3D
+var _rider: Pixel
 var _serpent := MeshInstance3D.new()
 var _scales := ShaderMaterial.new()
 var _rider_heading := Vector3.FORWARD
@@ -95,21 +89,48 @@ func _ready() -> void:
 		_shader = Shader.new()
 		_shader.code = SURFACE
 	_serpent.name = "PixelSerpent"
-	_nurse.name = "PixelRider"
-	for part in [_serpent, _nurse]:
-		part.skin = skin
-		part.skeleton = NodePath("..")
-		_rig.add_child(part)
+	_serpent.skin = skin
+	_serpent.skeleton = NodePath("..")
+	_rig.add_child(_serpent)
 	if not nurse_only:
 		_snake()
 		_scales = _serpent.material_override
-	_begin()
-	_card(_rig, RIDER, "serpent_rider", 3.16, .52, .99)
-	_finish(_nurse)
+	# The fight still owns RIDER and all 67 spine bones. Only replace the
+	# nurse skin, retaining the original card height and camera-space depth.
+	var rect: Array = Pixel.catalog["serpent_rider"].rect
+	var height := 3.16*float(rect[3])/float(rect[2])
+	_rider = Pixel.new()
+	add_child(_rider)
+	_rider.bind_sprite("serpent_rider",height,false)
+	if _rider.rig:
+		_nurse = _rider
+		process_priority = _rider.process_priority-1
+	else:
+		_rider.queue_free()
+		_rider = null
+		set_process(false)
+		_nurse = MeshInstance3D.new()
+		_nurse.skin = skin
+		_nurse.skeleton = NodePath("..")
+		_rig.add_child(_nurse)
+		_begin()
+		_card(_rig, RIDER, "serpent_rider", 3.16, .52, .99)
+		_finish(_nurse)
+	_nurse.name = "PixelRider"
 	_geometry.clear()
 	_serpent.visible = false
 	_nurse.visible = false
 
+
+func _process(_delta: float) -> void:
+	if not _rider or not _rider.is_visible_in_tree():
+		return
+	var camera := get_viewport().get_camera_3d()
+	if camera:
+		var anchor := _rig.to_global(_rig.get_bone_global_pose(RIDER).origin)
+		var basis_view := camera.global_basis.orthonormalized()
+		_rider.global_position = anchor+basis_view.z*2.1285-basis_view.y*(_rider.body_height*.5+.012)
+		_rider.heading = global_basis*_rider_heading
 
 func _bone(bone_name: String, offset: Vector3, parent := -1) -> void:
 	var i := _rig.add_bone(bone_name)
@@ -173,12 +194,6 @@ func _snake() -> void:
 	_card(_rig,0,"serpent_head",5.38,.8,.95)
 	_finish(_serpent)
 
-func _process(_delta: float) -> void:
-	# Bones move the anchors. UV2 always expands in the same screen axes.
-	if not nurse_only and _serpent.is_visible_in_tree():
-		_scales.set_shader_parameter("girth",_rig.get_bone_pose_scale(0).x)
-		_scales.set_shader_parameter("bite",absf(_rig.get_bone_pose_rotation(JAW).x)*3.)
-
 func pose(points: PackedVector3Array, rear_open: bool, broken: bool, nurse: Vector3,
 		nurse_visible: bool, jaw: float, clock: float, girth := 1.0) -> void:
 	# 受击脱落或转场可发生在取食过程的任意时刻。
@@ -186,7 +201,6 @@ func pose(points: PackedVector3Array, rear_open: bool, broken: bool, nurse: Vect
 		_rig.set_bone_pose_scale(MARROW, CLOSED)
 		_rig.set_bone_pose_scale(TENDON, CLOSED)
 		_rig.reset_bone_pose(NECK)
-		_nurse.material_override.set_shader_parameter("bite",0.)
 	_serpent.visible = points.size() == SPINE
 	_nurse.visible = nurse_visible
 	if not _serpent.visible:
@@ -212,7 +226,11 @@ func pose(points: PackedVector3Array, rear_open: bool, broken: bool, nurse: Vect
 
 func pose_nurse(nurse: Vector3, clock: float, broken: bool, roll := 0.0) -> void:
 	_nurse.visible = true
-	_nurse.custom_aabb = AABB(nurse - Vector3.ONE * 3, Vector3.ONE * 6)
+	if _rider:
+		_rider.motion = .22 if broken else .9
+		_rider.rig.sync_action("idle",0.,0.,0.,0.,0.)
+	else:
+		_nurse.custom_aabb = AABB(nurse - Vector3.ONE * 3, Vector3.ONE * 6)
 	var delta := (nurse - _last_nurse).slide(Vector3.UP)
 	if delta.length_squared() > 0.0002:
 		_rider_heading = delta.normalized()
@@ -240,6 +258,9 @@ func ride_pose(facing: Vector3, extract: float, charged: float, roll: float, clo
 	var lift := pull - settle
 	var grip := smoothstep(0.0, 0.19, extract) - settle
 	var pulse := (0.5 + 0.5 * sin(clock * 21.0)) * charged
+	if _rider:
+		_rider.rig.windup = grip*.42 + pulse*.4
+		_rider.rig.strike = brace + bite - settle
 	var height := -0.19 * brace + 0.26 * lift + 0.09 * pulse
 	_rig.set_bone_pose_position(RIDER, _last_nurse + frame.y * height)
 	_rig.set_bone_pose_rotation(RIDER, frame.get_rotation_quaternion())
@@ -272,4 +293,3 @@ func ride_pose(facing: Vector3, extract: float, charged: float, roll: float, clo
 		_rig.set_bone_pose_scale(TENDON, Vector3(1, tether.length(), 1))
 	_scales.set_shader_parameter("feeding",pull-bite)
 	_scales.set_shader_parameter("wound",_last_nurse.z-8.55)
-	_nurse.material_override.set_shader_parameter("bite", (0.57 * (bite - settle) + 0.36 * charged + 0.44 * pulse))

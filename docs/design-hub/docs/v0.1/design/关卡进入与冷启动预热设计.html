@@ -1,0 +1,452 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>关卡进入与冷启动预热设计</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>关卡进入与冷启动预热设计</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（11项）</summary><ul class="toc"><li><a href="#关卡进入与冷启动预热设计">关卡进入与冷启动预热设计</a></li><li><a href="#1-要解决的问题">1. 要解决的问题</a></li><li><a href="#2-进入通道只有一个">2. 进入通道：只有一个</a></li><li><a href="#3-交接时序硬契约">3. 交接时序（硬契约）</a></li><li><a href="#4-预热覆盖范围">4. 预热覆盖范围</a></li><li><a href="#5-预算口径">5. 预算口径</a></li><li><a href="#6-完成判据与对外接口">6. 完成判据与对外接口</a></li><li><a href="#7-失败与降级">7. 失败与降级</a></li><li><a href="#8-验收要求">8. 验收要求</a></li><li><a href="#85-99f基地出发的入场仪式交接2026-11-11">8.5 99F基地出发的入场仪式交接（2026-11-11）</a></li><li><a href="#9-未覆盖与待统一">9. 未覆盖与待统一</a></li></ul></details><p class="source">来源：docs/v0.1/design/关卡进入与冷启动预热设计.md</p><h1 id="关卡进入与冷启动预热设计">关卡进入与冷启动预热设计</h1>
+<p>战斗读条优先完成本局已经确定的战斗效果。A 阶段在队列持续前进时继续等待，首帧后最多 30 秒或 48 帧，无进展 2.5 秒可提前退出。B 阶段逐房实绘最多 30 秒。截断必须记录具体进度。</p>
+<p>战斗读条可准备本局刷怪盒的静态候选几何，并在临时取景视口实际绘制首怪表现、池化弹体、命中与奖励出现效果。静态准备不提交敌人、弹道、奖励或存档。开放房间时以当前可达性、支撑、玩家距离与实体占位作最后裁决。</p>
+<p>功能ID：<strong>WORLD-ENTRY</strong>（唯一事实所有者：<code>ExpeditionLoadingScreen</code> + <code>IrisTransition</code> 的加载契约） 工程版本：0.1.0 · 设计修订：r5（2026-11-25，在 r4 基础上补齐本局刷怪盒正式表现资源的按需预读；交接时序不变）</p>
+<p>本页定义「玩家从任何入口进入一张战斗关卡」时，<strong>读取页必须做什么、预热必须覆盖什么、什么时候才允许把操作还给玩家</strong>。它约束所有关卡，不针对某一关。</p>
+<p>当前实现事实与接口见 <a href="../05_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%85%B3%E5%8D%A1%E7%94%9F%E6%88%90%E4%B8%8E%E7%88%AC%E6%A5%BC.html">关卡生成与爬楼</a>；读取页布局与分帧装配见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-10-12_loading_animation_budget.md">读取记录</span>；本轮交付见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-07_loading_warmup_gate.md">预热闭环记录</span>与<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-09_loading_room_render_warm.md">逐房渲染预热记录</span>。</p>
+<hr>
+<h2 id="1-要解决的问题">1. 要解决的问题</h2>
+<p>进入关卡那一帧的冷启动不是均匀分布的，而是集中在五个"第一次"上：</p>
+<table>
+<thead>
+<tr class="header">
+<th>时机</th>
+<th style="text-align: right;">典型代价</th>
+<th>玩家的感受</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>关卡画面第一次真实渲染（SDFGI/管线初始化）</td>
+<td style="text-align: right;">2.1~2.7 s</td>
+<td>黑屏久、光圈开得慢</td>
+</tr>
+<tr class="even">
+<td>每个怪种本局第一次生成</td>
+<td style="text-align: right;">460 ms</td>
+<td>进门第一只怪出现时卡一下</td>
+</tr>
+<tr class="odd">
+<td>战斗特效首次装配</td>
+<td style="text-align: right;">20~65 ms / 件</td>
+<td>第一次开火、第一杀连顿</td>
+</tr>
+<tr class="even">
+<td>首波整批生成（10 只同帧）</td>
+<td style="text-align: right;">~166 ms</td>
+<td>进战斗房第一帧卡一下</td>
+</tr>
+<tr class="odd">
+<td><strong>每间房第一次上屏（材质管线编译）</strong></td>
+<td style="text-align: right;"><strong>200~1100 ms</strong></td>
+<td><strong>每推开一道门顿一下</strong></td>
+</tr>
+</tbody>
+</table>
+<p>最后一项是 r2 新增的认知。它不是"资源没加载"：实测跨门那一帧 <code>OBJECT_RESOURCE_COUNT</code> 恒定（3928~4276，前后差 0~29）、<code>render_gpu</code> 只有 7~9 ms、draw call 也不变。资源早在装配期随壳体一起 load 完了，卡的是<strong>渲染管线第一次遇到这间房的材质组合时的同步编译</strong>——同一间房走第二遍，p95 就从 354 ms 掉到 191 ms。</p>
+<p>读取页是全局唯一的空档：玩家操作被锁、画面被黑幕与光圈盖住、<strong>没有战斗在跑</strong>。本设计只做一件事——把这些代价<strong>搬进这个空档并等它做完</strong>，不改任何玩法时序。</p>
+<h2 id="2-进入通道只有一个">2. 进入通道：只有一个</h2>
+<p><strong>任何进入战斗关卡的场景切换都必须经过 <code>ExpeditionLoadingScreen</code>。</strong></p>
+<table>
+<thead>
+<tr class="header">
+<th>入口</th>
+<th>当前路径</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基地全息城市选关</td>
+<td><code>RogueMapSelectMenu._commit_departure()</code> → 读取页</td>
+<td>已接入</td>
+</tr>
+<tr class="even">
+<td>塔3天台门</td>
+<td><code>RooftopExpeditionEntrance3D</code> → 读取页</td>
+<td>已接入</td>
+</tr>
+<tr class="odd">
+<td>远征撤离 / 死亡 / 主动退出返航</td>
+<td><code>TowerDescent3D._return_to_scene_after_settlement()</code> → 读取页</td>
+<td>已接入</td>
+</tr>
+<tr class="even">
+<td>冷启动进主场景</td>
+<td><code>StartupLoadingScreen</code>（另一条启动链，职责不同）</td>
+<td>已接入，不在本页范围</td>
+</tr>
+<tr class="odd">
+<td>基地四个地牢传送门</td>
+<td><code>BaseWorld3D</code> → 公共读取页 → 目标地牢</td>
+<td>已接入，见 §8</td>
+</tr>
+</tbody>
+</table>
+<p>目标场景的解析有两条，二者互斥：</p>
+<ol type="1">
+<li><strong>显式路径</strong>：调用方写 <code>IrisTransition.loading_destination_scene</code>（任意场景，如返航目标、塔楼）。</li>
+<li><strong>远征清单</strong>：调用方写 <code>GameDesignConfig.pending_expedition_level_id</code>，读取页用 <code>expedition_level_scene(level_id)</code> 查表。清单真源是 <code>GameDesignConfig.EXPEDITION_LEVELS</code>。</li>
+</ol>
+<blockquote>
+<p><strong>禁止</strong>：新增 <code>change_scene_to_file(&lt;战斗关卡&gt;)</code> 的直切。绕开读取页就等于绕开预热与全黑交接，表现为"进门卡一下"，而且不会报错。</p>
+</blockquote>
+<h2 id="3-交接时序硬契约">3. 交接时序（硬契约）</h2>
+<p>顺序不可调换，每一步都以"上一段已完成"为前提：</p>
+<pre><code>装配完成 → loading_scene_ready=true
+  ↓
+读取内容淡出 → IrisTransition.cover_now()（全黑）
+  ↓
+prepare_loading_render()（放开子视口，让关卡真正开始渲染）
+  ↓
+预热 A：逐帧排空 VFX 队列 + 公共怪表现集合（与关卡无关）
+  ↓
+预热 B：准备本局已知资源，逐房各画一帧（与关卡房间表有关）
+  ↓  ← 本页的核心约束
+_wait_for_basic_scene_ready()（2 帧）
+  ↓
+release_loading_scene(target)（恢复玩家输入 / 子树处理）
+  ↓
+open_after_scene()（开圈）</code></pre>
+<p><strong>规则 3.1：两段预热都必须在 <code>release_loading_scene</code> 之前完成。</strong></p>
+<p>这不是"最好等"而是正确性要求。预热协程与玩家操作的竞争结果是确定的：不等待时，玩家已经能动、读取页已经销毁，剩余特效、怪模型、房间管线会在战斗帧里逐个编译——正是本设计要消除的那些顿帧，只是换了个位置出现，且更难归因。</p>
+<p><strong>规则 3.1a：A 与 B 是两套不同的集合，缺一不可，且顺序固定（A 先、B 后）。</strong></p>
+<p>A 编译的是特效与怪物的材质，B 编译的是每间房自己的结构与陈设材质。B 排在 A 之后，是因为 A 会顺带把公共管线（地面、墙面等共用材质）先编译掉，B 就只剩各房独有的那部分——实测顺序反过来的话 B 要多花约 0.5 s。</p>
+<p><strong>规则 3.1b：预热期间不得把操作还给玩家，也不得把状态文字停在"读取完成"。</strong></p>
+<p>B 实测 1.1~1.7 s，玩家看到的是全黑屏。状态文字在进入预热前改成"正在准备关卡…"，否则就是"读取完成"之后黑屏好几秒，读作卡死。</p>
+<p><strong>规则 3.2：预热未完成也允许开圈，但必须留痕。</strong></p>
+<p>超预算或帧上限触发时，读取页不得把玩家按在加载页里等死，但必须：</p>
+<ul>
+<li><code>push_warning</code> 记录截断原因；</li>
+<li>按阶段记录失败：A 报未完成时 <code>loading_warmup_completed = false</code>，B 保留自己的 <code>truncated</code> 或资源失败项，不覆盖 A；</li>
+<li>该次进入在验收上记为<strong>未通过</strong>，不得当作可用。</li>
+</ul>
+<h2 id="4-预热覆盖范围">4. 预热覆盖范围</h2>
+<p><strong>预热 A 的公共集合与关卡无关。</strong> 怪物表现按 <code>EnemyAvatar3D</code> 的正式路由查找，同一资源路径只需读取一次。逻辑怪名或基类别名相同，不代表最后使用的是同一资源；本局已确定且 A 未覆盖的额外路径只在 B 的资源准备段补齐。</p>
+<table>
+<thead>
+<tr class="header">
+<th>预热项</th>
+<th>来源</th>
+<th>当前配置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>战斗及奖励出现特效</td>
+<td><code>VfxPool3D.COMBAT_PREWARM</code></td>
+<td>14 项，含运行期宝箱出现时复用的传送特效；预热只借用视觉实例，奖励账由原房间持有</td>
+</tr>
+<tr class="even">
+<td>怪物表现基类</td>
+<td><code>EnemyAvatar3D.common_warmup_kinds()</code></td>
+<td>从现有 <code>FORMAL_NORMAL_SCENES</code> 解析正式路由，按路径去重，不另维护怪种表</td>
+</tr>
+</tbody>
+</table>
+<p>两队在<strong>同一条逐帧循环</strong>里推进（特效池自己每帧排空一件，循环每帧挂一个影子怪），总等待取二者较大值而不是相加。</p>
+<p><strong>规则 4.1：新增普通怪只登记原有正式表现路由，不再同步维护另一张预热表。</strong> 普通怪挂接与读条只查询同一正式路由；已有同路径别名不会重复创建预热样本。</p>
+<p><strong>规则 4.2：预热实例只造表现层（<code>EnemyAvatar3D</code>），不造 <code>Enemy3D</code>。</strong> 后者会牵连 AI 登记、房间编成、血条与击杀记账，在加载期造实例的风险远大于收益。</p>
+<h3 id="43-预热-b逐房渲染与关卡房间表相关">4.3 预热 B：逐房渲染（与关卡房间表相关）</h3>
+<p>上表两套集合与关卡无关；B 相反，<strong>按本局实际房间表逐间取景画一帧</strong>，实现是唯一一份 <code>Dungeon3D.warm_room_materials()</code>，加载页与验收探针共用。</p>
+<p><strong>本局遭遇阶段与刷怪盒的额外表现资源。</strong> B 在开圈前只查实际装配房间：触发型房间扫描其 <code>stages[].monsters[]</code>，含随机强化的全部合法候选但不掷骰；普通刷怪盒房只查实际编排引用的盒（尊重 <code>spawn_overrides</code>），固定 <code>type</code> 与 <code>type_pool</code> 的所有合法候选均纳入；程序化外壳、身份预约和预热 A 已覆盖的路径不加入。通过 <code>EnemyAvatar3D</code> 查询实际表现路径，CRT 额外纳入实际开机模型和有独立资源的死亡碎片，读取页按路径去重、沿用线程读取及关卡级强引用。这里不建敌人或表现节点、不抽签、不登记 AI，也不把已读取写成已首绘。没有额外路径是合法空集合。失败时记路径并告警，仍走原首用回退，事件帧验收不得算该专项完成。该段单独报告，不改变 A/B 顺序及逐房实绘预算。有招募者时，资源计划也纳入它能召来的所有既有候选，不提前抽取或召唤。</p>
+<p><strong>本局普通怪首绘。</strong> B 在已装配的实际刷怪盒与显式阶段里找正式普通怪模型，不另写关卡怪种表。按正式表现路径去重，每条只在独立无玩法视口内实绘一次常态、一次伤害确认闪红；只从已预读／缓存的资源取样。加载页等待该段返回再交接，不创建 <code>Enemy3D</code>，不消费邻房库存，不改刷怪、AI、碰撞或存档。该段独立预算为 4 秒，在样本之间检查；限时及失败沿规则 3.2 处理。<code>loading_room_warm_report.normal_first_draw</code> 独立记录路径、状态、可见绘制计数和失败项，无头不声称完成绘制。诊断开关 <code>-- --no-normal-first-draw</code> 仅禁用该段，不禁用模型预读、CRT 首绘或逐房实绘。</p>
+<p><strong>CRT 首绘。</strong> 只消费刚才已在内存中的正式场景。<code>EnemyWarmup</code> 使用私有 480×270 视口绘制表现节点：断电／亮屏受击、适用的碎裂外观（共用破片只读一份，分别预绘原色和黄壳）、圆弹面片和辅助地贴。禁止创建 <code>Enemy3D</code>、真实投射物或碰撞体。每项以临时视口的可见绘制计数判定，样本当场释放，必要材质随关卡资源保活。阶段最多追加约 8 秒，预算在各样本之间检查；失败按路径报告，沿原首用路径回退，不把黑幕卡死。仅用于对照的 <code>-- --no-crt-first-draw</code> 不关闭后台读入和逐房实绘。</p>
+<p>首个有效取景帧同时绘制普通箱、高级箱、顶部聚光的受光效果和真实地面灯（不再绘制贴地圆盘，2026-12-02 起也不再绘制锥形光柱）。每档保留一个已就绪的闭合模型和聚光装置，首次实绘后隐藏并停用样本。该档首箱出现时接手本档模型与聚光装置，后续箱走普通实例化。未使用的模型随关卡释放，每只箱的材质参数独立。读条样本只含表现节点，事件时机、奖励、交互和照明仍由正式房间与宝箱管理。真实渲染的战斗读条另按声音目录后台读取开门和敌方受击的轮播变体，结果由 AudioManager 的正式播放缓存持有，读条不推进轮播或播放音效。记录字段为 <code>event_audio_streams_ready</code>。验收按事件窗口计时，见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-11_expedition_event_performance.md">远征01与02事件帧评估</span>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th style="text-align: right;">值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>视口尺寸</td>
+<td style="text-align: right;">480×270</td>
+<td>管线编译与应用分辨率无关；720p 与 480×270 的收益差在噪声内，成本差一倍多</td>
+</tr>
+<tr class="even">
+<td>每房帧数</td>
+<td style="text-align: right;">1</td>
+<td>第 1 帧就把管线编译掉，第 2 帧只多花时间</td>
+</tr>
+<tr class="odd">
+<td>取景</td>
+<td style="text-align: right;">房心 +2.6 m，俯 12°、偏 35°</td>
+<td>一帧里同时看到两面墙与角落陈设</td>
+</tr>
+<tr class="even">
+<td>时间预算</td>
+<td style="text-align: right;">30000 ms</td>
+<td>逐房实绘完成即结束；慢设备仍有上限</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则 4.3：逐房取景用独立 <code>SubViewport</code> + 临时 <code>Camera3D</code>，<code>own_world_3d = false</code>。CRT 首绘使用另一只独立视口，<code>own_world_3d = true</code>，避免样本进入关卡世界。</strong></p>
+<p>这样画的就是关卡本身，同时<strong>不动玩家</strong>——不触发 <code>_on_room_entered</code>、不建 <code>RuntimeDetail</code>、不刷怪、不动 <code>_spawned_rooms</code>，玩法时序一个字节都没改。禁止为了"预热"去瞬移玩家或改流送状态。</p>
+<p><strong>规则 4.4：禁止在 B 里建 <code>RuntimeDetail</code>。</strong></p>
+<p>实测多建一次再卸掉（换来陈设也上一次屏）只把跨门 max 再压 40 ms，但要多付 0.28 s 加载时间，且会把"卸载重建"这条路径重新拉回主线程。不值。</p>
+<p><strong>规则 4.5：B 的收益必须用"同一进程内预热前后各走一遍"的对照来量，不能拿两次独立启动比。</strong></p>
+<p>管线编译是<strong>进程级一次性</strong>的开销，第二次启动会命中 Godot 的着色器缓存，读数天然更好看。对照脚本见 <code>tools/_exp03_hitch_trace.gd --warm</code>。</p>
+<h3 id="46-邻房表现准备与门禁解耦2026-12-07">4.6 邻房表现准备与门禁解耦（2026-12-07）</h3>
+<p>用户设计适用于采用房间连接图的远征关卡。读取页按本局实际装配结果持有房间、普通怪和设施视觉的去重资源。启动后，<code>Dungeon3D</code> 用当前房的连接和玩家到端口的距离选择下一房。选房可以跨尚未开启的门，禁止把边的开启状态用作此处输入。当前房有战斗、正在装配、接管镜头或帧时间紧张时，暂缓可选的准备工作。</p>
+<ul>
+<li>只准备本局编成引用的普通怪表现 <code>PackedScene</code>。可选任务在预算内提前实例化少量未入树的视觉；按资源路径接手，同路由别名共享模板。空缺时走原实例化，失败不改变出怪、视野或通行。Boss、CRT、精英和剧情的特殊装配沿原入口。准备期间不登记 AI、击杀账、波次、命运卡和存档。</li>
+<li>正式场景允许以已有资产契约声明无碰撞的地毯和挂画。固定坐标的节点随场景创建，纯视觉子树在交接后按现有视锥/主角近屏队列分帧显现。加载页逐房实绘使用完整房间。模型、结构、碰撞、光照和交互的所有权不改变，旧房型没有合法装饰声明时照原路径装配。</li>
+<li><code>RoomGraphRuntime</code> 的可见邻房与正式激活仍由原始流送状态驱动。门只按原规则阻挡/放行，准备度不进门权限和快照。已落地、回访或读档仍由原场景和房间存档拥有。结束运行时回收待挂视觉和未使用样本。</li>
+<li>正式入口为基地选关经读取页进入远征。验收固定种子的关门预备、正常落门/派发、回访、退场，以及 Forward+ 同路线对照。群怪容量以同屏战斗实测为准，沿用现有房间编成与存活上限。</li>
+</ul>
+<h2 id="5-预算口径">5. 预算口径</h2>
+<table>
+<thead>
+<tr class="header">
+<th>参数</th>
+<th style="text-align: right;">值</th>
+<th>含义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>WARMUP_MAX_FRAMES</code></td>
+<td style="text-align: right;">48</td>
+<td>硬上限，防止队列异常把玩家锁在加载页</td>
+</tr>
+<tr class="even">
+<td><code>WARMUP_EXTRA_BUDGET_MS</code></td>
+<td style="text-align: right;">30000</td>
+<td>允许额外等待的毫秒，<strong>从预热第一帧结束后起算</strong></td>
+</tr>
+<tr class="odd">
+<td><code>ROOM_WARM_VIEW_SIZE</code> / <code>ROOM_WARM_FRAMES_PER_ROOM</code></td>
+<td style="text-align: right;">480×270 / 1</td>
+<td>预热 B 的视口与每房帧数</td>
+</tr>
+<tr class="even">
+<td><code>ROOM_WARM_BUDGET_MS</code></td>
+<td style="text-align: right;">30000</td>
+<td>预热 B 的时间上限，超了截断</td>
+</tr>
+</tbody>
+</table>
+<p><strong>规则 5.1：预热第一帧不参与预算判定。</strong></p>
+<p><code>_restore_world_render()</code> 之后是关卡画面的第一次真实渲染（SDFGI/管线初始化），这笔代价与预热量无关，但在这一帧结算。把它算进预算的结果是"预热永远超时、永远只做第一项"——这是 2026-11-07 之前实际发生的故障。</p>
+<p><strong>规则 5.2：预算起点与读取页出现时刻无关。</strong> 预热在装配完成之后才启动，而装配可能耗时十几秒；用读取页起始时间加固定时长做期限，等于期限恒已过期。</p>
+<h2 id="6-完成判据与对外接口">6. 完成判据与对外接口</h2>
+<p>预热结束后，读取页向目标场景写入以下 meta（B 没有独立布尔投影）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>键</th>
+<th>类型</th>
+<th>语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>loading_warmup_report</code></td>
+<td><code>Dictionary</code></td>
+<td><code>completed</code> / <code>skipped</code> / <code>vfx_total</code> / <code>vfx_pending</code> / <code>kinds_done</code> / <code>kinds_total</code> / <code>frames</code> / <code>first_frame_ms</code> / <code>elapsed_ms</code> / <code>warmup_ms</code> / <code>truncated</code></td>
+</tr>
+<tr class="even">
+<td><code>loading_warmup_completed</code></td>
+<td><code>bool</code></td>
+<td>上一项 <code>completed</code> 的便捷投影</td>
+</tr>
+<tr class="odd">
+<td><code>loading_room_warm_report</code></td>
+<td><code>Dictionary</code></td>
+<td><code>skipped</code> / <code>rooms</code> / <code>total</code> / <code>elapsed_ms</code> / <code>truncated</code>（预热 B）；<code>box_enemy_resources</code> 单列 <code>{completed, elapsed_ms, entries}</code>，每项含 <code>path / kinds / state</code>；<code>crt_first_draw</code> 单列 <code>applicable / completed / reason / entries / retained_materials / elapsed_ms</code>，条目记录绘制计数</td>
+</tr>
+<tr class="even">
+<td>（无投影键）</td>
+<td>—</td>
+<td>预热 B 是否完成看 <code>rooms == total and truncated == ""</code>，不另设布尔键——多一个键就多一处口径</td>
+</tr>
+</tbody>
+</table>
+<p>判据只有一条：</p>
+<pre><code>预热A.completed = (kinds_done == kinds_total) and (vfx_pending == 0)
+预热B逐房实绘完成 = (rooms == total) and (truncated == "")
+事件帧的预热B放行 = 逐房实绘完成 and box_enemy_resources.completed and 已有专项通过
+                     and (not crt_first_draw.applicable or crt_first_draw.completed)</code></pre>
+<p><code>VfxPool3D.has_pending_prewarm()</code> 是唯一查询口，<code>pending_prewarm_count()</code> 只用于报告与断言——只有布尔值时"剩 0 件"和"剩 9 件"无法区分。</p>
+<p><strong>规则 6.1：预热 B 的截断不得写进 <code>loading_warmup_completed</code>。</strong></p>
+<p>那是预热 A 的判据，是 11-07 那条既有验收的牙齿。两段预热各有各的报告，不能串味。</p>
+<h2 id="7-失败与降级">7. 失败与降级</h2>
+<table>
+<thead>
+<tr class="header">
+<th>情况</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>headless（无渲染管线）</td>
+<td>A、B 都整段跳过；A 报 <code>skipped=true, completed=true</code>，B 报 <code>skipped=true, truncated="headless"</code>（不适用，不是通过）</td>
+</tr>
+<tr class="even">
+<td>超预算</td>
+<td>A 报 <code>truncated="budget"</code>（停滞为 <code>stalled</code>） / B 报 <code>truncated="budget"</code>，warning，继续开圈</td>
+</tr>
+<tr class="odd">
+<td>超帧数上限</td>
+<td>A 报 <code>truncated="frames"</code>，warning，继续开圈</td>
+</tr>
+<tr class="even">
+<td>目标场景在预热期间被替换/销毁</td>
+<td>中止交接，<code>_finalizing=false</code>，不恢复操作</td>
+</tr>
+<tr class="odd">
+<td>特效池脚本缺失</td>
+<td><code>vfx_enabled=false</code>，只预热怪基类，报告照写</td>
+</tr>
+<tr class="even">
+<td>目标场景不提供 <code>warm_room_materials()</code>（如基地场景）</td>
+<td>B 报 <code>skipped=true, truncated="unsupported"</code>，不影响交接</td>
+</tr>
+<tr class="odd">
+<td>手动对照（<code>-- --no-room-warm</code>）</td>
+<td>B 报 <code>skipped=true, truncated="disabled"</code>，只用于 A/B 对照测帧，不进正式包</td>
+</tr>
+</tbody>
+</table>
+<h2 id="8-验收要求">8. 验收要求</h2>
+<ol type="1">
+<li><strong>链路</strong>：入口 → 读取页 → 目标场景 → 玩家落地。headless 可验。</li>
+<li><strong>预热完成度</strong>：真渲染下断言 <code>loading_warmup_completed == true</code>，以及 <code>loading_room_warm_report.rooms == total and truncated == ""</code>，并核对 <code>box_enemy_resources.completed</code>。固定种子 <code>41021</code> 的旧胖子资源见 <code>probe_expedition03_entry_chain -- --expect-heavy-box-prewarm</code>：必须在交接前保活正确资源，且未生成正式敌人。 ⚠️ headless 下两段预热都按"不适用"跳过，这条断言没有牙齿；只有真渲染运行才是门禁。</li>
+<li><strong>交接后帧时间</strong>：真渲染 + <code>--disable-vsync</code>，统计恢复操作后 2.5 秒的 p50/p95/超 33 ms 帧数。</li>
+<li><strong>跨门帧时间</strong>：真渲染 + <code>--disable-vsync</code>，同一进程内预热前后各走一遍全图，比 p95 / max。 口径与探针见 <span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-08_expedition03_hitch_trace.md">落点归因</span>。</li>
+</ol>
+<p><strong>规则 8.1：落地判定必须在加载页交接完成之后。</strong></p>
+<p>交接前读取页把目标树 <code>process_mode</code> 设成 <code>DISABLED</code>，而 Godot 的 <code>CollisionObject3D.disable_mode</code> 默认是 <code>REMOVE</code> ⇒ 碰撞体暂时不在物理空间里，这时候打射线必然"脚下没地面"。2026-11-09 加预热 B 时就是因为探针没等交接，报了一次假红。判据用 <code>tower.can_process() and player.can_process()</code>。</p>
+<p>正式入口：<code>probe_expedition03_entry_chain</code>（断言第 2、3 项）、<code>tools/_exp03_hitch_trace.gd</code>（第 4 项）。其余关卡共用同一读取页与同一份 <code>warm_room_materials()</code>，不需要逐关复制探针。</p>
+<h2 id="85-99f基地出发的入场仪式交接2026-11-11">8.5 99F基地出发的入场仪式交接（2026-11-11）</h2>
+<p>本节只定义<strong>从99F基地中央全息平台出发进入远征</strong>的表现交接，不改变远征关卡玩法、运行存档 schema 或返航语义。</p>
+<h3 id="851-owner-与触发边界">8.5.1 Owner 与触发边界</h3>
+<ul>
+<li>入口事务 Owner 仍是 <code>ExpeditionDepartureService</code>；目标场景 Owner 仍是 <code>TowerDescent3D</code>。</li>
+<li>黑幕/读取 Owner 仍是 <code>ExpeditionLoadingScreen</code> + <code>IrisTransition</code>。</li>
+<li>演出时间轴 Owner 是 <code>NarrativeDirector3D</code>，角色材质与全息特效 Owner 是 <code>ExpeditionEntryPresentation3D</code>。</li>
+<li>唯一触发条件：远征目标 host、<code>reason == mission_operations_teleport</code>、来源 <code>base_99f</code>、当前房间 <code>start</code>，且不存在运行恢复快照（非 <code>runtime_restore</code>）。塔3来源、返航、续档和加载失败不播；仪式准备取消或播放中断后，同一合法出发 request 可重新准备/通知重试，不能与失败入口混为一谈。</li>
+<li><code>run_seed % 2 == 0</code> 选扫描成形，奇数选凝实成形。选择只影响表现，不写入存档。</li>
+</ul>
+<h3 id="852-交接时序">8.5.2 交接时序</h3>
+<pre class="text"><code>读取页两段预热完成
+→ release_loading_scene(target)
+→ 目标场景在黑幕仍覆盖时 prepare_expedition_entry_ceremony()
+→ 角色转向主路第一间房的门（不是出生默认的世界 −Z）
+→ 角色输入/瞄准锁、相机固定为角色后方近景、角色 Mesh 换全息材质
+→ 相机就位后临时移出挡在镜头与角色之间的陈设（此时仍全黑）
+→ 隐藏读取页 Backdrop
+→ IrisTransition.open_after_scene() 完整开圈
+→ notify_expedition_entry_ceremony_ready()
+→ presentation.start：开始角色全息重建计时与 VFX
+→ 重建完成并短暂停留
+→ camera.restore 平滑回玩法机位
+→ presentation.restore：归还原材质/overlay、VFX、输入和相机</code></pre>
+<p><strong>朝向规则（2026-11-12）</strong>：入场近景是从角色背后拍的，因此角色朝向决定玩家第一眼看到什么。出生时 <code>aim_yaw = 0</code> 指向世界 −Z，与关卡朝向无关 —— 远征01 起始房入口在东、主路向西，结果是近景正对"回去的路"。现在 <code>TowerDescent3D.prepare_expedition_entry_ceremony()</code> 先调 <code>_face_player_toward_forward_door()</code>：用 <code>Dungeon3D.forward_door_point_from(room_id)</code> 取「主路下一间房那扇门的世界坐标」（主路按记录 <code>parent</code> 判，环状图退回开放邻边；门节点优先于房间中心），只写 <code>aim_yaw</code>（avatar 每帧朝它插值，不重复转根节点）。算不出目标点就保持原朝向，不引入随机方位。</p>
+<p><strong>遮挡规则</strong>：相机就位后若某件陈设挡在「相机→角色」之间，<code>ExpeditionEntryPresentation3D.suppress_occluders()</code> 会在黑幕仍全覆盖时把它移出这一镜，<code>restore()</code> 恢复。判据两条：线段穿过局部 AABB，或「中心到线段距离 &lt; 角色半径 0.45 m + 该件半对角」且单件最长边 ≤ 3 m（排除地板/承重底板/墙体/碎屑群）。<strong>不能靠 <code>transparency</code></strong>：GLB 家具是不透明材质，实例透明度对它无效（实测设 0.12 画面不变）。不靠移动机位换构图。</p>
+<p><strong>硬规则</strong>：<code>presentation.start</code> 必须是时间轴第一条 cue；黑幕完整打开前不允许开始重建时钟；输入锁的最终归还只能走既有叙事占用收口。读取页 Backdrop 必须在开圈前隐藏，否则 CanvasLayer 会挡住目标世界。</p>
+<h3 id="853-两套表演">8.5.3 两套表演</h3>
+<table>
+<thead>
+<tr class="header">
+<th>ID</th>
+<th>表现</th>
+<th style="text-align: right;">时长</th>
+<th>镜头节奏</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>nar_expedition_entry_hologram_scan</code>（A）</td>
+<td>扫描带按角色实际世界高度从脚底升至耳尖，低/高环锁定轮廓；全息层消退时原材质实体渐入</td>
+<td style="text-align: right;"><strong>1.55 s 重建 + 0.25 s 实体化 + 0.25 s 停留 + 1.10 s 回镜 = 3.15 s</strong></td>
+<td>以真实 <code>aim_yaw</code> 的后方为基准侧偏 +12°，3.8 m / 18°近景；再右摆 +7°至14°俯角；2.05 s开始回镜</td>
+</tr>
+<tr class="even">
+<td><code>nar_expedition_entry_hologram_materialize</code>（B）</td>
+<td>环场碎片由外向内收束，亮芯末拍凝实；角色使用同一世界Y全息扫描与实体化流程</td>
+<td style="text-align: right;"><strong>1.75 s 重建 + 0.30 s 实体化 + 0.35 s 停留 + 1.20 s 回镜 = 3.60 s</strong></td>
+<td>真实 <code>aim_yaw</code> 后方侧偏 -14°，4.6 m / 23°近景；左摆 -8°至19°，1.75 s再推近3.45 m / 12°；2.40 s开始回镜</td>
+</tr>
+</tbody>
+</table>
+<p>数值真源是 <code>data/narrative/nar_expedition_entry_hologram_{scan,materialize}.json</code>。近景复用真实玩法相机通道与 <code>constrain_narrative_camera_pose()</code>，瞄准角色世界高度中心；回镜从当前世界变换平滑插值至接管前精确世界变换，最终还原原本地 <code>transform</code>、原FOV及原 <code>CameraAttributes</code>（含景深），不以近似距离/朝向代替精确归还。近景暂停 camera feedback，临时关闭Practical近/远景深，回镜恢复原景深强度并归还原attributes对象。</p>
+<p><strong>封顶入口房</strong>：<code>TowerDescent3D</code> 从已装配入口房读取 <code>room_ceiling_bottom_m</code>（房间局部米），换算成顶板底面世界高度。接管前若玩法机位仍在房间安全范围外，先在黑幕下用现有玩法镜头重算。演出近景与回镜均限制在房间水平边界内缩 0.55 m、<code>Y ≤ 顶板底面 − 0.28 m</code> 的范围；近景保留原有的视线避障。回镜在安全的近景位姿与当前玩家变换下的原本地玩法位姿之间平滑过渡，不从顶棚附近反向探测，不以隐藏墙体或跳过演出避障。未声明顶盖的入口不增加房间限位。取消中断沿用原位姿及占用归还，不改变玩法相机参数、读档或其他剧情镜头。</p>
+<h3 id="854-失败取消与兼容">8.5.4 失败、取消与兼容</h3>
+<ul>
+<li>只枚举真实 <code>avatar.visual_root</code> 内 <code>is_visible_in_tree()</code> 的有效Mesh；排除隐藏祖先、状态环子树、准星、<code>SHADOWS_ONLY</code>投影代理。所有入选几何共用由世界AABB角点计算的 <code>world_min/world_max</code>，shader以 <code>MODEL_MATRIX</code> 后的世界Y扫描，不能逐部件使用 <code>local_height</code>。</li>
+<li>按Mesh保存 <code>material_override/material_overlay/cast_shadow/transparency</code>；全息期间清overlay并关闭投影，实体化用保留原shader/材质的真实几何渐入、独立全息副层渐退。期间暂停表情更新，结束恢复原 <code>presentation_held</code>。正常、取消、中断、相机失效及卸载均精确归还，不把临时shader写入存档。</li>
+<li><code>pending</code>预备态已持输入/瞄准/host锁及相机，但不是假 <code>active</code>；开圈后匹配事件转为active。未命中/改源/准备失败取消pending，host卸载/重绑及director卸载统一abort；输入归还后由host重裁模态锁，不覆盖其他系统持锁。</li>
+<li><code>once = departure</code> 用 request/run/reason标识本次出发；正常完整结束消费，同出发不重复；取消不消费，播放中断清理已记的departure标记，同request可重试。新基地出发可再播，不写跨局 <code>narrative_history</code>。</li>
+<li><strong>出发事务的失败判据（2026-11-12 修）</strong>：<code>ExpeditionDepartureService.prepare()</code> 不再无条件要求 <code>flush_runtime_checkpoint()</code> 成功。99F 基地是 <code>BaseWorld3D</code>（<code>extends Node3D</code>），既不注册运行快照提供者、也没有 <code>build_runtime_save_snapshot()</code>；旧实现因此在基地里恒返回「保存失败，请重试」，玩家根本出不了 99F，本节的仪式也就永远等不到 <code>start</code>。现在按 <code>BaseManager.has_runtime_checkpoint_provider()</code> 分流：有提供者（塔楼/关卡内）仍必须 flush 成功；无提供者时沿用已落盘快照；连快照都没有（新档直接站在基地）则不伪造 schema 不完整的快照，目的地默认来源即 <code>base_99f</code>。回滚在 <code>previous</code> 为空时清空检查点，不写入空字典冒充携带数据。</li>
+<li>唯一专项Runner：<code>python scripts/run_expedition_entry_qa.py</code>，四条互相独立的进程预算（同进程会被超时连坐）：默认（两套真实 fixture）、<code>--official-hosts</code>（四次正式 host 装配，约 3 min）、<code>--loading-e2e</code>（已准备出发请求→真实读取页→正式关卡）、<code>--base-menu-e2e</code>（真实基地→设施交互→选关菜单点击→读取页→正式关卡）；<code>--logic</code> 仅 fixture 可用。Runner在Autoload前隔离APPDATA/LOCALAPPDATA/XDG目录，复制独立导入缓存，产物留工程外。不得用旧 <code>--user-data-dir</code> 命令冒充已隔离通过。</li>
+<li><strong>已验范围</strong>：<code>ShellStorm2-work/verification/expedition_entry/20261111_212813/result.json</code>、<code>console.log</code>及6张fixture截图；Forward+ / RTX 4060 Ti，exit0，20个真实角色可见Mesh，两模式3.15/3.60秒，0 <code>SCRIPT ERROR</code> / 0 <code>ERROR</code>。正式 <code>TowerDescent3D</code> / <code>test_mode=false</code> 接入、取消后同request重试、塔3拒绝与真实checkpoint续档不播均有 <code>OFFICIAL_HOST_OK</code>。</li>
+<li><strong>读取页交接E2E</strong>：<code>.../20261111_222806/result.json</code> 由<strong>已准备的99F出发请求 + carry 快照</strong>开始，经真实 <code>ExpeditionLoadingScreen</code> 切正式 <code>ExpeditionLevel01_3D</code>，双 seed（20261110/20261111）Godot 与 runner 均 exit0、<code>engine_errors=0</code>；断言预热完成（13/13房、<code>vfx</code> 12/12）、开圈前已后方近景且输入仍锁、黑幕完整打开后才 <code>presentation.start</code>、20个Mesh精确归还、<code>flow.end</code> 后12物理帧移动 0.7965 m；另存每 seed 三张正式关卡截图（读取页、近景完成、玩法恢复）。命令：<code>python scripts/run_expedition_entry_qa.py --loading-e2e</code>。</li>
+<li><strong>2026-11-12 复跑</strong>：默认 fixture 退出 0（两模式 3.15 / 3.60 s，20 Mesh）；<code>--official-hosts</code> 独立进程退出 0，<code>base_scan</code> / <code>tower03</code> / <code>base_materialize</code> / <code>resume</code> 四条全 <code>OFFICIAL_HOST_OK</code>。此前 <code>20261111_223135</code> 与 <code>20261112_001044</code> 的超时是<strong>同进程跑四次完整装配</strong>的预算问题，拆分后不再复现；那条超时记录保留在开发记录里，不删。</li>
+<li><strong>未验范围</strong>：人工在99F基地菜单实际点击出发仍未验（<code>--base-menu-e2e</code> 已实装，但两次运行都在装配阶段停住：<code>正在装配地图 · 11/13</code>，无 <code>SCRIPT ERROR</code>；运行期本机另有 3 个与本任务无关的 Godot 4.7.2 进程占约 3 GB，最后一次连基地场景 600 s 都没装载完，因此这既不能算通过也不能定性为产品死锁——须在机器空闲时复跑）。移动端未验，不代签、不提升 <code>WORLD-ENTRY / NARRATIVE-TRIGGER</code> 整体partial。113项叙事回归通过，但负测有预期 <code>ERROR</code>，不可写零ERROR；旧UID等警告保留。证据分类与账本新旧门禁见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-11_expedition_entry_hologram_ceremonies.md">最终开发记录</span>。</li>
+</ul>
+<h2 id="9-未覆盖与待统一">9. 未覆盖与待统一</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>现状</th>
+<th>影响</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Boss / 收租人精英的正式表现</td>
+<td>走 <code>BossContentCatalog.presentation_scene</code>，首次出场才加载</td>
+<td>Boss 房入场可能有一次读盘</td>
+</tr>
+<tr class="even">
+<td>首波敌人整批同帧生成</td>
+<td><code>Dungeon3D._spawn_enemy_batch()</code> 无分帧预算</td>
+<td>一房 10 只 ≈ 一帧 166 ms</td>
+</tr>
+<tr class="odd">
+<td>首次枪声 / 命中声 / Boss 音乐</td>
+<td>音频侧同步 <code>load()</code></td>
+<td>首次开火可能有一次加载</td>
+</tr>
+<tr class="even">
+<td><strong>跨门剩下的 200~250 ms</strong></td>
+<td>预热 B 只消掉管线编译那部分（p95 368→257 ms）；其余是 <code>RuntimeDetail</code> 重建（均值 30 ms / 最贵 97）、释放旧房（<code>queue_free</code> 落帧末）、物理空间同步</td>
+<td>仍是可感知的一次顿挫；要消掉必须把这串拆帧（改造面在 <code>set_stream_state</code> 与 <code>_update_room_streaming</code>）</td>
+</tr>
+<tr class="odd">
+<td><strong>首次进某房时的 0.4~0.9 s</strong></td>
+<td>少数房间（奖励房、商店）在进房时还会加载 250+ 个资源</td>
+<td>预热 B 不解决这类；<code>loading_room_warm_report</code> 不会体现，需要单独的资源清单预热</td>
+</tr>
+<tr class="even">
+<td>基地四个地牢传送门</td>
+<td>按传送门已有的目的场景和名称进入公共读取页</td>
+<td>Dungeon3D 在装配与持久化恢复后上报就绪。子类 TowerDescent3D 在自己的楼层与门状态完成后上报；两者共用同一套视口、输入冻结与释放逻辑。</td>
+</tr>
+</tbody>
+</table>
+<p>设施菜单仍按自身用途切换。明确指向已配置地牢传送门目的地的设施复用同一读取页。加载失败要进入读取页错误状态并允许返回。</p>
+<p>有点名精英的关卡从本局房间的 <code>elite_id</code>、已启用的 <code>monster_rules.roaming_elite.elite_id</code> 读取身份，再由精英档案解析正式表现场景。读条按场景路径去重，每条只绘制并保留一份，交给首次使用该场景的精英。未使用的表现随关卡销毁。读取页不占用精英预约，不建立 AI、受击体积或持久化实体。正式出场仍由遭遇、精英档案及房间共同按原时序执行。预热报告的 <code>elite_visuals</code> 记录实际准备的场景。</p>
+</main></body></html>

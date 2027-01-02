@@ -1,0 +1,17 @@
+{
+  "version": "V012",
+  "title": "动态雷达预警波",
+  "status": "historical_preview",
+  "source_html_sha256": "9e295ba4f2b0003b45fa41edfb9d28542758f27a8c2f7cee0d2c16651a9a60a6",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

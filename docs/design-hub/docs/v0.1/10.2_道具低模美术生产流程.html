@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>道具低模美术生产流程</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>道具低模美术生产流程</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（9项）</summary><ul class="toc"><li><a href="#道具低模美术生产流程">道具低模美术生产流程</a></li><li><a href="#1-本轮目标与边界">1. 本轮目标与边界</a></li><li><a href="#2-参考图与造型替换">2. 参考图与造型替换</a></li><li><a href="#3-真实账本分类">3. 真实账本分类</a></li><li><a href="#4-母版阵列要求">4. 母版阵列要求</a></li><li><a href="#5-低模与-uv-门禁">5. 低模与 UV 门禁</a></li><li><a href="#6-源导出与运行分权">6. 源、导出与运行分权</a></li><li><a href="#7-计划交付与状态">7. 计划交付与状态</a></li><li><a href="#8-验证顺序">8. 验证顺序</a></li></ul></details><p class="source">来源：docs/v0.1/10.2_道具低模美术生产流程.md</p><h1 id="道具低模美术生产流程">道具低模美术生产流程</h1>
+<p>状态：<code>PROP-LOWPOLY-REFERENCE-KIT v0.3</code>，适用工程版本 <code>0.1.0</code>。本页是图示 31 件物品全量替换的道具专属规范；不制作 Godot 接入、不修改账本、不宣称运行时已验收。详细执行入口见用户正本 Skill：<code>C:/Users/zhuangmenghong/.workbuddy/skills/game-prop-model-pipeline/SKILL.md</code>。</p>
+<h2 id="1-本轮目标与边界">1. 本轮目标与边界</h2>
+<ul>
+<li>目标：按参考图替换图示 31 件物品的原模型表现。</li>
+<li>本轮只允许一个 Blender 可编辑总母版： <code>art_source/items_weapons/props/reference_kit/source/prp_reference_item_kit_source_v001.blend</code></li>
+<li>总源内按真实内容身份建立独立 Collection 与独立 <code>ItemRoot</code>；展示排布只用于审阅，不参与任一资产局部尺寸、包围盒或导出。</li>
+<li>同目录机器可读交付物：
+<ul>
+<li><code>art_source/items_weapons/props/reference_kit/source/asset_contract.json</code></li>
+<li><code>art_source/items_weapons/props/reference_kit/source/reference_item_kit_source_manifest.json</code></li>
+</ul></li>
+<li>不新增/不安装 Skill；不改 <code>assets/registry</code>、内容数据库或账本。</li>
+</ul>
+<h2 id="2-参考图与造型替换">2. 参考图与造型替换</h2>
+<p>参考截图为本轮唯一视觉真值：</p>
+<p><code>C:/Users/zhuangmenghong/.workbuddy/clipboard-images/clipboard-2026-10-13T10-34-36-193Z-1dc7482b.jpg</code></p>
+<p>图面为 <strong>6 个分组面板</strong>（消耗品 / 钥匙与背包 / 手电配件 / 子弹模块 / 配件 / 蓝图碎片），共 31 件。 新造型采用粉、蓝、紫、青、黄的低模玩具化风格，形体饱满、轮廓清楚。</p>
+<p><strong>造型优先级（v0.3 迭代结论）</strong>：</p>
+<ol type="1">
+<li><strong>不做细小图案几何。</strong> 兔标、星形、闪电、心形挂件等识别图案一律不建面。 它们尺寸过小，在 100 三角预算下只会被挤压成不可读的碎片，还把面数从主形体上抢走。</li>
+<li><strong>三角面投在大轮廓上。</strong> 预算优先给倒角体块、多边圆柱/圆桶、锥体、粗拱提手， 让每一件在剪影层面就与其它件区分开。</li>
+<li><strong>禁止薄边。</strong> 任何几何的最小尺寸不低于 <code>0.025m</code>；标识类不再用薄贴片。 细长薄片在低模下只有一个面宽，既看不出形体也容易在引擎里闪面。</li>
+<li>区分靠<strong>形体 + 大色块</strong>：颜色差异由 <code>PaletteUV</code> 指向公共色盘的不同色格实现， 不靠加贴片、不靠加材质球。</li>
+</ol>
+<p>旧“小包圆顶”“中包黄色”等文字描述只作历史识别线索，不得压过截图。</p>
+<p>背包现有 AssetID、内容ID、真实尺寸、容量、<code>BackpackSocket</code> 及 Godot <code>+Z</code> 前袋朝向保持不变。造型替换不得改变玩法、库存容量、挂点或朝向契约。</p>
+<h2 id="3-真实账本分类">3. 真实账本分类</h2>
+<p>开始前读取 <code>assets/registry/ledger_index.json</code>：</p>
+<ul>
+<li>子弹、弹药模块、武器配件按真实大类归 <code>weapons</code> / 武器账本；</li>
+<li>道具、物品、背包归 <code>props</code> / 道具账本；</li>
+<li>固定设施、场景道具与历史行继续归 <code>scenes</code> / 场景账本，不移动历史记录。</li>
+</ul>
+<p>本页只定义制作路径，不替代账本行，也不为缺失身份猜造 AssetID 或内容ID。</p>
+<h2 id="4-母版阵列要求">4. 母版阵列要求</h2>
+<p>总母版不是「全部叠在原点」的检查台，必须排出来直接可见：</p>
+<ul>
+<li>31 件资产按参考图的 6 面板 ×（3 列 × 2 行）布局映射到 <strong>9 列 × 4 行</strong>阵列。</li>
+<li>每格中心 = <code>(列-4) × 1.35m + 面板偏移</code>，行 Y 与面板偏移见 <code>source_manifest.json</code> 的 <code>array_layout</code>；面板之间留出可见间隔。</li>
+<li><strong>阵列坐标只属于 <code>ItemRoot</code></strong>：每件资产的网格顶点必须在自己的 <code>ItemRoot</code> 局部居中， 严禁把所有资产画在世界同一点再靠位移伪装分离。</li>
+<li>导出前必须把 <code>ItemRoot.location</code> 归零（或按局部变换导出）；阵列坐标不属于资产契约。</li>
+<li>展示集合另放地面、相机与三点光，只做审阅，绝不参与导出。</li>
+</ul>
+<h2 id="5-低模与-uv-门禁">5. 低模与 UV 门禁</h2>
+<ul>
+<li>每个独立资产最终可见导出网格最多 100 triangles；统计必须在所有修改器求值后读取 <code>loop_triangles</code>。</li>
+<li>旧背包 <code>&lt;=500</code> 只作为历史兼容字段，本轮硬门禁为 <code>&lt;=100</code>，不能叠加或借旧上限放宽。</li>
+<li>不能把 ngon 当作一面；不能用隐藏、禁渲染、背面遮挡、展示集合隔离或导出前恢复超标几何作弊。</li>
+<li><strong>薄边门禁</strong>：任何几何的最小空间尺寸不得低于 <code>0.025m</code>。审计按修改器求值后的每个网格逐件检查， 低于阈值即失败。杜绝只有一层厚的贴片、细杆、薄片与空心薄环。</li>
+<li>公共色盘外链并使用 <code>Closest</code>：<code>assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png</code>。</li>
+<li>材质角色最多四类，只登记实际使用角色，不挂未使用材质槽。</li>
+<li>无贴花部分只使用 <code>PaletteUV</code>；本轮不产生 <code>DecalUV</code>，因为没有图案贴花几何。</li>
+<li>加厚牌体（如蓝图碎片）会改变外形深度，必须先冻结契约尺寸再建模；本轮蓝图碎片深度由 <code>0.05m</code> 调整为 <code>0.13m</code> 并已写入清单。</li>
+</ul>
+<h2 id="6-源导出与运行分权">6. 源、导出与运行分权</h2>
+<p>总源必须保持静态无骨架：无 Armature、无骨骼、无蒙皮、无角色动作。未来 GLB 只输出视觉网格、外链图像引用和必要视觉锚点；碰撞、拾取、刚体、库存、交互和玩法映射由 Godot/玩法包装负责。</p>
+<p>每项资产需记录 <code>ItemRoot</code>、导出 Collection 以及从阵列恢复到 <code>ItemRoot</code> 的路径；展示间距不进入局部尺寸。源、GLB、碰撞、Godot 导入和正式可用必须分状态记录。</p>
+<h2 id="7-计划交付与状态">7. 计划交付与状态</h2>
+<table>
+<thead>
+<tr class="header">
+<th>交付物</th>
+<th>路径</th>
+<th>当前状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Blender 总母版</td>
+<td><code>art_source/items_weapons/props/reference_kit/source/prp_reference_item_kit_source_v001.blend</code></td>
+<td>已生成并通过源级门禁</td>
+</tr>
+<tr class="even">
+<td>资产契约</td>
+<td><code>art_source/items_weapons/props/reference_kit/source/asset_contract.json</code></td>
+<td>已生成</td>
+</tr>
+<tr class="odd">
+<td>源清单</td>
+<td><code>art_source/items_weapons/props/reference_kit/source/reference_item_kit_source_manifest.json</code></td>
+<td>已生成</td>
+</tr>
+<tr class="even">
+<td>GLB</td>
+<td>由真实账本稳定路径决定</td>
+<td>未生成，待后续导出</td>
+</tr>
+<tr class="odd">
+<td>Godot PackedScene/碰撞</td>
+<td>由 Godot 导入与玩法包装流程决定</td>
+<td>未生成，待后续验证</td>
+</tr>
+</tbody>
+</table>
+<p>只有实际文件、哈希、三角审计、GLB 导出和 Godot 证据齐全后，才能分别推进对应状态；本页不虚称任何 Godot 完成。</p>
+<h2 id="8-验证顺序">8. 验证顺序</h2>
+<ol type="1">
+<li>核对 <code>ledger_index.json</code>、真实分类、AssetID、内容ID和尺寸。</li>
+<li>核对总源 Collection/root 唯一性、阵列坐标唯一性、局部居中、展示布局隔离、外链路径与静态无骨架。</li>
+<li>对每项资产求值修改器并统计真实 triangles，检查 <code>&lt;=100</code>、<strong>无低于 0.025m 的薄几何</strong>、UV 和贴图契约。</li>
+<li>生成并核对 <code>asset_contract.json</code>、<code>reference_item_kit_source_manifest.json</code> 后，才进入 GLB、碰撞和 Godot 流程。</li>
+<li>每阶段记录 SHA-256、命令、退出码、证据路径和未执行项；失败不通过文字状态掩盖。</li>
+</ol>
+</main></body></html>

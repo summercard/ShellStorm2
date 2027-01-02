@@ -117,9 +117,9 @@ func _verify() -> void:
 		_check(_review_camera_in_same_room(), "floor %d camera follows player" % floor_index)
 		await _verify_floor_doors(floor_index)
 	_check(total_furniture == 338, "all 338 furniture proxies instantiated across 3 floors")
-	_check(int(floor3_snapshot.get("zombie_markers", 0)) == 95, "3F walkthrough places 95 patient-zombie simple models")
-	_check(int(floor3_snapshot.get("nurse_markers", 0)) == 11, "3F walkthrough places 11 monster-nurse simple models (5 combat + 6 crawl)")
-	_check(int(floor3_snapshot.get("monster_markers", 0)) == 95 + 11 + 1, "3F walkthrough monster markers include one miniboss placeholder marker")
+	_check(int(floor3_snapshot.get("zombie_markers", 0)) == 285, "3F walkthrough places 285 patient-zombie simple models")
+	_check(int(floor3_snapshot.get("nurse_markers", 0)) == 21, "3F walkthrough places 21 monster-nurse simple models (15 combat + 6 crawl)")
+	_check(int(floor3_snapshot.get("monster_markers", 0)) == 285 + 21 + 1, "3F walkthrough monster markers include one miniboss placeholder marker")
 	_check(int(floor3_snapshot.get("trigger_markers", 0)) >= 10, "3F walkthrough places trigger markers (2 red rings + corner ambush + flashlight area + 6 crawl lanes)")
 	await _verify_shooting_and_movement()
 

@@ -1,0 +1,1010 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>肉鸽枪械成长系统 完整设计文档</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>肉鸽枪械成长系统 完整设计文档</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（14项）</summary><ul class="toc"><li><a href="#肉鸽枪械成长系统-完整设计文档">肉鸽枪械成长系统 完整设计文档</a></li><li><a href="#01--九种终极武器">01 / 九种终极武器</a></li><li><a href="#02--散弹系--天赋脉络">02 / 散弹系 · 天赋脉络</a></li><li><a href="#散弹系--第14层节点说明">散弹系 / 第1–4层节点说明</a></li><li><a href="#散弹系--第58层节点说明">散弹系 / 第5–8层节点说明</a></li><li><a href="#03--聚焦射击系--天赋脉络">03 / 聚焦射击系 · 天赋脉络</a></li><li><a href="#聚焦射击系--第14层节点说明">聚焦射击系 / 第1–4层节点说明</a></li><li><a href="#聚焦射击系--第58层节点说明">聚焦射击系 / 第5–8层节点说明</a></li><li><a href="#04--僚机系统--天赋脉络">04 / 僚机系统 · 天赋脉络</a></li><li><a href="#僚机系统--第14层节点说明">僚机系统 / 第1–4层节点说明</a></li><li><a href="#僚机系统--第58层节点说明">僚机系统 / 第5–8层节点说明</a></li><li><a href="#05--系统实现与插槽">05 / 系统实现与插槽</a></li><li><a href="#06--平衡表现与验收">06 / 平衡、表现与验收</a></li><li><a href="#工程新增的首层中路">工程新增的首层中路</a></li></ul></details><p class="source">来源：docs/v0.1/design/refs/weapon_talent_gdd/肉鸽枪械成长系统_GDD_v1.md</p><p>SYSTEM DESIGN / ROGUELIKE</p>
+<h1 id="肉鸽枪械成长系统-完整设计文档">肉鸽枪械成长系统 完整设计文档</h1>
+<blockquote>
+<p>来源为《肉鸽枪械成长系统完整设计文档》V1.0。原稿中的设计文字、表格、路线图和页码保留。右侧「工程进度」依据豌豆手枪实测填写。现行玩法以<a href="../../%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树</a>和后续玩家确认规则为准。施工与结果见<span class="local-ref" title="原工程路径（本次未同步）：../../../development/2026-12-07_weapon_gdd_followup.md">继续开发记录</span>。</p>
+</blockquote>
+<p>V1.0 · 2026年12月 · 玩法 / 战斗 / 程序 / 美术共同评审稿</p>
+<p>设计目标：将常规数值强化与武器机制进化分离。每次天赋奖励必须改变可观察的攻击行为，而不是仅增加属性。</p>
+<h3 id="01-系统总览">01 系统总览</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项目</th>
+<th>规则</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>初始选择</td>
+<td>开局三选一：散弹化、聚焦射击、单体僚机。初始形态不占8层。</td>
+<td>已验收 · 仍为开局三选一。</td>
+</tr>
+<tr class="even">
+<td>成长节奏</td>
+<td>每完成5次普通卡牌选择，解锁下一层天赋；共8层，40次普通卡牌毕业。</td>
+<td>已验收 · 每 5 张购卡一次选择；第 8 层后仍可购普通卡。</td>
+</tr>
+<tr class="odd">
+<td>选择结构</td>
+<td>每层严格二选一；左 / 中 / 右三条脉络，允许融合和转向。</td>
+<td>已验收 · 用户确认改为每层三选一，任意路线可转向。</td>
+</tr>
+<tr class="even">
+<td>内容规模</td>
+<td>每棵树23个节点（2＋7×3），三棵树69个，包含9个终极节点。每局只获得8个节点。</td>
+<td>已配置 · 保留原 69 项，新增 S1M、F1M、W1M，共 72 项；进度随实例跨局。</td>
+</tr>
+<tr class="odd">
+<td>数值归属</td>
+<td>普通卡牌：伤害、射速、暴击、弹量、容量、射程等；天赋：插槽、攻击形态、触发、供弹、协同。</td>
+<td>已接入 · 普通卡数值与武器机制分别应用。</td>
+</tr>
+<tr class="even">
+<td>终极形态</td>
+<td>第8层常驻武器机制，周期触发部分特殊攻击；默认无需新增大招按钮。</td>
+<td>已过专项 · 九种终极通过独立机制和混搭房间实弹检查，正式关卡通关待验收。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="02-阅读目录">02 阅读目录</h3>
+<table>
+<thead>
+<tr class="header">
+<th>页码</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>2</td>
+<td>九种终极形态与战斗定位</td>
+</tr>
+<tr class="even">
+<td>3–5</td>
+<td>散弹系：脉络图、23节点详细规则</td>
+</tr>
+<tr class="odd">
+<td>6–8</td>
+<td>聚焦射击系：脉络图、23节点详细规则</td>
+</tr>
+<tr class="even">
+<td>9–11</td>
+<td>僚机系统：脉络图、23节点详细规则</td>
+</tr>
+<tr class="odd">
+<td>12</td>
+<td>插槽、事件系统与分歧实现</td>
+</tr>
+<tr class="even">
+<td>13</td>
+<td>平衡、界面、美术及验收</td>
+</tr>
+</tbody>
+</table>
+<p>说明：文档中的时间、次数、容量和上限均为原型建议值；现有普通卡牌数值、角色移动速度、关卡节奏及操作模式尚未提供，因此不能视为最终平衡结论。</p>
+<a id="01-九种终极武器"></a><h2 id="01--九种终极武器">01 / 九种终极武器</h2>
+<p>以终局体验倒推前7层。终极节点提供可独立运行的基础模块，并接收此前兼容的天赋，不要求玩家必须沿一条固定路线抵达。</p>
+<table>
+<thead>
+<tr class="header">
+<th>终极武器</th>
+<th>攻击机制</th>
+<th>主要战斗体验</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S8A 破阵巨炮</td>
+<td>贴近敌群，散弹贯穿、击退、碰撞；推开进攻路线。</td>
+<td>近战生存 / 正面推线</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="even">
+<td>S8M 无限裂爆炮</td>
+<td>散弹爆炸产生次级弹，最多两级裂爆；一次攻击扩散多处。</td>
+<td>密集敌群 / 连锁杀伤</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="odd">
+<td>S8B 地毯轰炸炮</td>
+<td>预布延时弹核、集中引爆、震荡向外传播。</td>
+<td>预判走位 / 区域封锁</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="even">
+<td>F8A 永动火神炮</td>
+<td>旋转多枪管，双独立供弹组交替接管。</td>
+<td>连续输出 / BOSS压制</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="odd">
+<td>F8M 贯星轨道炮</td>
+<td>主枪攻击积累轨道炮能量；超宽贯穿后原线复射。</td>
+<td>直线清场 / 抓对齐机会</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="even">
+<td>F8B 猎星狙击炮</td>
+<td>弱点锁定、蓄力、预存重弹、延时复射。</td>
+<td>高价值目标 / 攻击窗口</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="odd">
+<td>W8A 四翼弹幕阵列</td>
+<td>四架多枪口僚机，平行、交叉、扇形齐射循环。</td>
+<td>移动弹幕 / 多角度覆盖</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="even">
+<td>W8M 自律炮塔军团</td>
+<td>击杀或命中部署炮塔，自动索敌、迁移及协同。</td>
+<td>阵地扩张 / 自动输出</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+<tr class="odd">
+<td>W8B 自律猎杀蜂群</td>
+<td>母机产生子机，主动追敌，目标死亡后接管。</td>
+<td>分散敌群 / 自动追杀</td>
+<td>已过独立终极专项 · 正式关卡通关待验</td>
+</tr>
+</tbody>
+</table>
+<h3 id="终极节点不是全树效果叠加">终极节点不是全树效果叠加</h3>
+<p>同类型核心形态由高阶模块接管；保留兼容的历史机制。例：地毯轰炸炮接管散弹落点的引信；若已学习贯穿溅射，则保留主弹穿透后的溅射，但不会自动获得整条近身专精。</p>
+<h3 id="核心体验节奏">核心体验节奏</h3>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>玩家应感受到</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开局</td>
+<td>三套攻击形态明显不同。</td>
+</tr>
+<tr class="even">
+<td>5 / 10次</td>
+<td>新增击退、爆点、连射、重弹、独立攻击点或炮塔。</td>
+</tr>
+<tr class="odd">
+<td>15 / 20次</td>
+<td>主机制成型，玩家能开始围绕其调整走位和攻击时机。</td>
+</tr>
+<tr class="even">
+<td>25 / 30 / 35次</td>
+<td>出现跨模块联动和新的攻击循环。</td>
+</tr>
+<tr class="odd">
+<td>40次</td>
+<td>终极模块接管同类型行为，形成独特武器。</td>
+</tr>
+</tbody>
+</table>
+<a id="02-散弹系-天赋脉络"></a><h2 id="02--散弹系--天赋脉络">02 / 散弹系 · 天赋脉络</h2>
+<p>开局：普通步枪立即变成5发扇形散弹，初始散射角建议50°。主要差异来自攻击空间、击退、穿透和爆破规则。</p>
+<p><span class="local-ref">图片保留在原工程：original_route_1.png</span></p>
+<p>实线：常规后继；虚线：融合节点根据上一次专精方向转向。A→A/M，B→M/B；M→M/另一侧。每层严格两选项，详情见第12页。</p>
+<h3 id="三条可达的示例路线">三条可达的示例路线</h3>
+<p>冲击散弹 → 破甲散弹 → 双层散弹 → 碰撞冲击 → 贯穿溅射 → 锥形冲击波 → 破阵连射 → 破阵巨炮</p>
+<p>冲击散弹 → 命中爆破 → 子母弹 → 内外双爆 → 爆点接力 → 双重引信 → 多级裂变 → 无限裂爆炮</p>
+<p>末端爆弹 → 延时爆弹 → 扇区布雷 → 环形爆破 → 重叠爆区 → 集中引爆 → 扩散震荡 → 地毯轰炸炮</p>
+<a id="散弹系-第14层节点说明"></a><h2 id="散弹系--第14层节点说明">散弹系 / 第1–4层节点说明</h2>
+<p>节点编码：S＋层数＋路线字母。每5次普通卡牌获得一次选择；获得节点后立即应用。无前置机制时，节点自带必要基础模块。</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>天赋名称</th>
+<th>攻击规则 / 插槽变化</th>
+<th>感知与玩法</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S1A<br>5次</td>
+<td>冲击散弹</td>
+<td>近身命中推开普通敌人；同一敌人每轮最多一次击退。</td>
+<td>贴脸射击打开安全空间</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S1B<br>5次</td>
+<td>末端爆弹</td>
+<td>每颗主散弹到达终点产生小爆炸；提前命中则在停止处引爆。</td>
+<td>散弹落点有清晰爆点</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S2A<br>10次</td>
+<td>破甲散弹</td>
+<td>近身主弹额外贯穿2个目标；击退按每目标每轮结算。</td>
+<td>前后排同时受击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S2M<br>10次</td>
+<td>命中爆破</td>
+<td>主弹首次命中触发小爆；命中后不再重复触发同一爆点。</td>
+<td>命中即炸开</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S2B<br>10次</td>
+<td>延时爆弹</td>
+<td>主弹停止处留下0.8秒后引爆的弹核；替代同一弹的末端即爆。</td>
+<td>落点形成可见延迟危险区</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S3A<br>15次</td>
+<td>双层散弹</td>
+<td>每轮发出内侧窄扇与外侧宽扇；两组共用主弹伤害预算。</td>
+<td>内外双层弹道</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S3M<br>15次</td>
+<td>子母弹</td>
+<td>主弹首次爆炸释放3枚次级弹；没有爆破模块时自带一次小爆。</td>
+<td>命中后向外扩散</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S3B<br>15次</td>
+<td>扇区布雷</td>
+<td>每轮在扇区内落下3枚延时弹核；未获得延时爆弹时自带0.8秒引信。</td>
+<td>前方出现三个爆点</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S4A<br>20次</td>
+<td>碰撞冲击</td>
+<td>主弹自带近身击退；敌人被推开撞到其他敌人时产生一次碰撞攻击。</td>
+<td>敌群被推成连锁冲撞</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S4M<br>20次</td>
+<td>内外双爆</td>
+<td>主弹首次爆炸后0.25秒产生外圈爆炸；没有爆破时自带首次爆炸。</td>
+<td>小圈后出现大圈</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S4B<br>20次</td>
+<td>环形爆破</td>
+<td>主弹爆点产生外扩环；没有爆点时以主弹停止处为中心。</td>
+<td>伤害波从中心扫向边缘</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+</tbody>
+</table>
+<h3 id="机制衔接重点">机制衔接重点</h3>
+<p>击退、贯穿和爆炸独立处理；延时弹替代该弹末端即爆。中路可由近身或爆破路线进入，子母弹拥有自己的基础爆点。</p>
+<a id="散弹系-第58层节点说明"></a><h2 id="散弹系--第58层节点说明">散弹系 / 第5–8层节点说明</h2>
+<p>节点编码：S＋层数＋路线字母。每5次普通卡牌获得一次选择；获得节点后立即应用。无前置机制时，节点自带必要基础模块。</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>天赋名称</th>
+<th>攻击规则 / 插槽变化</th>
+<th>感知与玩法</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S5A<br>25次</td>
+<td>贯穿溅射</td>
+<td>主弹近身自带一次额外贯穿；穿出敌人时向两侧各生成1枚次级弹。</td>
+<td>从敌人两侧喷出弹药</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S5M<br>25次</td>
+<td>爆点接力</td>
+<td>爆点半径内存在未引爆弹核时提前引爆；无弹核时生成1个延时弹核。</td>
+<td>一处爆炸引发另一处</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S5B<br>25次</td>
+<td>重叠爆区</td>
+<td>相邻两爆区首次重叠时在交集中心追加一次爆炸；缺爆区则自带双落点。</td>
+<td>交集出现额外打击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S6A<br>30次</td>
+<td>锥形冲击波</td>
+<td>每轮追加一道短距锥形贯穿波，独立于主散弹；普通敌人受推。</td>
+<td>枪口推出完整冲击面</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S6M<br>30次</td>
+<td>双重引信</td>
+<td>主弹命中与终点各触发一次爆破；若命中停止则第二爆延迟0.3秒。</td>
+<td>两次明确爆破节奏</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S6B<br>30次</td>
+<td>集中引爆</td>
+<td>每3轮射击后引爆当前所有未爆弹核；无弹核时每轮留1枚。</td>
+<td>积累爆点后统一爆发</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S7A<br>35次</td>
+<td>破阵连射</td>
+<td>内聚散弹与宽幅锥形冲击波交替出现；自动提供两种基本形态。</td>
+<td>窄打与推墙交替</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S7M<br>35次</td>
+<td>多级裂变</td>
+<td>初次爆炸发射次级弹，次级弹可再裂变一次；总深度上限2。</td>
+<td>明显两级分裂</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>S7B<br>35次</td>
+<td>扩散震荡</td>
+<td>每次主爆产生向邻近爆区传播的震荡波；无爆区时按扇区生成。</td>
+<td>一片区域连续推进</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>S8A<br>40次</td>
+<td>破阵巨炮</td>
+<td>终极模块：每轮宽幅散弹与贯穿冲击面同步；普通敌人受推并可碰撞一次。</td>
+<td>近身推开整排敌群</td>
+<td>已过终极专项和重甲精英房间混搭检查</td>
+</tr>
+<tr class="odd">
+<td>S8M<br>40次</td>
+<td>无限裂爆炮</td>
+<td>终极模块：主散弹爆炸产生次级散弹，次级弹再爆裂一次；限制递归。</td>
+<td>两级连锁爆破</td>
+<td>已过终极专项和群怪房间混搭检查</td>
+</tr>
+<tr class="even">
+<td>S8B<br>40次</td>
+<td>地毯轰炸炮</td>
+<td>终极模块：每轮布置扇区延时弹，周期集中引爆并向外传播。</td>
+<td>成片区域接力爆炸</td>
+<td>已过终极专项和群怪房间混搭检查</td>
+</tr>
+</tbody>
+</table>
+<h3 id="机制衔接重点-1">机制衔接重点</h3>
+<p>冲击、裂变、延时爆区分别在各自触发阶段结算；终极模块接管同类触发器。BOSS免疫强制位移时，冲击转为削韧。</p>
+<a id="03-聚焦射击系-天赋脉络"></a><h2 id="03--聚焦射击系--天赋脉络">03 / 聚焦射击系 · 天赋脉络</h2>
+<p>开局：普通弹道收束成窄直线集中射击，保留普通卡牌成长。主攻方向是射击节奏、供弹和高价值目标攻击。</p>
+<p><span class="local-ref">图片保留在原工程：original_route_2.png</span></p>
+<p>实线：常规后继；虚线：融合节点根据上一次专精方向转向。A→A/M，B→M/B；M→M/另一侧。每层严格两选项，详情见第12页。</p>
+<h3 id="三条可达的示例路线-1">三条可达的示例路线</h3>
+<p>高速三连发 → 双弹夹 → 命中回弹 → 双枪管 → 换弹追射 → 旋转机炮 → 独立供弹组 → 永动火神炮</p>
+<p>高速三连发 → 直线穿透 → 末发重弹 → 压缩脉冲 → 射击蓄能 → 双段轨道 → 轨道炮插槽 → 贯星轨道炮</p>
+<p>聚焦重弹 → 蓄力狙击 → 弱点锁定 → 贯穿狙击 → 弱点贯通 → 延迟复射 → 预存狙击弹 → 猎星狙击炮</p>
+<a id="聚焦射击系-第14层节点说明"></a><h2 id="聚焦射击系--第14层节点说明">聚焦射击系 / 第1–4层节点说明</h2>
+<p>节点编码：F＋层数＋路线字母。每5次普通卡牌获得一次选择；获得节点后立即应用。无前置机制时，节点自带必要基础模块。</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>天赋名称</th>
+<th>攻击规则 / 插槽变化</th>
+<th>感知与玩法</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F1A<br>5次</td>
+<td>高速三连发</td>
+<td>一次射击事件改为3次间隔发射；沿同一瞄准线，弹药按实际发射结算。</td>
+<td>三声连发、窄弹道</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F1B<br>5次</td>
+<td>聚焦重弹</td>
+<td>普通射击改成单枚重弹；使用独立较慢的基础攻击周期。</td>
+<td>低频重击节奏</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F2A<br>10次</td>
+<td>双弹夹</td>
+<td>增加备用弹夹；一个弹夹耗尽后切到另一个，空夹独立换弹。</td>
+<td>换弹期间仍能射击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F2M<br>10次</td>
+<td>直线穿透</td>
+<td>主弹额外贯穿2个敌人；每个敌人每颗弹只结算一次。</td>
+<td>成排目标同时受击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F2B<br>10次</td>
+<td>蓄力狙击</td>
+<td>增加蓄力射击模式；按住0.8秒进入满蓄力，松开释放。自动射击模式按周期释放。</td>
+<td>蓄力停顿与单次重击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F3A<br>15次</td>
+<td>命中回弹</td>
+<td>每连续命中5次为备用弹夹补入1发；无备用夹则解锁基础备用夹。</td>
+<td>弹药循环可见</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F3M<br>15次</td>
+<td>末发重弹</td>
+<td>每个弹夹最后一次射击替换为贯穿重弹；无弹夹的模式每5次触发。</td>
+<td>每轮末尾出现重击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F3B<br>15次</td>
+<td>弱点锁定</td>
+<td>对同一精英持续瞄准0.8秒生成弱点；普通怪默认中心为弱点。</td>
+<td>锁定提示引导瞄准</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F4A<br>20次</td>
+<td>双枪管</td>
+<td>增加独立出弹口，两管按射击事件交替，不重复消耗主弹。</td>
+<td>双枪口交替开火</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F4M<br>20次</td>
+<td>压缩脉冲</td>
+<td>每5次主攻击后额外发射一次直线贯穿脉冲；不改变普通射击形态。</td>
+<td>连发中周期出现重弹</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F4B<br>20次</td>
+<td>贯穿狙击</td>
+<td>解锁基础蓄力模式（如未有）；满蓄力弹可贯穿整条有效射程。</td>
+<td>蓄力后贯穿敌列</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+</tbody>
+</table>
+<h3 id="机制衔接重点-2">机制衔接重点</h3>
+<p>连射和蓄力使用不同射击模式槽；主枪只有一个当前模式。穿透、末发重弹和双枪口可作为附加模块跨路线保留。</p>
+<a id="聚焦射击系-第58层节点说明"></a><h2 id="聚焦射击系--第58层节点说明">聚焦射击系 / 第5–8层节点说明</h2>
+<p>节点编码：F＋层数＋路线字母。每5次普通卡牌获得一次选择；获得节点后立即应用。无前置机制时，节点自带必要基础模块。</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>天赋名称</th>
+<th>攻击规则 / 插槽变化</th>
+<th>感知与玩法</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>F5A<br>25次</td>
+<td>换弹追射</td>
+<td>切换或重装弹夹时独立备用枪口追加一次短连射；无备用夹仍可触发。</td>
+<td>换弹不再完全停火</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F5M<br>25次</td>
+<td>射击蓄能</td>
+<td>每次主攻击为重型模块充能；累计10次后允许下一次射击释放脉冲。</td>
+<td>独立充能条满后重击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F5B<br>25次</td>
+<td>弱点贯通</td>
+<td>命中弱点后沿命中方向追加一次贯穿；无锁定模块时自带基础锁定。</td>
+<td>命中点后方继续受击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F6A<br>30次</td>
+<td>旋转机炮</td>
+<td>持续射击1.5秒后切换旋转连发；停止射击后退出；枪口按序交替。</td>
+<td>枪管展开与连续压制</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F6M<br>30次</td>
+<td>双段轨道</td>
+<td>每次重型贯穿攻击结束0.25秒后沿原方向复射；无重型模块则每5轮触发。</td>
+<td>同一射击线两次打击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F6B<br>30次</td>
+<td>延迟复射</td>
+<td>每次满蓄力射击后0.35秒沿原方向追加一发；未有蓄力则自带基础蓄力。</td>
+<td>瞄准一次，连续两击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F7A<br>35次</td>
+<td>独立供弹组</td>
+<td>两个武器组各自持有弹夹和换弹计时，交替接管；补齐基础双弹夹。</td>
+<td>枪组交接不断火</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F7M<br>35次</td>
+<td>轨道炮插槽</td>
+<td>增加独立轨道炮，每10次主攻击充满一次，朝当前瞄准方向释放。</td>
+<td>普通枪口与重炮并行</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>F7B<br>35次</td>
+<td>预存狙击弹</td>
+<td>蓄力完成后可存储1发，最多2发，分次释放；自动模式按锁定条件释放。</td>
+<td>储存后连续狙击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F8A<br>40次</td>
+<td>永动火神炮</td>
+<td>终极模块：双独立供弹组与旋转多管交替，至少一组可用时保持射击。</td>
+<td>稳定持续的集中火力</td>
+<td>已过终极专项和单首领房间混搭检查</td>
+</tr>
+<tr class="odd">
+<td>F8M<br>40次</td>
+<td>贯星轨道炮</td>
+<td>终极模块：主枪供能，轨道炮周期发射超宽贯穿攻击并沿原线复射。</td>
+<td>整条攻击线两段清扫</td>
+<td>已过终极专项和分散目标房间混搭检查</td>
+</tr>
+<tr class="even">
+<td>F8B<br>40次</td>
+<td>猎星狙击炮</td>
+<td>终极模块：锁定弱点、蓄力储弹、精准重击并延时复射。</td>
+<td>低频高价值的精准打击</td>
+<td>已过终极专项和重甲精英房间混搭检查</td>
+</tr>
+</tbody>
+</table>
+<h3 id="机制衔接重点-3">机制衔接重点</h3>
+<p>备用供弹、重炮充能、复射分别采用独立状态机。终极重炮不要求已获得第5层射击蓄能；终极狙击自带最低蓄力与锁定功能。</p>
+<a id="04-僚机系统-天赋脉络"></a><h2 id="04--僚机系统--天赋脉络">04 / 僚机系统 · 天赋脉络</h2>
+<p>开局：新增1架跟随角色、随主枪射击的悬浮僚机；主枪保留。后续成长围绕攻击来源、位置和自主性。</p>
+<p><span class="local-ref">图片保留在原工程：original_route_3.png</span></p>
+<p>实线：常规后继；虚线：融合节点根据上一次专精方向转向。A→A/M，B→M/B；M→M/另一侧。每层严格两选项，详情见第12页。</p>
+<h3 id="三条可达的示例路线-2">三条可达的示例路线</h3>
+<p>双枪口僚机 → 双僚机插槽 → 交叉阵型 → 环绕射击 → 轮转弹幕 → 四翼阵列 → 编队齐射 → 四翼弹幕阵列</p>
+<p>双枪口僚机 → 击杀部署 → 独立炮塔 → 炮塔武器槽 → 炮塔接力 → 炮塔迁移 → 炮塔网络 → 自律炮塔军团</p>
+<p>追击僚机 → 追踪弹 → 独立索敌 → 目标接管 → 分离子机 → 夹击追踪 → 蜂群母机 → 自律猎杀蜂群</p>
+<a id="僚机系统-第14层节点说明"></a><h2 id="僚机系统--第14层节点说明">僚机系统 / 第1–4层节点说明</h2>
+<p>节点编码：W＋层数＋路线字母。每5次普通卡牌获得一次选择；获得节点后立即应用。无前置机制时，节点自带必要基础模块。</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>天赋名称</th>
+<th>攻击规则 / 插槽变化</th>
+<th>感知与玩法</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>W1A<br>5次</td>
+<td>双枪口僚机</td>
+<td>初始僚机增加第二枪口，两条平行弹道同时发射。</td>
+<td>立即出现双火线</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W1B<br>5次</td>
+<td>追击僚机</td>
+<td>僚机离开跟随点，向目标接近至攻击距离后射击。</td>
+<td>僚机主动移动</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W2A<br>10次</td>
+<td>双僚机插槽</td>
+<td>增加第二架僚机，左右分布；独立攻击计时。</td>
+<td>两侧形成攻击点</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W2M<br>10次</td>
+<td>击杀部署</td>
+<td>击杀敌人时在其死亡位置部署临时炮塔；初始上限2座，持续8秒。</td>
+<td>敌人死亡生成武装</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W2B<br>10次</td>
+<td>追踪弹</td>
+<td>僚机发射可转向有效目标的弹药，失去目标时重选一次。</td>
+<td>弹道弯曲追敌</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W3A<br>15次</td>
+<td>交叉阵型</td>
+<td>僚机从两侧向同一目标射击；只有一架时从另一侧生成临时同步投影。</td>
+<td>两条交叉火线</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W3M<br>15次</td>
+<td>独立炮塔</td>
+<td>炮塔自动索敌、独立攻击，不依赖玩家射击；没有炮塔时补齐基础击杀部署。</td>
+<td>玩家停火，炮塔仍攻击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W3B<br>15次</td>
+<td>独立索敌</td>
+<td>僚机自主选择最近有效目标，主枪可以攻击不同敌人。</td>
+<td>僚机主动分配目标</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W4A<br>20次</td>
+<td>环绕射击</td>
+<td>僚机围绕角色转移位置，保持朝有效攻击目标射击。</td>
+<td>角色周围攻击源移动</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W4M<br>20次</td>
+<td>炮塔武器槽</td>
+<td>炮塔解锁机枪／散弹／光束模块三选一（局内固定默认机枪，可界面切换）。</td>
+<td>炮塔攻击形态变化</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W4B<br>20次</td>
+<td>目标接管</td>
+<td>目标死亡后立即选取下一个有效敌人；无有效目标则回归跟随。</td>
+<td>攻击不会停在死亡目标</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+</tbody>
+</table>
+<h3 id="机制衔接重点-4">机制衔接重点</h3>
+<p>僚机、炮塔是两种实体：跟随／追敌由僚机执行，炮塔固定于部署点。合流后如果缺少炮塔，自动获得基础部署能力。</p>
+<a id="僚机系统-第58层节点说明"></a><h2 id="僚机系统--第58层节点说明">僚机系统 / 第5–8层节点说明</h2>
+<p>节点编码：W＋层数＋路线字母。每5次普通卡牌获得一次选择；获得节点后立即应用。无前置机制时，节点自带必要基础模块。</p>
+<table>
+<thead>
+<tr class="header">
+<th>节点</th>
+<th>天赋名称</th>
+<th>攻击规则 / 插槽变化</th>
+<th>感知与玩法</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>W5A<br>25次</td>
+<td>轮转弹幕</td>
+<td>僚机依次发射扇形弹幕；只有一架时按左右两枪口轮转。</td>
+<td>多组弹幕有序铺开</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W5M<br>25次</td>
+<td>炮塔接力</td>
+<td>僚机累计12次有效命中后在目标附近部署炮塔（间隔至少2秒）；与击杀部署共享上限。</td>
+<td>僚机将火力带到前线</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W5B<br>25次</td>
+<td>分离子机</td>
+<td>每6秒生成小型追踪子机，最多2架，持续6秒并自动攻击。</td>
+<td>出现独立移动子机</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W6A<br>30次</td>
+<td>四翼阵列</td>
+<td>扩展至4个僚机位置；保留已取得僚机武器模块，空位使用默认模块。</td>
+<td>四处发射弹药</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W6M<br>30次</td>
+<td>炮塔迁移</td>
+<td>超出角色有效作战距离的炮塔回收并在有效位置再部署；补齐基础炮塔。</td>
+<td>移动战场不丢失火力</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W6B<br>30次</td>
+<td>夹击追踪</td>
+<td>僚机／子机从目标两侧接近；仅一架时按左右位置交替攻击。</td>
+<td>多角度追击</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W7A<br>35次</td>
+<td>编队齐射</td>
+<td>每4秒全部僚机同步发射扇形弹幕；普通攻击周期仍保留。</td>
+<td>周期性同步爆发</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W7M<br>35次</td>
+<td>炮塔网络</td>
+<td>炮塔共享目标信息，优先分配未覆盖目标；重叠区可同步集火。</td>
+<td>阵地火力自动协调</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W7B<br>35次</td>
+<td>蜂群母机</td>
+<td>新增母机槽，周期生成追踪子机；替代旧子机生成器，保留其攻击模块。</td>
+<td>母机不断派出小机</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>W8A<br>40次</td>
+<td>四翼弹幕阵列</td>
+<td>终极模块：四架多枪口僚机形成平行、交叉与扇形齐射循环。</td>
+<td>移动式整片弹幕</td>
+<td>已过终极专项和群怪房间混搭检查</td>
+</tr>
+<tr class="odd">
+<td>W8M<br>40次</td>
+<td>自律炮塔军团</td>
+<td>终极模块：击杀及有效命中部署自动炮塔，自动分配目标、回收和迁移。</td>
+<td>战场逐渐被炮塔覆盖</td>
+<td>已过击杀与单首领部署专项、单首领房间混搭检查</td>
+</tr>
+<tr class="even">
+<td>W8B<br>40次</td>
+<td>自律猎杀蜂群</td>
+<td>终极模块：母机生成并调度追踪子机，子机独立索敌并持续转移目标。</td>
+<td>多个自主追击单位</td>
+<td>已过终极专项和分散目标房间混搭检查</td>
+</tr>
+</tbody>
+</table>
+<h3 id="机制衔接重点-5">机制衔接重点</h3>
+<p>炮塔接力和击杀部署共用池；母机替换子机生成器，避免重复生成。遇到单独BOSS时通过有效命中积累部署额度。</p>
+<a id="05-系统实现与插槽"></a><h2 id="05--系统实现与插槽">05 / 系统实现与插槽</h2>
+<h3 id="分歧算法统一规则">分歧算法（统一规则）</h3>
+<p>保存当前树、已选节点、已选层数、上一次非M路线。首层开放A1与B1；A节点后继为A/M，B节点后继为M/B。M节点始终可继续M，也可转向进入中路前的相反专精。转出后更新最近专精。第8层无后继。</p>
+<table>
+<thead>
+<tr class="header">
+<th>当前状态</th>
+<th>下一层选项</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>开局</td>
+<td>A / B</td>
+</tr>
+<tr class="even">
+<td>A</td>
+<td>A / M</td>
+</tr>
+<tr class="odd">
+<td>B</td>
+<td>M / B</td>
+</tr>
+<tr class="even">
+<td>M（最近为A）</td>
+<td>M / B</td>
+</tr>
+<tr class="odd">
+<td>M（最近为B）</td>
+<td>A / M</td>
+</tr>
+</tbody>
+</table>
+<p>结构验证：按规则穷举每棵树的256条完整选择路径，三个终极节点均可到达；每个节点仅在前一层选定后出现，最后一层仍二选一。此验证仅针对图结构，不等于战斗测试。</p>
+<h3 id="功能槽与继承">功能槽与继承</h3>
+<table>
+<thead>
+<tr class="header">
+<th>槽 / 组件</th>
+<th>规则与实现</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>主枪形态槽</td>
+<td>散弹 / 聚焦连发 / 重弹 / 蓄力；互斥模式由最新同类形态接管。</td>
+<td>已过专项 · 验证了旋转接管蓄力、蓄力接管旋转、兼容供弹和轨道模块保留。</td>
+</tr>
+<tr class="even">
+<td>出弹口与弹夹槽</td>
+<td>多枪口具备位置与攻击计时；独立弹夹有容量、剩余弹量与换弹状态。</td>
+<td>已过专项 · 多挂点与备用弹匣已接入；多类聚焦形态切换时保留兼容供弹。</td>
+</tr>
+<tr class="odd">
+<td>弹道与命中槽</td>
+<td>穿透、击退、追踪；每个目标每颗弹最多一次命中；击退每轮一次。</td>
+<td>已接入贯穿、击退、追踪，并通过重甲和首领交火检查；精确位移边界待逐项验收。</td>
+</tr>
+<tr class="even">
+<td>引信与次级槽</td>
+<td>命中、末端、延时、分裂；按阶段排序，延时替代同一事件的即爆。</td>
+<td>已过专项 · 散弹终极及房间混搭均检查派生边界。</td>
+</tr>
+<tr class="odd">
+<td>辅助单位槽</td>
+<td>僚机、炮塔、母机、子机独立实体与生命周期，配置目标策略。</td>
+<td>已过专项 · 四种辅助实体已接入，单首领部署通过有效命中专项。</td>
+</tr>
+<tr class="even">
+<td>终极槽</td>
+<td>覆盖同类别核心模块，自带最低必要能力，保留其他兼容模块。</td>
+<td>已过专项 · 九种终极各测一条混搭路线，额外测过同类接管及兼容模块继承。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="事件与数据结构">事件与数据结构</h3>
+<p>统一事件：射击开始 → 消耗弹药 → 生成主弹 → 命中 / 穿出 / 末端 → 爆破 / 次级生成 → 击杀 → 炮塔部署。派生攻击带 root_attack_id、generation、source_type、owner_id、trigger_flags，以避免重复触发和循环。</p>
+<p>节点配置：id、tree_id、tier、lane、name、description、required_base、grant_modules、replace_modules、params、ui_icon、vfx_id、sfx_id。后继由统一状态规则生成；未选节点不生效。局内状态另存卡牌计数、已选列表、模块槽、弹夹状态和召唤实体。</p>
+<blockquote>
+<p><strong>工程进度</strong> 已有节点目录和实例持久化。首期由战斗模块处理前置、授予、替换和效果参数，原稿的完整配置字段尚未数据化。</p>
+</blockquote>
+<p>计数：普通卡牌每次确认加1；刷新、取消、打开界面不计数。跨过5的倍数立即排队天赋选择，确认前不进入下一层；40次后普通卡牌继续，天赋停止。暂停期间冻结战斗状态。</p>
+<a id="06-平衡表现与验收"></a><h2 id="06--平衡表现与验收">06 / 平衡、表现与验收</h2>
+<h3 id="原型平衡限制待实测">原型平衡限制（待实测）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>风险</th>
+<th>建议限制</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>裂变递归</td>
+<td>最多2级派生；每个根攻击最多32个派生投射物，次级默认不再次触发主枪天赋。</td>
+<td>已过专项 · 已验派生与递归上限。</td>
+</tr>
+<tr class="even">
+<td>击退控制</td>
+<td>普通怪每轮最多一次位移；精英折减；BOSS强制位移免疫，转削韧。</td>
+<td>已接入 · 限制每轮位移次数、折减重甲推力、复用首领抗击退与削韧；精确边界待专项。</td>
+</tr>
+<tr class="odd">
+<td>额外攻击与供弹</td>
+<td>一次触发仅结算一次；免费追射不触发返弹；永动炮为两组独立换弹，不承诺永久无间断。</td>
+<td>已过专项 · 双匣独立装填、余弹随枪、换匣无重复扣弹，混搭交火弹量在有效范围内。</td>
+</tr>
+<tr class="even">
+<td>辅助单位数量</td>
+<td>基础炮塔2座、终极6座；四翼最多4架僚机；母机1架、子机最多6架。超限回收最旧单位。</td>
+<td>已过专项 · 巡检辅机与炮塔上限。</td>
+</tr>
+<tr class="odd">
+<td>无小怪BOSS</td>
+<td>每累计20次有效主枪命中获得一次部署机会，建议最短2秒间隔；炮塔正常共享上限。</td>
+<td>已过专项 · 第 20 次有效主枪命中部署；同根去重、增援打断和共享冷却已验。</td>
+</tr>
+<tr class="even">
+<td>卡牌继承</td>
+<td>主枪按既有系统；次级弹、僚机、炮塔使用独立伤害系数，不重复叠乘主枪与召唤倍率。</td>
+<td>已接入独立伤害系数，实录九条混搭路线的掉血；最终伤害预算待关卡实玩平衡。</td>
+</tr>
+<tr class="odd">
+<td>性能与可读性</td>
+<td>按根攻击、召唤池、特效池限流；优先保留敌方危险提示，合并密集伤害数字。</td>
+<td>部分通过 · 四类战场通过数量上限，合并飘字保持净伤害。密集实弹的最长处理步约 150 ms，帧率及目标设备待验收。</td>
+</tr>
+</tbody>
+</table>
+<h3 id="界面与美术">界面与美术</h3>
+<p>开局3张形态卡；每5次弹出2张节点卡，展示下一层节点及前后攻击预览。天赋页展示8层脉络，已选实线高亮、可选闪烁、未选降亮。卡牌描述优先说明“新增攻击方式”而非属性数字。武器轮廓变化优先安排在开局、第5、15、30、40次；枪管、弹夹、炮塔和僚机须有可识别独立模型或模块。</p>
+<blockquote>
+<p><strong>工程进度</strong> 横向六边形树已按 r5 界面参考图改为左侧固定枪械、五格直排、对称三岔及悬停缓动预览，已过 720p 和 1080p 专项。九个模型部件已进工程，扩口、准具和备用弹匣通过挂点专项，实弹使用扩口的出弹口。</p>
+</blockquote>
+<h3 id="开发顺序与验收">开发顺序与验收</h3>
+<table>
+<thead>
+<tr class="header">
+<th>阶段</th>
+<th>交付与通过条件</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>P0 / 基础</td>
+<td>三种开局形态、5次计数、二选一界面、节点存档；重复确认不重复发奖励。</td>
+<td>已过专项 · 选择规则按玩家确认更新为三选一；枪械及节点跨局保留。</td>
+</tr>
+<tr class="even">
+<td>P1 / 前3层</td>
+<td>散弹击退/爆破、连发/双夹/蓄力、僚机/追踪/炮塔可独立运行；15次已有明显流派。</td>
+<td>已接入 · 前三层均有运行入口，需逐节点验证边界。</td>
+</tr>
+<tr class="odd">
+<td>P2 / 完整树</td>
+<td>69节点全部配置，所有后继路径可达，融合不产生无效能力；9种终极形态可分别通关测试。</td>
+<td>部分完成 · 72 节点已配置，已穷举 19,683 条结构路径。九种终极各通过一条房间混搭路线检查，正式关卡逐路线通关待验。</td>
+</tr>
+<tr class="even">
+<td>P3 / 压力测试</td>
+<td>小怪群、重甲精英、单体BOSS、分散目标四场景；检查弹药循环、召唤上限、递归、帧率与伤害预算。</td>
+<td>部分完成 · 四类房间实弹检查 46 项通过。记录到密集场景处理长步，目标帧率和正式关卡伤害预算待验。</td>
+</tr>
+</tbody>
+</table>
+<p>验收准则：关闭特效与伤害数字，仍能从攻击节奏、覆盖范围、敌人位移、攻击来源及目标选择辨认天赋。最终数值需依据实际关卡时长、敌人密度、玩家操作和设备性能调优。</p>
+<blockquote>
+<p><strong>工程进度</strong> 已按实际攻击辨认三类打法，关闭特效和飘字后的完整可辨识性复验待执行。</p>
+</blockquote>
+<h2 id="工程新增的首层中路">工程新增的首层中路</h2>
+<table>
+<thead>
+<tr class="header">
+<th>稳定 ID</th>
+<th>节点</th>
+<th>工程进度</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>S1M</td>
+<td>擦碰裂片</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="even">
+<td>F1M</td>
+<td>间隔脉冲</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+<tr class="odd">
+<td>W1M</td>
+<td>落点布哨</td>
+<td>已接入 · 待逐节点验收</td>
+</tr>
+</tbody>
+</table>
+</main></body></html>

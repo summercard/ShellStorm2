@@ -90,7 +90,7 @@ def floor_data(n):
             assert all(rooms[k]["lane"] for k in path[1:-1])
         for event in cfg["events"]:
             room = rooms[event["room_key"]]
-            reason = "进房"
+            reason = "前队全清" if event.get("requires") else "进房"
             if "center" in event:
                 tx,ty = event["center"]
                 room["points"].append([tx,ty,"switch",event["radius"]])
@@ -111,7 +111,7 @@ def floor_data(n):
             if room.get("core"):
                 assert max(abs(x),abs(y)) > room["core"]/2
     counts = Counter(m[2] for r in rooms.values() for m in r["points"] if m[2] != "switch")
-    assert (counts["zombie"], counts["nurse"], counts["boss"]) == {3:(95,5,1), 2:(20,2,0), 1:(24,5,0)}[n]
+    assert (counts["zombie"], counts["nurse"], counts["boss"]) == {3:(285,15,1), 2:(60,6,0), 1:(72,15,0)}[n]
     print(n, len(rooms), counts)
     story = SOURCE.split(f"### {n}F · ")[1].split("\n##")[0].split("\n", 1)[1]
     return dict(rooms=rooms, paths=paths, routes=cfg["routes"] if n<3 else {}, total=sum(counts.values()), story=paragraphs(story),

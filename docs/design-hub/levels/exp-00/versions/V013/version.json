@@ -1,0 +1,17 @@
+{
+  "version": "V013",
+  "title": "04房封闭死胡同（整房灰色旧稿）",
+  "status": "superseded_color_scope",
+  "source_html_sha256": "b433bd5d0971d80739615e591b1d7f765051b875c06478340463722889c71305",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

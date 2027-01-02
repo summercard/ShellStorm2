@@ -1,0 +1,58 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://src/vfx/VfxVaultBurst3D.gd" id="1"]
+[ext_resource type="Shader" path="res://assets/art/vfx/combat_3d/vault_burst.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Plume"]
+shader = ExtResource("2")
+
+[sub_resource type="QuadMesh" id="Flash"]
+material = SubResource("Plume")
+size = Vector2(3.4, 3.4)
+
+[sub_resource type="ParticleProcessMaterial" id="Ejection"]
+direction = Vector3(0, 1, 0)
+spread = 104.0
+initial_velocity_min = 3.0
+initial_velocity_max = 8.5
+gravity = Vector3(0, -13, 0)
+scale_min = 0.4
+scale_max = 1.2
+
+[sub_resource type="StandardMaterial3D" id="Hot"]
+shading_mode = 0
+albedo_color = Color(4, 1.5, 0.13, 1)
+
+[sub_resource type="BoxMesh" id="Ember"]
+material = SubResource("Hot")
+size = Vector3(0.022, 0.118, 0.022)
+
+[node name="VfxVaultBurst3D" type="Node3D"]
+script = ExtResource("1")
+metadata/asset_id = "VFX-VAULT-BURST-3D"
+metadata/asset_version = "v001"
+lifetime = 0.86
+
+[node name="Flash" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+mesh = SubResource("Flash")
+extra_cull_margin = 4.0
+
+[node name="Embers" type="GPUParticles3D" parent="."]
+emitting = false
+amount = 26
+one_shot = true
+lifetime = 0.46
+explosiveness = 0.96
+randomness = 0.36
+transform_align = 1
+visibility_aabb = AABB(-8, -5, -8, 16, 13, 16)
+process_material = SubResource("Ejection")
+draw_pass_1 = SubResource("Ember")
+cast_shadow = 0
+
+[node name="Pulse" type="OmniLight3D" parent="."]
+visible = false
+light_color = Color(1, 0.48, 0.115, 1)
+light_energy = 0.0
+shadow_enabled = false

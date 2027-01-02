@@ -1,0 +1,17 @@
+{
+  "version": "V010",
+  "title": "命中与击败反馈",
+  "status": "historical_preview",
+  "source_html_sha256": "88169b821c219b42d3e774236b98669f88db18b1e60a963fc8227da4235fddc5",
+  "replay_html": "index.html",
+  "coordinate_contract": {
+    "north": "-Z",
+    "south": "+Z",
+    "east": "+X",
+    "west": "-X",
+    "units": "m"
+  },
+  "source_baseline": "baseline-layout.json",
+  "retains_complete_runnable_preview": true,
+  "data_status": "historical summary and exact runnable HTML"
+}

@@ -1,0 +1,168 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜电力系统 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜电力系统 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#技术施工电力系统-v01">技术施工｜电力系统 v0.1</a></li><li><a href="#1-系统边界和状态所有者">1. 系统边界和状态所有者</a></li><li><a href="#2-当前正式玩法">2. 当前正式玩法</a></li><li><a href="#3-命令查询与事件">3. 命令、查询与事件</a></li><li><a href="#4-基地电力表现设计待完善">4. 基地电力表现设计（待完善）</a></li><li><a href="#5-数据与存档">5. 数据与存档</a></li><li><a href="#6-独立开发与正式接入">6. 独立开发与正式接入</a></li><li><a href="#7-验收状态">7. 验收状态</a></li></ul></details><p class="source">来源：docs/v0.1/15.1_技术施工_电力系统.md</p><h1 id="技术施工电力系统-v01">技术施工｜电力系统 v0.1</h1>
+<p>文档状态：<strong>[开发中]</strong>。设计修订：<code>POWER-SYSTEM r2</code>。适用工程版本：<code>0.1.0</code>。更新日期：<strong>2026-10-20</strong>。</p>
+<p>本系统统一管理基地电力和手电电力。当前正式游戏已经具备两条可玩的电力链：手电电量消耗、补充、模块和存档；基地能源恢复、消费和恢复舱事务。基地总电源由天台发电机控制，已接入能源、恢复舱和基地照明；持续负载数值与燃料系统仍待完善。</p>
+<p>时间推进由<a href="15_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%97%B6%E9%97%B4%E6%97%A5%E5%A4%9C%E4%B8%8E%E5%9F%BA%E5%9C%B0%E8%83%BD%E6%BA%90.html">时间与日夜</a>负责；玩家手电的输入和光照表现由<a href="03_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%8E%A9%E5%AE%B6%E4%B8%8E%E6%93%8D%E4%BD%9C.html">玩家与操作</a>负责；本文件拥有跨场景电力资源、消费规则和未来负载扩展契约。</p>
+<p>总电源目标规则以<a href="design/base_generator_power.html">基地发电机总电源</a>为准。</p>
+<h2 id="1-系统边界和状态所有者">1. 系统边界和状态所有者</h2>
+<table>
+<thead>
+<tr class="header">
+<th>子域</th>
+<th>唯一事实所有者</th>
+<th>当前状态</th>
+<th>数据生命周期</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基地电力 <code>base_power</code></td>
+<td><code>BaseManager.data</code>，规则由<code>BaseEnergyService</code>计算</td>
+<td>已实现</td>
+<td>长期存档，跨行动保留</td>
+</tr>
+<tr class="even">
+<td>手电电力 <code>flashlight_power</code></td>
+<td>当前角色的<code>PlayerFlashlight3D</code></td>
+<td>已实现</td>
+<td>行动运行态；快照保存<code>flashlight_charge_ratio</code></td>
+</tr>
+<tr class="odd">
+<td>手电模块</td>
+<td><code>BaseData.flashlight_module_id</code>与角色手电实例</td>
+<td>已实现</td>
+<td>永久解锁、行动装配</td>
+</tr>
+<tr class="even">
+<td>基地用电负载</td>
+<td>目标<code>BasePowerGridService</code>；当前不存在</td>
+<td>待完善</td>
+<td>未来按稳定负载ID登记，不由灯节点持有能源余额</td>
+</tr>
+</tbody>
+</table>
+<p>基地电力与手电电力属于同一系统，但不共用同一个余额。基地恢复舱可以把基地电力转换为角色生命和手电电量；电池道具只补充手电，不增加基地能源。</p>
+<h2 id="2-当前正式玩法">2. 当前正式玩法</h2>
+<h3 id="21-手电电力">2.1 手电电力</h3>
+<ul>
+<li>手电续航与远征入场规则以<a href="03_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%8E%A9%E5%AE%B6%E4%B8%8E%E6%93%8D%E4%BD%9C.html#10-%E6%89%8B%E7%94%B5%E7%AD%92%E4%B8%8E%E7%94%B5%E9%87%8F%E5%A5%91%E7%BA%A6">玩家与操作 §10</a>为准。<code>TowerDescent3D</code> 在远征启动交接完毕后，经 <code>PlayerFlashlight3D.set_light_enabled(true)</code> 开灯；余量为零时不发起开灯命令，不变更已恢复的电量。</li>
+<li>手电的开关、电量和模块影响真实照明、敌人揭示倍率、作用范围及HUD三格电芯显示。</li>
+<li>小型电池<code>item_battery_s</code>恢复25%，大型电池<code>item_battery_l</code>恢复75%，电芯包<code>item_cell_pack</code>恢复100%。满电时不消耗道具。</li>
+<li>基础、加强、节能模块分别使用<code>item_flashlight_basic / advanced / efficient</code>。模块只改变倍率，不建立第二套电量。</li>
+<li>进入基地只暂停耗电，不自动充电；同场景离开基地时保持已有开关状态和电量。跨场景入场按目标场景规则决定初始开关。</li>
+</ul>
+<h3 id="22-基地电力">2.2 基地电力</h3>
+<ul>
+<li>基地能源容量100，初始为100；发电机开启时按世界累计游戏时间每游戏小时恢复4点。关闭时停止恢复、禁止消费，余额保留。</li>
+<li>总电源命令<code>set_base_generator_enabled(bool)</code>由BaseManager持久化，成功发布<code>base_power_changed(bool)</code>；发电机Prefab仅提交命令。</li>
+<li>不读取设备时间，不产生离线收益；暂停和倍速都跟随权威游戏时间。</li>
+<li>状态恢复舱按缺失比例计费：满生命恢复成本25，满手电恢复成本25，两项相加后向上取整。</li>
+<li>能源不足、角色倒地、接口缺失或存档失败时整笔拒绝。写盘成功后才修改角色生命和手电，不能出现只扣电或只恢复一部分。</li>
+<li><code>consume_base_energy</code>和<code>add_base_energy</code>是当前通用入口。调用失败必须保留原余额。</li>
+</ul>
+<h2 id="3-命令查询与事件">3. 命令、查询与事件</h2>
+<h3 id="31-当前接口">3.1 当前接口</h3>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>接口</th>
+<th>输入</th>
+<th>结果与失败</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>查询</td>
+<td><code>get_base_energy_snapshot</code></td>
+<td>可选累计游戏秒</td>
+<td><code>current/capacity/ratio/regen_per_game_hour</code>；无档案时返回不可用</td>
+</tr>
+<tr class="even">
+<td>命令</td>
+<td><code>sync_base_energy_to_game_time</code></td>
+<td>累计游戏秒、是否写盘</td>
+<td>只补足正向时间差；不允许倒放产生电量</td>
+</tr>
+<tr class="odd">
+<td>命令</td>
+<td><code>consume_base_energy</code></td>
+<td>正数、原因</td>
+<td>余额不足或写盘失败返回<code>false</code>并回滚</td>
+</tr>
+<tr class="even">
+<td>命令</td>
+<td><code>add_base_energy</code></td>
+<td>正数、原因</td>
+<td>满电、非法输入或写盘失败拒绝并回滚</td>
+</tr>
+<tr class="odd">
+<td>命令</td>
+<td><code>recover_player_state_at_facility</code></td>
+<td>当前玩家</td>
+<td>返回成功、花费、剩余电量、生命与手电恢复量，失败不产生半笔结果</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>PlayerFlashlight3D.get_charge_ratio</code></td>
+<td>无</td>
+<td>返回<code>0.0–1.0</code></td>
+</tr>
+<tr class="odd">
+<td>命令</td>
+<td><code>set_light_enabled/restore_charge/set_charge_ratio</code></td>
+<td>开关或比例</td>
+<td>耗尽拒绝开启，比例始终裁剪到有效范围</td>
+</tr>
+</tbody>
+</table>
+<p>当前事件为手电的<code>light_enabled_changed / charge_changed / reveal_multiplier_changed / state_changed</code>。基地总电源成功保存后发布<code>base_power_changed(enabled)</code>；能源余额目前由设施查询刷新，尚无完整负载领域事件；未来统一事件应由电力所有者发出，灯具和UI只能订阅。</p>
+<h3 id="32-未来扩展接口">3.2 未来扩展接口</h3>
+<p>基地用电负载接入时使用稳定<code>power_consumer_id</code>，登记<code>category / priority / requested_state / minimum_power / presentation_targets</code>。目标命令为<code>request_power_state(consumer_id, enabled)</code>，目标查询为<code>get_power_grid_snapshot()</code>，目标事件为<code>power_grid_changed(snapshot)</code>和<code>consumer_power_changed(consumer_id, powered, reason)</code>。</p>
+<p>任何场景灯、终端或生产设施都不得直接修改<code>base_energy_current</code>。负载节点卸载后只移除运行订阅，稳定ID和已提交状态仍由电力服务解释。</p>
+<h2 id="4-基地电力表现设计待完善">4. 基地电力表现设计（待完善）</h2>
+<p>总开关、灯光断电与复电已按r2接入。以下独立负载、节能与持续耗电仍为目标设计，尚未实现。</p>
+<ul>
+<li>基地中央主灯、应急灯带、终端、恢复舱和未来生产设施登记为独立负载。美术自发光可以保留弱待机轮廓，但不能在断电时继续表现为满功率照明。</li>
+<li>供电正常时保持当前基地灯光效果。进入节能状态后先降低装饰与非关键灯的亮度，再停用非关键设施；应急灯和出口识别保持最低可读性。</li>
+<li>电量不足时恢复舱明确显示所需电量并拒绝交易。未来设施不得通过负数余额透支。</li>
+<li>UI需要显示基地剩余电量、恢复速度、当前总负载、预计可用时长和被限电的负载；每个提示都来自同一电网快照。</li>
+<li>现有天台发电机为唯一总入口；未来可以增加蓄电池组、太阳能、线路故障、分区开关和设施优先级。新增来源与负载只能通过登记接口扩展，不能复制另一套基地能源字段。</li>
+</ul>
+<p>首版负载功率、节能阈值、停电持续时间和设施优先级仍待玩法验证，当前不冻结具体数值。持续负载接入前须补负载数据表和失败矩阵；简单总开关不依赖该扩展。</p>
+<h2 id="5-数据与存档">5. 数据与存档</h2>
+<p>当前长期字段为<code>base_generator_enabled / base_energy_current / base_energy_capacity / base_energy_last_synced_game_seconds / flashlight_module_id</code>。行动快照保存<code>flashlight_charge_ratio</code>。电池和模块使用<code>ItemRegistry</code>稳定ID。</p>
+<p>未来schema新增字段时必须提供缺省迁移：没有电网字段的旧档按“现有基地灯光正常、无已登记持续负载”加载；迁移不能扣除旧档能源。运行时灯节点ID、RID和场景路径不得写入存档。</p>
+<h2 id="6-独立开发与正式接入">6. 独立开发与正式接入</h2>
+<ul>
+<li><code>BaseEnergyService</code>保持无场景依赖，可用<code>BaseData</code>替身验证恢复和恢复舱计划。</li>
+<li><code>PlayerFlashlight3D</code>通过公开电量、开关、模块和事件接口接入；电力服务不得访问其私有灯节点。</li>
+<li>正式接入路径为100F天台发电机E键开关、99F基地灯光/用电设施/恢复舱、基地能源HUD、玩家手电、物品使用器和行动快照。</li>
+<li>未来<code>BasePowerGridService</code>先以纯数据服务和替身负载完成，再接基地灯光；不能先让灯节点直接扣档案余额。</li>
+</ul>
+<h2 id="7-验收状态">7. 验收状态</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>手电耗电、三类电池、三档模块、基地暂停和行动快照链可验证。</label></li>
+<li><label><input type="checkbox" checked>基地能源按游戏时间恢复，恢复舱成功、余额不足和存档失败路径有明确事务语义。</label></li>
+<li><label><input type="checkbox" checked>发电机总开关、能源与恢复舱门禁、基地灯光断电与复电。</label></li>
+<li><label><input type="checkbox">设施持续负载接入完整电网快照。</label></li>
+<li><label><input type="checkbox">基地电力UI显示负载、剩余时长和限电原因。</label></li>
+<li><label><input type="checkbox">负载卸载、重载、断电恢复与旧档迁移专项。</label></li>
+<li><label><input type="checkbox">真实渲染确认供电、节能和断电三种表现，不以无头逻辑结果替代画面验收。</label></li>
+</ul>
+<p>开发记录见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-09-12_e18_e24_d02_d11_design_alignment.md">2026-09-12电力与内容设计整理</span>。</p>
+</main></body></html>

@@ -1,0 +1,1122 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术施工｜基地 NPC v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>技术施工｜基地 NPC v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（17项）</summary><ul class="toc"><li><a href="#技术施工基地-npc-v01">技术施工｜基地 NPC v0.1</a></li><li><a href="#主线31与33实体接管r7">主线3.1与3.3实体接管（r7）</a></li><li><a href="#1-目标与范围">1. 目标与范围</a></li><li><a href="#2-与既有-npc--对话系统的分工">2. 与既有 NPC / 对话系统的分工</a></li><li><a href="#3-内容契约srcnpcnpccataloggd">3. 内容契约（src/npc/NpcCatalog.gd）</a></li><li><a href="#4-实体契约npccharacter3d">4. 实体契约（NpcCharacter3D）</a></li><li><a href="#5-模型与全绿皮肤">5. 模型与全绿皮肤</a></li><li><a href="#51-头顶表现r2-大幅收窄只剩黄色提示--台词气泡">5.1 头顶表现（r2 大幅收窄：只剩&quot;黄色提示 + 台词气泡&quot;）</a></li><li><a href="#6-动画口径">6. 动画口径</a></li><li><a href="#7-巡逻">7. 巡逻</a></li><li><a href="#8-交互与对话">8. 交互与对话</a></li><li><a href="#9-失败收口与边界">9. 失败收口与边界</a></li><li><a href="#10-正式接入">10. 正式接入</a></li><li><a href="#11-验收">11. 验收</a></li><li><a href="#12-当前实现事实与未完成项">12. 当前实现事实与未完成项</a></li><li><a href="#13-一次性剧情节拍r5">13. 一次性剧情节拍（r5）</a></li><li><a href="#14-战败归航救援r62026-11-08">14. 战败归航救援（r6，2026-11-08）</a></li></ul></details><p class="source">来源：docs/v0.1/20_技术施工_基地NPC.md</p><h1 id="技术施工基地-npc-v01">技术施工｜基地 NPC v0.1</h1>
+<p>系统编号：横向（基地域）；功能ID：<code>BASE-NPC</code>；工程版本：<code>0.1.0</code>；设计修订：r8（2026-12-01，绿苔日常巡游，见 §7.1）； 来源：<span style="color:#1565C0"><strong>[用户设计]</strong></span> 2026-11-02 主人要求「在 99F 基地增加一个 NPC，先用主角的模型换上全绿色的皮肤，放在场景中，会自己移动，可以对话，按照 NPC 的系统制作」；同轮追加「绿色直接从可以更换的衣柜里去找，可以直接用的」⇒ 绿皮必须是衣柜里的一个可选项，不许另存一份色值；并指出第一版拍的是「基地与荒野」兼容场景，不是 99F 室内基地 ⇒ 装配点从 <code>BaseWorld3D</code> 移到 <code>TowerDescent3D.facility</code>。</p>
+<p>r2 同日晚些时候的观感返工（同一批口径，逐条落到本文与验收里）： 「为什么是自发光的绿色？荧光感太强了」⇒ 自发光归零； 「头要和角色一样大，现在大了很多」⇒ 体型乘玩家同一倍率； 「对话框也太小了」⇒ 气泡字号 r2 放到 0.0042、r3 再<strong>整体放大一倍</strong>到 0.0084（同轮追加「对话还是需要大一点太小了，大一倍先」）； 「e 交谈这个提示要接近才出来」「上面的白点去掉」「名字也去掉」⇒ 交互半径收到 1.5m、白点退役、名字/身份牌撤除，头顶只留"黄色提示 + 台词气泡"； 「行走的的时候会有残影」⇒ 与自发光同一根因（<code>glow</code> 作用在自发光体上）； 「点击交谈后，角色要立刻停下来，面对角色」⇒ 搭话即定住并瞬时转向； r4（同日再一轮）「对话框会遮住整个角色，往上放一些，黑色背景半透明」⇒ 气泡中心 2.05 → <strong>3.40</strong>（俯角压缩，见 §5.1），底板改 <strong>0.55 alpha 半透明黑</strong>； 「这个白色的交谈和白点不要了」⇒ NPC 列入控制器<strong>圆点排除表</strong>（根本不建节点），白色「(e) 交谈」彻底消失，只留黄色 <code>[E] 交谈</code>。</p>
+<p>r5（2026-11-04，本轮）<span style="color:#1565C0"><strong>[用户设计]</strong></span> 主人要求：「我不是增加了一个收租人的精英怪吗，当我第一次遇到精英怪后，我再次回到 99F 基地，我 99F 基地的绿色 NPC，会站在边上，说：你遇到收租人啦？有没有被夺走东西呀？你可以去二楼的档案室里看看它的信息哦。需要按照正常的链路完成这个任务，并且更新设计文档和账本。」 ⇒ 本节新增<strong>一次性剧情节拍</strong>（§13）：条件、站位、开口时机、跨局落盘、说完回巡逻；台词由内容目录持有，实体不写台词字面量；落盘复用现有跨局剧情历史，<strong>不新增存档字段</strong>。</p>
+<p>状态：<span style="color:#EF6C00"><strong>[部分完成]</strong></span> 逻辑链、专项验收与真实渲染对照均已通过；未做的部分是导航避障、对话分支、表情系统接入等扩展能力，见 §12。</p>
+<p>上级设计：<a href="README.html">游戏设计文档</a>；相关系统：<a href="07_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%9F%BA%E5%9C%B0%E8%AE%BE%E6%96%BD.html">基地设施</a>（同在 99F，但两者所有权互不覆盖）、<a href="18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">UI 与对话系统</a>（气泡载体）、<a href="03_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%8E%A9%E5%AE%B6%E4%B8%8E%E6%93%8D%E4%BD%9C.html">玩家与操作</a>（统一交互仲裁）、<a href="10_%E8%B5%84%E4%BA%A7%E4%B8%8E%E5%86%85%E5%AE%B9%E8%A7%84%E8%8C%83.html">资产与内容规范</a>（台账）。</p>
+<h2 id="主线31与33实体接管r7">主线3.1与3.3实体接管（r7）</h2>
+<p>规则主源：<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%853.1%E8%87%B33.3%E4%B8%8E%E5%9B%9B%E9%92%A5%E5%8C%99%E8%AE%BE%E8%AE%A1.html">3.1—3.3与四钥匙设计</a>；台词与镜头见<a href="design/%E4%B8%BB%E7%BA%BF%E5%89%A7%E6%83%85%E5%89%A7%E6%9C%AC.html">剧本</a>，触发/60秒屏障见<a href="08_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%89%A7%E6%83%85%E8%A7%A6%E5%8F%91.html">08</a>，永久事务见<a href="09_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E5%AD%98%E6%A1%A3%E7%BB%93%E7%AE%97%E4%B8%8E%E5%A4%8D%E6%B4%BB.html">09</a>。主线实体表演与章节真渲染fixture已有最终证据，本文旧NPC/节拍证据不替代本轮结果；见<span class="local-ref" title="原工程路径（本次未同步）：development/2026-11-10_main_story_031_033.md">最终开发记录</span>。未做纯新档人工全关贯通，旧Boss综合测试三红与全局门禁未闭环，不署整体全通过。</p>
+<ul>
+<li>仍使用真实 <code>npc_base99_green</code>、玩家同源模型与衣柜 <code>suit_green</code>，不用复制NPC替身或另一套对白播放器；台词在 <code>data/narrative/nar_main_*.json</code>，由Director逐句调 <code>say_scripted_line()</code>走头顶气泡，系统底栏独立。</li>
+<li><code>MainStoryChapter3D</code>判条件与领域结果；<code>NpcCharacter3D</code>只负责实体动作。<code>begin_scripted_appearance()</code>停巡接管，<code>scripted_move_to(target, speed)</code>跑到真实位置、<code>set_scripted_facing/clear_scripted_facing</code>管朝向、<code>scripted_gesture()</code>执行手势，<code>end_scripted_appearance()</code>复位归还。NPC不写main_story，不授权地图。</li>
+<li>3.1在03后进入99F时分两路：玩家开灯后等真实启动完成，镜头扫基地并由绿苔主动走到玩家面前；玩家未开灯而深入基地内侧时，玩家停下，绿苔从暗处走来亮起独立演出手电并警告，再走到真实墙壁开关前点灯，灯稳后扫基地并走回玩家。两路汇入同一段四钥匙说明、指向真实 <code>mission_operations</code>；正式JSON duration62.0，60.55玩家真实走到 <code>briefing_finish</code>（duration4、speed3.2），实体屏障等99F中央安全通道到位后60.65还镜1秒，61.75 complete、61.85归还、62.0 end，实际另含等待；完整结束才记 <code>nar_main_031_green_briefing</code> history，空闲时复核灯态与地面站位。</li>
+<li>3.3在持有acquired未deposited的稀土key归来，且读取/出生/携带交接与救援演出结束后，绿苔<strong>从原位真实跑来，不瞬移</strong>。主角保持原站位；“啧啧，真被你拿到了，给我吧”后拿出钥匙，同一临时投影在双方真实手部接触点换父级；绿苔再到 <code>pedestal_stand</code>（台前地面，不是台面），钥匙沿 <code>PRP-BASE99-MAIN-STORY-KEY-INSERT</code> 第一孔的 20° 孔轴斜向内插到 <code>key_slot_rare_earth</code> 接触点才提交deposit。</li>
+<li><code>MainStoryKeyVisual3D</code>负责拿出/交接/插入，<code>MainStoryPedestal3D</code>只投影嵌件槽灯、已安装key与N/4环，不能通过隐藏临时模型冒充业务提交。<code>deposit_main_story_key()</code>成功后才亮第一孔槽灯与台面 1/4 环、发一次扩散脉冲并开放公馆；写盘失败保留待交付、不开锁。嵌件挂在99F美术布置层下跟随房间流送，承载点由 <code>TowerDescent3D.get_main_story_insert_transform()</code> 按布置层真实变换换算，叙事层不写死世界坐标。</li>
+<li>Director实体屏障等NPC到位、手部接触与插入完成，连续阻塞60秒abort。玩家死亡、演员/挂点/设施缺失或卸载时释放NPC、临时key、镜头/朝向/操作锁，中断不记history；已领取/安装事实不因演出清理撤销。ESC可暂停。成功或失败归来都能交付永久key，不被救援节拍卡住。</li>
+<li><strong>死亡归航的救援台词可被玩家推进</strong>（业主 2026-11-10）：「死亡回到基地后，绿苔的对话也要能点击快速过」。<code>Base99Rescue3D</code>自己铺那两句、不走时间轴，因此它加入 <code>rescue_cutscene_3d</code> 组并公开 <code>can_advance_rescue_line()/advance_rescue_line()</code>；<code>NpcCharacter3D</code> 提供 <code>is_scripted_line_progressable()/advance_scripted_line()</code> 窄接口，打字进度仍只归 <code>CharacterBark3D</code>。空格与鼠标左键在演出期间先全显、已全显才收起这句，<strong>不跳句、不跳过整段、不提前起身</strong>，玩家全程趴地且输入仍锁。验收见 <code>verify_base99_rescue</code> 的 R17。</li>
+</ul>
+<p><code>verify_main_story_performance</code>验证实体表演而非FPS性能，<code>verify_main_story_narrative</code>验证真实导演/激活/屏障；二者及 <code>capture_main_story_chapter</code>唯一登记manual_scenes，要求Autoload前专用隔离外部runner（user://含main_story_performance）。当前capture源码支持031/032/033逐帧、必须真渲染与工程外输出；031/032保留真实Player物理步行，3.2已有正式远征坡道/静止/冷场/激活/还镜的Forward+章节fixture证据，033沿用最新polished结果而非本次重跑。章节fixture不等于人工纯新档全关贯通，不以headless或旧NPC截图代验。</p>
+<h2 id="1-目标与范围">1. 目标与范围</h2>
+<p>固定式机械 NPC「频道管理者」采用独立骨骼与 CRT 演出状态机，不继承绿苔的身体、巡逻或转向逻辑。见<a href="design/%E9%A2%91%E9%81%93%E7%AE%A1%E7%90%86%E8%80%85NPC%E8%AE%BE%E8%AE%A1.html">频道管理者 NPC 设计</a>。</p>
+<p><span style="color:#1565C0"><strong>[用户设计]</strong></span> 99F 基地里要有一个<strong>真人模样的 NPC</strong>：外形取自主角模型并整体染绿，自己在场地里走动，玩家靠近能搭话。</p>
+<p>范围：</p>
+<table>
+<thead>
+<tr class="header">
+<th>包含</th>
+<th>不包含</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>NPC 内容目录（ID/名称/身份/皮肤/台词）</td>
+<td>任务系统、任务面板、奖励发放</td>
+</tr>
+<tr class="even">
+<td>复用玩家 bunny01 几何 + 运行时全绿材质</td>
+<td>新增美术母版、新增 GLB、改源模型</td>
+</tr>
+<tr class="odd">
+<td>巡逻（日常三条路线 + 到点行为）、朝向、待机/步行动画</td>
+<td>导航网格 A*、避障、寻路失败重试</td>
+</tr>
+<tr class="even">
+<td>统一交互协议（<code>PlayerInteractionController3D</code> provider）</td>
+<td>新开一套输入或按键</td>
+</tr>
+<tr class="odd">
+<td>头顶气泡逐句对话、环回、离场收起</td>
+<td>分支对话树、选项、立绘、语音</td>
+</tr>
+<tr class="even">
+<td><strong>一次性剧情节拍</strong>：按游戏事实成立 → 站到边上 → 走近自动开口 → 落盘一次（§13）</td>
+<td><strong>新增存档字段</strong>（复用 <code>narrative_history</code>，见 §13.5）</td>
+</tr>
+<tr class="odd">
+<td>基地侧只读投影 <code>get_npc_count() / get_npc_snapshots() / find_npc()</code></td>
+<td>第二个状态所有者；基地不持有 NPC 巡逻状态</td>
+</tr>
+</tbody>
+</table>
+<a id="2-与既有-npc-对话系统的分工"></a><h2 id="2-与既有-npc--对话系统的分工">2. 与既有 NPC / 对话系统的分工</h2>
+<p><code>src/world3d/ThemedNPC3D.gd</code> 是 2026-09 的<strong>占位表现</strong>（胶囊体拼的主持人，台词贴 <code>Label3D</code>），目前只被 <code>Player3DStateGallery</code> 的三态预览使用，<strong>没有接进任何正式场景</strong>。本次不改造它（它的验收 <code>verify_player3d_state_gallery_flow</code> 仍在跑），新系统另立 <code>src/npc/</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>载体</th>
+<th>谁用</th>
+<th>状态</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NpcCharacter3D</code>（本文）</td>
+<td><strong>正式基地 NPC</strong></td>
+<td>已实装</td>
+</tr>
+<tr class="even">
+<td><code>ThemedNPC3D</code></td>
+<td>玩家三态预览里的 NPC 占位</td>
+<td>保留，不接入正式场景</td>
+</tr>
+<tr class="odd">
+<td><code>SpeechBubble3D</code> + <code>CharacterBark3D</code></td>
+<td>有实体说话人的台词（本系统消费）</td>
+<td>沿用，未改</td>
+</tr>
+<tr class="even">
+<td><code>DialogueUI</code>（底栏，autoload）</td>
+<td>系统/画外音</td>
+<td>不用于 NPC 台词</td>
+</tr>
+</tbody>
+</table>
+<p>选气泡不选底栏，依据 <a href="18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18 §1.1</a>：说话人<strong>有实体</strong>走头顶气泡。NPC 不认识 <code>DialogueUI</code>，也不 import 它。</p>
+<h2 id="3-内容契约srcnpcnpccataloggd">3. 内容契约（<code>src/npc/NpcCatalog.gd</code>）</h2>
+<p>内容与实体分离，理由同 <code>BarkCatalog</code>：台词只有一个来源，实体只认 <code>npc_id</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>类型</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>display_name</code></td>
+<td>String</td>
+<td>名字。<strong>2026-11-02 起不画在头顶</strong>，只供剧情/日志/快照认人</td>
+</tr>
+<tr class="even">
+<td><code>role</code></td>
+<td>String</td>
+<td>身份。同上，不上屏</td>
+</tr>
+<tr class="odd">
+<td><code>skin_variant</code></td>
+<td>String</td>
+<td><strong>衣柜里的作业服变体 ID</strong>。色值不存本表，转调 <code>AvatarCustomizationCatalog</code></td>
+</tr>
+<tr class="even">
+<td><code>skin_emission</code></td>
+<td>float</td>
+<td>自发光强度，<strong>当前恒为 0</strong>（见 §5"发光退役"）；保留字段给未来的发光皮</td>
+</tr>
+<tr class="odd">
+<td><code>lines</code></td>
+<td>Array[String]</td>
+<td>台词，按顺序推进，环回</td>
+</tr>
+</tbody>
+</table>
+<p>稳定 ID：<code>npc_base99_green</code>（99F 常驻，绿皮）。当前条目：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>名字 / 身份</td>
+<td>绿苔 / 99F 基地看守（<strong>均不上屏</strong>）</td>
+</tr>
+<tr class="even">
+<td>皮肤</td>
+<td>变体 <code>suit_green</code>（衣柜「苔绿作业服」）⇒ <code>Color(0.16, 0.68, 0.30)</code>，自发光 <strong>0</strong></td>
+</tr>
+<tr class="odd">
+<td>台词</td>
+<td>4 句：回归问候 → 指路全息台 → 指路枪械工坊 → 自述</td>
+</tr>
+</tbody>
+</table>
+<p><strong>尚未与内容数据库 xlsx 对表</strong>。台词改这里即生效，不需要动场景。</p>
+<h2 id="4-实体契约npccharacter3d">4. 实体契约（<code>NpcCharacter3D</code>）</h2>
+<h3 id="41-所有权">4.1 所有权</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>所有者</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>模型实例、皮肤材质、关节姿态</td>
+<td><code>NpcCharacter3D</code> 自己</td>
+</tr>
+<tr class="even">
+<td>巡逻进度（当前目标点、停留计时）</td>
+<td>同上</td>
+</tr>
+<tr class="odd">
+<td>对话进度（当前第几句）</td>
+<td>同上；<strong>不写盘</strong>，离场即 <code>-1</code></td>
+</tr>
+<tr class="even">
+<td>该不该说话 / 说什么内容</td>
+<td><code>NpcCatalog</code></td>
+</tr>
+<tr class="odd">
+<td>交互候选仲裁与圆点</td>
+<td><code>PlayerInteractionController3D</code>（圆点对 NPC 已退役，见 §5.1）</td>
+</tr>
+<tr class="even">
+<td>基地层可读性</td>
+<td><code>TowerDescent3D</code> 的三个只读方法（<code>get_npc_count</code> / <code>get_npc_snapshots</code> / <code>find_npc</code>）</td>
+</tr>
+</tbody>
+</table>
+<a id="42-命令-查询-事件"></a><h3 id="42-命令--查询--事件">4.2 命令 / 查询 / 事件</h3>
+<table>
+<thead>
+<tr class="header">
+<th>类型</th>
+<th>名称</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>命令</td>
+<td><code>configure(Dictionary)</code></td>
+<td>运行期换内容；不改模型与皮肤；会重新求值节拍</td>
+</tr>
+<tr class="even">
+<td>命令</td>
+<td><code>advance_dialogue() -&gt; Dictionary</code></td>
+<td>推进一句；返回 <code>spoken/line_index/text/finished_cycle</code>（循环台词，不含节拍）</td>
+</tr>
+<tr class="odd">
+<td>命令</td>
+<td><code>hide_dialogue()</code></td>
+<td>收起气泡并清进度</td>
+</tr>
+<tr class="even">
+<td>命令</td>
+<td><code>set_standby_world(point, look_world)</code></td>
+<td>迎宾站位（世界坐标）+ 等待时朝向的参考点；由 <code>TowerDescent3D</code> 按锚点调用（§13.3）</td>
+</tr>
+<tr class="odd">
+<td>命令</td>
+<td><code>refresh_story_state() -&gt; void</code></td>
+<td>重新求值"有没有该播的节拍"；回基地时调一次（§13.4）</td>
+</tr>
+<tr class="even">
+<td>命令</td>
+<td><code>speak_pending_story_beat() -&gt; bool</code></td>
+<td>把第 0 句说出口；正常流程由 <code>HAIL_RADIUS</code> 自动触发，此入口供剧情/验收</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>get_snapshot() -&gt; Dictionary</code></td>
+<td>见 4.3</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>get_pending_story_beat() / get_story_beat_id() / is_story_standby()</code></td>
+<td>节拍只读（§13）</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>get_interaction_candidate / get_interaction_dot_anchor / is_interaction_dot_visible</code></td>
+<td>统一 provider 协议；<code>is_interaction_dot_visible()</code> <strong>恒 false</strong>（白点退役）</td>
+</tr>
+<tr class="even">
+<td>查询</td>
+<td><code>get_display_name / get_role / get_current_line / get_line_count / is_dialogue_visible / is_speaking</code></td>
+<td>只读</td>
+</tr>
+<tr class="odd">
+<td>事件</td>
+<td><code>interaction_changed(visible, text)</code></td>
+<td>气泡开合（节拍台词也走这条，每句一次）</td>
+</tr>
+<tr class="even">
+<td>事件</td>
+<td><code>configured(npc_id)</code></td>
+<td>内容变更</td>
+</tr>
+<tr class="odd">
+<td>事件</td>
+<td><code>npc_spoke(npc_id, line_index, text, finished_cycle)</code></td>
+<td>每推进一句<strong>循环台词</strong>一次；当前无订阅者，留给任务/剧情系统</td>
+</tr>
+<tr class="even">
+<td>事件</td>
+<td><code>story_beat_started(npc_id, beat_id, first_line)</code></td>
+<td>一次性节拍第一句出口；当前无订阅者</td>
+</tr>
+<tr class="odd">
+<td>事件</td>
+<td><code>story_beat_finished(npc_id, beat_id)</code></td>
+<td>一次性节拍整段说完并已落盘；半路被打断不发</td>
+</tr>
+</tbody>
+</table>
+<h3 id="43-快照-schema">4.3 快照 schema</h3>
+<p><code>npc_id</code> / <code>display_name</code> / <code>role</code> / <code>line_count</code> / <code>line_index</code> / <code>in_range</code> / <code>dialogue_visible</code> / <code>speaking</code> / <code>moving</code> / <code>talk_engaged</code> / <code>patrol_enabled</code> / <code>patrol_target</code> / <code>patrol_point_count</code> / <code>dwelling</code> / <code>position</code> / <code>yaw</code> / <code>painted_mesh_count</code> / <code>visual_scale</code> / <code>prompt_visible</code> / <code>has_name_label</code> / <code>has_face_mask</code> / <code>skin_variant</code> / <code>skin_albedo</code> / <code>skin_emission</code> / <code>skin_material_name</code> / <code>has_model</code> / <code>story_beat_id</code> / <code>story_beat_pending</code> / <code>story_beat_delivered</code> / <code>story_standby</code> / <code>standby_world</code> / <code>hail_radius</code>。</p>
+<p><code>line_index = -1</code> 表示「没在对话中」，不是「第 0 句还没说」以外的第三种状态。 <code>story_beat_id</code> 为空字符串表示"当前没有待播节拍"，与 <code>line_index = -1</code> 同一种"没有"的写法。</p>
+<h2 id="5-模型与全绿皮肤">5. 模型与全绿皮肤</h2>
+<ul>
+<li><strong>颜色来源：衣柜（2026-11-02 主人要求「绿色直接从可以更换的衣柜里去找，可以直接用的」）</strong>
+<ul>
+<li><code>PlayerAvatar3D.CUSTOMIZATION_OPTIONS["body"]</code> 新增 <code>suit_green</code>，<code>BODY_COLORS["suit_green"] = Color(0.16, 0.68, 0.30)</code>； <code>AvatarCustomizationCatalog</code> 同步 <code>VARIANT_LABELS["suit_green"] = "苔绿作业服"</code> 与 <code>VARIANT_COLORS</code>。</li>
+<li><code>NpcCatalog</code> <strong>不再保存色值</strong>，只保存变体 ID <code>suit_green</code>；<code>get_skin_albedo()</code> 转调 <code>AvatarCustomizationCatalog.get_variant_color()</code>。</li>
+<li>结果：玩家在衣柜里选「苔绿作业服」拿到的绿，与 NPC 身上的是<strong>同一个色值</strong>，改颜色只需改衣柜一处。</li>
+<li>失败语义：变体缺失/被改名 ⇒ <code>push_warning</code> + 返回 <code>Color.MAGENTA</code>（醒目紫），不悄悄回退成另一个绿，避免"看起来正常但其实取错了色"。验收 A09 同时断言「NPC 色 == 衣柜目录色 == <code>PlayerAvatar3D.BODY_COLORS</code>」三者一致。</li>
+</ul></li>
+<li><strong>几何来源</strong>：<strong>玩家角色场景本身</strong> <code>scenes/Player3D.tscn</code> 的 <code>Avatar3D</code>（其内部即 bunny01 运行时装配）。
+<ul>
+<li>不直接写 <code>..._v021.tscn</code> 版本路径：运行资产命名门禁禁止 <code>src/**/*.gd</code> 新增对 <code>*_vNNN.*</code> 的引用 （债务表只允许缩小），而且「NPC 用玩家那份模型」的语义要求玩家模型升级时 NPC 自动跟随。</li>
+</ul></li>
+<li><strong>装配方式</strong>：实例化玩家场景 → 取出 <code>Avatar3D/VisualRoot</code> → <strong>整只扔掉玩家外壳</strong>（<code>CharacterBody3D</code>、相机、手电、视觉代理）→ 把干净的 <code>VisualRoot</code> 挂到 NPC 下。必须在 <code>add_child</code> 之前完成剥离：<code>Avatar3D</code> 挂着 <code>PlayerAvatar3D</code> 脚本，一旦进树就会跑整套玩家表现（换装、状态机、换弹环），NPC 会开始播玩家的动作。<code>src/npc/NpcCharacter3D.gd::_build_visual</code> 的注释写死了这条顺序。</li>
+<li><strong>体型必须与玩家同口径（r2 修正）</strong>：<code>Player3D._initialize_debug_scale_contract()</code> 把 <code>Avatar3D.scale</code> 乘上 <code>DEFAULT_BASE_SIZE_MULTIPLIER = 0.80</code>（"旧资产尺寸的 80% 现在定义为角色的新 100%"）。<code>Player3D.tscn</code> 里的场景实例是原始尺寸，0.8 是<strong>运行时</strong>乘上去的 —— NPC 不跑 <code>Player3D</code>，第一版就漏了这一步，整只比玩家大 25%，头顶那一圈尤其显眼（业主：「头要和角色一样大，现在大了很多」）。
+<ul>
+<li>修法：<code>visual.scale = avatar.scale × Player3D.DEFAULT_BASE_SIZE_MULTIPLIER</code>。<strong>引用同一个常量</strong>，不另抄 0.8 —— 玩家调基础体型时 NPC 自动跟随。</li>
+<li>验收 A13b 同时断言两条：<code>NPC.VisualRoot.scale == 玩家 Avatar3D.scale</code>、以及两者可见几何高度比落在 1.0 ± 10%。</li>
+</ul></li>
+<li><strong>皮肤</strong>：递归收集 <code>VisualRoot</code> 下所有 <code>MeshInstance3D</code>，统一 <code>material_override = StandardMaterial3D{albedo=衣柜绿, metallic=0.04, roughness=0.74}</code>。
+<ul>
+<li>用 <code>material_override</code> 而不是改材质资源：原材质是玩家共享的，改资源会把玩家一起染绿。验收 A11 专门盯这条（实例化玩家场景，断言其网格没有 <code>material_override</code>）。</li>
+<li>隐藏的旧程序化部件（<code>VisualRoot/Body</code>、<code>Head</code>、<code>Scarf</code>、<code>Hand</code>、<code>Feet</code>，v021 里 <code>visible=false</code>）也会被覆盖，但不可见，不构成视觉污染。所以 <code>painted_mesh_count = 29</code>（全部本体网格）而<strong>可见本体只有 10 件</strong> —— 验收对这两者只断言「不少于」。</li>
+<li><strong>发光退役（r2）</strong>：曾经为兜夜景可读性把 <code>emission</code> 开到 0.06→0.30。实机效果是整只泛荧光，并且 99F 的 <code>WorldEnvironment</code> 开着 <code>glow</code>（<code>GraphicsSettingsManager</code> 的 bloom 档，<code>glow_intensity 0.72</code>），自发光体在移动时会拖出一圈光晕 —— 业主两条反馈「为什么是自发光？荧光感太强了」「行走的时候会有残影」其实是同一根因。现在 <strong><code>emission_enabled = false</code>（<code>NpcCatalog.SKIN_EMISSION = 0</code>）</strong>，可读性改由场景光照 + 衣柜绿本身明度承担。验收 A14b 断言材质没有开自发光、且目录里也不许再声明非零值。</li>
+</ul></li>
+<li><strong>面饰单独处理（关键）</strong>：bunny01 的头部几何<strong>本身没有眼睛</strong> —— 主角的脸全部来自默认面饰 <code>electronic_mask</code>（<code>PlayerAvatar3D._ready()</code> 实例化到 <code>HeadJoint/FaceAccessorySocket</code>）。NPC 不跑 <code>PlayerAvatar3D</code>，所以必须自己补挂这一件，否则是一个<strong>没有脸的绿色圆球</strong>（实拍确认）。
+<ul>
+<li>位置与玩家侧一致：直接挂 <code>HeadJoint</code> 下，面具源已按 HeadJoint 静止原点导出、自带偏移。</li>
+<li><strong>面饰不染绿</strong>。「全绿皮肤」指头壳/躯干/耳/手/脚这些本体几何；染色会把蓝色发光眼一起吃掉，NPC 又变回无脸。判定按祖先名 <code>ElectronicMask</code>（面具网格是 GLB 内嵌的，没有可写死的稳定路径）。</li>
+<li>代价：NPC 永久使用 <code>mask_idle</code> 表情，不接表情系统 —— 验收 A08 断言「至少存在一件面饰网格、且它没被涂绿、且本体每件都涂了绿」。</li>
+</ul></li>
+<li><strong>可见几何实测</strong>：原始尺寸高 <strong>1.519m</strong>、宽 1.033m、深 0.654m；乘 0.8 后 <strong>1.215m / 0.827m / 0.523m</strong>，底边贴 <code>y=0</code>。验收 A12/A13 断言 <code>|min_y| ≤ 0.06</code>、身高落在 1.05–1.40m（对应 1.519 × 0.8 = 1.215）。</li>
+</ul>
+<a id="51-头顶表现r2-大幅收窄只剩黄色提示-台词气泡"></a><h2 id="51-头顶表现r2-大幅收窄只剩黄色提示--台词气泡">5.1 头顶表现（r2 大幅收窄：只剩"黄色提示 + 台词气泡"）</h2>
+<p>2026-11-02 业主连提三条：「上面的白点去掉」「名字也去掉」「e 交谈这个提示要接近才出来」。终态是<strong>头顶最多一层文字</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>时机</th>
+<th>头顶内容</th>
+<th>高度（中心）</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>未接近（&gt; 1.5m）</td>
+<td><strong>什么都没有</strong></td>
+<td>—</td>
+<td>交互候选为空 ⇒ 不聚焦 ⇒ 提示不显示</td>
+</tr>
+<tr class="even">
+<td>站进 1.5m 且被聚焦</td>
+<td>黄色 <code>[E] 交谈</code></td>
+<td>1.44</td>
+<td>50 号字 × <code>pixel_size 0.005</code> ⇒ 字高 0.25m，底边 1.315</td>
+</tr>
+<tr class="odd">
+<td>按下 E 后</td>
+<td>台词气泡（提示同时收起）</td>
+<td><strong>3.40</strong></td>
+<td>两行气泡高 1.21m ⇒ 半高 0.605，底边 <strong>2.795</strong>，离头顶 <strong>1.58m</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><p><strong>为什么是 3.40（俯角压缩，两轮实测）</strong>：基地相机俯角约 <strong>53°</strong>，世界里每条 Y 抬升在屏幕上只走 <code>cos53° ≈ 0.60</code> 倍。</p>
+<ul>
+<li>中心 2.05（底边 1.445，世界间隙 0.23m）⇒ 屏幕 3~4px，气泡直接糊在头上。</li>
+<li>中心 2.80（世界间隙 0.98m）⇒ 实拍屏幕间隙只有 <strong>0.34 个角色高</strong>，气泡下缘仍压着头顶、还盖住黄色提示。</li>
+<li>中心 <strong>3.40</strong>（世界间隙 1.58m）⇒ 实拍气泡底边 <strong>y=289px</strong>、角色头顶 <strong>y=322px</strong>，屏幕间隙 <strong>33px ≈ 0.7 个角色高</strong>，两者彻底分开。</li>
+<li>经验值：俯视角下要"看得出空隙"，<strong>世界间隙至少 ≈ 1.3 倍角色身高</strong>。验收 A14b 按屏幕等效量守门（≥ 0.45 个角色屏幕高），不再只比世界米数 —— 只比米数会放过 2.80 那种"数值够了、看着还贴着"的情况。</li>
+</ul></li>
+<li><p><strong>底板半透明</strong>：<code>SpeechBubble3D.fill_color</code> 从 <code>Color(0.010, 0.032, 0.045, 1.0)</code>（不透明深青）改为 <strong><code>Color(0.012, 0.018, 0.026, 0.55)</code></strong>（半透明黑）—— 业主「黑色背景半透明」。能看清气泡背后是谁，文字仍然压得住。</p>
+<ul>
+<li><strong>实测校验方法（A/B 同机位）</strong>：拍一张说话的帧、一张同机位不说话的帧，在同一像素上解 <code>result = (1-a)·bg + a·fill</code>。实测两点的 <code>bg/result</code> 为 <code>78/59</code> 与 <code>54/46</code>，联立得 <code>fill ≈ 36</code>、<code>a ≈ 0.46</code> —— 与配置的 0.55 在同一量级（差值来自 tonemap/glow），<strong>确认 alpha 混合真的生效</strong>，不是"看着像半透明但其实不透明"。 单点估 alpha 会得出 0.12 的错误结论：因为把 <code>fill</code> 误当成 <code>(3,5,7)</code> 了。要用两个不同亮度背景点联立。</li>
+<li>⚠️ <strong>透明化的连锁改动</strong>：<code>Panel</code> 两个 surface 的材质改走 <code>TRANSPARENCY_ALPHA</code>；文字 <code>Label3D.alpha_cut</code> 必须从 <code>ALPHA_CUT_DISCARD</code> 改成 <code>ALPHA_CUT_DISABLED</code>，否则文字走<strong>不透明队列</strong>、永远先渲染，随后半透明底板叠上去把白字压到 45% 亮度。改完靠 <code>render_priority</code> 排序：底板材质 <strong>0</strong>、文字 <strong>2</strong> ⇒ 先底板、后文字。验收 A24c 三条一起盯（alpha 在 0.15–0.9、填充材质确实是 alpha 混合、底板 priority <strong>小于</strong>文字的）。</li>
+<li>动态清晰度由<a href="13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">画质设置</a>统一保证：旧 TAA 默认在镜头或角色运动时会累积透明气泡的历史帧。桌面默认改为 MSAA 2×；半透明、文字排序、挂高和跟随全部保留，手动选 TAA 仍有拖影风险。</li>
+</ul></li>
+<li><p><strong>名字牌 / 身份牌已撤除</strong>：<code>display_name</code> 与 <code>role</code> 只留在内容目录与快照里（剧情/日志要认人），不再画在头顶。验收 A14 反向断言：NPC 子节点里除 <code>PromptLabel</code> 外不许有常驻 <code>Label3D</code>，且快照 <code>has_name_label = false</code>。</p></li>
+<li><p><strong>白点退役（两道保险）</strong>：控制器给每个 provider 建一枚常驻白点，白色「(e) 交谈」就挂在那枚点上。</p>
+<ul>
+<li>① <code>PlayerInteractionController3D.DOT_EXCLUDED_PROVIDER_SCRIPTS</code> 里登记 <code>res://src/npc/NpcCharacter3D.gd</code> ⇒ 控制器<strong>根本不创建</strong>圆点节点（与基地设施同一套机制）。这是主手段：<code>is_interaction_dot_visible() = false</code> 只能让圆点<strong>淡出</strong>，插值期间白点和白字会闪一下 —— 正是业主两轮反馈（「上面的白点去掉」→「这个白色的交谈和白点不要了」）看到的那个闪。</li>
+<li>② <code>is_interaction_dot_visible()</code> 返回 <code>false</code> 作二次兜底：路径那条被改坏时，圆点至少会淡到不可见。</li>
+<li>于是 NPC 头顶只剩一块<strong>黄色</strong> <code>[E] 交谈</code>（<code>PromptLabel</code>，<code>font_size 50</code> / <code>Color(1, 0.82, 0.28)</code>），与基地设施同款。验收 A20c 断言控制器给 NPC 的圆点快照<strong>为空</strong>（节点不存在）+ 路径确实在排除表里。</li>
+</ul></li>
+<li><p><strong>提示改由自己的 <code>PromptLabel</code> 承担</strong>，与基地设施（<code>BaseFacility3D.PromptLabel</code>）同款：<code>font_size 50</code>、<code>modulate (1, 0.82, 0.28)</code>、<code>outline 8</code>。"场上的『能按 E』只有一种长相"是这条的唯一理由 —— 不要给 NPC 另调一套黄。- <strong>提示与气泡互斥</strong>：<code>_refresh_prompt_visibility()</code> 的条件是 <code>focused and in_range and not talk_engaged</code>，所以两层永远不会同时出现 —— 它们在 1.3–1.5m 这段空域几何上有重叠，但画面上不会同时存在。</p></li>
+<li><p><strong>交互半径 2.4m → 1.5m</strong>：旧值在玩家还没走近时就冒出提示。球形热区中心从 <code>y=0.9</code> 降到 <code>0.6</code>（角色只有 1.2m 高，中心抬太高会让上半球悬在头顶）。</p></li>
+<li><p><strong>气泡字号（r3：整体放大一倍）</strong>：<code>SpeechBubble3D</code> 默认 48px / <code>pixel_size 0.0055</code> 是给大体型说话人调的；r1 收到 <code>0.0026</code>（字高 0.13m）太小，r2 放到 <code>0.0042</code>（0.20m）业主仍嫌小。终值 <strong><code>pixel_size 0.0084</code>（字高 0.40m）+ <code>wrap_width_px 1120</code></strong>。</p>
+<ul>
+<li>两个数值<strong>同比例</strong>放大才叫"整体大一倍"：<code>wrap_width_px</code> 决定每行能放多少像素，只放大 <code>pixel_size</code> 会让每行字数变少、台词多折一行、气泡变成又窄又高的竖条。同步 560 → 1120 才能保持每行字数与行数不变，整块等比放大。</li>
+<li>验收 A24b 不只比常量，还<strong>实测底板世界宽度 ≥ 3.0m</strong>：常量写对但 <code>bubble_scale</code> 被别处改小时，画面上一样变小，只有量世界尺寸才抓得住。 ⚠️ <strong>不能只改 <code>bubble_scale</code></strong>：它只参与底板几何的 <code>unit = pixel_size × bubble_scale</code> 换算，Label3D 的 <code>pixel_size</code> 不变 ⇒ 底板缩小、文字不变，字直接溢出气泡（实拍踩过）。<code>pixel_size</code> 同时是底板换算与文字渲染的输入，改它才是同步的。</li>
+</ul></li>
+</ul>
+<h2 id="6-动画口径">6. 动画口径</h2>
+<p>模型没有骨骼动画（玩家也是脚本驱动关节），NPC 自己写关节曲线：</p>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>关节</th>
+<th>参数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>待机</td>
+<td><code>BodyJoint</code></td>
+<td>竖直呼吸 <code>sin(t·1.7)·0.012m</code>，侧倾 <code>sin(t·0.9)·0.012rad</code></td>
+</tr>
+<tr class="even">
+<td>待机</td>
+<td><code>HeadJoint</code></td>
+<td>反向微侧倾 <code>-sin(t·1.7)·0.008rad</code></td>
+</tr>
+<tr class="odd">
+<td>待机</td>
+<td><code>EarSocketL/R</code></td>
+<td>左右错相 <code>sin(t·2.2)·0.06rad</code> / <code>+1.1</code> 相位</td>
+</tr>
+<tr class="even">
+<td>步行</td>
+<td><code>BodyJoint</code></td>
+<td>重心 <code>lift·0.030m</code> + 横摆 <code>wave·0.022m</code> + 压步 <code>wave·0.05rad</code></td>
+</tr>
+<tr class="odd">
+<td>步行</td>
+<td><code>FootJointL/R</code></td>
+<td>前后 <code>±0.115m</code> 交替，抬起 <code>max(0, ±wave)·0.055m</code></td>
+</tr>
+<tr class="even">
+<td>步行</td>
+<td><code>HeadJoint</code></td>
+<td>反向稳定 <code>-wave·0.035rad</code>，点头 <code>lift·0.02rad</code></td>
+</tr>
+</tbody>
+</table>
+<p>步频 <code>3.2 Hz</code> 相位推进（<code>_gait_phase += delta·3.2</code>）。<strong>不改缩放</strong>做力度，与角色动画规范一致。</p>
+<h2 id="7-巡逻">7. 巡逻</h2>
+<h3 id="71-绿苔的日常巡游r82026-12-01">7.1 绿苔的日常巡游（r8，2026-12-01）</h3>
+<p>用户要求迁移日常活动范围，并增加路线、行为和自言自语。<strong>目标位置待圈图或地标确认</strong>；先在原两个巡逻锚点所在的窄走道部署日常变体，不改出生、迎宾、救援、主线和基地设施。两锚点不动，路线坐标由正式装配器从该对锚点生成；不是导航、跨层移动或自动避障。</p>
+<table>
+<thead>
+<tr class="header">
+<th>路线 ID</th>
+<th>行走轨迹（归一化纵向进度 / 横向偏移米；起点为 <code>0/0</code>）</th>
+<th>主要动作 / 速度 / 停留</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>listen_walk</code></td>
+<td><code>1/0 → 0/0</code>，原路往返</td>
+<td>停步侧头听动静 / 1.05 m/s / 2.4s</td>
+</tr>
+<tr class="even">
+<td><code>inspect_loop</code></td>
+<td><code>0.45/0.65 → 1/0 → 0.55/-0.65 → 0/0</code>，交叉换侧</td>
+<td>低头抬手看一眼 / 0.95 m/s / 3.0s</td>
+</tr>
+<tr class="odd">
+<td><code>stretch_stop</code></td>
+<td><code>0.55/-0.60 → 0/0</code>，短途折返</td>
+<td>伸手、舒展肩膀 / 0.85 m/s / 2.6s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>装配器只传世界坐标 <code>set_ambient_routes([{id, points, stop_index, behavior, speed, dwell}])</code>，每个 <code>points[0]</code> 共用同一接驳点，按序走并闭环回 <code>0</code>；只在接驳点从另外两条中等概率选下一条，不跨段切角。缺少/无效配置则维持旧巡逻。步长 <code>min(目标剩余距离, speed × delta)</code>，不越过路点。行为只改动作，不搬动道具或设施。</li>
+<li><code>NpcCharacter3D</code> 独占活动状态；<code>NpcCatalog</code> 按行为保管短句。只有主要停点、附近同层玩家（水平 ≤6m、高差 ≤0.8m、不在 1.5m 搭话热区）、无对话或演出时才可自语。进入场景冷却 <code>U(12,20)s</code>，每次自语后 <code>U(22,38)s</code>，按已播放短句排除上一句；不补播错过的句子。自语仅走现有头顶文字气泡，停留 2.5s（另外含打字和淡出），不占底栏、不发对白事件、不改台词索引、不写档。</li>
+<li>优先级：脚本演出／迎宾节拍／主动交谈均优先于闲语和正常巡游；玩家进入搭话热区就清闲语，按 E 仍立即停下并面向玩家。离开可见范围、底栏被占用、角色停巡或卸载时也收起闲语；交谈后原处续走，剧情演出后走向当前路线最近点。不新增存档键或独立动画资产。</li>
+<li>快照增加 <code>ambient_route_id</code>、<code>ambient_behavior</code>、<code>ambient_bark</code>，从 <code>verify_base_npc_flow</code> 独立核对正式装配、整段净空和多轮切路、动作、短句载体与打断；实际迁移需对新区域重新检查整段净空和气泡画面。</li>
+</ul>
+<h3 id="72-旧路线与通用交互">7.2 旧路线与通用交互</h3>
+<ul>
+<li>数据：<code>patrol_offsets: Array[Vector3]</code>，<strong>相对本节点的局部偏移</strong>。少于 2 个点 ⇒ 原地待机。</li>
+<li>启动时把偏移换算成世界坐标缓存，并把节点摆到第 0 个点，目标设为第 1 个点（否则第一段会「先走回原点」）。</li>
+<li>速度 <code>1.05 m/s</code>；到点判定 <code>0.08 m</code>；到点停留 <code>1.6s</code> 后切下一点，<strong>末点回到首点</strong>（环回，不是往复）。</li>
+<li>朝向：目标 yaw = <code>atan2(-dir.x, -dir.z)</code>（Godot 节点前方为 <code>-Z</code>），<code>_yaw</code> 独立保存后 <code>lerp_angle(…, delta·7.0)</code> 追。<strong>不能</strong>从 <code>rotation.y</code> 插值 —— 写回后下一帧又从「已转到的值」出发，转速会越插越慢。</li>
+<li>不参与物理：NPC 是 <code>Node3D</code>，没有 <code>CharacterBody3D</code>，也不做碰撞。99F <code>facility</code> 房间地面是平的（射线实测两个锚点都命中 <code>FloorSupport</code> 于 <code>y=-12.00</code>，0.40r × 1.30h 胶囊无重叠），这条简化成立；<strong>若以后把 NPC 放上有高差的地面，必须改成贴地采样</strong>，见 §9。</li>
+<li><strong>搭话定住（r2）</strong>：业主「点击交谈后，角色要立刻停下来，面对角色」。
+<ul>
+<li>进入：<code>perform_interaction</code> → <code>_engage_talk()</code>，立刻 <code>_moving = false</code>、清掉停留计时，并把 <code>_yaw</code> / <code>_yaw_target</code> / <code>rotation.y</code> <strong>一次性吸附</strong>到玩家方向（不是插值 —— 按 E 的那一帧就该看到脸）。</li>
+<li>维持：<code>_tick_patrol</code> 在 <code>_talk_engaged</code> 时直接 return（位置不动、也不消耗停留计时）；<code>_tick_pose</code> 以 <code>TALK_TURN_SPEED = 14</code>（巡逻 7 的两倍）持续对准玩家，玩家绕着走它跟着转。</li>
+<li>解除：条件选的是<strong>玩家离开交互范围</strong>，不是"气泡消失" —— 气泡 6 秒后会自动收起，若以气泡为准，NPC 会在玩家还站着的时候自己走开。解除后从当前位置直接走向当前巡逻目标点（可能已偏离路线，但一步就回正）。</li>
+<li>验收 A22b/A22c/A25b 三段盯死：按下 E 后 <code>moving=false</code>、朝向误差 &lt; 0.15rad、提示收起；把巡逻重新打开并站 0.5s 位移 &lt; 0.02m；玩家走出 8m 后 0.6s 内恢复 <code>moving=true</code>。</li>
+</ul></li>
+</ul>
+<h2 id="8-交互与对话">8. 交互与对话</h2>
+<ul>
+<li>交互范围：子 <code>Area3D</code>（<code>collision_layer=0</code>、<code>collision_mask=1</code>、<code>SphereShape3D</code> 半径 <strong>1.5m</strong>，中心 <code>y=0.6</code>），只检测 <code>player_3d</code> 组。半径从 2.4m 收窄是业主口径「e 交谈这个提示要接近才出来」—— 旧值在玩家还没走近时就冒提示；验收 A20b 断言 2.0m 处<strong>不给候选、也不显示提示</strong>。</li>
+<li>provider 协议实现 5 件：<code>get_interaction_candidate</code>（<code>prompt="[E] 交谈"</code>、<code>priority=60</code>、<code>interaction_id="base_npc:&lt;npc_id&gt;:&lt;instance_id&gt;"</code>）、<code>set_interaction_focus</code>、<code>is_interaction_dot_visible</code>（恒 <code>false</code>，白点退役）、<code>get_interaction_dot_anchor</code>、<code>perform_interaction</code>。</li>
+<li>提示：<code>PromptLabel</code>（黄色 <code>[E] 交谈</code>）只在 <code>focused and in_range and not talk_engaged</code> 时可见，见 §5.1。它和控制器那套白点无关 —— 白点被 <code>is_interaction_dot_visible=false</code> 淡出了。</li>
+<li>推进：首次 → 第 0 句；之后逐句 +1；停在最后一句时不报完成；<strong>再按一次</strong>回第 0 句，那次 <code>finished_cycle = true</code>（玩家有时间读完最后一句）。</li>
+<li>气泡：<code>CharacterBark3D.say_text(line, 6.0s)</code>，居中挂高 <strong><code>3.40m</code></strong>（以气泡<strong>中心</strong>为原点，抬高理由见 §5.1 的俯角换算）。6 秒自动收起，期间按 E 可提前推进。</li>
+<li>说话期间<strong>黄色提示一并收起</strong>：条件看 <code>_talk_engaged or _dialogue_visible</code>，不只 <code>_talk_engaged</code> —— 气泡可能由 <code>advance_dialogue()</code> 直接推进（剧情/测试），那条路径不经过 <code>perform_interaction</code>，光看 <code>_talk_engaged</code> 会让提示压在气泡下缘上（2026-11-02 实拍）。</li>
+<li>离开范围：<code>hide_dialogue()</code> → 气泡淡出、<code>line_index</code> 回 <code>-1</code>、<code>dialogue_visible=false</code>，同时解除搭话定住。</li>
+</ul>
+<h2 id="9-失败收口与边界">9. 失败收口与边界</h2>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>npc_id</code> 不在目录</td>
+<td><code>push_warning</code>，名字退化为节点名，台词为空 ⇒ <code>advance_dialogue</code> 返回 <code>{spoken:false, reason:"no_lines"}</code>，不抛错</td>
+</tr>
+<tr class="even">
+<td>玩家外观场景缺 <code>VisualRoot</code></td>
+<td><code>push_error</code>，<code>has_model=false</code>，其余系统照常运行（不会 null 崩溃）</td>
+</tr>
+<tr class="odd">
+<td>面饰场景加载失败 / 缺 <code>HeadJoint</code></td>
+<td><code>push_warning</code>，NPC 无脸但其余照常（不阻塞巡逻与对话）</td>
+</tr>
+<tr class="even">
+<td>模型节点缺关节</td>
+<td>对应关节动画静默跳过，不 push_error（模型升级可能改名，不该把 NPC 变成硬失败）</td>
+</tr>
+<tr class="odd">
+<td>玩家离开 / 场景卸载</td>
+<td>气泡收起，无外部残留；NPC 不写 <code>user://</code>，不持有存档</td>
+</tr>
+<tr class="even">
+<td>巡逻点全在原点</td>
+<td><code>patrol_point_count &lt; 2</code> ⇒ 待机；不会原地抖动</td>
+</tr>
+<tr class="odd">
+<td>未来放到非平面地块</td>
+<td><strong>当前会浮空/入地</strong>。必须补贴地射线；本文件与 <code>_tick_patrol</code> 是唯一改动点</td>
+</tr>
+</tbody>
+</table>
+<h2 id="10-正式接入">10. 正式接入</h2>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>位置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>场景</td>
+<td><code>scenes/BaseNpc3D.tscn</code>（根 <code>Node3D</code> + 脚本，其余全代码构建）</td>
+</tr>
+<tr class="even">
+<td>装配器</td>
+<td><code>TowerDescent3D._install_base_npc()</code>；<strong>只装 99F 基地</strong>，<code>is_expedition()</code> 直接跳过</td>
+</tr>
+<tr class="odd">
+<td>父级</td>
+<td><code>_facility_art_layout</code>（即 <code>Art</code> 布置层），与 8 个设施同一个父级 ⇒ 房间流送/隐藏时一起走</td>
+</tr>
+<tr class="even">
+<td>位置</td>
+<td>读布置层锚点 <code>玩法锚点_只移动不删除/99层基地NPC起点锚点</code>（局部 <code>(-10, 0, -2)</code> ⇒ 世界 <code>(-10, -12, 3)</code>）与 <code>…巡逻终点锚点</code>（局部 <code>(-10, 0, 1)</code> ⇒ 世界 <code>(-10, -12, 6)</code>）；<strong>代码不写死坐标</strong>，挪锚点即换位。<code>Art</code> 布置层的世界原点在 <code>(0, -12, 5)</code>，所以局部 z 与世界 z 差 5m —— 改锚点时按局部值改。</td>
+</tr>
+<tr class="odd">
+<td>净空依据</td>
+<td>起点离最近设施（SUPPLY24H 自动补给机）<strong>6.55m</strong>、终点离最近设施（武器工作台）<strong>5.98m</strong>，均远大于交互半径 1.5m 与 A19 的 2.4m 门槛；两个锚点横向相距 <strong>3.0m</strong>，配 <code>WALK_SPEED 1.05</code> 单程约 2.9s + 到点停留 1.6s。</td>
+</tr>
+<tr class="even">
+<td>迎宾锚点（r5）</td>
+<td><code>玩法锚点_只移动不删除/99层基地NPC迎宾锚点</code>，局部 <code>(-3.2, 0, -0.2)</code> ⇒ 世界 <code>(-3.2, -12, 4.8)</code>。选点依据：离归航点 <code>FACILITY_LOGOUT_SPAWN (0, -11.95, 5)</code> <strong>3.2m</strong>（落在 <code>HAIL_RADIUS 4.0</code> 内 ⇒ 玩家一落回基地就会被招呼），离西侧 MEDICAL/TOOLS 设备墙约 1m 的原空走道上、不挡中央主通道；0.45m 球体物理查询实测重叠 0 件。锚点缺失时装配器 <code>push_warning</code> 并退回巡逻起点，<strong>节拍照样会播</strong>（不站定而已）。</td>
+</tr>
+<tr class="odd">
+<td>查询</td>
+<td><code>TowerDescent3D.get_npc_count()</code> / <code>get_npc_snapshots()</code> / <code>find_npc(npc_id)</code></td>
+</tr>
+</tbody>
+</table>
+<p>⚠️ <strong>不要装到 <code>scenes/BaseWorld3D.tscn</code></strong>。那是「基地与荒野」旧兼容场景（破败公路广场 + 四个路边副本入口），不是 99F 室内基地。 2026-11-02 第一版就装错了地方，主人当场指出「背景是这个，不是我基地里头」——那 8 个 <code>Facility</code> 与空地都属兼容场景，正式 99F 基地在 <code>TowerDescent3D</code> 的 <code>facility</code> 房间。验收 A02 现在会实例化旧场景并断言它<strong>不含</strong> NPC，防止再装回去。</p>
+<h2 id="11-验收">11. 验收</h2>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>验收入口</td>
+<td><code>tests/verification/verify_base_npc_flow.gd</code> / <code>.tscn</code>，注册在 <code>scripts/run_verification_suite.sh</code> 的 <code>core_scenes</code></td>
+</tr>
+<tr class="even">
+<td>断言组</td>
+<td>A01–A05 真实 99F 基地接入与内容（A02 含「旧 <code>BaseWorld3D</code> 不得带 NPC」反向断言）；A06–A14b 模型/衣柜绿/面饰/落地/<strong>体型与玩家同口径</strong>/头顶只剩提示与气泡/无自发光；A15–A18 巡逻与朝向；A19 设施净空；A20–A25b 交互半径与提示时机/白点退役/搭话定住与转向/对话环回与收起/恢复巡逻；A26 塔楼只读投影</td>
+</tr>
+<tr class="odd">
+<td>场景口径</td>
+<td>加载 <code>scenes/TowerDescent3D.tscn</code>（正式 99F）。<strong>不是</strong> <code>BaseWorld3D.tscn</code></td>
+</tr>
+<tr class="even">
+<td>渲染对照</td>
+<td><code>docs/v0.1/audits/evidence/2026-11-02_base99_npc/</code>：<code>base99_npc_noon.png</code>（12:00）、<code>base99_npc_night.png</code>（22:00）、<code>base99_npc_closeup.png</code>（正面近景，看面饰与哑光绿）、<code>base99_npc_prompt.png</code>（站进 1.5m 内的黄色 <code>[E] 交谈</code>，确认无白点、无名字牌）、<code>base99_npc_talk.png</code>（<strong>说话帧</strong>：气泡抬高后的实际间隙 + 半透明底板 + 无白色「(e) 交谈」）。都是真实渲染器拍的，不是无头。三个脚本：<code>capture_base99_npc.gd</code>（正午/夜间/近景）、<code>capture_base99_npc_prompt.gd</code>（提示）、<code>capture_base99_npc_talk.gd</code>（说话帧 + 打印圆点快照是否为空）。⚠️ 三个脚本都<strong>不要</strong>套 <code>timeout</code> —— 本机 Git Bash 的 <code>timeout</code> 会吞掉 <code>NPC_SHOT_*</code> 环境变量，脚本会退回默认路径/时间。⚠️ 并且要用 <code>APPDATA=&lt;临时目录&gt;</code> 隔离用户数据目录：正式存档里另一个进程正在写 <code>BaseManager</code> revision，抢写会 <code>Refusing stale save</code> 并把截图进程卡住。</td>
+</tr>
+<tr class="odd">
+<td>已知未覆盖</td>
+<td>NPC 与玩家/NPC 之间的避让；多 NPC 并发；面饰表情不进表情系统（固定 <code>mask_idle</code>）</td>
+</tr>
+</tbody>
+</table>
+<h3 id="111-一次性剧情节拍r5">11.1 一次性剧情节拍（r5）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>验收入口</td>
+<td><code>tests/verification/verify_base_npc_story_beat.gd</code> / <code>.tscn</code>，注册在 <code>scripts/run_verification_suite.sh</code> 的 <code>core_scenes</code>（紧随 <code>verify_base_npc_flow</code>）</td>
+</tr>
+<tr class="even">
+<td>断言组</td>
+<td>S01 内容契约（全文逐字 == 用户口径、首句、单句 ≤ 24 字以免排到三行）；S02 台词里指路的设施 ID 已登记；S03 未遭遇时<strong>没有</strong>待播节拍、NPC 不站定；S04 <strong>预约不算遇到</strong>、首次生成确认后才成立；S05 回 99F 后站在迎宾锚点上、<code>moving=false</code>、待播 ID 正确、1s 内不漂移；S06 玩家走进 4m 自动开口、第一句逐字一致、面向玩家（yaw 误差 &lt; 0.20rad）；S07 第一句放完<strong>自动</strong>接第二句（不要玩家按 E）；S08 整段说完才落盘（<code>npc_beat:</code> 命名空间、<code>has_narrative_completed</code> 为真）；S09 播完恢复巡逻、不再挂待播；S10 重进基地<strong>不再重复</strong>；S12 台词指向的二楼档案终端真实存在（离地 ≥ 3m，即真在二楼）且档案里能查到收租人</td>
+</tr>
+<tr class="odd">
+<td>渲染对照</td>
+<td><code>docs/v0.1/audits/evidence/2026-11-04_base_npc_greeting/</code>：<code>base99_npc_greeting_standby.png</code>（合成机位：NPC 站在归航点<strong>边上</strong>、还没开口）、<code>base99_npc_greeting_talk.png</code>（玩家自带相机：站在归航点被迎面提醒的那一帧，看气泡是否被画面上缘裁切）。脚本 <code>capture_base99_npc_greeting.gd</code>，<code>NPC_SHOT_GAME=1</code> 切玩家相机，其余同 §11 的三条注意事项（不要套 <code>timeout</code>、要隔离 <code>APPDATA</code>、必须真渲染器）</td>
+</tr>
+<tr class="even">
+<td>已知未覆盖</td>
+<td>中途玩家走出去打断 → 下次重播（设计如此，未单独断言）；多节拍排队；真实存档跨进程读档（验收用内存态与一次落盘断言代替）</td>
+</tr>
+</tbody>
+</table>
+<h2 id="12-当前实现事实与未完成项">12. 当前实现事实与未完成项</h2>
+<ul>
+<li>已实装：内容目录、实体、体型与玩家同口径、衣柜绿皮肤（<strong>无自发光</strong>）、巡逻、搭话定住并转向、步态/待机、统一交互、黄色 <code>[E] 交谈</code> 提示（白点退役、名字牌撤除）、气泡对话环回、塔楼只读投影、独立验收入口、面饰补挂、真实渲染四张对照图。</li>
+<li><strong>r5 已实装</strong>：一次性剧情节拍（§13）—— 首遇收租人后回 99F，绿苔站到迎宾锚点、玩家进 4m 自动逐句说明、说完回巡逻、跨局只播一次；台词与"指哪个终端"都在内容目录，落盘复用 <code>narrative_history</code>。</li>
+<li>未实现（明确保留）：导航寻路与避障、对话选项/分支、任务与商店挂钩、多 NPC 管理、贴地采样、面饰表情接入表情系统、<strong>节拍专用的任务面板/日志</strong>（当前只是一句话提醒，不是任务系统）。</li>
+<li>与 <code>ThemedNPC3D</code> 的关系：<strong>并存</strong>，不互相替代。正式基地只用 <code>NpcCharacter3D</code>。</li>
+<li>资产账本：<strong>没有新增美术源文件</strong>（复用玩家 bunny01 几何 + 运行时材质覆盖），但登记了一行可独立加载的 PackedScene： <code>CHR-PLY-BUNNY01-NPC-GREEN</code>（子类 <code>player_variant</code>，制作状态「原型已接入」，路径 <code>scenes/BaseNpc3D.tscn</code>，SHA 取该场景）。 理由：它能在账本里被查到、被追责；不登记的话下次有人改 NPC 外观时账本里没有任何一行告诉他这东西存在。 变更日志 <code>v0.1.27</code>，基线已补录（<code>scripts/register_base_npc_ledger.py</code>）。 同批给角色账本 <code>CHR-PLY-CAPSULE01-3D-BUNNY01</code> 行的「状态/动画」与备注补了 <code>suit_green</code> 记号，日志 <code>v0.1.28</code>。</li>
+</ul>
+<h2 id="13-一次性剧情节拍r5">13. 一次性剧情节拍（r5）</h2>
+<h3 id="131-目标">13.1 目标</h3>
+<p><span style="color:#1565C0"><strong>[用户设计 2026-11-04]</strong></span> 「当我第一次遇到精英怪后，我再次回到 99F 基地，我 99F 基地的绿色 NPC，<strong>会站在边上</strong>，说：『你遇到收租人啦？有没有被夺走东西呀？你可以去二楼的档案室里看看它的信息哦。』」</p>
+<p>拆成四条可验收的规则：</p>
+<table>
+<thead>
+<tr class="header">
+<th>#</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>R1</td>
+<td><strong>条件</strong>：玩家<strong>真正遇见过</strong>收租人（首次生成且确认遭遇），不是"这局抽到了"</td>
+</tr>
+<tr class="even">
+<td>R2</td>
+<td><strong>站位</strong>：回到 99F 时 NPC 站在<strong>归航点边上</strong>等，不在巡逻线上自己走</td>
+</tr>
+<tr class="odd">
+<td>R3</td>
+<td><strong>开口</strong>：玩家走近就<strong>自动</strong>说，不需要按 E；说完两句（用户原话是一整句，拆成两个气泡，见 13.6）后回巡逻线</td>
+</tr>
+<tr class="even">
+<td>R4</td>
+<td><strong>一次性</strong>：跨存档只播一次；重进基地、重开游戏都不重复</td>
+</tr>
+</tbody>
+</table>
+<p>这是"提醒"，不是"任务"：没有接取、没有奖励、没有任务面板（明确不做的部分见 §12）。</p>
+<h3 id="132-所有权与分工">13.2 所有权与分工</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>所有者</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>说什么 / 靠什么事实成立 / 指哪个终端</td>
+<td><code>NpcCatalog.STORY_BEATS</code>（内容）</td>
+<td>台词、<code>requires_elite_encountered</code>、<code>archive_facility_id</code> 全在这里；代码里<strong>没有</strong>台词字面量</td>
+</tr>
+<tr class="even">
+<td>该不该说 / 说过没有</td>
+<td><code>NpcStoryBeatService</code>（判定+落盘）</td>
+<td>只读别人的事实（<code>EliteRosterService</code> 的遭遇计数、<code>BaseManager</code> 的跨局历史），自己不留第二份状态</td>
+</tr>
+<tr class="odd">
+<td>站在哪 / 何时开口 / 说完怎么回巡逻</td>
+<td><code>NpcCharacter3D</code>（表现）</td>
+<td>只消费服务的结论；不判断游戏事实、不写存档</td>
+</tr>
+<tr class="even">
+<td>迎宾锚点（世界坐标）</td>
+<td><code>zone_base.tscn</code> 的作者锚点 → <code>TowerDescent3D</code> 传给 NPC</td>
+<td>代码不写死坐标</td>
+</tr>
+<tr class="odd">
+<td>回基地时重新求值</td>
+<td><code>TowerDescent3D._on_room_entered()</code> 的 <code>facility</code> 分支</td>
+<td>同一次塔楼运行里"出去打完再回来"不会重建 NPC，只在 <code>_ready</code> 判一次会漏</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么判定要单独成服务</strong>：<code>NpcCharacter3D</code> 是场景节点，把"读精英档案 + 读跨局历史 + 决定说不说"塞进去，等于在表现层里长出一份玩法判定，验收时无法单独跑，也没法给第二个 NPC 复用。与 <code>EliteRosterService</code> 同规格：内容在目录、事实在服务、实体只消费。</p>
+<h3 id="133-内容契约npccatalogstory_beats">13.3 内容契约（<code>NpcCatalog.STORY_BEATS</code>）</h3>
+<p><code>npc_id → beat_id → 节拍定义</code>。当前只有一条：</p>
+<table>
+<thead>
+<tr class="header">
+<th>字段</th>
+<th>值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>npc_id</td>
+<td><code>npc_base99_green</code></td>
+</tr>
+<tr class="even">
+<td>beat_id</td>
+<td><code>elite_arms_taker_first_seen</code></td>
+</tr>
+<tr class="odd">
+<td><code>requires_elite_encountered</code></td>
+<td><code>elite_arms_taker</code>（夺械者"收租人"）</td>
+</tr>
+<tr class="even">
+<td><code>archive_facility_id</code></td>
+<td><code>monster_archive</code>（99F 二楼 42 号双屏电脑终端）</td>
+</tr>
+<tr class="odd">
+<td><code>lines</code></td>
+<td>① <code>你遇到收租人啦？有没有被夺走东西呀？</code> ② <code>你可以去二楼的档案室里看看它的信息哦。</code></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>archive_facility_id</code> 不是装饰字段：验收 S12 用它去基地里找那个设施，断言"<strong>NPC 让你去看的那个终端真的存在、真的在二楼</strong>"。不登记它，这句话就是一句无法核对的空话。</li>
+<li><code>lines</code> 每句上限按 24 字管（S01 断言）。理由见 13.6。</li>
+<li>加新节拍 = 在 <code>STORY_BEATS</code> 里加一条 + 在 <code>NpcStoryBeatService._requirements_met()</code> 里加对应事实分支 + 补验收。不需要动实体。</li>
+</ul>
+<h3 id="134-判定">13.4 判定</h3>
+<ul>
+<li><strong>"遇到"的口径</strong>：<code>EliteRosterService.get_record(elite_id).encounter_count &gt; 0</code>。
+<ul>
+<li>不是 <code>reserved_encounter_id</code> 非空 —— 预约发生在<strong>这局抽到它</strong>的时候，人还没见到；拿它判会让刚出发的玩家就收到"你遇到收租人啦"。</li>
+<li>不是 <code>last_encounter_at_unix &gt; 0</code> —— 残留旧记录可能只剩时间戳。</li>
+<li>兜底：老档只有 <code>escape_count</code>/<code>death_count</code> 而没有 <code>encounter_count</code> 时也算遇到过（历史数据不完整，但不该让这句话永远不出现）。</li>
+</ul></li>
+<li><strong>求值顺序</strong>：多条节拍按目录书写顺序，先满足条件的先播；一条播完后下次上线才轮到下一条，<strong>不连播</strong>（玩家站在基地里被连续说三段很怪）。</li>
+<li><strong>重新求值</strong>：<code>_ready()</code> 一次、<code>TowerDescent3D</code> 每次进入 <code>facility</code> 房间一次、<code>configure()</code> 一次。</li>
+</ul>
+<h3 id="135-落盘复用-narrative_history不新增存档字段">13.5 落盘（复用 <code>narrative_history</code>，不新增存档字段）</h3>
+<ul>
+<li>键：<code>npc_beat:&lt;npc_id&gt;:&lt;beat_id&gt;</code>，写在 <code>BaseData.narrative_history</code> 里，走 <code>BaseManager.commit_narrative_completion(key, "duration")</code>。</li>
+<li><strong>为什么不新开字段</strong>：新增 <code>BaseData</code> 字段就是存档 schema 变更，收益只是一句迎宾提醒；<code>narrative_history</code> 本来就是"跨局剧情事实"的唯一容器（09 号存档文档登记、<code>once = "run"</code> 剧本在用）。代价是这张表里会混进非剧本键，因此<strong>键前缀是硬约定</strong>（<code>NpcStoryBeatService.HISTORY_KEY_PREFIX</code>），验收 S08 专门断言前缀，文档也在 09 号页登记了这个命名空间。</li>
+<li><strong>什么时候算"说过"</strong>：整段<strong>播完</strong>（第二句气泡放完）才落盘。半路被玩家走出去或按 E 聊天打断，不算说完 —— 下次进基地会重播一遍。理由：用户要的是"被提醒到"，不是"播放器执行过"。</li>
+<li><strong>写盘失败</strong>：<code>mark_beat_played()</code> 返回 false 并 <code>push_warning</code>，但进程内的 <code>_session_played</code> 内存表<strong>仍然压住本局重播</strong>；下次启动可能再提醒一次。与 08 号文档对 <code>once</code> 剧本的处置同一量级，不静默吞失败。</li>
+</ul>
+<h3 id="136-站位开口与气泡">13.6 站位、开口与气泡</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>迎宾锚点</td>
+<td>局部 <code>(-3.2, 0, -0.2)</code> ⇒ 世界 <code>(-3.2, -12, 4.8)</code></td>
+<td>离归航点 3.2m、在走道一侧、不挡主通道；0.45m 球体物理查询重叠 0</td>
+</tr>
+<tr class="even">
+<td>停巡</td>
+<td><code>_story_standby</code> 为真时 <code>_tick_patrol</code> 直接 return</td>
+<td>站在边上等人，不该自己走开</td>
+</tr>
+<tr class="odd">
+<td>朝向</td>
+<td>持续对准玩家（与搭话同一套 <code>TALK_TURN_SPEED</code>）</td>
+<td>玩家绕着走它跟着转</td>
+</tr>
+<tr class="even">
+<td>招呼半径</td>
+<td><code>HAIL_RADIUS = 4.0m</code></td>
+<td><strong>必须大于交互半径 1.5m</strong>：迎宾是"迎上来"，不该要求贴脸。4m ≈ 3.3 个角色身高，玩家从归航点走两步就进圈，也不会隔空喊话</td>
+</tr>
+<tr class="odd">
+<td>找玩家的口径</td>
+<td>优先交互热区里的 <code>_player</code>，否则按 <code>player_3d</code> 组取</td>
+<td><code>_player</code> 由 1.5m 热区写入，只在里面才非空 —— 只看它就会退化成"必须贴脸"</td>
+</tr>
+<tr class="even">
+<td>气泡</td>
+<td>复用 <code>CharacterBark3D</code> + <code>SpeechBubble3D</code>，挂高 <strong>3.40m</strong>、<code>pixel_size 0.0084</code>、<code>wrap_width_px 560</code></td>
+<td>与循环台词同一套观感，不另开一套 UI</td>
+</tr>
+<tr class="odd">
+<td>逐句轮播</td>
+<td>每句一个气泡，上一句自然放完（6s）自动接下一句</td>
+<td>见下</td>
+</tr>
+</tbody>
+</table>
+<p><strong>为什么不把用户那句话当成一个气泡一次说完</strong>：整句 40 字在 <code>wrap_width_px 560</code>（≈11 汉字/行）下排 <strong>4 行</strong>，气泡世界高 1.81m，挂高 3.40m 时顶边顶到画面上缘被裁掉（2026-11-04 真实渲染实测，<code>base99_npc_greeting_talk.png</code> 第一版就是那样）。挂高 3.40m 是业主三轮调出来的"两行口径"（§5.1），<strong>不该为了一句台词再抬一次</strong>（再抬就会离开视线中心）。所以内容按两句存、每句两行、连续播放；台词文本与用户原话逐字一致（S01 比对拼接全文）。</p>
+<p><strong>为什么不让玩家连按 E</strong>：连按会把"提醒"变成"手续"。轮播是自动的，玩家站着就能读完两句。</p>
+<h3 id="137-失败收口">13.7 失败收口</h3>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>NpcStoryBeatService</code> 找不到 <code>EliteRosterService</code> / <code>BaseManager</code></td>
+<td>视为"没遇到过 / 没播过"，不崩；<code>mark_beat_played</code> 返回 false 并警告</td>
+</tr>
+<tr class="even">
+<td>迎宾锚点缺失</td>
+<td><code>TowerDescent3D</code> <code>push_warning</code>，退回巡逻起点；节拍照播（不站定）</td>
+</tr>
+<tr class="odd">
+<td>节拍 <code>lines</code> 为空</td>
+<td><code>push_warning</code>，跳过该节拍并退出站定，不阻塞巡逻</td>
+</tr>
+<tr class="even">
+<td>写盘失败</td>
+<td>本局内存表压住重播；下次启动可能重复一次，留 warning</td>
+</tr>
+<tr class="odd">
+<td>玩家走出 4m 前就离开基地</td>
+<td>没有开口 ⇒ 没有落盘 ⇒ 下次回来还说</td>
+</tr>
+<tr class="even">
+<td>玩家在半路按 E 聊天</td>
+<td>节拍暂停在站定状态；聊完气泡放完继续；整段结束才落盘</td>
+</tr>
+<tr class="odd">
+<td>同一次运行内再次进入 facility</td>
+<td><code>refresh_story_state()</code> <strong>不会</strong>清掉进行中的节拍（<code>_pending_beat</code> 非空且站定/已开口时直接 return）—— 否则气泡还挂着、人却走回巡逻线</td>
+</tr>
+</tbody>
+</table>
+<h3 id="138-新增一条节拍要做什么">13.8 新增一条节拍要做什么</h3>
+<ol type="1">
+<li><code>NpcCatalog.STORY_BEATS</code> 加条目（台词、<code>requires_*</code>、<code>archive_facility_id</code>）。</li>
+<li><code>NpcStoryBeatService._requirements_met()</code> 加对应事实分支（新增 <code>requires_*</code> 字段）。</li>
+<li>若需要专属站位，加一个作者锚点并让 <code>TowerDescent3D</code> 传入（多条节拍共用同一个迎宾锚点时不用改）。</li>
+<li>验收里加断言：内容逐字、条件成立/不成立两侧、站定、开口、落盘、一次性、设施指向。</li>
+</ol>
+<h2 id="14-战败归航救援r62026-11-08">14. 战败归航救援（r6，2026-11-08）</h2>
+<p>玩法口径（触发条件、台词全集、箱子规则、不做的部分）见<a href="design/%E6%88%98%E8%B4%A5%E5%BD%92%E8%88%AA%E6%95%91%E6%8F%B4%E4%B8%8E%E7%BB%BF%E8%8B%94%E5%8F%B0%E8%AF%8D.html">设计页</a>。本节只写工程契约。</p>
+<h3 id="141-所有权">14.1 所有权</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>所有者</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>抽哪几件 / 补哪种补给 / 随机多少件</td>
+<td><code>Dungeon3D._plan_rescue_items()</code></td>
+<td>在<strong>死亡结算之前</strong>抽（结算会把未保险物资按比例清掉）</td>
+</tr>
+<tr class="even">
+<td>暂存与连败计数</td>
+<td><code>BaseData.rescue_cache</code> / <code>rescue_defeat_streak</code>，由 <code>BaseManager.commit_run_settlement()</code> <strong>随同一次事务</strong>写盘</td>
+<td>塔楼死亡请求里不带 <code>rescue_items</code>，不动这两份数据</td>
+</tr>
+<tr class="odd">
+<td>台词</td>
+<td><code>NpcCatalog.RESCUE_SCRIPTS</code>（候选段池，<strong>整段随机</strong>）/ <code>RESCUE_STREAK_SCRIPTS</code>（连败专属段）</td>
+<td>代码里没有台词字面量；<strong>没有固定开场白</strong>，见 §14.8</td>
+</tr>
+<tr class="even">
+<td>趴下 / 起身</td>
+<td><code>PlayerAvatar3D.set_narrative_pose()</code>（<code>dead</code> 剪辑，相位 1.0 ⇄ 0.0）</td>
+<td>演出方只推相位，不自己摆骨骼</td>
+</tr>
+<tr class="odd">
+<td>站位 / 停巡 / 转头 / 逐句气泡</td>
+<td><code>NpcCharacter3D.begin_scripted_appearance()</code> / <code>say_scripted_line()</code> / <code>end_scripted_appearance()</code></td>
+<td>新增的三个演出入口，<strong>不进节拍历史、不写盘</strong></td>
+</tr>
+<tr class="even">
+<td>演出时序 / 箱子生命周期</td>
+<td><code>src/base3d/Base99Rescue3D.gd</code>（<code>BASE-RESCUE</code>）</td>
+<td>装配点 <code>TowerDescent3D._install_base_rescue()</code></td>
+</tr>
+<tr class="odd">
+<td>开箱链</td>
+<td><code>Dungeon3D._on_chest_open_requested()</code></td>
+<td>与普通宝箱同一套：认领 → 冻结 → 砰 → 落地 → 房间账</td>
+</tr>
+<tr class="even">
+<td>输入独占</td>
+<td><code>Dungeon3D.set_scripted_input_hold()</code></td>
+<td>并入 <code>_narrative_holds_player_input()</code>，否则会被逐帧锁同步顶掉；同时置 <code>Player3D.aim_locked</code> 停掉鼠标朝向，见 §14.9</td>
+</tr>
+</tbody>
+</table>
+<p><code>Base99Rescue3D</code> <strong>不写台词、不抽奖励、不碰存档字段</strong>：它只按时间和阶段驱动上面四家。</p>
+<h3 id="142-阶段">14.2 阶段</h3>
+<p><code>Base99Rescue3D.Phase</code>：<code>idle → cutscene → chest_waiting → chest_opened → vanished</code> （另有 <code>skipped</code>：装配不到位 / 清单转不成奖励）。</p>
+<ul>
+<li><code>idle</code>：没有暂存，什么都不做（99F 每次进基地都会装配一次）。</li>
+<li><code>cutscene</code>：钉住玩家、锁输入、绿苔站定、逐句说完、起身。<strong>起身之后才发 <code>cutscene_finished</code></strong>。</li>
+<li><code>chest_waiting</code>：玩家已可操作，箱子待开。</li>
+<li><code>chest_opened</code>：<code>TreasureChest3D.opened</code>（= <code>commit_opened()</code>）那一刻清暂存、起 10 秒计时。</li>
+<li><code>vanished</code>：播 <code>VFX-TELEPORT-OUT-3D</code> 后同帧 <code>despawn()</code>（视觉 + 碰撞 + 交互一起收），1.2s 后释放节点。</li>
+</ul>
+<h3 id="143-站位相对归航点不加作者锚点">14.3 站位（相对归航点，不加作者锚点）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>偏移</th>
+<th>依据</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>绿苔</td>
+<td><code>(-1.55, 0, -0.55)</code></td>
+<td>归航点侧后方 1.6m，在原有空走道上，玩家趴着抬眼就能看到</td>
+</tr>
+<tr class="even">
+<td>宝箱</td>
+<td><code>(-2.45, 0, 0.15)</code></td>
+<td>离绿苔约 1.0m（验收 ≤ 1.4m），离归航点 2.5m</td>
+</tr>
+</tbody>
+</table>
+<p>归航点取 <code>TowerDescent3D.get_facility_spawn_point()</code>（= <code>FACILITY_LOGOUT_SPAWN</code>）。 不新加锚点的理由：这两个点语义上就是「玩家在哪醒来，绿苔就站哪边」，归航点一改它们自动跟随；加锚点会多两个几乎重合的点，还要改场景账本 SHA。</p>
+<h3 id="144-演出参数">14.4 演出参数</h3>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>值</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>趴下姿势</td>
+<td><code>dead</code> 剪辑相位 1.0（冻结）</td>
+<td>与开场剧本 <code>nar_tower_opening_01_wake</code> 同一口径</td>
+</tr>
+<tr class="even">
+<td>起身</td>
+<td>相位 1.0 → 0.0，1.1s</td>
+<td>开场用 1.5s（慢慢爬起来），这里是"跳起来"</td>
+</tr>
+<tr class="odd">
+<td>每句停留</td>
+<td>3.2s</td>
+<td>够读完 26 字，两句 6.4s</td>
+</tr>
+<tr class="even">
+<td>台词来源</td>
+<td><code>Base99Rescue3D.plan_script_lines(streak)</code> → <code>NpcCatalog.get_rescue_script()</code></td>
+<td>演出与验收共用同一份实现，验收才抓得住"演出写死某段"</td>
+</tr>
+<tr class="odd">
+<td>逐字显示</td>
+<td><code>SpeechBubble3D</code> 打字机（默认 30 字/秒，与底栏同速）</td>
+<td>业主 2026-11-08：对话文字要打字机一样顺序出现；口径见 <a href="18_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_UI%E4%B8%8E%E5%AF%B9%E8%AF%9D%E7%B3%BB%E7%BB%9F.html">18 §11.6</a></td>
+</tr>
+<tr class="even">
+<td>每句等待</td>
+<td><code>_wait_until_line_done()</code>：等气泡自己收起（打字 + 停留），上限 <code>3.2 + 4.0s</code></td>
+<td>死等固定秒数会在长句打完之前就把下一句顶上来</td>
+</tr>
+<tr class="odd">
+<td>气泡换行</td>
+<td>演出期间放宽到 <strong>700px</strong>，结束后复位 560</td>
+<td>26 字在 560px 下排三行会顶出画面上缘；抬高挂点会离开视线中心，改字号会与其他台词不一致</td>
+</tr>
+<tr class="even">
+<td>消失延迟</td>
+<td>10.0s</td>
+<td>业主口径</td>
+</tr>
+<tr class="odd">
+<td>消失特效</td>
+<td><code>VFX-TELEPORT-OUT-3D</code>，尺寸 1.6</td>
+<td>收租人撤退同一件；1.6 略大于箱体，环把箱子包住。<strong>救援箱用 OUT 不变</strong>；2026-11-09 起关卡宝箱「出现」用的是同一脚本的另一支 IN（暖金、尺寸 2.0），见<a href="14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">特效规范 §3.10.6</a></td>
+</tr>
+</tbody>
+</table>
+<h3 id="145-救援暂存的数据形状">14.5 救援暂存的数据形状</h3>
+<pre class="text"><code>BaseData.rescue_cache: [
+  { kind: "item", item_id: "&lt;item.id&gt;", item: {...}, count: n, rescue_source: "run" | "supply" }
+]</code></pre>
+<ul>
+<li><code>item_id</code> 必须与 <code>item.id</code> 同值：<code>RewardSink.materialize_ground_items()</code> 用它做一致性校验，缺一个整批退回（表现为"箱子开了、地上什么都没有"）。</li>
+<li>开箱前由 <code>Dungeon3D.build_rescue_chest_grants()</code> 翻成 grant（<code>sink: ground</code>）交给箱子；箱子的 <code>explicit_grants</code> 非空时 <code>_resolve_chest_grants()</code> <strong>跳过池子解析、也不套命运品质加成</strong>（"捡回来的还是原来那把枪"）。</li>
+</ul>
+<h3 id="146-连败计数">14.6 连败计数</h3>
+<p><code>commit_run_settlement()</code> 内：<code>success</code> ⇒ 归零；<code>failure</code> 且请求带 <code>rescue_items</code> ⇒ +1；其余（塔楼死亡）⇒ 不变。 与暂存在同一事务内提交，写盘失败一起回滚 —— 台词说的"这是第几次"必须与箱子里装的东西是同一次死亡。</p>
+<h3 id="147-失败收口">14.7 失败收口</h3>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>基地房 / 玩家 / NPC 缺失</td>
+<td>不演，<code>skipped</code>；不 push_error（远征与工具场景本来就没有 99F 基地）</td>
+</tr>
+<tr class="even">
+<td>清单转不成 grant</td>
+<td><code>push_warning</code> + <code>skipped</code>，暂存保留（下次归航再给）</td>
+</tr>
+<tr class="odd">
+<td>演出被打断（切场景）</td>
+<td><code>_exit_tree()</code> 归还输入独占并复位气泡换行</td>
+</tr>
+<tr class="even">
+<td>暂存清空写盘失败</td>
+<td>内存已清、磁盘仍旧 ⇒ 重启可能重复给一箱，留 warning</td>
+</tr>
+<tr class="odd">
+<td>箱子生成失败</td>
+<td><code>push_error</code>，暂存保留</td>
+</tr>
+</tbody>
+</table>
+<h3 id="148-台词整段随机没有固定开场">14.8 台词：整段随机，没有固定开场</h3>
+<p>业主 2026-11-08 二次澄清：「对话并不是一定要出现『啧啧，太危险了……』这句，这句也是随机出现的选择， 不是固定的两句」。</p>
+<table>
+<thead>
+<tr class="header">
+<th>档位</th>
+<th>取法</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>连败 2 次 / 3 次</td>
+<td>只播 <code>RESCUE_STREAK_SCRIPTS</code> 对应专属段</td>
+</tr>
+<tr class="even">
+<td>其余（1 次 / ≥ 4 次）</td>
+<td>从 <code>RESCUE_SCRIPTS</code> 四段候选里<strong>随机挑一整段</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>候选四段：①「啧啧…捞回来了 / 感谢我吧…捞回了点东西」（2 句）②「别泄气…」③「世上无难事…」④「这次还不错…」。</li>
+<li>掷骰只在 <code>NpcCatalog.get_rescue_script()</code> 里发生；演出方与实体都不掷，验收可用 <code>pick_index</code> 定值。</li>
+<li><code>Base99Rescue3D.plan_script_lines()</code> 是演出真正调用的入口，<strong>验收也走它</strong> —— 直接撩 <code>NpcCatalog</code> 的断言测不到"演出是不是随机抽的"。</li>
+</ul>
+<h3 id="149-演出期间的操作锁2026-11-08-r3">14.9 演出期间的操作锁（2026-11-08 r3）</h3>
+<p>业主：「这个时候需要玩家无法操作，鼠标旋转也不行，这个就是剧情过程」。</p>
+<table>
+<thead>
+<tr class="header">
+<th>维度</th>
+<th>机制</th>
+<th>为什么不能省</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>移动/开火/交互</td>
+<td><code>input_locked</code>（既有）</td>
+<td>——</td>
+</tr>
+<tr class="even">
+<td>残余速度与物理推移</td>
+<td><code>Base99Rescue3D._enforce_hold()</code> 每帧钉水平位置、清水平速度</td>
+<td>锁只拦输入，进锁前的速度仍会把人推走几十厘米</td>
+</tr>
+<tr class="odd">
+<td>锁掉线</td>
+<td><code>set_scripted_input_hold(true, force)</code> 每帧兜底重锁</td>
+<td><code>set_input_locked()</code> 在 <code>hp&lt;=0</code> 时<strong>静默不生效</strong>，而血量回填发生在锁之后</td>
+</tr>
+<tr class="even">
+<td>鼠标朝向</td>
+<td><code>Player3D.set_aim_locked(true)</code> → <code>_narrative_holds_aim()</code> 早退</td>
+<td><code>input_locked</code> 按设计<strong>不拦瞄准</strong>（那是给剧本 <code>actor.face</code> 留的口子），不补这条玩家晃鼠标就能把趴着的人转过来</td>
+</tr>
+<tr class="odd">
+<td>玩法按键</td>
+<td><code>Dungeon3D._unhandled_input</code> 在演出期间整段返回</td>
+<td>换枪 / 快捷物品 / M 大地图 / K 展示面板都算"操作"</td>
+</tr>
+<tr class="even">
+<td>背包</td>
+<td><code>InventoryUI._player_control_fully_locked()</code>（= <code>input_locked and aim_locked</code>）</td>
+<td>只锁移动的流程（主页面/衣柜/工坊）不受影响</td>
+</tr>
+<tr class="odd">
+<td>ESC / 暂停</td>
+<td><strong>不挡</strong></td>
+<td>演出万一卡住，玩家仍能呼出菜单退出</td>
+</tr>
+</tbody>
+</table>
+<p>起身时两个锁一起放开，验收 R14b 实测按键立刻能动。</p>
+<h3 id="1410-验收">14.10 验收</h3>
+<p><code>tests/verification/verify_base99_rescue.gd</code> / <code>.tscn</code>，注册在 <code>core_scenes</code>（紧随 <code>verify_base_npc_story_beat</code> 之后）。 断言组 R01–R14：候选段池与连败段逐字、无暂存不演、抽签规则（含保险格排除与实例去重）、塔楼不抽、 趴下+锁输入+站位+浅灰箱、播出的整段必须是候选段之一且逐句按序进气泡、<strong>演出方随机 60 次四段都要出现</strong>、 连败 2 次真实归航走专属段、起身归还、开箱清空并落地、10 秒消失且播出离场特效、连败计数三条边界、 演出期间完全无法操作（鼠标锁 + 按键 24 帧不位移 + 状态机 locked）与起身后恢复。</p>
+<p>反向对照（已实测会红）：演出写死第 0 段 → R08c 4 条；去掉鼠标锁（两处都去）→ R14 3 条； 只去掉 hold 那处、保留逐帧兜底 → R14b 1 条（说明兜底真的在起作用）；不调 <code>set_narrative_pose</code> → R06 1 条； 去掉浅灰配色 → R06 2 条。</p>
+</main></body></html>

@@ -1,0 +1,425 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>《逃离鸭科夫》(Escape From Duckov) UI 风格对标参考、文字布局拆解与关键词库</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>《逃离鸭科夫》(Escape From Duckov) UI 风格对标参考、文字布局拆解与关键词库</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#逃离鸭科夫escape-from-duckov-ui-风格对标参考文字布局拆解与关键词库">《逃离鸭科夫》(Escape From Duckov) UI 风格对标参考、文字布局拆解与关键词库</a></li><li><a href="#warning-状态变更2026-10-16">⚠️ 状态变更（2026-10-16）</a></li><li><a href="#1-为什么对标逃离鸭科夫核心设计哲学">1. 为什么对标《逃离鸭科夫》？（核心设计哲学）</a></li><li><a href="#2-官方实机截图逐张拆解8-张核心对标图">2. 官方实机截图逐张拆解（8 张核心对标图）</a></li><li><a href="#3-逃离鸭科夫文字排版与布局规范拆解typography--layout-spec">3. 《逃离鸭科夫》文字排版与布局规范拆解（Typography &amp; Layout Spec）</a></li><li><a href="#4-逃离鸭科夫ui-风格关键词库中英双语-prompt--design-tokens">4. 《逃离鸭科夫》UI 风格关键词库（中英双语 Prompt &amp; Design Tokens）</a></li><li><a href="#5-对弹壳风暴2现有-ui-的直接迭代启发差距对标表">5. 对《弹壳风暴2》现有 UI 的直接迭代启发（差距对标表）</a></li><li><a href="#6-已废弃第一批鸭科夫风格样板界面2026-10-16-冻结--同日全部回退">6. 已废弃：第一批鸭科夫风格样板界面（2026-10-16 冻结 → 同日全部回退）</a></li></ul></details><p class="source">来源：docs/v0.1/design/逃离鸭科夫UI风格对标参考与关键词库.md</p><h1 id="逃离鸭科夫escape-from-duckov-ui-风格对标参考文字布局拆解与关键词库">《逃离鸭科夫》(Escape From Duckov) UI 风格对标参考、文字布局拆解与关键词库</h1>
+<ul>
+<li><strong>对标游戏</strong>：《逃离鸭科夫》（<em>Escape From Duckov</em>，Team Soda 开发 / bilibili 发行，Steam AppID: <code>3167020</code>）</li>
+<li><strong>对标定位</strong>：俯视角 PVE 搜打撤（Extraction Looter-Shooter）游戏的<strong>轻量化、高可读性、圆角战术仓储 UI 典范</strong>。</li>
+<li><strong>本地参考图包目录</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs</code></li>
+<li><strong>关联主设计</strong>：<a href="UI%E4%B8%8EUX%E5%85%A8%E5%B1%80%E8%AE%BE%E8%AE%A1%E5%8F%8A%E5%85%A8%E7%95%8C%E9%9D%A2%E6%B8%85%E5%8D%95.html">UI与UX全局设计及全界面清单</a>、<a href="%E8%A3%85%E5%A4%87%E4%B8%8E%E6%A3%8B%E7%9B%98%E5%BC%8F%E5%8C%85%E8%A3%B9%E8%AE%BE%E8%AE%A1.html">装备与棋盘式包裹设计</a></li>
+</ul>
+<blockquote>
+<a id="-状态变更2026-10-16"></a><h2 id="warning-状态变更2026-10-16">⚠️ 状态变更（2026-10-16）</h2>
+<p><strong>本文档第 1~5 章降级为「素材参考库」，第 6 章提出的鸭科夫风格实现方案已被否决并全部回退。</strong></p>
+<p>用户评审结论：深蓝圆角胶囊风<strong>不适合</strong>《弹壳风暴2》的第一人称向下探索语境（遮挡实景、视觉噪音、与硬边低多边形美术气质冲突）。</p>
+<p><strong>现行生效的 UI 规范</strong>：<a href="UI%E9%A3%8E%E6%A0%BC%E8%A7%84%E8%8C%83_%E6%A3%B1%E9%95%9C%E7%BA%BF%E6%A1%86.html">UI风格规范_棱镜线框</a>（<code>PRISM-WIREFRAME</code>）。 该规范已移除全部 <code>DUCKOV_*</code> Token 与 <code>make_duckov_*</code> 工厂，重新定义为「白线 + 白字、不画卡片、零辉光零渐变」的线框语言。</p>
+<p>本文档保留价值：第 1~5 章的<strong>截图逐张拆解</strong>与<strong>关键词库</strong>仍是有效的竞品素材（可继续用于检索、情绪板、文案参考），但<strong>不得再据其实现 UI</strong>。</p>
+</blockquote>
+<hr>
+<h2 id="1-为什么对标逃离鸭科夫核心设计哲学">1. 为什么对标《逃离鸭科夫》？（核心设计哲学）</h2>
+<p>传统搜打撤游戏（如《逃离塔科夫》《暗区突围》）采用硬核拟真军武风，UI 充斥着细碎的表格线、冰冷的直角金属框与极小字号的工业铭文，在俯视角/斜俯视角动作射击中极易造成视觉疲劳。</p>
+<p>《逃离鸭科夫》之所以能与卡通/3D 风格完美融合，核心在于它做了一次**“硬核机制、轻量包装”**的降维：</p>
+<ol type="1">
+<li><strong>去掉全屏黑底，保留中央实景</strong>：打开背包/搜刮时，画面中央的 3D 角色、聚光灯圈与周围环境依然清晰可见（仅外围做柔和暗角），玩家随时能感知身边风吹草动。</li>
+<li><strong>圆角深灰蓝面板 + 灰白细描边</strong>：用磨砂半透明的深板岩灰蓝（Slate Navy）替代死黑，用 <code>8px~12px</code> 圆角替代尖锐斜切角，既保留战术秩序感，又极其护眼。</li>
+<li><strong>单元格内信息高度克制</strong>：格子里<strong>45° 斜放的等距高饱和 3D/2D 图标占满 80% 面积</strong>，文字严格退守四角（左上配件点、右上绿条耐久、右下数量+底对齐单行短名称），绝不遮挡模型主体。</li>
+</ol>
+<hr>
+<h2 id="2-官方实机截图逐张拆解8-张核心对标图">2. 官方实机截图逐张拆解（8 张核心对标图）</h2>
+<p>以下 8 张 1920×1080 官方原画级实机截图已全部下载至 <code>outputs/duckov_ui_refs/</code>，按功能模块拆解如下：</p>
+<h3 id="参考图-01背包装备与战利品双侧搜刮界面中文版">参考图 01：背包、装备与战利品双侧搜刮界面（中文版）</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\01_鸭科夫_背包与战利品搜刮_中文版.jpg</code></li>
+<li><strong>覆盖模块</strong>：顶栏全局 Tab 导航、左侧【装备 + 背包】一体化主面板、底部中央【快捷栏 3~8】、右侧【战利品容器】面板。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>顶部居中圆盘导航</strong>：5 枚图标（背包、角色身体、任务书签、地图、钥匙串），当前选中项采用<strong>天蓝色实心发光圆盘（<code>#38B6FF</code>）</strong>，正下方直接挂负重文本 <code>6.3/49kg</code>，底托一条两端渐隐的白色细高光线。</li>
+<li><strong>右上悬浮钞票胶囊</strong>：主面板左上方独立悬浮圆角胶囊 <code>[💵 43,140]</code>，字号醒目，不挤占面板内部标题栏。</li>
+<li><strong>斜纹警戒分节条（Hazard Stripe Header）</strong>：<code>装备</code> 与 <code>背包 (1/23)</code> 两个子区块的标题栏采用深色底 + <strong>45° 暗灰斜纹底图</strong>，瞬间拉开“标题区”与“格子区”的视觉层级。</li>
+<li><strong>装备槽空位剪影与外置标签</strong>：武器、身体、头部、背包、图腾为空时，格子内部显示半透明灰白部位剪影；<strong>槽位名称（<code>武器</code>、<code>身体</code>、<code>头部</code>）写在格子正下方外部</strong>，而已装入物品的名字（<code>AK-47</code>）写在格子内部右下角。</li>
+</ul></li>
+</ul>
+<h3 id="参考图-02背包满配装备与小型容器工具箱搜刮中文版">参考图 02：背包、满配装备与小型容器（工具箱）搜刮（中文版）</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\02_鸭科夫_背包与工具箱搜刮_中文版.jpg</code></li>
+<li><strong>覆盖模块</strong>：装备栏满配状态、背包多品类物资排布、右侧 1×5 小型容器（<code>工具箱 (0/5)</code>）。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>容器面板高度自适应</strong>：右侧工具箱只有 5 格，面板外框便紧贴这 1 行 5 格收缩，绝不画多余的空框挡住背后的蓝色大巴车实景。</li>
+<li><strong>物品格内四角信息锚点</strong>：
+<ul>
+<li><code>AK-47</code> / <code>AK74U</code> 左上角：<code>••••○</code>（圆点代表配件槽占用情况，实心白点=已装配件，空心黑点=空槽）；</li>
+<li><code>一级防弹衣</code> / <code>老钢盔</code> 上沿：紧贴图标顶部的一条细长<strong>翠绿色耐久度进度条</strong>；</li>
+<li><code>普通弹 84</code> / <code>生锈子弹 35</code>：右下角分为两行——上行字号略大为纯白堆叠数 <code>84</code>，紧贴底边为小号物品名 <code>普通弹</code>。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="参考图-03高容量背包右侧扩容箱与宠物安全槽英文版">参考图 03：高容量背包、右侧扩容箱与宠物安全槽（英文版）</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\03_鸭科夫_高容量背包与扩容箱宠物槽_英文版.jpg</code></li>
+<li><strong>覆盖模块</strong>：<code>Backpack (51/72)</code> 大容量滚动网格、<code>Sort</code>（整理）按钮、面板右侧外挂【扩容箱 + 宠物狗爪槽】、品质色阶底光。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>品质色内发光渐变（Rarity Inner Glow）</strong>：普通物品格为深灰蓝底；稀有/史诗/传说物品格采用**“四周向中心衰减的柔和彩色内发光 + 同色发光细描边”**（绿 <code>#38C864</code>、蓝 <code>#3898FF</code>、紫 <code>#A855F7</code>、暖橙金 <code>#F59E0B</code>），既凸显高价值感（搜红/搜金爽感），又不会把底板染成刺眼的纯色块。</li>
+<li><strong>高对比白色整理按钮（<code>Sort</code>）</strong>：在 <code>Backpack (51/72)</code> 标题栏右侧，放置一枚高亮的浅灰白圆角按钮 <code>Sort</code>（深色字），与深色底板形成极强反差，一键可达。</li>
+<li><strong>主面板右侧外挂副栏（Side Dock）</strong>：扩容箱（Expansion）与宠物安全槽（狗爪图标，对应本项目的<strong>保险柜</strong>）作为独立的小耳朵面板紧贴在主面板右上侧外壁，结构极其紧凑。</li>
+</ul></li>
+</ul>
+<h3 id="参考图-04战局日间探索-hud-与动态准星弹药日间版">参考图 04：战局日间探索 HUD 与动态准星弹药（日间版）</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\04_鸭科夫_战局HUD与准星弹药_日间版.jpg</code></li>
+<li><strong>覆盖模块</strong>：角色头顶随动血条、鼠标准星旁实时弹药读数、底部居中一体化战术底栏（水滴/闪电圆环 + 武器槽 1~2 + 道具栏 3~8）。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>视线焦点零转移（准星挂弹药 + 头顶挂血条）</strong>：玩家战斗时眼睛盯着准星和鸭子，因此准星右下角直接挂 <code>[25]</code> 剩余弹药框，鸭子头顶直接挂圆角红血条。</li>
+<li><strong>底部居中快捷底栏</strong>：
+<ul>
+<li>左侧两枚双层圆环仪表：蓝色水滴环（水分）、橙色闪电环（体力/能量），外圈为彩色进度弧，内圈为深色圆底+纯白剪影图标。</li>
+<li>主副武器槽 <code>1</code>、<code>2</code>：当前激活武器槽 <code>1</code> 带<strong>亮橙色外发光圆角框（<code>#FF7A22</code>）</strong>，槽位顶部堆叠两枚小胶囊：<code>[生锈子弹] [T]</code>（当前装填弹种与切换键）与 <code>25/32</code>（弹匣/备弹）。</li>
+<li>底部键位角标：所有槽位正下方统一骑跨一枚<strong>纯白圆角小方片（黑字 <code>1</code>~<code>8</code>）</strong>，键位提示清晰得像实体键盘帽。</li>
+</ul></li>
+</ul></li>
+</ul>
+<h3 id="参考图-05战局夜间探索-hud左上角数字时钟与风暴倒计时">参考图 05：战局夜间探索 HUD、左上角数字时钟与风暴倒计时</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\05_鸭科夫_战局HUD与时间风暴倒计时_夜景版.jpg</code></li>
+<li><strong>覆盖模块</strong>：左上角七段数码管时钟 + 天气 + 风暴倒计时胶囊、底部左侧水平生命胶囊条、右下角射程指示器。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>左上角时间与环境播报组（无大背板）</strong>：
+<ul>
+<li>第一行：左侧超大号**七段数码管字体（7-Segment LED）**显示 <code>04:32</code>，右侧上下分行小字 <code>Night</code> / <code>Sunny</code>。</li>
+<li>第二行：圆角半透明深色胶囊条 <code>Strom Arrives In: 019:28 🌀</code>，倒计时数字采用醒目的淡紫色等宽体。</li>
+</ul></li>
+<li><strong>左下水平圆角血条胶囊</strong>：<code>❤️ [ 60 / 60 ]</code>，鲜红色圆角填充条，文字居中压在血条正中。</li>
+<li><strong>右下角最佳射程距离指示器</strong>：<code>[🎯] 09 M</code>，绿色靶心图标 + 实时瞄准距离米数（最佳射程内为绿/白，超出射程变红）。</li>
+</ul></li>
+</ul>
+<h3 id="参考图-06战局战斗伤害飘字掩体进度环与左下角-debuff-计时">参考图 06：战局战斗伤害飘字、掩体进度环与左下角 Debuff 计时</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\06_鸭科夫_战斗飘字与Debuff状态HUD.jpg</code></li>
+<li><strong>覆盖模块</strong>：3D 空间伤害数字飘字、角色旁绿色小圆环、左下角负面状态（<code>💀 Disturbance 3s</code>）。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>伤害数字飘字</strong>：命中敌人时弹出纯白无衬线粗体 <code>8.6</code>（带深色细描边），垂直微幅叠排，干净利落不遮挡弹道特效。</li>
+<li><strong>左下角状态胶囊</strong>：在血条左侧弹出 <code>[💀] Disturbance 3s</code>，圆形白底黑骷髅图标 + 状态名 + 剩余秒数。</li>
+</ul></li>
+</ul>
+<h3 id="参考图-07基地藏身处bunker全局俯视与极简常驻-hud">参考图 07：基地藏身处（Bunker）全局俯视与极简常驻 HUD</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\07_鸭科夫_基地藏身处俯视与底栏HUD.jpg</code></li>
+<li><strong>覆盖模块</strong>：基地非战斗态 HUD、右上角按键提示（<code>操作说明 [O]</code>）。</li>
+<li><strong>关键视觉特征</strong>：在基地内，画面 92% 以上完全留给 3D 藏身处网格房间与工作台设施，仅保留底部居中快捷栏与右上角单行 <code>操作说明 [O]</code>（文字 + 白色键帽框），极度清爽。</li>
+</ul>
+<h3 id="参考图-08角色外观定制界面衣柜捏脸与高饱和胶囊按钮">参考图 08：角色外观定制界面（衣柜/捏脸）与高饱和胶囊按钮</h3>
+<ul>
+<li><strong>本地文件</strong>：<code>I:\工作项目\shellstrom2\outputs\duckov_ui_refs\08_鸭科夫_角色外观定制与胶囊按钮UI.jpg</code></li>
+<li><strong>覆盖模块</strong>：左侧部位垂直导航列、次级参数滑块卡片、中央 3D 镜框角色预览、右下角确认/放弃大号胶囊按钮。</li>
+<li><strong>关键视觉特征</strong>：
+<ul>
+<li><strong>三级清晰左对齐列</strong>：第一列为大号带图标胶囊标签（<code>Head</code> 选中态为深青色圆角块，其余为白字带阴影）；第二列为圆角灰蓝参数卡（<code>Feather Color</code>、<code>Head Size</code>、<code>Head Height</code>），滑块左侧带纯白椭圆数字气泡 <code>[0.07]</code>。</li>
+<li><strong>右下角果冻感大胶囊按钮</strong>：<code>[✓ Confirm]</code> 采用鲜亮草绿色（<code>#76D646</code>）大圆角矩形，上方配小一号珊瑚红胶囊 <code>[✕ Give Up]</code>（<code>#F25C54</code>），功能意图一目了然。</li>
+</ul></li>
+</ul>
+<hr>
+<a id="3-逃离鸭科夫文字排版与布局规范拆解typography-layout-spec"></a><h2 id="3-逃离鸭科夫文字排版与布局规范拆解typography--layout-spec">3. 《逃离鸭科夫》文字排版与布局规范拆解（Typography &amp; Layout Spec）</h2>
+<p>为了把“鸭科夫味”精准转化到《弹壳风暴2》的 UI 代码（<code>UIPalette</code> / <code>UIStyleFactory</code> / <code>ItemSlot</code>）中，提炼以下 <strong>6 条量化排版与布局法则</strong>：</p>
+<h3 id="31-屏幕空间与三段式构图法则screen-composition">3.1 屏幕空间与三段式构图法则（Screen Composition）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>区域</th>
+<th>鸭科夫布局参数</th>
+<th>视觉与交互作用</th>
+<th>对标《弹壳风暴2》落地映射</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>左栏（自我域）</strong></td>
+<td>宽约 <code>28%~32%</code> 屏宽，距左边缘 <code>36px</code>，上下留白</td>
+<td>承载<strong>装备栏 + 随身背包 + 左下负重条</strong>，顶部悬浮货币胶囊</td>
+<td>对应 <code>InventoryUI</code> 左栏（装备/配件）或左移合并后的个人栏</td>
+</tr>
+<tr class="even">
+<td><strong>中场（实景域）</strong></td>
+<td>占屏宽 <strong><code>35%~45%</code> 完全通透</strong></td>
+<td>保持 3D 角色与周边地面可辨认；顶部挂 5 图标导航，底部挂快捷栏</td>
+<td>对应 <code>InventoryUI</code> 中央 3D 兔子角色预览与拖放丢弃留白区</td>
+</tr>
+<tr class="odd">
+<td><strong>右栏（外部域）</strong></td>
+<td>宽约 <code>28%~32%</code> 屏宽，距右边缘 <code>36px</code>，高度随行数自适应</td>
+<td>承载<strong>地面战利品容器 / 基地大仓库 / 自动售货机</strong>，不用时完全隐藏</td>
+<td>对应 <code>VaultMenu</code> 右栏仓库、<code>BaseVendingMenu</code> 货架</td>
+</tr>
+</tbody>
+</table>
+<h3 id="32-面板与容器四级结构panel-hierarchy">3.2 面板与容器四级结构（Panel Hierarchy）</h3>
+<ol type="1">
+<li><strong>外层主面板（Main Card）</strong>：深板岩灰蓝半透明 <code>rgba(30, 38, 49, 0.88)</code>，外描边 <code>1.5px solid rgba(255, 255, 255, 0.16)</code>，圆角 <code>10px</code>。</li>
+<li><strong>斜纹分节标题条（Section Header Bar）</strong>：高 <code>28px</code>，底色加深至 <code>rgba(18, 23, 30, 0.92)</code>，叠加 <code>45°</code> 暗色斜纹（stripe pattern），左侧内边距 <code>12px</code> 放置分节标题（如 <code>背包 (11/27)</code>），右侧内嵌小号浅色圆角功能按钮（如 <code>整理 / Sort</code>）。</li>
+<li><strong>物品单元格（Item Slot Cell）</strong>：基准正方形（约 <code>64×64</code> 或连续棋盘 <code>50×50</code>），底色 <code>rgba(42, 51, 64, 0.78)</code>，内描边 <code>1px solid rgba(255, 255, 255, 0.12)</code>，圆角 <code>6px</code>，格间距 <code>6px</code>。</li>
+<li><strong>底部状态注脚条（Footer Pill）</strong>：主面板底部外挂一条高 <code>26px</code> 的独立窄条（如 <code>负重 [━━━━────] 31.8/50kg</code>），将次要进度条剥离出主框，减轻主面板拥挤感。</li>
+</ol>
+<h3 id="33-单元格内文字与角标的四角退让铁律slot-micro-typography">3.3 单元格内文字与角标的“四角退让”铁律（Slot Micro-Typography）</h3>
+<p>在《逃离鸭科夫》中，<strong>文字绝不横跨格子中央</strong>，严格按以下四个角位锚定：</p>
+<ul>
+<li><strong>左上角（Top-Left）</strong>：<strong>结构/配件状态</strong> —— 用一排 <code>4~6px</code> 的圆点 <code>••••○</code> 表示武器配件槽已装数量（无需写文字“配件 4/5”）。</li>
+<li><strong>顶边（Top-Edge）</strong>：<strong>耐久/充能状态</strong> —— 紧贴格子上边框内侧画一条高 <code>3px</code> 的翠绿/亮黄进度条（无需写数字“耐久 85%”）。</li>
+<li><strong>右下角第二行（Bottom-Right, Line 1）</strong>：<strong>堆叠数量</strong> —— 纯白粗体数字（如 <code>30</code>、<code>1058</code>），字号 <code>13~14px</code>，带 <code>2px</code> 黑色描边，右对齐。</li>
+<li><strong>底边居右/居中（Bottom-Edge, Line 2）</strong>：<strong>物品短名称</strong> —— 浅灰白无衬线字（<code>#E8EEF5</code>），字号 <code>11~12px</code>，单行截断（<code>...</code>），紧贴下边框 <code>3px</code> 处，带深色描边。</li>
+<li><strong>格子正下方外部（Outside Bottom）</strong>：<strong>槽位固有属性名</strong> —— 仅用于装备栏（如 <code>武器</code>、<code>身体</code>、<code>头部</code>、<code>背包</code>）或快捷栏键位白块 <code>[1]</code>~<code>[8]</code>，与物品本身的名字彻底分离，不会混淆“槽位名”和“物品名”。</li>
+</ul>
+<a id="34-字体与数字排版特征font-numerals"></a><h3 id="34-字体与数字排版特征font--numerals">3.4 字体与数字排版特征（Font &amp; Numerals）</h3>
+<ol type="1">
+<li><strong>UI 正文字体</strong>：圆润、现代、高 x-height 的黑体/无衬线体（中文近似 <strong>思源黑体 Bold / 鸿蒙黑体 Medium</strong>，英文近似 <strong>Rubik / Din Pro Rounded</strong>），全部带柔和暗色阴影或细描边，杜绝细瘦锯齿字。</li>
+<li><strong>标题与数量关系</strong>：分节标题统一采用 <code>标题名 (当前值/上限值)</code> 格式（如 <code>背包 (11/27)</code>、<code>战利品 (10/10)</code>），括号与数字紧跟标题，不另起一行。</li>
+<li><strong>HUD 时间专属字体</strong>：左上角世界时钟强制使用 <strong>7段数码管字体（7-Segment Digital Font）</strong>，瞬间建立电子战术表盘感。</li>
+<li><strong>键位提示（Keycap Badge）</strong>：所有快捷键提示（<code>[T]</code>、<code>[O]</code>、<code>[1]~[8]</code>、<code>[V]</code>）一律渲染为**“纯白实心小圆角方块 + 深黑粗体字母”**，在深色画面中辨识度极高。</li>
+</ol>
+<hr>
+<a id="4-逃离鸭科夫ui-风格关键词库中英双语-prompt-design-tokens"></a><h2 id="4-逃离鸭科夫ui-风格关键词库中英双语-prompt--design-tokens">4. 《逃离鸭科夫》UI 风格关键词库（中英双语 Prompt &amp; Design Tokens）</h2>
+<p>以下关键词库已按**“视觉总基调”、“色彩与材质”、“布局与构图”、“控件与微排版”**四层结构化整理，可直接用于后续 UI 美术生成（ImageGen）、Shader/StyleBox 编写及设计评审。</p>
+<h3 id="41-视觉总基调关键词core-aesthetic-keywords">4.1 视觉总基调关键词（Core Aesthetic Keywords）</h3>
+<ul>
+<li><strong>中文关键词</strong>： <code>鸭科夫风轻量化战术 UI</code>、<code>柔和深板岩灰蓝</code>、<code>磨砂半透明圆角面板</code>、<code>高可读性现代无衬线</code>、<code>去全屏遮罩实景通透</code>、<code>高饱和等距物品图标</code>、<code>内发光品质色阶</code>、<code>白底黑字实体键帽角标</code>、<code>硬核搜打撤的休闲化包装</code></li>
+<li><strong>英文关键词（Prompt Ready）</strong>： <code>Escape from Duckov UI style</code>, <code>lightweight tactical extraction shooter UI</code>, <code>soft slate-navy translucent panels</code>, <code>rounded corners (8px-10px)</code>, <code>subtle frosted glass backdrop</code>, <code>clean modern sans-serif typography</code>, <code>isometric 45-degree tilted 3D item icons</code>, <code>rarity inner-glow border gradients</code>, <code>solid white keycap badges</code>, <code>unobstructed center gameplay viewport</code></li>
+</ul>
+<a id="42-色彩与材质-token-对照表color-surface-tokens"></a><h3 id="42-色彩与材质-token-对照表color--surface-tokens">4.2 色彩与材质 Token 对照表（Color &amp; Surface Tokens）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>语义角色</th>
+<th>鸭科夫实机提取色值 (Hex / RGBA)</th>
+<th>视觉描述与关键词</th>
+<th>对应《弹壳风暴2》<code>UIPalette</code> 建议值</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>主面板底色 (<code>Panel BG</code>)</strong></td>
+<td><code>#1E2631</code> (Alpha <code>88%</code>)</td>
+<td>深板岩灰蓝、冷调磨砂半透明 (<code>Deep Slate Navy, 88% opacity</code>)</td>
+<td><code>Color(0.12, 0.15, 0.19, 0.88)</code></td>
+</tr>
+<tr class="even">
+<td><strong>分节标题栏 (<code>Header Bar</code>)</strong></td>
+<td><code>#131820</code> + <code>#1C232E</code> 斜纹</td>
+<td>45° 暗色警戒斜纹底栏 (<code>Dark Charcoal with 45° subtle hazard stripes</code>)</td>
+<td>标题栏 StyleBox 叠加斜线 Shader/纹理</td>
+</tr>
+<tr class="odd">
+<td><strong>普通物品格 (<code>Slot Normal</code>)</strong></td>
+<td><code>#2A3441</code> (Alpha <code>78%</code>)</td>
+<td>柔和钢灰蓝方格、圆角 6px (<code>Muted Steel Blue cell, 6px radius</code>)</td>
+<td><code>Color(0.16, 0.20, 0.25, 0.78)</code></td>
+</tr>
+<tr class="even">
+<td><strong>面板/格子细描边 (<code>Outline</code>)</strong></td>
+<td><code>#FFFFFF</code> (Alpha <code>14%~18%</code>)</td>
+<td>1px 灰白微透明高光描边 (<code>1px crisp translucent white border</code>)</td>
+<td><code>Color(0.85, 0.90, 0.96, 0.18)</code></td>
+</tr>
+<tr class="odd">
+<td><strong>激活/选中高亮 (<code>Active/Focus</code>)</strong></td>
+<td><code>#FF7A22</code> / <code>#FA9E32</code></td>
+<td>暖阳橙发光外框 (<code>Warm Tactical Orange outer glow border</code>)</td>
+<td><code>UIPalette.INVENTORY_SELECTED</code></td>
+</tr>
+<tr class="even">
+<td><strong>导航选中主色 (<code>Nav Cyan</code>)</strong></td>
+<td><code>#38B6FF</code></td>
+<td>清亮天蓝实心圆盘 (<code>Bright Sky Cyan active pill</code>)</td>
+<td><code>Color(0.22, 0.71, 1.00, 1.0)</code></td>
+</tr>
+<tr class="odd">
+<td><strong>确认/正向按钮 (<code>Confirm Green</code>)</strong></td>
+<td><code>#76D646</code></td>
+<td>高饱和草绿果冻胶囊 (<code>Vibrant Lime Green rounded pill button</code>)</td>
+<td><code>Color(0.46, 0.84, 0.27, 1.0)</code></td>
+</tr>
+<tr class="even">
+<td><strong>放弃/危险按钮 (<code>Danger Coral</code>)</strong></td>
+<td><code>#F25C54</code> / <code>#E84848</code></td>
+<td>柔和珊瑚红胶囊 (<code>Soft Coral Red warning button</code>)</td>
+<td><code>Color(0.95, 0.36, 0.33, 1.0)</code></td>
+</tr>
+<tr class="odd">
+<td><strong>品质色阶 (<code>Rarity Glow</code>)</strong></td>
+<td>绿 <code>#38C864</code> / 蓝 <code>#3898FF</code> / 紫 <code>#A855F7</code> / 橙 <code>#F59E0B</code></td>
+<td>边缘向内径向衰减发光 (<code>Radial inner-glow rarity tint + colored border</code>)</td>
+<td>按 <code>common/uncommon/rare/epic/legendary</code> 映射</td>
+</tr>
+</tbody>
+</table>
+<a id="43-布局與组件特征关键词layout-component-keywords"></a><h3 id="43-布局與组件特征关键词layout--component-keywords">4.3 布局與组件特征关键词（Layout &amp; Component Keywords）</h3>
+<ul>
+<li><strong>背包与搜刮（Inventory &amp; Looting）</strong>：
+<ul>
+<li><code>Dual-panel side-by-side layout</code>（左右双侧分栏，中央留空 40% 实景）</li>
+<li><code>Floating currency pill above panel</code>（面板左上角外悬浮钞票/金币胶囊）</li>
+<li><code>Diagonal striped section header</code>（带斜纹底图的分节标题条：<code>装备</code> / <code>背包 (X/Y)</code>）</li>
+<li><code>High-contrast white Sort button</code>（标题栏右侧内嵌纯白浅灰高对比【整理】按钮）</li>
+<li><code>External bottom slot labels</code>（装备槽位功能名写在格子正下方外部，物品名写在格子内底边）</li>
+<li><code>Top-left attachment dots (••••○)</code>（武器格左上角用微型实心/空心圆点矩阵表征配件槽占用）</li>
+<li><code>Detached bottom weight progress bar</code>（面板底部独立外挂负重/容量细进度条）</li>
+</ul></li>
+<li><strong>战局常驻 HUD（Combat HUD）</strong>：
+<ul>
+<li><code>Bottom-center unified hotbar</code>（底部居中一体化武器+消耗品快捷栏）</li>
+<li><code>Dual circular survival gauges</code>（快捷栏左侧并排双圆环仪表：蓝水滴/橙闪电）</li>
+<li><code>Crosshair-attached ammo counter</code>（准星右下角随动剩余弹药数小框）</li>
+<li><code>Overhead rounded health bar</code>（角色头顶紧贴圆角红血条）</li>
+<li><code>7-segment digital clock HUD</code>（左上角七段数码管时间 + 胶囊倒计时条）</li>
+<li><code>Solid white keycap badges [1]-[8]</code>（跨骑在槽位底边的白底黑字实体键帽角标）</li>
+</ul></li>
+</ul>
+<hr>
+<h2 id="5-对弹壳风暴2现有-ui-的直接迭代启发差距对标表">5. 对《弹壳风暴2》现有 UI 的直接迭代启发（差距对标表）</h2>
+<p>对比上面提取的《逃离鸭科夫》实机截图与《弹壳风暴2》2026-10-15 版 <code>InventoryUI</code> 实机截图（<code>inventory_1920.png</code>），可以立刻锁定以下 <strong>5 个最具性价比的视觉升级点</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>序号</th>
+<th>对比维度</th>
+<th>《逃离鸭科夫》实机做法</th>
+<th>《弹壳风暴2》当前做法 (<code>inventory_1920.png</code>)</th>
+<th>可直接落地的升级动作</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>1</strong></td>
+<td><strong>分节标题栏区分度</strong></td>
+<td>采用 <strong>深色底 + 45° 斜纹背景条</strong> 包裹 <code>装备</code>、<code>背包 (11/27)</code>，区块边界一目了然</td>
+<td>纯文字标题（如蓝字 <code>随身装备</code>、<code>背包装备</code>）直接写在同色底板上，上下区块容易粘连</td>
+<td>为左栏分节与右栏 <code>背包</code>、<code>保险柜</code> 增加 <code>28px</code> 高的深色斜纹标题条</td>
+</tr>
+<tr class="even">
+<td><strong>2</strong></td>
+<td><strong>武器配件槽状态表达</strong></td>
+<td>武器格左上角直接画 <strong><code>••••○○</code> 6 个微型圆点</strong>，一眼看出装了几个配件</td>
+<td>武器格下方写小字 <code>命运 0/4</code>，配件槽单独占 6 个 <code>50×50</code> 方格写文字 <code>×瞄具</code>、<code>×枪口</code></td>
+<td>在武器卡左上角增加配件/命运圆点矩阵；空配件槽改用半透明部位剪影图标 + 槽下外部小字</td>
+</tr>
+<tr class="odd">
+<td><strong>3</strong></td>
+<td><strong>品质稀有度呈现</strong></td>
+<td>格子采用 <strong>边缘向内衰减的彩色内发光（Inner Glow）+ 亮色细边</strong>，通透且高级</td>
+<td>仅靠边框颜色变化，格子内部底色全是一样的深蓝，高稀有度物品不够抓眼球</td>
+<td>在 <code>ItemSlot</code> 中为稀有以上物品绘制四周向中心透明的径向/线性内发光渐变层</td>
+</tr>
+<tr class="even">
+<td><strong>4</strong></td>
+<td><strong>快捷键角标（Keycap）</strong></td>
+<td>统一采用 <strong>白底黑字圆角小键帽 <code>[1]</code> <code>[2]</code> <code>[T]</code> <code>[O]</code></strong>，骑跨在槽位底边中点</td>
+<td>左上角直接写灰白纯文本 <code>[1] 主武器</code>、底部写 <code>[3]空</code>，缺乏按钮实体感</td>
+<td>封装通用键帽绘制函数：白底（<code>#F0F4F8</code>）+ 4px 圆角 + 深黑粗体字，用于快捷栏、武器槽与 HUD 提示</td>
+</tr>
+<tr class="odd">
+<td><strong>5</strong></td>
+<td><strong>左上角时间与倒计时</strong></td>
+<td><strong>7段数码管大字时间</strong> + 下方独立圆角胶囊倒计时条</td>
+<td>普通无衬线小字 <code>2075-01-01 09:00</code> 放在右上角</td>
+<td>将世界时间或遭遇倒计时升级为数码管风格字形 + 胶囊底托，强化战术电子表质感</td>
+</tr>
+</tbody>
+</table>
+<hr>
+<a id="6-已废弃第一批鸭科夫风格样板界面2026-10-16-冻结-同日全部回退"></a><h2 id="6-已废弃第一批鸭科夫风格样板界面2026-10-16-冻结--同日全部回退">6. 已废弃：第一批鸭科夫风格样板界面（2026-10-16 冻结 → 同日全部回退）</h2>
+<blockquote>
+<p><strong>本章内容已整体作废，仅保留条目以便追溯。</strong> 以下实现（<code>DUCKOV_*</code> Token、<code>make_duckov_*</code> 工厂、 <code>apply_duckov_*</code>、<code>_apply_duckov_pause_style</code>、<code>_make_duckov_hud_card_style</code>、45° 斜纹标题条、 <code>TRANS_BACK</code> 弹性弹出）已从代码中<strong>全部删除</strong>，替换为「棱镜线框」体系。 相应截图目录 <code>outputs/duckov_ui_redesign_20261016/</code> 亦已被 <code>outputs/prism_ui_redesign_20261016/</code> 取代。</p>
+</blockquote>
+<h3 id="61-被删除的-token-与工厂追溯用">6.1 被删除的 Token 与工厂（追溯用）</h3>
+<ol type="1">
+<li><strong>色彩 Token（<code>UIPalette.DUCKOV_*</code>，已删除）</strong>：
+<ul>
+<li><code>DUCKOV_PANEL_BG</code> / <code>DUCKOV_MODAL_BG</code> 深板岩灰蓝底板；</li>
+<li><code>DUCKOV_HEADER_BG</code> + <code>DUCKOV_HEADER_STRIPE</code>（45° 警戒斜纹标题条）；</li>
+<li><code>DUCKOV_CARD_BG</code> / <code>DUCKOV_SLOT_BG</code> / <code>DUCKOV_OUTLINE</code> / <code>DUCKOV_SHADOW</code>；</li>
+<li><code>DUCKOV_ACTIVE_ORANGE</code>（<code>#FF7A22</code>）、<code>DUCKOV_NAV_CYAN</code>（<code>#38B6FF</code>）、 <code>DUCKOV_CONFIRM_GREEN</code>（<code>#76D646</code>）、<code>DUCKOV_DANGER_CORAL</code>（<code>#F25C54</code>）、<code>DUCKOV_WARN_AMBER</code>；</li>
+<li><code>DUCKOV_KEYCAP_BG</code> / <code>DUCKOV_KEYCAP_TEXT</code> / <code>DUCKOV_VALUE_PILL_BG</code> / <code>DUCKOV_VALUE_PILL_TEXT</code>；</li>
+<li><code>DUCKOV_HP_RED</code> / <code>DUCKOV_HP_BG</code>。</li>
+</ul></li>
+<li><strong>工厂方法（<code>UIStyleFactory</code>，已删除）</strong>：
+<ul>
+<li><code>make_duckov_panel()</code> / <code>make_duckov_card()</code>（<code>12~14px</code> 圆角 + 柔和投影）；</li>
+<li><code>make_duckov_section_header()</code> / <code>attach_duckov_header_stripes()</code>；</li>
+<li><code>apply_duckov_button()</code>（6 种语义胶囊）/ <code>apply_duckov_check_button()</code> / <code>apply_duckov_slider()</code>；</li>
+<li><code>make_duckov_keycap_badge()</code> / <code>make_duckov_value_pill_style()</code>。</li>
+</ul></li>
+<li><strong>动效（<code>UIFX</code>，已改档）</strong>：
+<ul>
+<li><code>pop_in_modal</code> 原为 <code>0.16s / 0.94→1.0 / TRANS_BACK</code>（有回弹），现为 <code>0.14s / 0.985→1.0 / TRANS_CUBIC</code>（<strong>刻意去掉回弹</strong>）；</li>
+<li><code>switch_page_fade</code> 原为 <code>0.12s</code>（含上浮位移），现为 <code>0.10s</code> 纯淡入。</li>
+</ul></li>
+</ol>
+<h3 id="62-被取代的样板界面清单追溯用">6.2 被取代的样板界面清单（追溯用）</h3>
+<table>
+<thead>
+<tr class="header">
+<th>序号</th>
+<th>页面</th>
+<th>鸭科夫方案（已废弃）</th>
+<th>现行方案</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>01</td>
+<td>战局与塔楼常驻 HUD</td>
+<td>圆角鲜红胶囊血条 + 天蓝竖条引导卡 + 暖橙激活武器卡</td>
+<td>见 <a href="UI%E9%A3%8E%E6%A0%BC%E8%A7%84%E8%8C%83_%E6%A3%B1%E9%95%9C%E7%BA%BF%E6%A1%86.html">棱镜线框 §9</a></td>
+</tr>
+<tr class="even">
+<td>02</td>
+<td>ESC 暂停主菜单</td>
+<td>深灰蓝圆角大卡 + 果冻草绿大胶囊</td>
+<td>同左</td>
+</tr>
+<tr class="odd">
+<td>03</td>
+<td>ESC 画面设置子页</td>
+<td>45° 警示斜纹标题条 + 圆角开关卡</td>
+<td>同左</td>
+</tr>
+<tr class="even">
+<td>04</td>
+<td>ESC 操作设置子页</td>
+<td>暖橙斜纹标题条 + 天蓝滑条 + 白椭圆数值气泡</td>
+<td>同左</td>
+</tr>
+<tr class="odd">
+<td>05</td>
+<td>98F 安全屋撤离确认</td>
+<td>珊瑚红描边圆角卡 + 草绿/珊瑚双胶囊</td>
+<td>同左</td>
+</tr>
+<tr class="even">
+<td>06</td>
+<td>远征退出确认</td>
+<td>同构危险确认规范</td>
+<td>同左</td>
+</tr>
+<tr class="odd">
+<td>07</td>
+<td>死亡结算返回基地</td>
+<td>珊瑚红描边圆角卡 + 通栏珊瑚红胶囊</td>
+<td>同左</td>
+</tr>
+</tbody>
+</table>
+</main></body></html>

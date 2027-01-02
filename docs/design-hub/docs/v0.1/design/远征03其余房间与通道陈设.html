@@ -1,0 +1,123 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征03其余房间与通道陈设</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征03其余房间与通道陈设</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（2项）</summary><ul class="toc"><li><a href="#远征03其余房间与通道陈设">远征03其余房间与通道陈设</a></li><li><a href="#人尺度动线与室内遮光">人尺度、动线与室内遮光</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征03其余房间与通道陈设.md</p><h1 id="远征03其余房间与通道陈设">远征03其余房间与通道陈设</h1>
+<p>工程0.1.0；FeatureID：WORLD-PLAN、ASSET-PIPELINE；来源：用户2026-11-01要求继续制作其余房间、通道，按主题差异化，并包含地面/地毯、灯光、交互类组件组合及易碎摆件。流程按<a href="../11_%E8%BF%9C%E5%BE%8103%E5%9C%BA%E6%99%AF%E5%B7%A5%E5%9D%8A%E5%B8%83%E5%B1%80%E4%B8%8E%E9%99%88%E8%AE%BE%E6%B5%81%E7%A8%8B.html">11号专用流程</a>，所有权按<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A103%E8%AE%BE%E8%AE%A1.html">远征03主设计§7.5.2</a>。</p>
+<p>本批范围为其余15份未保留的正式房间，以及实关卡匹配出的连接房/通道资源。入口15×15、事件25×25、大堂45×40三份已完成文件按账本默认保留，不修改；远征01不参与。房内作者陈设归同一正式TSCN，门位、门墙、底层木/石地砖沿现有运行配方，不改变生成、敌人、掉落、存档或玩法规则。</p>
+<table>
+<thead>
+<tr class="header">
+<th>房间/原型</th>
+<th>主题与核心组合</th>
+<th>地面、灯光与留白</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>COMBAT 25×25</td>
+<td>行李搬运侧厅：箱椅/行李车/边柜</td>
+<td>石地基底、短跑毯、外围暖灯；中央战斗区空出</td>
+</tr>
+<tr class="even">
+<td>COMBAT 30×40</td>
+<td>阅读回廊：书架、阅读桌与椅、书籍角</td>
+<td>石地基底、纵向红毯、桌面光；中轴贯通</td>
+</tr>
+<tr class="odd">
+<td>COMBAT 40×30</td>
+<td>宴会侧厅：圆桌、椅、餐边台与花器</td>
+<td>石地基底、分散席位毯、侧台暖光；席组之间保留宽横道</td>
+</tr>
+<tr class="even">
+<td>COMBAT 45×40大回廊</td>
+<td>长画廊：画框/窄桌/盆栽列，少量休息凳</td>
+<td>石地基底、两侧跑毯与中央留白；画廊光池</td>
+</tr>
+<tr class="odd">
+<td>BOSS 50×40</td>
+<td>仪式厅：远端主座组合、对称陈列、黄铜烛灯</td>
+<td>原木环/石心、轴线红毯；中央竞技场及进出方向保持开放</td>
+</tr>
+<tr class="even">
+<td>UPGRADE 25×25</td>
+<td>更衣客房：床/床头柜/灯、衣柜、休息椅</td>
+<td>木地基底、卧室毯与更衣区分开；柔暖光，既有服务设施保留</td>
+</tr>
+<tr class="odd">
+<td>MERCHANT 30×40</td>
+<td>接待铺面：接待台/办公椅/账册、侧面货柜</td>
+<td>木地基底、接待毯/入口跑毯，台灯强调营业区</td>
+</tr>
+<tr class="even">
+<td>EVENT 40×30</td>
+<td>馆藏陈列室：柜架、陈列台、物件与长凳</td>
+<td>木地基底、分区展毯；中央既有事件设施不遮挡</td>
+</tr>
+<tr class="odd">
+<td>STORAGE 25×25</td>
+<td>行李寄存间：衣柜/行李车/床尾凳/木箱</td>
+<td>石地基底、少量短毯；靠墙储物密、中部疏</td>
+</tr>
+<tr class="even">
+<td>STORAGE 40×30</td>
+<td>档案库：书架列、清点台、文件与书堆</td>
+<td>石地基底不铺主毯；纵横档案通道</td>
+</tr>
+<tr class="odd">
+<td>SCAVENGE 25×25</td>
+<td>清点工作间：窄桌/文件、柜体、器皿和箱件</td>
+<td>木心石环基底，工作台小毯；中性偏暖任务光</td>
+</tr>
+<tr class="even">
+<td>SCAVENGE 40×30</td>
+<td>物资整备库：多组清点台与货柜、箱椅设施</td>
+<td>木心石环、两侧工作带；中央运输线空出</td>
+</tr>
+<tr class="odd">
+<td>TRAP 25×25</td>
+<td>封存警戒厅：稀疏外围柜架/封存物</td>
+<td>石地基底、周边短毯，琥珀光；陷阱中央区域保持可读</td>
+</tr>
+<tr class="even">
+<td>TRAP 40×30</td>
+<td>废弃宴席封锁厅：靠墙宴会残存组合、封存箱件</td>
+<td>石地基底、外围席位毯，警戒光；中部陷阱区不加固定家具</td>
+</tr>
+<tr class="odd">
+<td>EXTRACTION 25×25</td>
+<td>撤离候车厅：等候凳/行李车/登记台/植物</td>
+<td>木地基底、等候毯，暖光出口前厅；撤离设施和站位空间保留</td>
+</tr>
+<tr class="even">
+<td>30×10 / 10×30连接房</td>
+<td>档案过廊：低柜、画框、端部陈列与跑毯</td>
+<td>石地基底、长向导引；全部可能门槽前净空</td>
+</tr>
+<tr class="odd">
+<td>5×5 / 5×10 / 5×15及横向转置通道</td>
+<td>金边导引廊：中央跑毯、轻薄壁灯/画框；有空位才放低矮易碎件</td>
+<td>不缩小主通行线，不把5m宽走廊做成家具库；短拐角允许仅地毯和高位视觉装饰</td>
+</tr>
+</tbody>
+</table>
+<p>以上家具采用已有稳定Prefab，默认单位缩放。易碎物主要放无门墙段和非通道角落，服务于各主题，不用一套密排复制所有房间；狭窄通道无法同时满足全部合法门位及视觉净空时不强塞易碎件。所有可阻挡家具用实际碰撞验收，易碎件另查视觉包络与门前净空。</p>
+<p>新增通道美术仍通过RuntimeRoomArtSource既有键接入同一正式文件，不能创建按种子区分的资源。已观察尺寸不等于未来所有可能尺寸；不为未出现的任意尺寸批量生成无实际接入证据的房间。</p>
+<p>制作/验收结果单独记录，功能通过与整体通关/目标设备性能分开。新增资源需同步布局登记及当前工坊列表统计；不得为了新统计强行通过旧写死18份断言。</p>
+<h2 id="人尺度动线与室内遮光">人尺度、动线与室内遮光</h2>
+<p>室内灯具补充：用户要求去除中央顶灯方形模型、保留灯功能，并恢复室内物件投影。远征03表现节点仅隐藏WastelandLight3D顶灯的CeilingMount/Fixture/Lens几何，不隐藏灯根或LampLight，不改开关/闪烁/流送。初始与后续detail重建均应用；公馆台灯/壁灯不受影响。室内基础Omni启用真实阴影，顶部仍遮太阳，不靠重新放开太阳伪造室内投影。表现节点独占此策略，不改共享灯Prefab与远征01。验收需开关后光源仍生效、重建后灯壳仍隐藏，并用相同相机真实渲染比较阴影开关。</p>
+<p>用户本轮补充：卧室选中小型房间；过小摆件允许适度放大；大房间以成组陈设组织动线，避免大片无功能空地。本批卧室使用25×25更衣客房，不把大房改成卧室。家具保持人尺度；花器与易碎小摆件可统一放大至1.25倍，同时按完整变换复核门口、视觉包络、碰撞、弹路及碎片。大房在外围柜架之外设置展览岛、阅读隔架、备货台和会客翼区；中央主路、陷阱读图区、Boss竞技区与交互设施站位仍保留。</p>
+<p>室内遮光为远征03独立节点，挂在<code>ExpeditionLevel03_3D.tscn</code>，不编辑三份保留房，不介入生成器。它从本局实际房间足迹查询地图包络，建立顶部和四周五组黑色BoxMesh；模型仅投影，每块边长不超过20m，避免巨型单Mesh方向光阴影裁剪失效。五组各自保留一个完整静态世界layer1/mask0碰撞盒，供怪物日照射线查询。顶盖底面为房间基准上方12m、厚1m，高于约10.26m的默认相机，避免不可见遮光碰撞触发角色透视；外围盒在地图边界之外并延伸到顶盖高度。保留原有相机逻辑，不改门位或房内通路。遮光不属于房间家具，不新增组件AssetID，也不计入房间家具阻挡碰撞。</p>
+<p>状态所有者：地图足迹仍归TowerDescent3D/DungeonRoom3D；表现节点只保存派生包络。输入为房间尺寸/变换与关卡<code>gameplay_started</code>事件；输出为五组投影模型、五个静态遮光盒和只读验收快照。初始化/续局均在本局房间提交后建立一次，销毁随关卡。太阳保持启用，已有暗远景接口只禁用屋顶无影补光。房间开关事实唯一归DungeonRoom3D及原有<code>room_light_on</code>字段；作者Light3D、FlowPassageFill和表现节点基础光经<code>register_supplemental_room_light</code>登记，由房间同步关/开、流送与detail重建/状态恢复，开灯恢复作者能量、关灯归零，保留变换/颜色/范围。灯同时登记到既有怪物局部光源表，销毁注销；不复制开关状态。基础光实例仍归表现节点，不回写TSCN。作者重点Omni最多6盏，另加1盏基础光。验收同时覆盖日照物理射线、怪物黑暗/人工光状态、真实渲染的遮光与开关A/B；不能仅用节点数量宣称已遮光。</p>
+</main></body></html>

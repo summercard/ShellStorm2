@@ -1,0 +1,120 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>干扰者｜环向 CRT 辅助怪物</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>干扰者｜环向 CRT 辅助怪物</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（7项）</summary><ul class="toc"><li><a href="#干扰者环向-crt-辅助怪物">干扰者｜环向 CRT 辅助怪物</a></li><li><a href="#形态与属性">形态与属性</a></li><li><a href="#辅助技能半径统一-10-米">辅助技能｜半径统一 10 米</a></li><li><a href="#共用近身反制环形电流">共用近身反制｜环形电流</a></li><li><a href="#ai-与状态机接入">AI 与状态机接入</a></li><li><a href="#动作与信号">动作与信号</a></li><li><a href="#接口交接与验收">接口、交接与验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/干扰者设计.md</p><h1 id="干扰者环向-crt-辅助怪物">干扰者｜环向 CRT 辅助怪物</h1>
+<p><code>ENEMY-AI / ASSET-PIPELINE</code>；工程 0.1.0；设计 r2，来源：2026-11-30 用户概念图与辅助技能修订。A／B／C 都是辅助怪物，以强化、增援、复活改变同伴的作战能力。远征 00 沿用三个内容 ID，已从共用 <code>Enemy3D</code> 装载优化 v004 的骨骼表现；模型／动作母版仍为 v003。辅助技能、轻量地面提示和旧随机池不变。</p>
+<h2 id="形态与属性">形态与属性</h2>
+<p>双层，各 3 台 CRT；上层平均尺寸大于下层，同层各屏向环外，轴向错开。尺寸目标约 3 × 3 × 3 米（含线足、天线）。复用<a href="%E9%A2%91%E9%81%93%E7%AE%A1%E7%90%86%E8%80%85NPC%E8%AE%BE%E8%AE%A1.html">频道管理者</a>的 CRT 壳体、旋钮、天线、弧面屏和信号节点；不复用其固定底座、入地锚点、交互逻辑或旧频道内容。脚底为 Z=0，主方向 Blender −Y。下方是自由端电缆群，不穿地、不用轮子；移动态时线足像虫群交错推进，电视机机身分层反扭。</p>
+<table>
+<thead>
+<tr class="header">
+<th>变种</th>
+<th>预留内容 ID</th>
+<th>技能名 / 键</th>
+<th>上层外壳 / 屏幕主题</th>
+<th>卡面文字（主卡 + 次卡）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>A</td>
+<td><code>interferer_a</code></td>
+<td>破坏 / <code>disrupt</code></td>
+<td>梅红、暗红 / 红色 CRT</td>
+<td>破坏、裂解、断路、超载、故障、失真</td>
+</tr>
+<tr class="even">
+<td>B</td>
+<td><code>interferer_b</code></td>
+<td>招募 / <code>recruit</code></td>
+<td>绿松、深绿 / 荧绿 CRT</td>
+<td>招募、应答、集结、连线、入网、编队</td>
+</tr>
+<tr class="odd">
+<td>C</td>
+<td><code>interferer_c</code></td>
+<td>加时 / <code>extend_time</code></td>
+<td>冰蓝、蓝紫 / 蓝白 CRT</td>
+<td>加时、延期、续时、缓行、回拨、递延</td>
+</tr>
+</tbody>
+</table>
+<p>A／B／C 共用一套几何和动作。壳体仅改变公共色盘 UV 的取色格。每屏有稳定槽位；变种决定眼底图、释放主色和六张卡面，普通状态不轮播其它属性。眼图／技能图集独立于公共色盘，可在 Blender 更换。</p>
+<h2 id="辅助技能半径统一-10-米">辅助技能｜半径统一 10 米</h2>
+<p>三种技能以施法者为圆心，按水平距离 <code>d = √(Δx² + Δz²)</code>（Godot 米制坐标）判定，<code>d ≤ 10 m</code> 纳入。只作用于同一战斗房间、同一可战斗高度层的己方怪物或合法召唤点；不跨房、楼层，不增益玩家或施法者自身。A／C 同技能覆盖不叠层，不同技能可并存。以下防重复和清房规则是接入约定，不是已上线行为。</p>
+<table>
+<thead>
+<tr class="header">
+<th>变种</th>
+<th>玩法</th>
+<th>受益单位与地面特效</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><strong>A · 破坏</strong></td>
+<td>光环内其它存活怪物的线性体型、伤害、最大 HP、移动速度同时 ×1.20；没有任何 A 光环继续覆盖时恢复（包括最后一个覆盖者退场）。</td>
+<td>受益单位身上出现琥珀红外轮廓和向上故障条；不使用受击闪红。</td>
+</tr>
+<tr class="even">
+<td><strong>B · 招募</strong></td>
+<td>间歇性从两种单位中选一种，每次实际召唤一只：<a href="%E7%94%A9%E7%BA%BF%E6%80%AA%E8%AE%BE%E8%AE%A1.html">甩线怪</a> <code>crt_lasher</code> 或<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#%E9%BB%84%E7%9C%BC%E5%B0%84%E6%89%8B%E5%8D%95%E5%B1%8F%E8%BF%9C%E7%A8%8B%E5%8F%98%E7%A7%8D">黄眼射手</a> <code>crt_shooter</code>。出生点须在 10 米内且可通行；不给场内既有单位加属性。</td>
+<td>落点出现绿色扫描环；新召来的单位身上带绿色连线标记，区别于普通波次。</td>
+</tr>
+<tr class="odd">
+<td><strong>C · 加时</strong></td>
+<td>其它己方单位死亡时若处于 C 的 10 米范围内，从确认死亡起 <strong>5 秒</strong>后原地复活（击杀奖励不提前结算）。同一战斗单位最多复活一次，多只 C 不会重复预约；不增加关卡计时器。</td>
+<td>存活受益者身上出现蓝白回拨环；死亡后在锚点留 5 秒回拨倒计时，站起时显示一次脉冲。</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>破坏计算</strong>：<code>有效值 = 已套用关卡／变种配置的基准值 × (有 A 光环 ? 1.20 : 1.00)</code>。生命上限变化时保留血量百分比：<code>新当前 HP = 旧当前 HP ÷ 旧最大 HP × 新最大 HP</code>，沿用宿主舍入口径；不靠反复进出刷血。体型以脚底为原点按三个轴等比放大；不要用运行根整体缩放直接改导航碰撞，避免把目标卡进墙体。</li>
+<li><strong>招募结算</strong>：复用<a href="%E8%A7%A6%E5%8F%91%E5%99%A8%E5%88%B7%E6%80%AA%E8%AE%BE%E8%AE%A1.html">房间预约刷怪</a>，单次释放只能成功提交一次。没有合法出生点、资产未接入或达到房间预算时跳过，不补发、不积攒欠数。已召唤者按房间归属处理，不随 B 死亡消失。召唤间隔、两种单位权重及单体存活上限待试玩定值。</li>
+<li><strong>加时结算</strong>：死亡时以死亡点判定光环资格；不可复活的对象由房间内容显式排除。只创建一个复活预约；C 退出范围或被击杀只阻止新预约，已登记的 5 秒倒计时照常。复活沿用原战斗 ID，重查合法落点；原点被占用时以同房最近合法点为备选，无点则取消并释放预约。首次死亡可播死亡演出，但击杀与掉落推迟至最终死亡或预约取消时，只结算一次；清房同时检查存活实体和待复活预约，房间关闭后不得再生成。复活 HP 比例待试玩定值；房间暂停或卸载不推进倒计时，恢复使用剩余时间。</li>
+</ul>
+<h3 id="当前运行提示轻量版">当前运行提示｜轻量版</h3>
+<ul>
+<li>上表保留正式美术目标。当前战斗用一张共享图集：受益单位脚边只绘制一张水平贴图，A 红、B 绿、C 蓝按实际增益组合切换，可同时显示；无有效增益时隐藏。贴图随单位移动，不改变光环作用距离或资格。</li>
+<li>待复活锚点用蓝色钟面贴图，近身电流用独立的浅蓝边界贴图（外沿半径 3 米）；沿用宿主的状态和清理，不引入计时器。每个标记只用两个三角面，图案由贴图提供，不受光、不投影、不使用半透明混合，也不产生粒子、灯光或碰撞。</li>
+</ul>
+<h2 id="共用近身反制环形电流">共用近身反制｜环形电流</h2>
+<ul>
+<li><strong>A／B／C 都有</strong>。同房玩家进入近身触发距离且本体技能可用时，从干扰者脚下释放向四周一圈的电流。持续 <strong>3 秒</strong>，<strong>10 秒冷却从释放成功时起算</strong>：<code>活动窗口 = [t₀, t₀ + 3 s)</code>，<code>最早再释放 = t₀ + 10 s</code>。玩家在范围内停留，到冷却结束可再次触发；离开不会提前结束这一圈。</li>
+<li>电场冷却按施法者独立计算，不占用 A／B／C 的辅助逻辑，也不使用辅助半径 10 米作为近身触发距离。当前调校初值为触发距离 3 米、命中半径 3 米、每 1 秒判定一次、每次使用施法者当时的攻击伤害、不附带控制；这些是本轮运行接入的可验证初值，最终平衡仍可调整。</li>
+<li>表现为低位的短促蓄电提示和完整可读的电弧环，持续窗口结束即消失；与附着在同伴身上的三种 Buff 特效区分。施法者死亡、房间结束时取消剩余活动窗口，释放与退场各只提交一次。</li>
+</ul>
+<h2 id="ai-与状态机接入">AI 与状态机接入</h2>
+<ul>
+<li>沿用 <code>Enemy3D</code> 与 <code>MonsterAIManager</code>：休眠、待机、巡逻、警觉、追敌、搜索、返回与受击沿既有规则；交战时不做普通挥击。B 的招募、三者的电流均用前摇 → 出手 → 收招，释放必须重查环境，击杀／脱战可取消未释放动作。同帧两招可用时电流优先；A／C 的持续光环不占施法档期。没有可释放技能时，AI 朝可触发电环的位置接近，只有已在同房、无遮挡的电环距离内才原地等待下一次窗口；不在 3–7 米之间站死，也不回退为普通挥击。前摇丢失合法目标时取消本次出手；单纯硬直不会截断已经释放的电环。休眠或剧情停战时不输出效果。</li>
+<li>接入用调校初值（不是最终平衡值）：电流触发与命中半径各 3 米，前摇 0.42 秒，基础每 1 秒一次判定（首发即时、共 3 次）、每次使用施法者当时的攻击伤害，不附带控制。招募成功一只，尝试周期 8 秒，两种单位等权，每个施法者最多同时拥有两只；无可用名额或合法位置不积攒重试。复活恢复最大 HP 的 50%，向上取整、至少 1 HP。</li>
+<li>不把新敌人混入旧随机池。通过标准内容 ID 显式投放，先用隔离测试房验收。若正式美术包装尚未导入，可用框架现有占位模型验证逻辑，不将占位当作美术接入。</li>
+</ul>
+<h2 id="动作与信号">动作与信号</h2>
+<p>A／B／C 沿用三份稳定 <code>enm_interferer_*_wake.glb</code>，共用<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#crt-%E7%B3%BB%E5%88%97%E6%96%AD%E7%94%B5%E4%B8%8E%E5%94%A4%E9%86%92">断电与唤醒规则</a>。断电时六台 CRT 错叠、线足收拢、屏幕和 LED 熄灭；开机后各屏依次亮起本变种眼图。<code>off</code> 和 <code>boot</code> 不提供辅助效果。优化 v005 正式本体每款为 1,832 三角、73 骨、3 个蒙皮网格和八段剪辑。六个机壳采用连续低模倒角和拟合弧屏开口，保留天线、十二条线足、内线束和各屏指示灯；散热细节简化为表面线条。红、绿、蓝底与六张施法字卡用原图集，屏幕保留瞳孔、自发光、扫描和局部错行。亮态与暗态最终死亡均从当前骨姿熄屏、塌落约 0.95 秒，不出碎片；C 的待复活不是最终死亡。</p>
+<ul>
+<li><strong>idle（3.0 s，循环）</strong>：默认眼睛。六台错相微动，有间歇眨眼，底部电缆仍有呼吸。</li>
+<li><strong>move（29/24 s ≈ 1.21 s，循环）</strong>：眼睛不换题；上、下层反向扭腰，每台 CRT 的局部倾斜不同。各条线足有自己的相位和从根到尖递进的推波，抬起后收回。根保持静止，场景中真实平移由游戏侧负责。</li>
+<li><strong>cast（1.5 s，单次）</strong>：0–0.42 s 蓄势，局部屏幕先失真；约 0.42 s 后六屏换本属性文字，0.50–1.17 s 保持可读且带雪花、横向错行和低频明暗变化，1.17–1.50 s 过渡回眼睛。不同变种不重抽、不跨属性；六屏的文字独立。限制高对比整屏脉冲约 2.5 Hz，避免用白屏高速闪烁代替故障带。</li>
+</ul>
+<h2 id="接口交接与验收">接口、交接与验收</h2>
+<ul>
+<li>Blender 双母版维护骨骼姿势和屏幕图集。运行表现由 <code>EnemyAvatar3D</code> 取状态时间，经 <code>CrtSkeletalPresentation</code> 驱动骨骼、单独更新逐屏图格与 LED；材质不负责本体动作或玩法，预演相机和灯光不进运行包。</li>
+<li>玩法所有者为 <code>Enemy3D</code>（A 光环、B/C/电流状态机与冷却）、<code>MonsterInjector</code>（内容 ID 与召唤配置）及 <code>Dungeon3D</code>（合法玩家、出生点、房间交接）。B 复用房间预约刷怪，C 在最终 <code>killed</code> 之前进入 5 秒待复活。快照继续保存原状态；动画帧不提交玩法结果。无独立整怪 Prefab、无旧随机池接入。</li>
+<li><code>tests/verification/verify_interferer_support_flow.tscn</code> 验辅助半径、招募、复活、电脉冲；<code>verify_crt_wake.tscn</code> 验八段骨骼和逐屏颜色、字卡及死亡取样；<code>verify_expedition_level00_flow.tscn</code> 验正式房间的实际刷怪与清房。实测详见<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">正式接入记录</span>。</li>
+<li>Blender 新制作入口：<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/interferer/source/model/enm_interferer_model_v003.blend">模型 v003</span>／<span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/enemies/normal_enemy_3d/interferer/source/animation/enm_interferer_animation_v003.blend">动作 v003</span>。在 Scene 选择器切换 A／B／C，共用 <code>SKEL-INTERFERER-001</code>、网格、权重和八段 Pose Action；只覆写材质和原图集。六个屏体刚性随骨，十二条线足各五节骨，背侧线束三节骨，软线每顶点最多相邻两骨。Root 固定；字卡、失讯、扫描线和 LED 不驱动本体几何。</li>
+<li>八段均为 24 fps：待机 <code>1–73</code>、移动 <code>75–104</code>、施法 <code>105–141</code>（<code>115</code> 为 <code>10/36</code> 出手参考）、受击 <code>145–157</code>、通电死亡 <code>161–184</code>、断电 <code>193–205</code>、开机 <code>209–245</code>、未通电死亡 <code>249–272</code>。断电时黑屏错叠、线束收在背侧，开机末接待机首姿；两种死亡都不生成碎片，未通电死亡不重新亮屏。正式游戏仍由 <code>Enemy3D</code> 决定状态时钟和结算，死亡过渡从当时骨姿起，不由美术帧触发。双母版的制作验收见<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">骨骼重制记录</span>。</li>
+</ul>
+</main></body></html>

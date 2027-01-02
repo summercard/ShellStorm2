@@ -1,0 +1,393 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资产与内容规范 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>资产与内容规范 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（15项）</summary><ul class="toc"><li><a href="#资产与内容规范-v01">资产与内容规范 v0.1</a></li><li><a href="#公共色盘无-mipmap-硬约束">公共色盘无 Mipmap 硬约束</a></li><li><a href="#当前基地资产来源优先级">当前基地资产来源优先级</a></li><li><a href="#1-目标">1. 目标</a></li><li><a href="#2-状态">2. 状态</a></li><li><a href="#3-目录与命名">3. 目录与命名</a></li><li><a href="#4-场景组件规范">4. 场景组件规范</a></li><li><a href="#5-角色怪物与动画">5. 角色、怪物与动画</a></li><li><a href="#6-武器子弹与道具">6. 武器、子弹与道具</a></li><li><a href="#7-材质灯光与雾">7. 材质、灯光与雾</a></li><li><a href="#8-资产入库流程">8. 资产入库流程</a></li><li><a href="#9-验收标准">9. 验收标准</a></li><li><a href="#10-音效运行资产与移动端规范2026-08-10">10. 音效运行资产与移动端规范（2026-08-10）</a></li><li><a href="#11-道具固有色规范2026-08-07">11. 道具固有色规范（2026-08-07）</a></li><li><a href="#12-forward高档画面规范2026-08-14">12. Forward+高档画面规范（2026-08-14）</a></li></ul></details><p class="source">来源：docs/v0.1/10_资产与内容规范.md</p><h1 id="资产与内容规范-v01">资产与内容规范 v0.1</h1>
+<p>当前制作源与运行资产已分离：<span class="local-ref" title="原工程路径（本次未同步）：../ART_SOURCE_LAYOUT.md">制作源目录规范</span>。Blender、PSD、可编辑布局源统一位于工程根 <code>art_source/</code>，通过 Git/LFS 版本管理，Godot 不导入、不打包；正式 <code>assets/art</code> 导入资源原路径保持稳定。本文的局部 <code>source/</code> 分组位于 <code>art_source</code> 内，历史记录不授权恢复旧源目录。</p>
+<p>物品道具使用<a href="design/%E7%89%A9%E5%93%81%E9%81%93%E5%85%B7%E5%8F%8C%E6%A8%A1%E5%9E%8B%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">物品双模型规范</a>规定的独立高亮色板 <code>assets/art/shared/palette/item_high_visibility_palette_10x10_512.png</code>：从场景色板按HSV饱和度、亮度各乘1.40再乘1.15（累计1.61）并封顶生成，保留色格与UV布局。背包、消耗品、蓝图、子弹模块、配件和已制作近战使用独立四材质球，源及运行材质统一绑定物品色板；图标采用四角色的本色补光副本；既有色盘场景和固定设施维护时继续执行下述色盘约束。新关卡场景使用<a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">全幅三图与固定 UV</a>，不得把旧色盘作为第四张运行图。</p>
+<h2 id="公共色盘无-mipmap-硬约束">公共色盘无 Mipmap 硬约束</h2>
+<p>仅针对仍在消费旧公共色盘的资产；新关卡不以此代替三图验收。</p>
+<p>场景、房门与固定设施共用的色盘必须同时满足：<code>compress/mode=0</code>（无损）、<code>mipmaps/generate=false</code>、<code>detect_3d/compress_to=0</code>（禁用3D自动转换），材质必须为 <code>BaseMaterial3D.TEXTURE_FILTER_NEAREST</code> 且 <code>texture_repeat=false</code>。禁止最近邻带MipMap、线性带MipMap和各向异性带MipMap模式；不得因制作或重新导入某个组件改变公共贴图策略。</p>
+<p>只核对材质过滤或 <code>.import</code> 文本不够：重新导入后还须验证实际 <code>Texture2D.get_image()</code> 的 <code>has_mipmaps()==false</code> 和 <code>is_compressed()==false</code>，防止缓存仍为旧格式。<code>scripts/check_runtime_texture_policy.py</code> 检查导入参数，<code>verify_scene_facility_shared_palette</code> 检查实际资源与材质；已纳入该专项的远征普通门和Boss门必须同验。保留公共色盘UID、PNG原像素和稳定资源路径，不重生成正式房间布局。</p>
+<h2 id="当前基地资产来源优先级">当前基地资产来源优先级</h2>
+<p>基地资产以<code>assets/art/asset_import_manifest_v001.json</code>中的<code>base99_source_policy</code>和资产台账为当前事实源。当前主源为<code>base_facility_runtime_layout_hq_v026.blend</code>。Godot 运行资产（<code>components/</code>、<code>runtime/</code>）的路径不携带版本号，替换一律覆盖既定路径、不并存旧版；实际采用的源版本（可为 v021–v025 的增量组合）与当前主源版本由导出清单和账本记录。</p>
+<p>旧专项中被更高版本替换的节点、坐标、包数量和资源路径统一标注为**（旧资产）**，只保留历史追溯，不再作为当前失败标准。正式验收应读取现有布局、当前运行程序集及账本元数据；不得为了通过旧断言恢复已被账本替换的资源。</p>
+<p><span style="color:#2E7D32"><strong>[场景/设施公共色盘基线｜2026-08-28]</strong> 所有场景模块、固定设施与固定装饰只允许引用<code>assets/art/shared/palette/设施低亮多巴胺色盘_10x10_512.png</code>。Blender母版必须外链且不得Pack；GLB必须使用<code>export_image_format="NONE"</code>且不含<code>images/textures/samplers</code>；Godot导入设置<code>gltf/embedded_image_handling=0</code>并使用<code>res://tools/asset_pipeline/scene_facility_shared_palette_post_import.gd</code>统一绑定。明确禁止新增材质的SKYLINE08景观例外使用<code>skyline08_existing_material_post_import.gd</code>剥离导入材质，并通过<code>skyline08_existing_material_bind.gd</code>直接引用塔2现有四角色材质；仍遵守同一公共色盘、最近邻采样和无内嵌图片契约。相关<code>*.glb.import</code>通过<code>.gitignore</code>白名单作为可复现导入契约保存，换机器或清空缓存后不得丢失。<code>source/</code>与<code>components/</code>下出现模型私有色盘PNG即验收失败。</span></p>
+<p><span style="color:#EF6C00"><strong>[塔楼战斗区当前白模｜2026-09-16]</strong> <code>Battle</code> 98–95F当前白模位于<code>art_source/design/whitebox/tower_zones/battle_level01/v003/</code>：地板保持v002基线，普通墙使用固定5m标准件，带门墙完整占用5m槽，非整模数边缘使用固定2.5m收边；未导出GLB或接入Godot。主路内容房02另有正式机房美术源，台账不以白模覆盖。楼梯区当前版本与正式导入状态以区块设计和资产台账为准，历史v011/v015仅作回滚。</span></p>
+<p>上级文档：<a href="README.html">游戏设计文档</a><br>
+资产台账：<strong>总目录 + 分账本</strong>结构。总目录 <code>assets/registry/ShellStorm2_美术资产台账_v001.xlsx</code> 只放跨域契约与分账本索引，<strong>不含资产行</strong>；<br>
+资产条目落在 <code>assets/registry/ledgers/</code> 下的 9 个分账本，域 / 大类 / AssetID 前缀 / 分页 / 责任 Skill 的映射见 <code>assets/registry/ledger_index.json</code>，入口说明见 <span class="local-ref" title="原工程路径（本次未同步）：../../assets/registry/README.md">registry/README.md</span>。UI、音效、音乐于 2026-09-23 起使用独立账本、Skill 和验收链。</p>
+<p><span style="color:#2E7D32"><strong>[99F阁楼源资产修复｜2026-08-28]</strong> <code>ENV-BASE99-MEZZANINE-20X10-Z5</code>当前正式版本为v003，唯一母版是<code>env_base99_modular_room_assets_clean_v005.blend</code>：承重皮四边内收0.15米，禁止与边梁保留共面外表面，Blender验收的边缘共面数必须为0。<code>ENV-BASE99-MEZZANINE-UNDERDECK-BLOCKER</code>当前正式版本为v003，唯一母版是<code>env_base99_mezzanine_underdeck_blocker_source_v003.blend</code>；视觉GLB不携带玩法碰撞，Godot包装必须显式持有南/西/东三块与门板对齐的永久Box阻挡，顶面不得高于4.95米。</span> 内容数据库：<span class="local-ref" title="原工程路径（本次未同步）：data/ShellStorm2_游戏内容数据库_v010.xlsx">ShellStorm2_游戏内容数据库_v010.xlsx</span></p>
+<h2 id="1-目标">1. 目标</h2>
+<p>场景、角色、武器、道具、怪物、动画、材质和特效均以可复用组件进入正式 3D 运行链。源文件、导出资产、运行场景、内容 ID 和验证预览分离，避免临时 Mesh、隐形碰撞、材质副本和脚本生成占位物长期成为正式资产。</p>
+<h2 id="2-状态">2. 状态</h2>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 工程已有塔楼 5m 组件、角色分件、武器套件、敌人套件、基地设施、房间道具、VFX 和主题环境资源。</span></li>
+<li><span style="color:#1565C0"><strong>[用户设计]</strong> 场景组件必须依靠 Mesh 制成单个可复用组件，再按组件坐标组合关卡。</span></li>
+<li><span style="color:#EF6C00"><strong>[Codex补充]</strong> 每项正式资产必须有稳定资产 ID、台账记录、导入场景、碰撞所有者、材质策略、LOD/性能预算和至少一项可视验证。</span></li>
+</ul>
+<h2 id="3-目录与命名">3. 目录与命名</h2>
+<p>推荐命名分两段：<code>source/</code> 源文件为 <code>类别_对象_用途_视角_v###</code>；<code>components/</code> 与 <code>runtime/</code> 的 Godot 运行资产为 <code>类别_对象_用途_视角</code>，<strong>不带版本号</strong>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>前缀</th>
+<th>内容</th>
+<th>示例</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>env_</code></td>
+<td>环境与关卡组件</td>
+<td><code>env_tower_wall_solid_5m_top3d.glb</code></td>
+</tr>
+<tr class="even">
+<td><code>prp_</code></td>
+<td>道具、门、设施</td>
+<td><code>prp_extraction_beacon_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td><code>chr_</code></td>
+<td>玩家/NPC 角色</td>
+<td><code>chr_player_capsule01_bunny01_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td><code>enm_</code></td>
+<td>普通怪、精英、Boss</td>
+<td><code>enm_ecosystem_kit_root_top3d.tscn</code></td>
+</tr>
+<tr class="odd">
+<td><code>wpn_</code></td>
+<td>远程/近战武器、子弹、配件表现</td>
+<td><code>wpn_gun_kit_root_top3d.tscn</code>、<code>wpn_melee_greatblade_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td><code>mat_</code></td>
+<td>材质资源</td>
+<td><code>mat_tower_wall_solid_a_v001.tres</code></td>
+</tr>
+<tr class="odd">
+<td><code>vfx_</code></td>
+<td>视觉特效</td>
+<td><code>vfx_combat_kit_root_top3d.tscn</code></td>
+</tr>
+<tr class="even">
+<td><code>ui_</code></td>
+<td>UI 场景/图标</td>
+<td><code>ui_inventory_item_model_preview_v001.png</code></td>
+</tr>
+</tbody>
+</table>
+<p><code>components/</code>、<code>runtime/</code> 的文件名与目录名不含版本号；替换一律覆盖同路径同名文件。<code>mat_</code>、<code>ui_</code> 等非 3D 运行资产沿用各自既有命名。</p>
+<p><code>.blend</code>、导出脚本和原始图位于 <code>source/</code>；Godot 运行时只引用 <code>components/</code>、<code>runtime/</code> 或明确的根场景，禁止直接引用制作缓存。</p>
+<h2 id="4-场景组件规范">4. 场景组件规范</h2>
+<h3 id="41-塔楼组件">4.1 塔楼组件</h3>
+<p>以下为既有塔楼组件规格。新制场景的通用直墙、L 转角和门墙墙顶按 <a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html#%E6%B5%81%E7%A8%8B">10.1</a> 统一为 <strong>12.9 m</strong>，门洞、门扇、层距和旧关结构不随之修改。</p>
+<ul>
+<li>地砖：5×5×0.30m，原点为<strong>厚度居中</strong>（与运行时地砖 GLB 一致），视觉顶面在 <code>+0.1505</code>，运行时按 <code>-0.15</code> 偏移。</li>
+<li>实墙：5×0.30×12m（视觉 11.9m），底面贴楼面。</li>
+<li>门墙：完整占用 5×12m 墙位，门洞、门扇、触发、实体碰撞、相机代理共享局部坐标。</li>
+<li>拐角：L/T/X 为独立组件，每条墙臂有对应 Mesh/碰撞，不用隐形大盒体补齐。</li>
+<li>楼梯：12m层高装配由一个可调直梯母组件复用两次构成，第二跑绕Z轴旋转180°。默认每跑水平长度15m、坡度21.8014°、宽6m、20级，派生总升高6m、单级升高0.3m、进深0.75m；修改水平长度或坡度时必须重算踏步，不以Scale拉伸。楼梯间外廓仍为15×30m（3×6格），下层完成面抬高0.1m。正式源由当前Godot楼梯GLB反推，运行资产重新导入前不得宣称运行时已更新。</li>
+<li>95→94电梯：独立设施组件，只允许装配到95→94楼梯间声明的唯一插槽；资产本身不得自动改楼层或写存档。</li>
+<li>隔离间：15×15m交通组件，前/后门具有独立门槽、夹区检测和互锁状态表现；不得用透明碰撞代替关闭门。</li>
+<li>走廊：5m 地面/侧墙模块动态重复；合并碰撞不得超出可视范围。</li>
+<li>内容房：外轮廓不小于 30×25m，并提供标准 30×25m、宽型 40×25m、纵深型 30×40m、中型 35×30m、大型 40×35m 和竞技场的 5m 网格外框。</li>
+<li>交通空间：15×15m 只用于入口安全屋、楼梯大厅等非内容房，不参与主路最少 10 房计数。</li>
+</ul>
+<h3 id="411-锚点口径以真实-glb-为准">4.1.1 锚点口径（以真实 GLB 为准）</h3>
+<p>场景与关卡组件的锚点不靠命名或视觉推断，直接量取自 <code>components/</code> 下已入库的 GLB 包围盒：</p>
+<table>
+<thead>
+<tr class="header">
+<th>组件</th>
+<th>代表资产</th>
+<th>包围盒 Z 范围</th>
+<th>锚点口径</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>实墙</td>
+<td><code>env_tower_wall_solid_5m_top3d_v003.glb</code></td>
+<td><code>0 .. 11.9</code></td>
+<td>底面中心</td>
+</tr>
+<tr class="even">
+<td>地砖</td>
+<td><code>env_tower_floor_tile_5m_top3d_v002.glb</code></td>
+<td><code>-0.15 .. 0.1505</code></td>
+<td>厚度居中，运行时偏移 <code>-0.15</code></td>
+</tr>
+<tr class="odd">
+<td>门墙</td>
+<td><code>env_tower_wall_door_5m_top3d_v003.glb</code></td>
+<td><code>-0.14 .. 11.9</code></td>
+<td>底面中心（门扇延伸到底面以下）</td>
+</tr>
+<tr class="even">
+<td>楼梯间</td>
+<td><code>env_tower_stairwell_generic_12m_top3d_v002.glb</code></td>
+<td>15 × 30m 外廓，逻辑 12m / 视觉 11.9m</td>
+<td>底面中心</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>默认口径统一为<strong>底面中心</strong>：X/Y 居中、Z 贴合所在楼面。</li>
+<li>例外包括厚度居中的地砖、转角底部原点的 L 角等，凡与运行时包装绑定的组件都必须以该 GLB 的实际锚点为准。</li>
+<li>新增或替换资产时，先导入 GLB 量取包围盒，再据此决定锚点；不允许反过来按工具默认值改资产。</li>
+</ul>
+<h3 id="412-远征关卡墙高与资产族分支">4.1.2 远征关卡墙高与资产族分支</h3>
+<p><code>block_id=expedition</code> 只表示远征资产域，不代表远征各关卡共享墙高。所有远征墙、门墙、窗墙、房间壳体和碰撞包装必须先按 <code>level_id + asset_family</code> 路由，详细唯一规则见<a href="design/%E8%BF%9C%E5%BE%81%E5%A2%99%E9%AB%98%E4%B8%8E%E5%9C%BA%E6%99%AF%E8%B5%84%E4%BA%A7%E8%B7%AF%E7%94%B1%E8%A7%84%E8%8C%83.html">远征墙高与场景资产路由规范</a>及机器契约 <code>assets/registry/expedition_scene_height_contract.json</code>。</p>
+<table>
+<thead>
+<tr class="header">
+<th>目标关卡</th>
+<th style="text-align: right;">逻辑/碰撞墙高</th>
+<th style="text-align: right;">视觉墙高</th>
+<th>资产族</th>
+<th>禁止误用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>expedition_01</code> 普通外围墙</td>
+<td style="text-align: right;">12.0m 逻辑；原Prefab碰撞</td>
+<td style="text-align: right;">11.9m</td>
+<td><code>expedition_01_high_walls</code></td>
+<td>逐件复用历史墙，不接 <code>manor_h28</code>；Boss 深井、桥坑及室内保留围挡除外</td>
+</tr>
+<tr class="even">
+<td><code>expedition_03</code></td>
+<td style="text-align: right;">下段2.8m；上段独立碰撞</td>
+<td style="text-align: right;">11.9m 外围</td>
+<td><code>manor_h28</code> 下段 + 运行时上段</td>
+<td>不接 <code>tower_h12</code> 或01墙件，不拉伸门窗</td>
+</tr>
+</tbody>
+</table>
+<p>远征03数据中的 <code>floor_height_m=12.0</code> 是垂直标高/顶盖间隔，不是房间墙高；资产 manifest、Prefab metadata、布局清单必须同时记录 <code>block_id</code>、<code>level_id</code>、<code>asset_family</code>、<code>logical_wall_height_m</code> 和 <code>visual_wall_height_m</code>。共享材质、组件目录或历史模板 AssetID 不足以证明尺寸兼容。</p>
+<h3 id="42-组件元数据">4.2 组件元数据</h3>
+<p>每个关卡组件声明：<code>asset_id / module_size / socket_ids / mesh_bounds / collision_bounds / placement_bounds / placement_clearance / collision_profile / camera_wall_profile / nav_profile / material_variant_rule / lifecycle_owner</code>。其中 <code>placement_bounds</code> 必须覆盖墙厚、门扇/交互区、碰撞和需要的检修带；<code>lifecycle_owner</code>用于区段卸载时释放本区段资产引用。关卡生成器只通过元数据计算面积和装配，不按 Mesh 名字或可见地面猜外框。</p>
+<h3 id="421-模块化房间编辑与更新">4.2.1 模块化房间编辑与更新</h3>
+<p>塔楼与独立远征按各自结构契约取数，不能共用拓扑。新关卡场景由 <code>shellstorm2-level-scene</code> 按<a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">10.1</a>交设计文档和白盒，再按概念图交带颜色图的整房 <code>.blend</code> 及全部组件。补齐三图、导入组件后按白盒拼装全关，交正式房间与更新的主设计，最后实机验收。不要求每房新建 Blender 源，不单做游戏样房。</p>
+<ul>
+<li>Blender源拥有组件几何、材质、原点与接口；正式Godot房间TSCN拥有实例布局、灯光、启用和参数。玩法运行状态继续归代码。</li>
+<li>组件通过稳定GLB/PackedScene更新，保留房间编辑；JSON只作初始化/来源追溯，不是唯一运行布局源。禁止整屋GLB和复制组件内部网格。</li>
+<li>现有静态房间生成器会直接覆盖同路径TSCN，<strong>尚无自动合并保护</strong>；禁止未审查重生成正式房间。选定房号只缩小覆盖范围，不保护该房手调；重建前须保全差异、审阅候选、人工合并并复验。</li>
+<li>预留房型→房间变体→具体房间三层，允许固定选择、不要求每局随机；当前room_03/room_04代码绑定仍存在，通用数据登记/解析尚未实现。</li>
+<li>分开登记源完成、组件转正、房间接入：标准房82实例源完成但布局未转正，room_07通用壳体接入不能提升为完整房型完成。</li>
+</ul>
+<h3 id="43-禁止项">4.3 禁止项</h3>
+<ul>
+<li>看不见但阻挡角色或子弹的装饰碰撞。</li>
+<li>可见墙与碰撞墙尺寸、位置或高度不一致。</li>
+<li>用拉伸一个 5m Mesh 冒充 20m 通道。</li>
+<li>用透明材质处理相机遮挡。</li>
+<li>运行时临时创建 BoxMesh 作为正式墙，却不登记组件资产。</li>
+</ul>
+<h3 id="44-永久结构代理与正式高模替换">4.4 永久结构代理与正式高模替换</h3>
+<ul>
+<li>当前楼板、关卡墙、门框和塔楼外圈墙建模冻结为低成本结构代理；它们承担远景轮廓、阴影接收/投射和视觉—碰撞一致性。</li>
+<li>正式美术资产不得直接覆盖或删除代理层。同一稳定资产ID下封装 <code>HighDetailVisual</code> 与 <code>StructuralProxy</code>：视野内显示高模，视野外关闭高模，只保留代理。</li>
+<li><code>StructuralProxy</code> 在已生成区段永久可见、持续投影并保留结构碰撞；不得按摄像机、房间或楼层设为 <code>visible=false</code>，不得用只剩碰撞的隐形墙替代。</li>
+<li>高模切换只能影响Mesh、复杂材质、贴花、灯、VFX与动画表现，不得改变门洞、楼梯洞、墙厚、遮光轮廓、导航边界或玩法ID。</li>
+<li>高模与代理的切换需要滞回并分帧执行；验收至少覆盖切换前后角色通行、物体承重、怪物受光、太阳阴影和相机遮挡结果完全一致。</li>
+</ul>
+<h3 id="45-基地设施玩法包装2026-09-12">4.5 基地设施玩法包装（2026-09-12）</h3>
+<ul>
+<li>环境/固定设施资产包只负责GLB、原烘焙坐标和源碰撞；交易、菜单、恢复、换装与存档规则不得写入资产包。</li>
+<li>TowerDescent99F的交互设施使用独立<code>*_facility_top3d_v001.tscn</code>包装：根节点实现<code>BaseFacility3D</code>，<code>SourcePackage</code>以中心反向偏移实例化原资产包。</li>
+<li>包装根原点取源碰撞包围盒中心，保证替换前后模型和碰撞世界坐标不变；碰撞继续归属<code>SourcePackage/StaticCollision</code>。</li>
+<li>设施交互盒默认按源碰撞包围盒每侧外扩<code>0.8m</code>，声明<code>interaction_shape_locked=true</code>；除非明确修改设计，否则不得被面向房间中心的通用profile覆盖。</li>
+<li>当前绑定：<code>vault→narrow_battery_cabinet</code>、<code>monster_archive→weapon_workshop_station</code>、<code>fate_collection→loft_computer_workstation</code>、<code>base_vending→east_supply_24h_station</code>、<code>base_recovery→medical_cabinet</code>、<code>avatar_wardrobe→loft_lounge_sofa</code>。</li>
+<li>台账必须同时登记源资产包和运行包装Prefab；修改任一路径、菜单或交互距离时同步更新Excel资产台账、全局导入账本和对应技术文档。</li>
+</ul>
+<h2 id="5-角色怪物与动画">5. 角色、怪物与动画</h2>
+<p><strong>2026-09-09 当前制作标准：</strong> <a href="16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html">角色美术制作与动作导入流程</a> 定义模型/动作双 Blend、共享骨架、部件/样式集合、导出中转账本和状态机表现适配。下列 v006/v008 条目是迁移历史；以后制作遵循新标准，不再以旧“无骨骼程序动作”限制 Blender 动作生产。角色碰撞与功能层级继续冻结。</p>
+<ul>
+<li>玩法根、视觉根、武器插槽、受击盒和交互体分离。</li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-09]</strong> 当前正式玩家外观为 <code>bunny01 v006</code>：<code>BodyJoint / HeadJoint / HandJointL / HandJointR / FootJointL / FootJointR</code> 组成无骨骼刚性节点骨架。手枪只使用右手握持，左手保持自由动作；长枪使用右手握把和左手托举。旧橙猫节点仅作为隐藏回退，不再定义正式角色轮廓。</span></li>
+<li><span style="color:#2E7D32"><strong>[待机/射击枪口轴修订并验收｜2026-08-21]</strong> <code>bunny01 v006</code> 与既有枪械 AssetID、GLB、<code>GripSocket</code> 均不变。手枪待机采用右前下方低位警戒位置，但整枪取消俯仰、偏航和侧滚；开火后坐改为沿枪轴平移，枪模 <code>local -Z</code> 与真实 <code>aim_direction</code> 保持同向。右手仍锁定握把原点，左手前伸但保持自由手身份；该修订不进入碰撞、射击、伤害或装配事实源。</span></li>
+<li><span style="color:#2E7D32"><strong>[右手枢轴修订并验收｜2026-08-21]</strong> 复用 <code>CHR-PLY-CAPSULE01-3D-BUNNY01-HAND</code>，不新增 AssetID、不覆盖 GLB。右手根场景通过 <code>HandJointR/Model</code> 局部枢轴校正，使手掌大球中心与 <code>HandJointR</code> 重合；手枪和长枪持枪态再让 <code>HandJointR</code> 精确追随枪械 <code>GripSocket</code>。右手圆环仅为腕部造型，不得再作为握把轴心。</span></li>
+<li><span style="color:#2E7D32"><strong>[吹风机可见握把修订并验收｜2026-08-21]</strong> 复用 <code>WPN-GUN-BP-PISTOL</code>、v003 GLB 与 v001 PackedScene 版本；只在 Godot 包装层将 <code>VisualRoot</code> 和全部非 <code>GripSocket</code> 语义挂点统一偏移 <code>(0,-0.122838,-0.168785)</code>，使可见握把/扳机中心与掌球、<code>HandJointR</code>、根 <code>GripSocket</code> 同位。不得只移模型而遗漏枪口/配件挂点。</span></li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-10]</strong> 重型近战使用双手姿势和 <code>melee_windup / melee_active / melee_recovery</code> 动作覆盖；连段编号决定左右横斩或过顶终结姿势。武器仍挂 <code>WeaponSocket</code>，不得新增会改变角色碰撞的武器碰撞体。挥砍弧光和命中爆点复用 <code>VFX-COMBAT-KIT-3D</code> 的 <code>slash / melee_impact</code> 参数种类，均无碰撞并通过对象池回收。</span></li>
+<li><span style="color:#1565C0"><strong>[特效独立 Prefab 原则｜2026-09-11]</strong> 每个特效 = 一个独立 <code>.tscn</code> 文件。Prefab 是特效的唯一出口；调用代码不引用任何特效内部脚本的实现细节，禁止 <code>match effect_kind</code> 字符串枚举分支。完整规范、命名约定、Prefab 结构、注册流程、迁移计划与反模式清单见<a href="14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">特效系统与制作规范</a>。<code>VFX-COMBAT-KIT-3D</code> 标记为"已拆分"，2026-Q4 前完成 7 个独立 Prefab 落地。</span></li>
+<li><span style="color:#2E7D32"><strong>[已退役｜2026-08-09]</strong> 旧 <code>player_capsule01</code> 2D 像素组件、源图、渲染脚本和状态测试已从仓库删除；稳定根 AssetID 保留，正式表现只指向 <code>CHR-PLY-CAPSULE01-3D-BUNNY01</code>。</span></li>
+<li>身体的下身配件统一挂到 <code>BodyJoint/LowerBodySocket</code>。该挂点位于腰线偏下、只承载裙摆/腰甲/下摆等表现节点，继承身体呼吸、移动、受击、翻滚与死亡变换，但不得改变角色碰撞、移动、伤害或状态机。</li>
+<li><code>body / head / hand / feet</code> DIY 必须直接映射当前 Bunny GLB 的运行时材质；<code>bunny_white</code> 是默认配色，<code>cat_orange</code> 仅作为兼容旧存档的复古配色，不得再把隐藏旧猫节点当作换色验收对象。</li>
+<li>背包、主武器、副武器分别使用同级且互相独立的 <code>BackpackSocket / StowedWeaponSocketPrimary / StowedWeaponSocketSecondary</code>。背包位于中央，两把枪竖挂在背包左右两侧，枪模 <code>local -Z</code> 枪口轴统一朝世界下方，枪身朝角色后方；禁止把武器挂点设为背包子节点，也禁止在玩家脚本中按枪型逐个硬编码旋转。</li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 可装备背包使用背部中央 <code>BackpackSocket</code>，不复用左右武器挂点。当前2/4/8格代码Mesh以体积、主色和1/2/3个附袋区分；同一工厂供地面物、背包图标与角色背部表现复用，模型无玩法碰撞，不扩大角色碰撞体或挡住门洞。</span></li>
+<li>资产台账使用 <code>CHR-PLY-CAPSULE01-BACKPACK-SOCKET-3D</code> 登记语义挂点，使用 <code>ITM-EQUIPMENT-BACKPACK-3D</code> 登记三档共用模型家族；后者保持“程序占位”，正式美术不得为地面、UI和背部各复制一套身份。</li>
+<li>角色视觉资产不自带玩法碰撞；必要的布料/附件碰撞属于表现层。</li>
+<li>骨骼、动画状态和插槽命名稳定；替换 Mesh 不能要求玩家或怪物脚本更换节点路径。</li>
+<li>动画事件只发出表现时点；伤害、弹药和状态仍由领域规则确认并有超时收口。</li>
+<li>精英复用普通怪基础骨架/行为时，通过独立材料、附件、轮廓、尺寸和特效保持唯一辨识度；12 只精英最终需要独立资产台账条目。<span style="color:#2E7D32"><strong>[首只已接入｜2026-08-27]</strong> <code>ENM-ELITE-RIFT-BOAR-ARMED-3D</code> 使用独立Blend、GLB和PackedScene，拆出core/shell/appendages/weapon_attachment/state_vfx语义，包装场景无玩法碰撞；其余11只仍待制作。</span></li>
+</ul>
+<h2 id="6-武器子弹与道具">6. 武器、子弹与道具</h2>
+<h3 id="61-背包物品的账本与调用归属">6.1 背包物品的账本与调用归属</h3>
+<p><strong>[用户指定｜2026-10-14]</strong> 怪物掉落与其他产出中可进入背包的物品道具按内容ID进入独立<span class="local-ref" title="原工程路径（本次未同步）：../../assets/registry/ledgers/ShellStorm2_物品道具账本_v001.xlsx">物品道具账本</span>，不加入《资产主表》。子弹模块、通用弹药、枪械配件及成品武器仍由武器账本《背包物品调用索引》登记；物品道具账本只通过《掉落归属导航》指向武器行。原有AssetID与九个美术分账本保持原职责，不重复分配身份。账本机器定位见 <code>ledger_index.json#content_ledgers.inventory_items</code>。</p>
+<p>账本必须指向真实 <code>ItemRegistry</code> 定义、内容表行、作者掉落CSV、关卡运行投影，以及 <code>MonsterDropTable.compile → RuntimeRewardCoordinator.resolve_kill → RewardSink.apply_ground → Dungeon3D._on_ground_loot_requested → InventoryModule.add_item</code> 的原接入链。使用动作由既有 <code>Dungeon3D</code> 分流与 <code>ItemUseHandler</code> 处理，地面与UI使用 <code>ItemModelFactory3D</code> 共用模型。账本只导航，不成为新的物品、背包或掉落状态Owner，不复制数值或自动投影为新的运行配置。</p>
+<p>货币直接增加余额，不列入背包物品。未注册的设计物品单列待设计，缺专用外观和内容表缺行均保留差距；逻辑已注册不等于正式美术已验收。独立核对入口：<code>scripts/sync_inventory_item_ledger.py</code>。现行归属详见<span class="local-ref" title="原工程路径（本次未同步）：../../assets/registry/README.md">registry入口</span>。</p>
+<h3 id="62-表现规范">6.2 表现规范</h3>
+<ul>
+<li>武器表现按枪身、弹匣、枪口、瞄具和外接配件拆分，挂接点与装配槽一一对应。</li>
+<li>远程枪械的真实弹道方向以 <code>aim_direction</code> 为唯一事实源；手持枪模 <code>local -Z</code> 必须与其同向。表现后坐可以沿枪轴平移，手腕和身体可以承担角度回弹，但不得把整枪旋转到与弹道不一致。专项验收在待机和最大后坐帧测量 <code>MuzzleSocket -Z</code> 与投射方向，允许误差不超过0.5度。</li>
+<li>近战表现按握柄、护手/斧肩、主刃、重心配重与能量强调件拆分；首发两把武器总长分别不低于2.3m和2.5m，以角色整体轮廓为参照必须明显读作“大型武器”。</li>
+<li><code>wpn_melee_greatblade_root_top3d_v001.tscn</code> 与 <code>wpn_melee_waraxe_root_top3d_v001.tscn</code> 是程序原型资产，稳定资产ID分别为 <code>WPN-MELEE-BP-GREATBLADE</code>、<code>WPN-MELEE-BP-WARAXE</code>。后续替换模型时保留根朝向、握柄原点、内容ID和包围盒级别，不改玩法距离。</li>
+<li>手持、背负、地面物、背包图标和表现页必须从同一 <code>WeaponInstance</code> 快照重建同一武器模型；禁止为近战另做只在测试场可见的旁路模型。</li>
+<li>同一枪械实例的手持、地面、背包图标和商店预览共享 <code>weapon_instance_id</code> 与构筑快照；不同表现 LOD 不能被当成不同物品。</li>
+<li>永久命运槽与可更换装配必须有不同的 UI/视觉语言：命运槽显示顺序与不可逆状态，配件槽显示可拆卸和替换状态。</li>
+<li>武器表现页预览必须由实例快照重建真实枪身与装配；安装预览使用幽灵件，确认后才转为实体，失败时不得留下半套表现。</li>
+<li>每张武器命运卡至少声明枪身、弹体、尾迹、命中、动画、音频中的适用表现标签；角色卡和世界卡不得伪装成枪械永久刻印。</li>
+<li>数值变化需要页面差值与来源，高频行为变化需要可辨识图标和触发 VFX；只改文字或只改颜色均不算完成。</li>
+<li>命运作用域、稀有度和槽状态均使用文字、图标、形状三重编码，保证色弱和低特效设置下仍可辨认。</li>
+<li><span style="color:#2E7D32"><strong>[已实装基础表现]</strong> 当前手持/地面/背包预览已从同一实例快照重建配件，并以最多 8 个命运纹章表现永久槽；HUD、选卡与武器表现页使用文字加槽位结构补充识别。两把首发近战已接入可辨识的弧光、命中爆点、挥砍与冲击音频；其余内容的专属弹道、命中、音频和低特效适配仍需逐内容制作。</span></li>
+<li>子弹视觉由内容 ID 映射，不能从材质颜色反推伤害类型。</li>
+<li>地面拾取、背包模型和手持模型可以使用不同 LOD/场景，但共享物品内容 ID。</li>
+<li><span style="color:#2E7D32"><strong>[尺寸迁移已验收｜2026-08-13]</strong> 世界掉落物统一接入 <code>entity_size_baseline_v2=0.70</code>。历史值保留为武器地面根0.82、其他道具地面根0.72；当前值分别为0.574与0.504。该倍率只缩放可见模型，0.82m自动拾取触发半径、标签可读高度和物品事务保持不变。手持武器命运倍率继续相对当前挂点基础计算，不得为手持、地面和预览复制不同的绝对尺寸规则。</span></li>
+<li>任务钥匙与普通钥匙必须在轮廓、颜色、图标和拾取提示上可区分；Boss 专钥匙不能复用普通钥匙外观后只改文字。</li>
+<li><span style="color:#2E7D32"><strong>[已实装并验收｜2026-08-06]</strong> 自动贩卖机登记为<code>PRP-BASE-VENDING-MACHINE-3D</code>，使用2.5×3.35×1.35m长方体程序网格、独立实体碰撞、正面交互区、货窗/屏幕/灯带；界面登记为<code>UI-SCREEN-BASE-VENDING</code>并复用<code>ItemModelIcon3D</code>。两项均为可替换组件，不把交易规则写入资产场景。</span></li>
+</ul>
+<h2 id="7-材质灯光与雾">7. 材质、灯光与雾</h2>
+<ul>
+<li><span style="color:#2E7D32"><strong>[已实装]</strong> 墙和地砖具有 A/B 材质，按网格奇偶交替识别装配。</span></li>
+<li>地砖和墙使用低金属度、高粗糙度，避免室内灯和太阳造成强反光/曝光。</li>
+<li>墙材质保持不透明；玩家遮挡通过角色轮廓表现，不改变墙 alpha。</li>
+<li>太阳和房间灯照亮玩家、怪物、武器和环境并允许正常阴影。</li>
+<li>玩家随身主聚光、环境溢光、角色柔光不对玩家自身产生阴影，但不能关闭玩家对其他光源的投影。</li>
+<li>随身主灯当前基线能量 7.2；阴影偏移 0.18、法线偏移 1.6、模糊 1.2，用于减少远墙条纹。调整这些值必须跑光照专项测试。</li>
+<li>雾表达距离气氛，不代替墙、视野遮挡或单位可见性。</li>
+</ul>
+<h2 id="8-资产入库流程">8. 资产入库流程</h2>
+<p>3D 场景、关卡组件与固定设施在进入下列通用入库链之前，必须先完成<a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html">3D 场景美术生产流程</a>中的概念定义、白盒规范快照、白盒组装和顶视风格设计；不得从一张未校验空间规范的效果图直接开始正式建模。</p>
+<pre class="text"><code>内容数据库建立内容ID
+→ 资产台账建立资产ID与用途
+→ 源文件制作
+→ 导出到组件目录
+→ Godot导入场景封装
+→ 碰撞/插槽/材质/动画检查
+→ 正式系统映射内容ID↔资产ID
+→ 自动化与可视验证
+→ 台账状态改为正式可用</code></pre>
+<h3 id="81-项目生产-skill">8.1 项目生产 Skill</h3>
+<p>新关卡场景统一走下表第一项。跨域导入和旧色盘设施仅保留原有兼容用途，不再作为新关卡的独立阶段或验收标准。</p>
+<table>
+<thead>
+<tr class="header">
+<th>中文显示名</th>
+<th>内部调用ID</th>
+<th>项目路径</th>
+<th>职责</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>新关卡场景</td>
+<td><code>$shellstorm2-level-scene</code></td>
+<td><code>.agents/skills/shellstorm2-level-scene/</code></td>
+<td>设计与白盒、带色整房 Blender、三图与全关拼装、实机验收</td>
+</tr>
+<tr class="even">
+<td>旧设施兼容</td>
+<td><code>$blender-game-prop-standard</code></td>
+<td><code>.codex/skills/blender-game-prop-standard/</code></td>
+<td>仅维护既有单件和公共色盘资料</td>
+</tr>
+<tr class="odd">
+<td>存量与跨域导入兼容</td>
+<td><code>$02b-godot-model-asset-import-standard</code></td>
+<td><code>.codex/skills/02b-godot-model-asset-import-standard/</code></td>
+<td>保留非新关卡消费者的既有导入工具</td>
+</tr>
+<tr class="even">
+<td>UI 资产制作链</td>
+<td><code>$ui-asset-pipeline</code></td>
+<td><code>.codex/skills/ui-asset-pipeline/</code></td>
+<td>UI 账本、页面/图标接入、手柄焦点与跨分辨率验收</td>
+</tr>
+<tr class="odd">
+<td>短时音效制作链</td>
+<td><code>$audio-sfx-asset-pipeline</code></td>
+<td><code>.codex/skills/audio-sfx-asset-pipeline/</code></td>
+<td>SFX 账本、事件键、转码、运行接入与移动端验收</td>
+</tr>
+<tr class="even">
+<td>音乐制作链</td>
+<td><code>$music-asset-pipeline</code></td>
+<td><code>.codex/skills/music-asset-pipeline/</code></td>
+<td>BGM 账本、循环、A/B 曲目、Music 总线与场景切换验收</td>
+</tr>
+</tbody>
+</table>
+<p>新关卡场景的制作、验收和回退按 <a href="10.1_3D%E5%9C%BA%E6%99%AF%E7%BE%8E%E6%9C%AF%E7%94%9F%E4%BA%A7%E6%B5%81%E7%A8%8B.html#%E6%B5%81%E7%A8%8B">10.1</a> 与 <a href="10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">10.3</a>。资产尺寸与角色参照以目标关卡契约为准。更新启动入口时同步项目副本并验证。</p>
+<h3 id="82-ui音效音乐独立链">8.2 UI／音效／音乐独立链</h3>
+<ul>
+<li>UI 只进 <code>ShellStorm2_UI账本_v001.xlsx</code>，以页面加载、输入焦点、模态关闭和跨分辨率为验收；不持有玩法事实。</li>
+<li>短时音效只进 <code>ShellStorm2_音效账本_v001.xlsx</code>，子类不得为 <code>bgm</code>，运行路径统一在 <code>src/assets/audio/sfx/</code>，并由 <code>AudioManager.validate_runtime_assets()</code> 校验。</li>
+<li>BGM 只进 <code>ShellStorm2_音乐账本_v001.xlsx</code>，子类必须为 <code>bgm</code>，运行路径位于 <code>assets/audio/music/</code>，由 <code>MusicCatalog</code> 与 <code>MusicManager</code> 共同完成场景切换和退出回收验收。</li>
+<li>三域结构门禁：<code>python3 scripts/check_media_asset_domains.py</code>；帐本数量分别为 UI 17、音效 48、音乐 9。</li>
+</ul>
+<h2 id="9-验收标准">9. 验收标准</h2>
+<p>下列是跨域和存量专项核对，不是新场景的放行清单。新关卡场景只按 <a href="10.3_%E6%96%B0%E5%85%B3%E5%8D%A1%E5%9C%BA%E6%99%AF%E9%AA%8C%E6%94%B6%E6%A0%87%E5%87%86.html">10.3 A01–A12</a> 分项签署。</p>
+<ul class="task-list">
+<li><label><input type="checkbox">正式运行资产均能在资产台账找到唯一条目和来源文件。</label></li>
+<li><label><input type="checkbox">塔楼墙、地砖、门、拐角、走廊、楼梯以 5m/12m 标准组件装配。</label></li>
+<li><label><input type="checkbox">可视 Mesh、角色/子弹碰撞、相机代理和导航边界一致。</label></li>
+<li><label><input type="checkbox">场景中不存在无用途的透明阻挡和超出可视范围的碰撞体。</label></li>
+<li><label><input type="checkbox">95→94唯一电梯与隔离间资产具有真实门槽、碰撞、导航、互锁表现和可释放生命周期归属。</label></li>
+<li><label><input type="checkbox">玩家、怪物和武器替换视觉根不改变玩法。</label></li>
+<li><label><input type="checkbox" checked>背包与主/副武器使用三个独立同级挂点；两把枪竖挂在背包左右，枪口朝下且避开头部、耳朵与背包体积。</label></li>
+<li><label><input type="checkbox" checked><code>LowerBodySocket</code> 位于 Bunny <code>BodyJoint</code> 腰线下方；下身配件继承身体状态动画且不进入碰撞/玩法树。</label></li>
+<li><label><input type="checkbox" checked>Bunny 四个 DIY 槽均映射可见 GLB 材质，状态画廊覆盖层读数不再因结构化手电快照报错。</label></li>
+<li><label><input type="checkbox" checked>12只精英拥有独立稳定身份与实时行为；当前RC范围95/90/85层Boss拥有独立轮廓、配色、模型、技能阶段与场地资产。</label></li>
+</ul>
+<ul>
+<li>[~] 精英专属资产已完成1/12：“背枪的裂口爬虫”拥有独立Blend/GLB/PackedScene、四材质、命名血条和98—96F投放；其余11只保持待制作，不以通用外壳冒充完成。</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked>自动贩卖机模型与商店界面各有唯一资产ID；BaseWorld3D保留出口墙边长方体机柜，TowerDescent99F使用<code>72_SUPPLY24H自动补给机</code>包装，商品预览仍复用背包3D模型。</label></li>
+<li><label><input type="checkbox" checked>初级棒球棍使用唯一 <code>WPN-MELEE-BP-BASEBALL-BAT</code>，程序原型1.48m、无碰撞；资产门禁确认无同哈希重复。</label></li>
+<li><label><input type="checkbox">A/B 材质交替能直观看出组件排列且不过度反光。</label></li>
+<li><label><input type="checkbox">太阳/室内灯/随身灯的层与阴影契约保持正确。</label></li>
+<li><label><input type="checkbox">导入警告、丢失贴图、重复材质和未引用正式资产有检查报告。</label></li>
+<li><label><input type="checkbox">每项关键资产至少有一个自动截图或独立预览场景。</label></li>
+<li><label><input type="checkbox">武器表现页的基础外观、完整构筑、装配幽灵预览和事务回滚具有固定机位截图。</label></li>
+<li><label><input type="checkbox">9远程枪身、3近战武器、8子弹、6配件和78张塔罗命运卡的正/逆位均有逐条表现定义；三把近战程序原型与三段姿势已验收，最终美术替换仍需逐件复验；六公共枪械配件槽已可视，逐配件最终专属模型仍待替换；逆位整张正面卡牌连同名称、说明和布局共同倒置，说明内容替换为逆位效果，关键效果在低特效和减少动效模式下仍可辨认。</label></li>
+</ul>
+<h2 id="10-音效运行资产与移动端规范2026-08-10">10. 音效运行资产与移动端规范（2026-08-10）</h2>
+<p>账本与制作入口：<code>assets/registry/ledgers/ShellStorm2_音效账本_v001.xlsx</code> 与 Skill <code>audio-sfx-asset-pipeline</code>。BGM 不适用本节，转入音乐账本与 <code>music-asset-pipeline</code>。</p>
+<ul>
+<li><code>src/assets/audio/sfx/*.wav</code>是44.1kHz/16-bit/mono源母版，不作为正式运行引用。</li>
+<li>正式运行资产统一为版本化<code>*_v001.ogg</code>，44.1kHz、Vorbis、stereo；桌面与Android当前共用33个已落盘正式事件（原31项加 <code>melee_swing / melee_impact</code>）的相同<code>res://</code>路径。</li>
+<li><code>AudioManager.SFX</code>不得回退<code>SynthSfx</code>或旧WAV。路径缺失时只记录一次明确错误并保持静音，避免Android包在资源缺失时悄悄播放旧音效。</li>
+<li>UI、拾取、门、容器、波次、Boss、购买和战斗事件均使用统一事件键；近战动作机拥有挥砍/接触主层，敌人拥有逐目标受击层，同一攻击命中多目标时接触主层只播放一次。</li>
+<li>发布前必须执行<code>AudioManager.validate_runtime_assets()</code>；当前36项已全部落盘，包含手电筒充能/低电量/耗尽与近战挥砍/冲击。验收必须保持<code>event_count=36, missing=[], non_ogg=[], mobile_safe=true</code>。</li>
+</ul>
+<h2 id="11-道具固有色规范2026-08-07">11. 道具固有色规范（2026-08-07）</h2>
+<p>道具类型先决定高辨识度固有色，稀有度再做不超过主要色相识别的偏色。世界拾取、背包图标、贩卖机卡和保险柜必须复用<code>ItemModelFactory3D</code>，不得在各UI重新制造深灰材质。六类代表样本最低亮度和互异颜色由专项测试锁定。</p>
+<h2 id="12-forward高档画面规范2026-08-14">12. Forward+高档画面规范（2026-08-14）</h2>
+<ul>
+<li>桌面正式入口使用 Forward+。高档默认使用 <a href="13.1_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E7%94%BB%E8%B4%A8%E8%AE%BE%E7%BD%AE%E4%B8%8E%E5%90%8E%E5%A4%84%E7%90%86.html">MSAA 2×</a>，原 Bloom、SSAO、SSIL、SSR、SDFGI 太阳／天空间接漫反射、体积雾、距离雾、动态阴影和电影色彩分级保留；移动端仍按目标设备单独选择渲染器与预算，不继承桌面发布结论。</li>
+<li>Bloom必须突出自发光、枪火、命运卡和设施灯带，但不能让HUD文字、敌人血条或拾取标签产生不可读光晕；当前基线采用高阈值、低Bloom占比和归一化辉光。</li>
+<li>SSAO负责接触阴影与结构厚度，不能把墙角压成纯黑；SSIL与SDFGI负责克制的反弹光，不能改变敌人三态受光玩法判定。SDFGI低/中/高只调整级联、覆盖和由Godot联动计算的体素精度，三档都必须读取天空光且不得提供关闭入口。</li>
+<li>体积雾只建立灯束与空间纵深；距离雾负责远景融合。两者均不得替代实体遮挡，不得让敌人轮廓、Boss预警、门洞和地面物品失去辨识度。</li>
+<li>电影色彩分级只做轻微对比、饱和与白点控制；生命红、战术青、货币金和稀有度颜色必须保持语义稳定。</li>
+<li>局部灯在Forward+下允许使用渲染器专属能量补偿，但玩法层能量、受光阈值和存档值不得随渲染器改变；补偿后必须复验固定采样点覆盖、关灯暗度和重开一致性。</li>
+<li>动态阴影承担敌人受光、手电搜索、房间明暗与遮挡反馈，禁止提供关闭选项。高/中/低只允许调整4096/2048/1024图集与滤波精度，不得移除太阳、手电或当前房主灯投影，不得改变灯光能量、范围和玩法判定。</li>
+<li>每次修改后处理参数必须固定机位比较楼顶、基地、暗室手电、房间开灯、楼梯、电梯和Boss房，并检查低亮度层次、高亮裁切、色偏、轮廓、UI可读性和移动闪烁。</li>
+</ul>
+</main></body></html>

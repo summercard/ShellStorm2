@@ -50,6 +50,8 @@ static func resolve(id: String, level: String, boss: bool) -> String:
 static func height(id: String, original: float, entry: Dictionary) -> float:
 	if id in ["melee_chaser", "melee_chaser_strong"]:
 		return original * 1.30
+	if id in ["crt_lasher", "crt_shooter", "crt_orb", "interferer_a"]:
+		return original * 1.20
 	if id.begins_with("manor_"):
 		return entry.height
 	# A giant-insect concept may be much larger than its combat proxy.

@@ -4718,6 +4718,9 @@ func _append_plan_room_record(plan: Dictionary, spec: Dictionary, parent_id: Str
 	# 程序化随机家具总开关（能力段，2026-10-30）：同样只看关卡数据有没有写这一段。
 	# 没写 / `enabled` 缺省 ⇒ 不落字段 ⇒ DungeonRoom3D 用缺省 true，行为逐字不变。
 	var furnishing_plan := plan.get("furnishing", {}) as Dictionary
+	var vault := furnishing_plan.get("reactive_vault", {}) as Dictionary
+	if spec.get("key", "") in vault.get("rooms", []) and str(spec.get("type", "")) != "BOSS":
+		record["reactive_vault"] = vault
 	if not furnishing_plan.is_empty():
 		if not bool(furnishing_plan.get("enabled", true)):
 			record["procedural_furniture_enabled"] = false
@@ -9352,6 +9355,7 @@ func _instantiate_dynamic_room(record: Dictionary) -> void:
 		"search_facilities_enabled": bool(record.get("search_facilities_enabled", true)),
 		# 程序化随机家具总开关：记录里没有这个键 ⇒ true（未声明关卡行为逐字不变）。
 		"procedural_furniture_enabled": bool(record.get("procedural_furniture_enabled", true)),
+		"reactive_vault": record.get("reactive_vault", {}),
 		# 入口安全房中央五件固定易碎陈设：与上一条同一口径，记录里没有这个键 ⇒ true。
 		"fixed_lobby_clutter_enabled": bool(record.get("fixed_lobby_clutter_enabled", true)),
 		"authored_room_light_on": bool(record.get("authored_room_light_on", false)),

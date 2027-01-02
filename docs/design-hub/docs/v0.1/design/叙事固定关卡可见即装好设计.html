@@ -1,0 +1,214 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>叙事固定关卡：可见即装好（narrative_resident）</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>叙事固定关卡：可见即装好（narrative_resident）</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（8项）</summary><ul class="toc"><li><a href="#叙事固定关卡可见即装好narrative_resident">叙事固定关卡：可见即装好（narrative_resident）</a></li><li><a href="#0-一句话">0 一句话</a></li><li><a href="#1-业主口径2026-12-10">1 业主口径（2026-12-10）</a></li><li><a href="#2-现状改动前">2 现状（改动前）</a></li><li><a href="#3-设计">3 设计</a></li><li><a href="#4-失败与回退">4 失败与回退</a></li><li><a href="#5-不变量逐条验">5 不变量（逐条验）</a></li><li><a href="#6-验收">6 验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/叙事固定关卡可见即装好设计.md</p><h1 id="叙事固定关卡可见即装好narrative_resident">叙事固定关卡：可见即装好（<code>narrative_resident</code>）</h1>
+<p>FeatureID：WORLD-PLAN / ENEMY-AI / NARRATIVE-TRIGGER / PERFORMANCE-RUNTIME 工程版本：0.1.0 状态：<strong>设计冻结，按本页施工</strong>（2026-12-10 主人要求；同日按「在框架内改，不要补丁」重做）。</p>
+<h2 id="0-一句话">0 一句话</h2>
+<p>98F 区块00 是一次性编成的叙事固定关卡。这类房<strong>不需要等玩家走进 RoomArea 才生成</strong>—— 只要门开了、房间进入可见流送，就把编成装好；关门照旧释放。 声明写在编成里一行 <code>narrative_resident: true</code>，消费点只有框架本来就有的那个钩子。</p>
+<h2 id="1-业主口径2026-12-10">1 业主口径（2026-12-10）</h2>
+<blockquote>
+<p>「这套新手关卡的怪物是一次性刷新的。被打完后就不会刷新。可以在游戏开头就直接加载缓存进来 并且使用视觉范围加载可见性。以提升性能和流畅度。」</p>
+</blockquote>
+<p>以及同一轮的方法要求：</p>
+<blockquote>
+<p>「还有你修改的时候尽量在框架里进行开关的变动，不要用补丁的方式进行修改。容易出现bug，在现有框架内修改。」</p>
+</blockquote>
+<p>拆成三条可验收事实：</p>
+<ol type="1">
+<li><strong>一次性</strong>：编成固定、清完不补刷、重进不重刷。</li>
+<li><strong>提前装好</strong>：玩家进房那一帧不再实例化敌人。</li>
+<li><strong>视野裁剪</strong>：屏幕外/超出视野半径的实体不绘制、不跑 AI。</li>
+</ol>
+<h2 id="2-现状改动前">2 现状（改动前）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>房</th>
+<th>房型</th>
+<th>编成</th>
+<th>改动前何时生成</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>floor_01_entry</code>（门厅）</td>
+<td><code>STAIR_LOBBY</code></td>
+<td>3 小僵尸 + 1 电视，<code>staged_ambush</code></td>
+<td><strong>进房那一帧</strong>（房型被 <code>HOSTILE_ROOM_TYPES</code> 挡住）</td>
+</tr>
+<tr class="even">
+<td><code>floor_01_main_02</code>（会议室）</td>
+<td><code>COMBAT</code></td>
+<td>3 电视 + 4 小僵尸</td>
+<td>门开、房间进 <code>SHELL_READY</code> 时</td>
+</tr>
+<tr class="odd">
+<td><code>floor_01_exit</code>（办公室）</td>
+<td><code>COMBAT</code></td>
+<td>3 小僵尸</td>
+<td><strong>进房那一帧</strong>（被 <code>spawn_on_entry</code> 挡住）</td>
+</tr>
+<tr class="even">
+<td>97F 附楼三房</td>
+<td>固定遭遇</td>
+<td>20 / 3 / 12</td>
+<td>门开、房间进 <code>SHELL_READY</code> 时（已经是对的）</td>
+</tr>
+</tbody>
+</table>
+<p>所以真正需要改的只有两个房：<strong>门厅</strong>（房型不对）与<strong>办公室</strong>（等进房）。 其余房的行为都已经符合目标，不需要动。</p>
+<p>已经成立、本轮不动的部分：</p>
+<ul>
+<li><strong>视野裁剪</strong>：<code>PlayerVision3D</code> 每 25Hz 用 <code>GameplaySpatialRegistry3D.query_radius(21m+1.5)</code> 取附近敌人做遮挡裁决，半径外的上一帧目标强制 <code>visible=false</code>。</li>
+<li><strong>一次性</strong>：<code>_spawned_rooms</code> 置真后进房不重刷；<code>_repair_hostile_room_progress</code> 对 <code>room.cleared</code> 早退。</li>
+<li><strong>实体休眠</strong>：<code>Enemy3D.set_runtime_active()</code> 早就支持"非当前房：只停物理 AI， 可见性仍交视野裁决"。</li>
+</ul>
+<h2 id="3-设计">3 设计</h2>
+<h3 id="31-唯一新概念编成里的一个布尔">3.1 唯一新概念：编成里的一个布尔</h3>
+<pre class="jsonc"><code>// 声明点：Block00MasterOfficeLayout3D 的手摆编成表
+"encounter": { "spawn_mode": "preplaced", "exact_roster": true, "narrative_resident": true }</code></pre>
+<p>语义：<strong>本房允许在"流送就绪（门已开、房间可见）"时生成编成，不等玩家进房。</strong></p>
+<p>消费点只有一个 —— <code>Dungeon3D._prepare_revealed_hostile_room()</code>，也就是框架本来就有的 「开门后下一房预先摆好」那条路。它原本排除了两类房，<code>narrative_resident</code> 就是把这两条 排除对声明的房取消掉：</p>
+<table>
+<thead>
+<tr class="header">
+<th>原排除条件</th>
+<th>为什么排除</th>
+<th>声明后</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>room_type not in HOSTILE_ROOM_TYPES</code></td>
+<td>门厅是 <code>STAIR_LOBBY</code>，不是战斗房型</td>
+<td>允许提前生成</td>
+</tr>
+<tr class="even">
+<td><code>spawn_on_entry</code></td>
+<td>办公室要求"进房才出怪"</td>
+<td>允许提前生成</td>
+</tr>
+</tbody>
+</table>
+<p>其余判据（<code>require_entry_reachable_spawn</code>、已生成过、无编排战斗的空房）<strong>一条不动</strong>。</p>
+<h3 id="32-为什么不做成开局全建好并常驻">3.2 为什么不做成"开局全建好并常驻"</h3>
+<p>2026-12-10 首版按"常驻"实现（把远房钉在 <code>SHELL_READY</code>、拦住休眠、逐帧预装 54 只）， 被两条既有断言当场否掉：</p>
+<table>
+<thead>
+<tr class="header">
+<th>被打红的既有契约</th>
+<th>根因</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>97F「关闭的门不预刷房内敌人」「休眠后不遗留导航实例」</td>
+<td>常驻必须拦 <code>_hibernate_room_entities</code>，而它同时负责释放导航实例与不可见邻房实体</td>
+</tr>
+<tr class="even">
+<td>98F「地砖内嵌碰撞形状必须禁用」</td>
+<td>强行把远房钉在 <code>SHELL_READY</code> 会让房间底板走另一套装配时序</td>
+</tr>
+</tbody>
+</table>
+<p>结论：<strong>常驻不是本框架提供的开关，硬加就是补丁</strong>。而"开门即装好"是框架原生的时机， 且已经覆盖玩家体感——从开门到走进房间有一步以上的步行时间，足够把 51 只摊开装完。</p>
+<h3 id="33-状态栏只反映当前房">3.3 状态栏只反映当前房</h3>
+<p>预生成会在玩家还在 A 房时去动 B 房，而刷怪路径原先无条件写 <code>status_label</code>， 于是状态栏会跳出 B 房的波次/失败文案。收口成一条规则：</p>
+<pre class="gdscript"><code>func _set_spawn_status(room_id: String, text: String) -&gt; void:
+    if room_id != _current_room_id:
+        return
+    status_label.text = text</code></pre>
+<p>这是既有路径本来就该有的约束（会议室开门时已经会出现），只是叙事固定关卡把这条路径 用得更早更频繁，瑕疵才显眼。</p>
+<h3 id="34-与资源预热的分工">3.4 与资源预热的分工</h3>
+<table>
+<thead>
+<tr class="header">
+<th>层</th>
+<th>做什么</th>
+<th>什么时候</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>资源预热（r5）</td>
+<td><code>EnemyWarmup.warm_avatars()</code> 让模型与材质变体"第一次被画过"（~460ms/怪种）</td>
+<td>新档开场黑幕期</td>
+</tr>
+<tr class="even">
+<td><strong>实体提前生成（本轮）</strong></td>
+<td>门开、房间可见时 <code>instantiate</code> 出 <code>Enemy3D</code>（~18ms/只）</td>
+<td>开门那一刻</td>
+</tr>
+<tr class="odd">
+<td>门前缓存确认（r5）</td>
+<td><code>load_threaded_request</code> 确认场景在缓存</td>
+<td>P4.1 开门那一秒</td>
+</tr>
+</tbody>
+</table>
+<p>三者不重复：预热解决读盘与变体编译，提前生成解决实体装配，缓存确认只是保险。</p>
+<h2 id="4-失败与回退">4 失败与回退</h2>
+<table>
+<thead>
+<tr class="header">
+<th>情形</th>
+<th>处理</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>没声明 <code>narrative_resident</code></td>
+<td>完全走改动前逻辑（97F、塔楼其余层、远征逐字不变）</td>
+</tr>
+<tr class="even">
+<td>声明了但 <code>spawn_placements</code> 为空</td>
+<td>不生成，避免掉进公式兜底出随机怪</td>
+</tr>
+<tr class="odd">
+<td>预置位置预检失败</td>
+<td>该房 <code>_room_spawn_blocked</code>，与改动前同语义，不降级成随机编成</td>
+</tr>
+<tr class="even">
+<td>实体构造失败</td>
+<td>整房拒绝（既有原子批语义），不留半房</td>
+</tr>
+<tr class="odd">
+<td>关门 / 房间降级</td>
+<td>照旧 <code>_hibernate_room_entities</code> 释放，下次可见再装</td>
+</tr>
+</tbody>
+</table>
+<p><strong>回退开关</strong>：删掉编成里那行 <code>narrative_resident</code> 即完全回到改动前行为； 不需要改任何代码、不涉及存档。</p>
+<h2 id="5-不变量逐条验">5 不变量（逐条验）</h2>
+<ol type="1">
+<li>编成、数量、位置、朝向、<code>spawn_placements</code>、<code>exact_roster</code> 一个字节不变。</li>
+<li>未开门不生成；生成后 <code>runtime_ai_active == false</code>。</li>
+<li>一次性：清房后重进不补刷。</li>
+<li>视野：21m 半径外不绘制；可见实体必须由 <code>PlayerVision3D</code> 放行。</li>
+<li>97F 附楼「关门不预刷」与「休眠释放导航」不受影响。</li>
+<li>存档：不新增字段。</li>
+</ol>
+<h2 id="6-验收">6 验收</h2>
+<p><code>verify_narrative_prestage</code>（<code>core</code> 套件，headless，隔离 <code>APPDATA</code>）：</p>
+<ul>
+<li>声明由编成派生，无编排战斗的房不进声明；</li>
+<li>门未开时无实体；置为可见后编成装好，且玩家尚未进房；</li>
+<li>预生成不激活 AI；可见实体全部由视野裁决放行；</li>
+<li>重复调用幂等；清房后不补刷；</li>
+<li>办公室（<code>spawn_on_entry</code>）同样在流送就绪时装好；</li>
+<li>97F 三房未声明、关门无实体（回归）。</li>
+</ul>
+<p>真渲染另测：进 98F 门厅那一帧无实例化尖峰、P5 四位演员仍能被剧情取到。</p>
+</main></body></html>

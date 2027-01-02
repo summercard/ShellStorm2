@@ -1,0 +1,137 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Boss002 显示器技能与运行契约</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>Boss002 显示器技能与运行契约</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（5项）</summary><ul class="toc"><li><a href="#boss002-显示器技能与运行契约">Boss002 显示器技能与运行契约</a></li><li><a href="#战斗设计">战斗设计</a></li><li><a href="#首次激活出场">首次激活出场</a></li><li><a href="#状态与打断">状态与打断</a></li><li><a href="#接口失败与验收">接口、失败与验收</a></li></ul></details><p class="source">来源：docs/v0.1/design/Boss002显示器技能设计.md</p><h1 id="boss002-显示器技能与运行契约">Boss002 显示器技能与运行契约</h1>
+<p>FeatureID：BOSS-STAGES / ENEMY-AI / ASSET-PIPELINE；游戏版本0.1.0；设计r6。来源：用户2026-10-06要求正式导入、完成状态机与技能；2026-10-07要求按正式流程投放远征01 Boss房；2026-10-14要求「子弹要打在模型实体上」（见 §动画受击体积，共两轮：第二轮把圆柱移出子弹层）。以下数值为初始平衡设计，可独立调整。</p>
+<p>内容ID <code>boss_monitor002</code>，资产ID <code>ENM-BOSS-MONITOR002-3D</code>。在怪物设计表独立登记，远征 expedition_01 与 expedition_03 Boss房指派此ID；不替换95/90/85层既有Boss。生命、碰撞、AI状态、伤害、死亡和掉落唯一所有者为Enemy3D；MonitorBossCombat为该控制器持有的技能策略，Prefab仅采样动作并显示特效。</p>
+<h2 id="战斗设计">战斗设计</h2>
+<h3 id="远征01正式投放">远征01正式投放</h3>
+<p><code>floor_00.json</code> 的 <code>boss</code> 房间通过 <code>boss_content_id=boss_monitor002</code> 指派身份。现行 <code>spawn_placements</code> 只有 1 个实例、<code>encounter.stages</code> 只有 1 波（2026-11-18 起）：<code>box_boss_arena</code> 的 <code>spawn_overrides</code> 只保留 boss 一条，经 MonsterInjector 生成 1 只显示器 Boss；原随从（强化小僵尸／强化远程／召唤者）、原第二波（<code>box_room_spread</code> ＋ <code>box_corner_ambush</code>）与第三波（<code>box_wall_arc</code>）已全部移除。身份、数值和技能仍取唯一内容目录。未进入不提前激活，首败走 Enemy3D 的伤害与击败入口，再由正式房交给武装平台；不在显示器倒下时清房或发奖。01 与 99 首战仅使用现有 HUD 首领条，不显示该实体的头顶血条。Boss 激活后的 <code>boss_reinforcement_plan</code> 不变，切入接管时才结束增援。重进已清房不得重复刷新或重复发奖。</p>
+<p>远征为单层行动，清 Boss 房不增加塔楼下行权限，也不生成 BOSS_KILL 信标。01 首次正常领取稀土钥匙后走原安全返航通讯和信标；99 不写正式主线，终点仍使用 STANDARD 撤离。武装平台的共享接管和最终结算另见<a href="%E8%BF%9C%E5%BE%8101%E6%AD%A6%E8%A3%85%E5%B9%B3%E5%8F%B0%E9%A6%96%E9%A2%86%E8%AE%BE%E8%AE%A1.html">武装平台设计</a>。独立验收入口 <code>verify_expedition_monitor_boss_flow</code> 使用正式远征场景、进房生命周期、触发盒、死亡信号及自动续波；不得以直接实例化 Boss 替代投放验收。</p>
+<p>全局初始生命52000；远征01及测试99的显示器首战共用01配置的8000 HP。基础伤害24、移动3.612m/s、根尺寸倍率1.05（沿用Enemy3D Boss口径），碰撞沿用Boss圆柱1.92m半径、2.30m高度并受根倍率影响；<strong>圆柱之上再叠一组跟骨走的动画受击盒</strong>，见下节。攻击朝向在前摇结束前锁定；命中要求同一地面、无遮挡，不能穿墙或跨楼板。</p>
+<h3 id="动画受击体积2026-10-14-业主子弹要打在模型实体上">动画受击体积（2026-10-14 业主：子弹要打在模型实体上）</h3>
+<p><strong>问题</strong>：根节点那个固定圆柱<strong>不随动画动</strong>，而且<strong>比可见模型宽得多</strong> —— 半径 1.92 m（×根倍率 1.05 = 2.016 m）， 而屏幕半宽只有 0.85 m、整机厚度只有 0.62 m。于是有两个方向的错：</p>
+<ul>
+<li><strong>子弹被拦在模型前面</strong>（主因）：实测子弹撞到的 collider 名字就叫 <code>Enemy3D</code>， 停点落在屏幕<strong>前方 1.0–1.3 m</strong> 的空气里，命中特效出现在模型前面。</li>
+<li><strong>屏幕甩出圆柱之外</strong>：<code>heavy_spin_slam</code> 砸地帧屏幕整块跑到 <code>z=-3.83</code>，圆柱前脸还在 <code>-2.016</code>。 只靠圆柱时，最差姿态仅覆盖模型实体顶点的 <strong>34.77%</strong>。</li>
+</ul>
+<p>两条合起来，业主看到的就是「隔空击中、没有打在实体上」。</p>
+<p><strong>设计</strong>：<strong>接子弹的职责整份从圆柱挪到一组跟着骨骼走的受击盒上。</strong></p>
+<ul>
+<li>8 个盒子（屏幕总成 / 后轴 / 底座 / 三段弹簧支撑 / 两只手），尺寸是「骨局部空间的冻结常量」， 位置/朝向逐帧由对应骨的世界姿态决定；挂在独立被动碰撞体 <code>EnemyHitVolume3D</code> 上， 它占<strong>第 3 层（子弹层）</strong>、<code>collision_mask = 0</code>（自己不检测任何东西）。</li>
+<li><strong>根节点圆柱退出子弹层</strong>（<code>collision_layer = 0</code>）。它的<strong>移动/阻挡口径一字未改</strong> （自身移动只看 <code>collision_mask = 1</code>），只是不再接子弹 —— 留着它必然把命中拦在模型外面。</li>
+<li>盒子<strong>不能挂在怪物自己身上</strong>：它们会伸进地面与墙里，挂在身上时 <code>move_and_slide</code> 会把怪顶起来 （实测坐地被抬高 <strong>0.417 m</strong>、砸地被推开 0.26 m）。挂独立体的实测位移 <strong>0.0 m</strong>。</li>
+<li>子弹拿到的 <code>collider</code> 是代理，伤害由它转交 <code>Enemy3D</code>；<strong>9 条伤害入口</strong>的转发清单由 <code>verify_monitor_boss_flow</code> 逐条盯着，漏一条就红。</li>
+</ul>
+<p><strong>盒子怎么量的</strong>（两条硬规矩）：<strong>只用刚性顶点</strong>（单骨、权重恰 1.0）定盒子 —— 把权重被混合的顶点也算进来，它们会在骨局部空间随手臂弯曲漂移，把盒子撑胖（实测 <code>hand.L</code> 体积达几何的 <strong>9.5 倍</strong>，打手部会命中空腔）；三段弹簧支撑是唯一例外，它们的顶点本就沿骨轴伸缩，取全动画并集才对。 <strong>每根轴外扩 3 cm</strong> —— 盒子恰好等于实测 AABB 时表面顶点会因浮点舍入被判到盒外（残余 1.85%）。</p>
+<p><strong>刻意不覆盖</strong>：数据线 / 弹簧臂细段 / 手指（盒子会比 0.11 m 粗的线粗一大圈，制造空气命中）； 五官平面贴片（设计规定不跟屏幕自转，在屏幕骨空间扫出的范围比屏幕本体还大）。 五官改验「屏幕盒是否总在它正后方」。</p>
+<p><strong>效果</strong>（<code>flow_report.json</code> 的 <code>monitor_hit_volume</code>）：</p>
+<table>
+<thead>
+<tr class="header">
+<th>指标</th>
+<th>实测</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>模型实体顶点覆盖率（10 个探针姿态）</td>
+<td><strong>100%</strong>（只靠圆柱时最差 34.77%）</td>
+</tr>
+<tr class="even">
+<td>瞄准可见屏幕点射击的落点误差（8 姿态 × 屏幕顶点）</td>
+<td>中位 <strong>0.351 m</strong>、p75 <strong>0.533 m</strong>、均值 0.875 m</td>
+</tr>
+<tr class="odd">
+<td>只靠圆柱时同一发子弹</td>
+<td>在屏幕<strong>前方 1.0–1.3 m</strong> 被拦下</td>
+</tr>
+<tr class="even">
+<td>A/B（<code>idle</code>，打屏幕中部）</td>
+<td>开受击盒 → 落点误差 <strong>0.229 m</strong>；关掉 → 子弹<strong>整条穿过去</strong>（16.44 m）</td>
+</tr>
+<tr class="odd">
+<td>受击盒对本体走位的影响</td>
+<td><strong>0.0 m</strong>（40 帧）</td>
+</tr>
+<tr class="even">
+<td>五官贴片到屏幕盒的最大间隙</td>
+<td>0.266 m</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>误差的理论地板是 <strong>0.17 m</strong> —— 子弹是半径 0.12 m 的球 + <code>safe_margin</code> 0.035 m， 它的<strong>球心</strong>天然停在表面外那么远。中位 0.351 m 已经贴着地板。 尾部（p95 ~3 m）全部来自<strong>屏幕最边缘的角点</strong>目标：受击盒是骨局部 AABB，角落天然比几何多出一段。 另有少量瞄准点会被<strong>挥出去的手臂/键盘</strong>先接住 —— 那截胳膊在 <code>melee_keyboard</code> 命中帧 真的砸到身前 3.2 m，打中它是正确结果，不是「隔空」。</p>
+</blockquote>
+<p><strong>可复算</strong>：数值由 <code>scripts/probe_monitor_boss_hit_volumes.gd</code> 逐帧（17 剪辑 / 911 帧）重算， 输出可直接对照 <code>MonitorBossPresentation.HIT_VOLUMES</code>。改动动作后重跑该探针即可核对盒子是否还贴得住。</p>
+<table>
+<thead>
+<tr class="header">
+<th>技能ID</th>
+<th>动作</th>
+<th>前摇/命中/恢复（秒）</th>
+<th>范围与伤害</th>
+<th>规则</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>monitor_keyboard</td>
+<td>melee_keyboard</td>
+<td>0–1.067 / 1.067 / 1.067–1.8</td>
+<td>身前3.2m处半径1.65m；24</td>
+<td>平拍地面；单次结算</td>
+</tr>
+<tr class="even">
+<td>monitor_cable</td>
+<td>melee_cable</td>
+<td>0–0.8 / 0.8–0.967 / 0.967–2.0</td>
+<td>前方160°、半径6.0m；20</td>
+<td>螺旋前摇、平滑横甩；每目标每次攻击至多一次</td>
+</tr>
+<tr class="odd">
+<td>monitor_spin_slam</td>
+<td>heavy_spin_slam</td>
+<td>0–2.133 / 2.133 / 2.133–3.2</td>
+<td>前方1.4m处半径5.2m；36</td>
+<td>屏幕自身三圈旋转；后仰、停顿、重砸；命中黄色高亮仅1/30秒</td>
+</tr>
+<tr class="even">
+<td>monitor_ground_current</td>
+<td>special四段</td>
+<td>准备1.2+插入0.6 / 持续2.4、3.2或4.0 / 收回0.9</td>
+<td>插线点半径7.0m；每0.8秒12</td>
+<td>插入接触在1.667秒；接地线电流与分段地面脉冲；持续中可重击打断</td>
+</tr>
+</tbody>
+</table>
+<p>判定单位为世界米，不额外乘根尺寸。范围提示在前摇期间可见，结束后消失。蓝色色块为主、少量玫红数据碎片；无描边/涂鸦；旋转只使用旋转弧带；命中才使用冲击形状。VFX不写生命值。</p>
+<p>三阶段阈值为HP≤66%、≤33%，主体不更换。阶段1循环键盘、数据线、键盘、重击；阶段2加入插线；阶段3提高重击/插线权重，通电时长4秒。不压缩动作关键帧或伤害前摇。下一次攻击使用新阶段技能袋。</p>
+<p>每次攻击结束后0.65秒决策冷却。近距离优先键盘/数据线；目标超过6m且插线冷却未到时先追近，插线冷却10秒。不能在远距离原地砸空无限循环。</p>
+<h2 id="首次激活出场">首次激活出场</h2>
+<p>新实例必须在房间运行已启用且存活玩家与Boss根节点的世界距离≤10米时，才首次激活。10米外保持黑屏首帧，不追逐、不攻击；远程非致死受击不替代距离条件。触发后锁定已开始标记，即使玩家退出10米范围也继续完整播放 <code>activate</code> 6.4秒：黑屏0.6秒、代码上刷、后方牵制线迸火、两次前拽与回弹、双臂弹出、抓起地上键盘、五官依次出现。动画结束后才进入战斗。属于出场表现，不增加第五个伤害技能。</p>
+<p>唯一计时者为Enemy3D持有的MonitorBossCombat，沿用alert承载。tick_activation在AI决策之前推进，期间禁止进入追逐或技能状态；结束接idle并保留0.65秒决策冷却。休眠暂停，重新激活续播；monitor_activation_started、monitor_activation_completed与monitor_activation_elapsed进入实例续档；旧档缺started时按已播进度或完成标记推导，更旧档缺完成字段视为已完成。非致死受击照常扣血但不打断出场；死亡优先，停止出场并显示死亡。未首次激活的dormant采样黑屏首帧，已完成则保持原映射。</p>
+<h2 id="状态与打断">状态与打断</h2>
+<p>沿用Enemy3D十二态：首次出场特例之外，dormant/idle→idle；patrol/chase/search/return→move（原地转向时使用左右转）；alert→idle；telegraph/attack/recovery由技能真实时间采样；stagger为hurt或stun_enter→stun_loop→stun_exit；dead为正式dead剪辑，禁止程序压扁根。</p>
+<p>普通受击在非技能期播放hurt0.5秒；技能期普通子弹只显示受击表情，不重置攻击时间轴。积累实际伤害达到最大HP8%，或单次达到8%，进入击晕：坐地1.4秒→保持2.4秒→起身1.0秒。击晕期间保持摊地双手，不因连射反复重播坐下。没有无敌；仍接受伤害。通电期暴击或击退≥0.8m/s也可触发击晕。击晕清空攻击判定和电流，释放攻击令牌；恢复后重置韧性累计。死亡优先于全部状态。</p>
+<p>转向由控制器推进逻辑yaw；左右转动作里的90°视觉yaw在表现根反向抵消，避免逻辑和美术双转。根骨原地。表情图集、向上滚动代码由表现材质适配；姿态由Blender采样。</p>
+<h2 id="接口失败与验收">接口、失败与验收</h2>
+<p>命令 <code>Enemy3D.configure_from_enemy_data</code> 接收catalog投影；<code>transition_to</code>仍只接受十二态。查询 <code>MonitorBossCombat.presentation_context</code> 返回schema1的 <code>{action_id,time,skill_id,phase,contact_point,hit_flash,telegraph_radius,electric_active}</code>；时间单位秒，表情由采样剪辑决定。只读表现接口不可发动攻击。未知技能拒绝并返回chase；资源加载失败报错，不能静默换成其他Boss。死亡/失活/场景卸载取消技能与电流；读档沿用Enemy3D把危险状态退回alert，不恢复残留命中。</p>
+<p>正式链：怪物表→BossContentCatalog→MonsterInjector→Enemy3D→MonitorBossCombat→表现适配。独立验收 <code>verify_monitor_boss_flow</code> 与真实渲染 <code>verify_monitor_boss_visual</code>：全部动作/循环/骨架、十二态、三阶段、伤害时刻、范围拒绝、重复伤害、墙体、打断、电流关停、死亡、读档、导入骨姿态与源采样一致。产物与结果记入独立开发记录和敌人账本。</p>
+<h3 id="boss出生位置与移动速度">Boss出生位置与移动速度</h3>
+<p>显示器Boss由正式触发盒生成于房间中心（局部X/Z=0），初始面向南方（世界+Z）。移动速度由1.204提高至3.612米/秒（3倍；内容speed=123.84）。10米激活及6.4秒出场规则保持。</p>
+<h3 id="远征03复用2026-11-02">远征03复用（2026-11-02）</h3>
+<p>用户要求复用01显示器Boss及战斗阶段。03同样指派<code>boss_monitor002</code>、引用同一Prefab与MonitorBossCombat；三个阶段与首波/后两波、出场后递增增援沿01现行配置。03局部出生锚点统一平移到50×40竞技场中心，生命覆盖使用本关 <code>level_plan.json</code> 的独立绝对值32000，不受01/99共享首战调参影响，不沿用本页历史初始52000。清房仍保留03无钥匙感应门策略，终点STANDARD撤离；部署与验收见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-02_expedition03_monitor_boss.md">独立记录</span>。</p>
+</main><script src="/world-map-return.js"></script></body></html>

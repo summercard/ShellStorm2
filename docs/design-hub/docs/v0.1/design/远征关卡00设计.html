@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>远征关卡00 · CloseAI数据库</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>远征关卡00 · CloseAI数据库</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（3项）</summary><ul class="toc"><li><a href="#远征关卡00--closeai数据库">远征关卡00 · CloseAI数据库</a></li><li><a href="#怪物刷新图">怪物刷新图</a></li><li><a href="#实现与验收契约">实现与验收契约</a></li></ul></details><p class="source">来源：docs/v0.1/design/远征关卡00设计.md</p><a id="远征关卡00-closeai数据库"></a><h1 id="远征关卡00--closeai数据库">远征关卡00 · CloseAI数据库</h1>
+<p>状态：独立首战关卡，保留编辑器测试入口；功能归属 <code>WORLD-PLAN / WORLD-ENTRY / ENCOUNTER-EVENT / BOSS-STAGES / SAVE-RUN</code>。2026-11-30 的空图是历史基线；敌群沿用业主 2026-12-01 的要求，正式首战入口与情报室门槛以2026-12-08要求为准。设计基线为<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征01现行设计</a>及<a href="%E8%BF%9C%E5%BE%8101%E6%AD%A6%E8%A3%85%E5%B9%B3%E5%8F%B0%E9%A6%96%E9%A2%86%E8%AE%BE%E8%AE%A1.html">武装平台首领</a>；不变更 01 的战斗编成、四钥匙及独立行动身份。</p>
+<blockquote>
+<p><strong>关卡设计配套图纸：</strong> <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">打开远征关卡00怪物刷新图</a>（13 间主路房的真实顶视图、刷怪盒、CRT 编成和首领增援）｜<a href="#%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE">图鉴维护说明</a>。今后查阅本关刷怪布置直接打开此正式网页。</p>
+</blockquote>
+<ul>
+<li><code>level_id = run_id = runtime_map_id = expedition_00</code>，独立场景、关卡计划和续局身份。2026-12-08 起，99F 情报室在首领最终胜利前锁定，玩家由 98F 北裂口下至 97F 附楼廊道北端的原端门按 E 进入 00。门保持现有物理阻挡，交互改为正式地图传送，不开放虚构的门后楼层。复用 <code>ExpeditionDepartureService</code>、<code>GameEntryFlow</code>、读取页与原携带交接；保存或切换失败不消费携带物，正常撤离、死亡及主动退出均沿原规则回 99F。开发测试入口保留，不进入正式情报室四关列表。00 最终 Boss 胜利（包括第二阶段与核心停机，不是首阶段显示器倒下）永久开放情报室；默认选关仍为 01，00 不签发 01 稀土钥匙、不改变四钥匙推进、不互读存档。</li>
+<li>复刻入口安全屋、01–10 号房、Boss 深井和撤离屋，共 <code>1 + 10 + 1 + 1 = 13</code> 个主路房间、12 条边。沿用相同布局种子族与 180° 整层变换规则，保留房心出生、镜头、下沉门、色调、黑幕和静态布局。00 与 01 共用 <code>room_instances/expedition_01/</code> 下的正式静态场景，不另建 00 副本。2026-12-14 起，12 间非 Boss 主路房与 4 个借壳隐藏模板以清空家具、非建筑陈设及其碰撞后的布局为重制起点。入口 <code>start</code> 在战局安全屋套件中仅借用 <code>floor_base</code>；保留原地墙、顶盖、桥体、门位、灯光和交互设备，Boss 深井不变。00 同 seed 的拓扑和主路几何应与 01 相同；计划与快照仍使用自己的关卡 ID。</li>
+</ul>
+<p><strong>共享场景布局（2026-12-16）</strong>：入口、01–10、撤离屋以手调静态场景为准。清场和初版仓储陈设仅作历史对照。用 <code>vault/v001</code> 的七类陈设组成分区；活动门扇由共享关卡场景指定，门状态、灯、碰撞归原门节点，Boss 专用装甲门仍由原装配接管。保留桥、两片封舱、暗门、出生、宝箱点、商人、终端和信标，不回灌清场前的初始化表，不打开随机家具。</p>
+<p>陈设靠墙成组，保留大封区、桥和有意的转折；不在行进线上放零散矮箱，不在柜后留可钻入的窄道或小凹槽。机械臂按底座到夹爪的方向朝室内。共享门框只留一套，保留活动门、端口与原碰撞职责；复用为隐藏房时同样要让出实际门洞。</p>
+<p><strong>陈设分组</strong>：用一排朝向作业面的柜列围出分区，转角不要层层堆箱。装甲箱子、装甲储物箱、货物架子合并控制数量，连续摆放不超过 2 件；按平面包络最近距离不超过 2 m 判为相邻，混摆同样计入。本版每房只留 1–6 件箱架。01、03 各用两台数据库机柜沿 45° 斜边收角，绕房间局部 Y 轴水平转动，预制件碰撞同步；其余设施保持正交，门墙与地面不倾斜。 01、02、07 留出直通路线。08 西北、东南两舱清空封顶，管道沿舱顶铺设，陈设放在中间过道两侧，保留商人接近面。见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">共享房间细节</a>。</p>
+<p>08 商人房保留原有两片封舱。00 的第 2 组刷新中心移至 (5, −7.5)，第 6 组移至 (0, 12.5)，单位为米，按 L2 房内 X/Z；只改两个中心。敌人、数量、延迟、尺寸、波次和远征 01 编成不变。</p>
+<p>主镜头按同屏 15 万目标、20 万参考红线验收，包含同屏邻房。仅带 <code>interior_depth_below_walk_m</code> 声明的主路室内使用局部远裁面，按镜头上沿到最低可见地面的深度计算，保留余量和不小于 24 m 的视深；桥房额外覆盖下层。退出、抬平或切到其他镜头时恢复原视距，不修改玩家位置、镜头姿态、碰撞、关卡生成或存档。</p>
+<ul>
+<li><p>00 新局固定使用种子 <code>77032875</code>，整体从南往北推进。以 05 通道桥房为方向基准：南门接 04 房，北门接 06 房。Boss 深井在主路北侧，保持原生朝向，从 10 号房北门进入 Boss 的高位南门；撤离仍走原有侧桥。1 号房 A 门接安全屋、B 门接 2 号房。该配置只影响 00 新局，已有行动仍按自己的种子与布局指纹续局；<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html#46-%E9%9A%8F%E6%9C%BA%E6%80%A7%E8%BE%B9%E7%95%8Cmode--constrained">远征01随机性规则</a>不变。</p></li>
+<li><p>远征00采用 CRT 升级敌群。2026-12-09 起 01–10 的逐房编成以楼层设计源 <code>floor_00.json</code> 为准，正式附表为<a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">怪物刷新图</a>；本节只列不让改的规则：甩线怪 <code>crt_lasher</code> 承接原小僵尸位、黄眼射手 <code>crt_shooter</code> 承接原警察位、滚屏球怪 <code>crt_orb</code> 承接原胖子位，炸弹果 <code>exploder</code> 只保留在 02 房 2 只、05 房 2 只、08 房 4 只；干扰者池 <code>interferer_a/b/c</code> 每条目只抽一只，使用 <code>run_seed ^ room_id.hash() ^ 0x424f5831</code> 的盒内专属随机流，不污染全局随机池。room_05 与远征01 room_05 同盒位、同尺寸、同数量与 <code>count_bonus</code>；本关 05 通道桥以普通小僵尸 <code>melee_chaser</code> 为主，共 32 只。全房只留 5 只开机的 CRT（2 只甩线怪、2 只黄眼射手、1 只滚屏球怪），分别在桥上原盒 #4／#6／#7／#9／#11（盒下标从 0 开始）各 1 只；原有 2 只炸弹果不变。其余 CRT 按原盒一对一换小僵尸，不改盒位、单盒总量、预置阶段或其它房间；只影响尚未建立的 05 首波，已经写进本局快照的演员和预约仍按原存档恢复。盒心按 5 米砖心设计；05、08 既有手摆坐标以作者数据为准，不随清场吸附或移位。按 2026-12-11 修订，01–10 的手摆普通预置盒直接在作者给定的盒内布点，不再运行几何、可达性、玩家距离或活怪占位检查，不跨盒补点；设计时须避开家具、墙挡和断层。03 办公室 #0 盒沿原列从 <code>(2.5, -12.5)</code> 移到 <code>(2.5, -7.5)</code> 米砖心，避开原位工位，尺寸及 3 只小僵尸不变。倒计时踩点遭遇仍用原安全选点路径（当前 00 普通房未配置此类遭遇）。已经保存的旧预约继续使用原检测，首领、增援和其他关卡不改。</p></li>
+<li><p>CRT 有两种起始电源状态，由盒子条目逐条声明，不按房间开关：<code>crt_start_powered=true</code> 生成即进 <code>active</code>，随后统一进 <code>idle</code>、无目标约 2.2 秒转 <code>patrol</code>；<code>crt_start_powered=false</code> 停在 <code>off</code>，玩家进入 5 m 才自动开机（<code>CrtEnemyRules.WAKE_RADIUS</code>），也可被联动唤醒。当前 room_01 的 4 台电视怪与 room_04 的 3 台黄眼未通电，其余房间通电。它们都不是 <code>dormant</code>、也不是省掉 AI 的装饰件。</p></li>
+<li><p><strong>警告式联动（2026-12-09）</strong>：<code>monster_ai.crt_wake_link_radius_m</code> 由房间 <code>encounter</code> 声明，一台 CRT 开机时把同房半径内仍在 <code>off</code> 的 CRT 一起唤醒；缺省不写 = 关闭，其它房间与关卡行为逐字不变。room_01 写 <code>12.0</code>（该房 <code>alert_share_radius_m</code> 同为 12 m，让「看见」与「通电」是同一圈距离）。传播前本机已置 <code>boot</code>，链式唤醒不会绕回自身。干扰者的 A/B/C 辅助技能由现有运行时分别负责破坏、招募、加时；不额外叠加一套房间倒计时。</p></li>
+<li><p>普通房不再用旧随机编成兜底；01–10 的编组由00房表显式持有。09 房通过 <code>encounter.requires_event_resolution=false</code> 把频道管理者作为可选交互：敌人未清不放行，肃清后无需交谈或支付；其他关卡默认仍要求结算其战斗事件。保留点位箱、物资、命运和保底枪；普通点位箱仍可开启，仅关闭拟态生怪。主路和秘密支线均不再生成旧搜索系统的程序化箱柜，非 Boss 手摆陈设也已清除，保留商人、事件终端和真实宝箱点，见<a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html#16-%E4%B8%8D%E5%86%8D%E8%87%AA%E5%8A%A8%E6%91%86%E6%94%BE%E6%90%9C%E7%B4%A2%E8%AE%BE%E6%96%BD">远征01 §1.6</a>。秘密子图保留通行但无编成；撤离信标保留原读条与结算，只关闭拦截遭遇。</p></li>
+<li><p>CRT升级敌群的关卡绝对数值如下：甩线怪 <code>129 HP / 23伤害 / 3.20m/s</code>，黄眼射手 <code>195 / 39 / 2.25m/s</code>，滚屏球怪 <code>257 / 46 / 1.75m/s</code>，干扰者 A/B/C 各 <code>83 / 10 / 1.65m/s</code>，炸弹果 <code>164 / 39 / 8.06m/s</code>。公式为 <code>V00 = round(V01 × 1.30)</code>；其中甩线/黄眼基线取01小僵尸/警察僵尸，滚屏球怪取01胖子僵尸，干扰者取自身64/8设计基线，炸弹果取01现行126/30基线。00关闭随机强化变种，避免显式升级体系再被二次掷骰；<strong>显式点名</strong>的强化怪不受这个开关影响，room_10 的强化胖子就是 <code>fat_zombie03_strong</code>，按 <code>MonsterVariants</code> 派生为 <code>198×4 = 792 HP / 35×2 = 70 伤害 / 体型 ×1.5</code>，关卡表里<strong>不重复写这一行</strong>（写两份就等着互相漂）。</p></li>
+<li><p>首领房保留 01 的显示器 <code>boss_monitor002</code>（8000 HP）、激活后增援、接管演出和武装平台（4 臂 × 2200 HP）；保留 Boss 掉落与最终停机后的撤离通行。在 00 每局可完整挑战两阶段，Boss 演出沿用不写主线的独立遭遇模式。不能用 00 胜利绕过 01 进度。</p></li>
+<li><p>00 的墙面灯控只切换本房一盏主顶灯：使用实际布局根直属的 <code>RoomCeilingLight</code>（共享壳按声明找到其源布局），无此主灯的房间使用运行时生成的单盏顶灯。后加灯（含主灯下另挂的灯）、轮廓光、设备灯、手电与演出光效不随之启停；房内美术灯沿用场景自身亮度及显隐。新局安全屋主顶灯默认开启，其余房间的主顶灯默认关闭。主路沿用 <code>room_light_on</code>，只记录主顶灯；已有记录随流送、续局恢复。</p></li>
+<li><p>入场读条按本局编成去重预读六份 CRT 本体和两份碎裂 Prefab，并在操作解锁前预绘本体、发光／受击材质、三种碎裂外观、小黄圆弹和辅助地贴。不提前刷怪或抽变种；与其他关卡共用<a href="%E5%85%B3%E5%8D%A1%E8%BF%9B%E5%85%A5%E4%B8%8E%E5%86%B7%E5%90%AF%E5%8A%A8%E9%A2%84%E7%83%AD%E8%AE%BE%E8%AE%A1.html#43-%E9%A2%84%E7%83%AD-b%E9%80%90%E6%88%BF%E6%B8%B2%E6%9F%93%E4%B8%8E%E5%85%B3%E5%8D%A1%E6%88%BF%E9%97%B4%E8%A1%A8%E7%9B%B8%E5%85%B3">读取契约</a>。</p></li>
+</ul>
+<h2 id="怪物刷新图">怪物刷新图</h2>
+<p><strong><a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html">打开远征关卡00怪物刷新图（13 房）</a></strong>。本网页为本关正式设计附件，覆盖入口安全屋、01–10 号普通房、Boss 深井和撤离屋。图片、逐房编成、数量区间、随机怪种池、阶段编成及首领独立增援由本关设计数据派生，不借用远征01的刷怪配置。当前普通房 <strong>59 盒、合计 156–160 只</strong>（room_05 与远征01 同盒位同总量，其中 32 只小僵尸、5 只 CRT、2 只炸弹果；room_01 的 4 台电视怪未通电并带 12 m 警告式联动）。</p>
+<table>
+<thead>
+<tr class="header">
+<th>配套资料</th>
+<th>用途</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><span class="local-ref" title="原工程路径（本次未同步）：refs/expedition00/spawn_atlas/floor_00/">逐房无标注底图与高清标注图</span></td>
+<td><code>&lt;room_key&gt;_topdown.png</code> / <code>&lt;room_key&gt;_spawn.jpg</code>，供查阅与批注调整</td>
+</tr>
+<tr class="even">
+<td><a href="refs/expedition00/spawn_atlas/floor_00/capture_manifest.json">capture_manifest.json</a></td>
+<td>正式场景、端口配准、相机投影、捕获时点、共享底图来源与哈希</td>
+</tr>
+<tr class="odd">
+<td><a href="refs/expedition00/spawn_atlas/floor_00/spawn_summary.json">spawn_summary.json</a></td>
+<td>本关逐盒坐标、尺寸、有效数量、CRT 初始通电、随机池、阶段和首领独立遭遇摘要</td>
+</tr>
+<tr class="even">
+<td><span class="local-ref" title="原工程路径（本次未同步）：../../../art_source/design/whitebox/tower_zones/expedition_00/v001/data/floors/floor_00.json">L2 权威设计源</span> · <span class="local-ref" title="原工程路径（本次未同步）：../../../data/level_plans/expedition_00/floors/floor_00.json">运行投影</span></td>
+<td>维护本关编成的唯一作者数据与对应运行输入；图鉴仅为派生物</td>
+</tr>
+<tr class="odd">
+<td><a href="%E5%85%B3%E5%8D%A1%E8%AE%BE%E8%AE%A1%E4%B8%8E%E5%88%B6%E4%BD%9C%E6%B5%81%E7%A8%8B.html#53-%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%BD%92%E6%A1%A3%E8%A7%84%E8%8C%83">制作与归档规范</a></td>
+<td>真实顶视、米制标注、批注转数据、命名、更新和验收</td>
+</tr>
+</tbody>
+</table>
+<p>逐房直达：<a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-entry">入口</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_01">01</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_02">02</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_03">03</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_04">04</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_05">05</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_06">06</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_07">07</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_08">08</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_09">09</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-room_10">10</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-boss">Boss</a> · <a href="refs/expedition00/%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A100%E6%80%AA%E7%89%A9%E5%88%B7%E6%96%B0%E5%9B%BE.html#s-extraction">撤离</a>。</p>
+<p><strong>读图边界：</strong> 普通房为一次性预置，无踩点限时触发；<code>type_pool</code> 每个声明条目只选取一种怪，候选成员不重复计数。首领初始盒、持续增援及武装平台二阶段分别展示，不计入普通房预置合计；动态演出、干扰者技能与实际运行落点不由静态图冻结。00 按正式装配契约共享01静态房图；几何、端口、场景依赖和原图哈希全部一致时允许复用已配准的无标注 PNG，保留原捕获时点并在清单记录来源。图面使用 L2 作者帧，不是固定种子整层的实况朝向；正式地形、导航及安全落点仍须依实际运行验证。</p>
+<p>从工程根目录维护（只查阅时直接打开网页）：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 编成变化而美术与坐标未变：重新生成00标注、数据表和网页。</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/embed_exp01_atlas_images.py <span class="at">--level</span> expedition_00</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 场景或几何变化：隔离档案重新真实渲染。</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/embed_exp01_atlas_images.py <span class="at">--level</span> expedition_00 <span class="at">--capture</span> <span class="at">--godot</span> <span class="st">"C:/Godot/Godot_v4.7.2-stable_win64_console.exe"</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># 仅当共享美术、几何和端口核验完全一致时，从已登记的01底图建立/更新本关底图。</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/embed_exp01_atlas_images.py <span class="at">--level</span> expedition_00 <span class="at">--reuse-shared-capture</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="co"># 只读核对本关正式附件。</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> scripts/embed_exp01_atlas_images.py <span class="at">--level</span> expedition_00 <span class="at">--check</span></span></code></pre></div>
+<p>生成器与01共用实现，省略 <code>--level</code> 仍保持原01入口；00、01设计源、摘要及正式网页各自独立。共享房图的美术变动后须核查并刷新两个关卡的正式附件。缺图、数据投影或配准不一致时拒绝替换原正式网页。</p>
+<h2 id="实现与验收契约">实现与验收契约</h2>
+<p><code>GameDesignConfig</code> 管入口与 ID；<code>LevelPlanLoader / FloorPlanGenerator</code> 管运行投影及种子；<code>TowerDescent3D</code> 装配共享房图、提供地图级出怪开关；原 <code>Dungeon3D / EncounterEventDirector3D / ClearDropService / PlatformSentinelEncounter3D</code> 仍各管房间、遭遇、奖励和 Boss 阶段。门/房账和撤离继续走原管线。运行规划缺失时拒绝进入，不退化为旧七房模板。验收分别核对 97F 真实末门交互至正式读取页（保留 ESC 开发入口）、同种子几何、从实际门位直接投放 10 房敌群、初始电源与待机状态、肃清开门出箱、无拟态／秘密支线战斗／撤离拦截、Boss 两阶段交接，以及 01 仍有原战斗且互不读档。灯控验收同时核对安全屋新局默认开启、其余默认关闭、每个开关仅切换主顶灯、附加灯状态不变及主路保存灯态恢复。</p>
+</main><script src="/world-map-return.js"></script></body></html>

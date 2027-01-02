@@ -1,0 +1,293 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>战斗奖励与物品流转｜功能设计 v0.1</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>战斗奖励与物品流转｜功能设计 v0.1</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（17项）</summary><ul class="toc"><li><a href="#战斗奖励与物品流转功能设计-v01">战斗奖励与物品流转｜功能设计 v0.1</a></li><li><a href="#r10-现行奖励与钥匙退役契约2026-11-24">r10 现行奖励与钥匙退役契约（2026-11-24）</a></li><li><a href="#玩家目标与范围">玩家目标与范围</a></li><li><a href="#僵尸枪击反馈">僵尸枪击反馈</a></li><li><a href="#玩家附魔子弹普通外观">玩家附魔子弹普通外观</a></li><li><a href="#玩家圆形子弹颜色与尺寸">玩家圆形子弹颜色与尺寸</a></li><li><a href="#豌豆手枪子弹尺寸">豌豆手枪子弹尺寸</a></li><li><a href="#普通子弹固定垂直厚度碰撞">普通子弹固定垂直厚度碰撞</a></li><li><a href="#枪械构筑的可见性2026-11-16-用户表现设计">枪械构筑的可见性（2026-11-16 用户表现设计）</a></li><li><a href="#所有者与衔接">所有者与衔接</a></li><li><a href="#命令查询与事件设计约束">命令、查询与事件（设计约束）</a></li><li><a href="#数据与生命周期">数据与生命周期</a></li><li><a href="#弹药消耗口径2026-12-03-取代-2026-11-10">弹药消耗口径（2026-12-03 取代 2026-11-10）</a></li><li><a href="#失败与验收">失败与验收</a></li><li><a href="#背包形态关联">背包形态关联</a></li><li><a href="#关联记录">关联记录</a></li><li><a href="#近战动作与命中反馈weapon-combat-r4">近战动作与命中反馈（WEAPON-COMBAT r4）</a></li></ul></details><p class="source">来源：docs/v0.1/design/战斗奖励与物品流转设计.md</p><h1 id="战斗奖励与物品流转功能设计-v01">战斗奖励与物品流转｜功能设计 v0.1</h1>
+<p>豌豆手枪保留命运卡原效，只在成功装配后推进<a href="%E6%9E%AA%E6%A2%B0%E5%91%BD%E8%BF%90%E5%A4%A9%E8%B5%8B%E6%A0%91%E8%AE%BE%E8%AE%A1.html">枪械命运天赋树 r6</a>。开场剧情枪独立固定基础品质和标准弹，不改变本页的普通掉落。旧容量描述用于未启用天赋树的枪和历史存档。</p>
+<p>功能ID：<code>WEAPON-COMBAT</code>、<code>WEAPON-OWNERSHIP</code>、<code>INVENTORY-SLOTS</code>、<code>REWARD-SERVICE</code>、<code>WORLD-LOOT</code>。工程版本：<code>0.1.0</code>；设计修订：r19（2026-12-22，玩家附魔子弹改用普通子弹样式）；r18（2026-12-22，玩家圆形子弹放大 30% 并使用弹体颜色）；r17（2026-12-21，豌豆手枪射速与弹速再升 50%、弹匣 30 发）；r16（2026-12-21，补僵尸入弹闪和绿血）；r15（2026-12-21，僵尸枪击背侧绿血）；r14（2026-12-21，豌豆手枪单粒留烟与连射偏移；沿用 r12 碰撞与 r10 奖励规则）。本页是这些功能的<strong>玩法规则与验收意图主设计</strong>；<a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 技术施工</a>记录当前接口、schema、实现差距，不改变本页目标。数值和具体内容以<a href="../01_%E5%86%85%E5%AE%B9%E6%95%B0%E6%8D%AE%E5%BA%93%E8%AF%B4%E6%98%8E.html">内容数据库</a>为准。</p>
+<h2 id="r10-现行奖励与钥匙退役契约2026-11-24">r10 现行奖励与钥匙退役契约（2026-11-24）</h2>
+<p>本节覆盖本文及关联 v0.1 章节中与本轮退役决定冲突的旧方案；历史配方、掉落权重示例和开发记录只作历史背景，不再是当前玩法规则。</p>
+<ul>
+<li><strong>蓝图碎片退役</strong>：九种蓝图碎片不再是实物，不进入任何奖励、怪物掉落、搜索、容器/宝箱、商店、剧情刷物、保底或其它随机池；不进入背包、保险、地面物、交易或合成材料。池中移除的成员由同池剩余项按原权重归一，不以新物品替换。</li>
+<li><strong>普通房间钥匙退役</strong>：普通钥匙不再是物品，不发放、不搜索、不掉落、不进箱、不进商店、不设开局持有、不设清房返还、不设消费、不设售卖和保底。普通房间推进不再依赖钥匙。关卡中的门闸仍可作为非物品的清房、事件、权限或剧情门；Boss 下行门的非物品权限和剧情稀土钥匙继续保留。</li>
+<li><strong>太阳钥印兼容</strong>：教皇 <code>fate_sun_key</code> 的稳定 ID 保留用于历史快照/合法读档兼容，但正位、逆位均不再进入投放池，也不发普通钥匙。其它尚未施工的钥匙牌效果不在本轮自创替代效果，保持待另行设计。</li>
+<li><strong>碎片合成退役</strong>：旧目录共九条配方，其中七条消耗蓝图碎片的定向配方及 <code>synthesis_pity.bp_charge</code> 碎片保底退役；不以另一类物品补位。保留两条以近战武器本体作为投入的定向升级、R1/R2/R3 配方、金币工坊升级、枪械装配 <code>bp_</code> ID 和已有解锁档案。装配 ID 不是蓝图碎片物品。</li>
+<li><strong>旧存量边界</strong>：合法读档/迁移事务读取旧集合时，只过滤上述两类物品及退役报价，并清理对应退役的合成保底状态；不得直接编辑用户存档文件，不得改动其它物品、枪械实例、命运卡、门闸权限或资产。旧固定宝箱移除退役内容后仍是固定箱；若无剩余奖励，按空固定箱处理，不改抽随机池。</li>
+<li><strong>验收边界</strong>：分别验证运行时掉落/搜索、普通门与独立门闸、旧档恢复、配方和数据库/账本；具体验收结果记入<span class="local-ref" title="原工程路径（本次未同步）：../development/CHANGELOG.md">开发变更日志</span>，不能以设计更新代替真实关卡验证。</li>
+</ul>
+<h2 id="玩家目标与范围">玩家目标与范围</h2>
+<ul>
+<li><strong>[用户设计]</strong> 每把获得的枪是独立物品，永久 <code>weapon_instance_id</code> 随装备、背包、地面、商店、保险、结算和存档流转；命运槽、弹药、配件和子弹模块跟随原枪。通用枪基础8个线性、不可逆的武器命运槽；枪型显式配置优先：<strong>豌豆手枪 <code>weapon_pistol</code> 基础4巢，蓝/紫/金分别4/6/8</strong>（2026-11-17用户纠正，取代10月30日换出厂枪时沿用默认8的历史口径），花洒机枪与初始步枪的既有显式4巢保持。可更换装配不占槽。三类命运作用域分属武器、角色和世界，不能因换枪互相串值。</li>
+<li><strong>[用户设计｜2026-10-18] 掉落枪械带三档随机品质：蓝 / 紫 / 金。</strong> 蓝色=基础数值；紫色=基础数值上伤害 +10%、命运卡格子 +2；金色=伤害 +15%、命运卡格子 +4。品质在<strong>掉落那一刻</strong>逐把掷骰（同一箱里两把同名枪可以一蓝一金），随实例永久保存，拾取、换装、保险、撤离与存档全程跟随。品质与"这是哪把枪"（物品稀有度 common/rare/epic…）是两个维度：稀有度决定基础数值，品质决定这一把额外的加成。掉落地面物必须能看出品质（名牌写「紫｜步枪」并按品质着色）。</li>
+<li><strong>[用户设计｜2026-10-18；2026-10-19 加严] 掉落的枪械随机自带一个弹药模块，且该槽不可拆卸。</strong> 远程枪在掉落那一刻按权重掷定弹种（标准 34%、黏黏 15%、回旋镖 13%、穿甲 11%、爆炸 10%、气球 8%、蜂卵 6%、黑洞 3%），随实例永久保存；玩家可在背包/装备页看到具体弹种，但不能更换。<strong>2026-10-19 起手动更换机制整体关闭</strong>：不只是掉落枪，非掉落来源（出厂保底枪、商人、训练场借枪）也不能从背包、装备界面、局内快捷装配或基地改造台换弹；后续只能通过枪械工坊的特殊流程更换（未实现）。近战武器没有弹药槽，不配弹也不锁。理由：弹种是这把枪的身份，与品质同类；若随时可换，"随机自带"就退化成一次免费自选。模块物品本身仍可掉落、拾取、存放、出售与带入，不能手动装配不等于物品失效。</li>
+<li><strong>[现行方向]</strong> 战斗、搜索、清房和剧情产出先确定奖励，再按目标发放；玩家能从命中反馈、掉落实体、拾取提示和背包变化判断结果。奖励报告与实际发放一致，不把一次尝试显示成已获得。</li>
+<li><strong>[用户设计｜2026-10-09，范围调整 21:17]</strong> 怪物掉落和搜索产出的物品必须先以明显的抛物线弹出：从落点抛高，落地后连续弹跳两次；第二次弹跳结束前不可拾取。落点使用以原落点为中心的约 <code>2m × 2m</code> 确定性随机散布，X/Z 各自不超过 <code>±1.0m</code>，但必须经过房间边界、支撑面和净空校验。角色进入物品约 <code>2.0m</code> 的获取距离后才发起拾取；该距离必须可动态调整，不要求角色整个碰撞体接触物品。拾取事务确认成功后，物品沿带弧线的短动画飞入角色身体目标点，再回收地面实体。背包满、装备失败或其他事务失败时，物品不进入飞行动画且继续留在地面。</li>
+<li><strong>[用户设计]</strong> 基础背包24格；装备背包占专用装备槽，提供扩展格。换成较小背包或卸下时保留基础格与低索引物品，高索引溢出物应落到当前世界，不能静默删除。成功撤离带回原物及原格位；死亡按保险规则处理。</li>
+</ul>
+<h2 id="僵尸枪击反馈">僵尸枪击反馈</h2>
+<p>子弹直接扣血时，小僵尸、警察僵尸、两种胖子僵尸及同族强化种从弹道穿出侧快速喷出绿色血液。以本次入射方向为准，不按怪物面朝方向。约 60 ms 拉开主体，断成液滴，180 ms 内收净；入弹点同步闪一次白绿亮芯并向外溅少量绿血，不恢复金色火花、白块或大范围爆闪。保留属性标记、受击变色及原死亡反馈；不改变穿透判定、伤害、吸收、近战或环境命中。</p>
+<h2 id="玩家附魔子弹普通外观">玩家附魔子弹普通外观</h2>
+<p><strong>[用户设计｜2026-12-22 r19]</strong> 玩家被命运卡附魔的子弹（含标准弹、特殊弹、附魔与分裂/落地子子弹）改用同弹种无附魔时的普通子弹飞行外观，不再用圆形特殊图标：标准手枪仍是普通梭形并沿用普通标准弹色，其它枪沿用普通圆弹样式与弹种色；不显示属性混色、属性图标标记、飞行附魔粒子附件或独立附魔灯，主体灯照常点亮，标准手枪附魔弹也照常保留单粒留烟。附魔功能（元素、连锁、追踪、返航、反弹、伤害、碰撞形状等）与命中反馈保持不变；枪口闪光仍可用附魔混色取色。力量滚石与敌方子弹（<code>hostile == true</code>）不套用本外观，保持各自原表现。本项只改玩家附魔弹的飞行视觉，不改判定、弹速、射程、伤害或存档。开关 <code>GameDesignConfig.PLAYER_ENCHANT_BULLET_PLAIN_STYLE</code> 置 <code>false</code> 可恢复旧附魔外观。详见 <a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html#%E7%8E%A9%E5%AE%B6%E9%99%84%E9%AD%94%E5%AD%90%E5%BC%B9%E6%99%AE%E9%80%9A%E5%A4%96%E8%A7%822026-12-22">特效规范</a>。</p>
+<h2 id="玩家圆形子弹颜色与尺寸">玩家圆形子弹颜色与尺寸</h2>
+<p><strong>[用户设计｜2026-12-22 r18]</strong> 玩家所有圆形子弹的飞行外观在上一版基础上按线性尺寸放大 <code>1.30</code>，核心和速度光刃直接使用该发子弹的弹体颜色，不再叠加白热白色或额外提亮。标准弹使用自己的浅蓝灰弹色；各弹种与附魔标准弹沿用各自实际解析出的弹体颜色。此次只改玩家圆形子弹的视觉，不改判定半径、垂直厚度、擦边容差、伤害、弹速、射程或其它枪身参数；怪物子弹保持原有尺寸、颜色和白色核心，不受影响。参见 <a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html#38-3d-%E5%AD%90%E5%BC%B9%E9%A3%9E%E8%A1%8C%E9%9D%A2%E7%89%87billboard">子弹面片规范</a>。</p>
+<h2 id="豌豆手枪子弹尺寸">豌豆手枪子弹尺寸</h2>
+<p><strong>[用户设计｜2026-12-21 r17]</strong> 出厂豌豆手枪（<code>weapon_pistol</code> / <code>bp_pistol</code>）由上版 5 发/秒、15 m/s 再提高 50%：按住每秒 7.5 发，间隔 2/15 秒（约 133 ms），标准弹 22.5 m/s。弹匣改为 30 发；换弹 0.8 秒、无限备弹、枪身伤害 25（挂标准弹 +8）、射程 15 m、轻微水平偏移及既有枪口/命中/单粒留烟表现时钟不变（局部四分之一倍速预览时钟不随战斗数值提高），不改变全局时间。无附魔标准弹呈梭形，视觉短径由原图标的 20% 增至 25%；每发用一枚细长烟粒，从发射时的枪口延伸到实际弹位，命中后留在原地消散，不串成多个圆烟团。默认手枪单发标准弹首发对准准星，持续射击仅水平轻微散开，短暂停火后恢复准度。枪口和命中强化白芯与暖色火星，枪口灯峰值降至上版 80%。仅缩放图标，不改变水平判定倍率 2.34（半径 0.2808 m）、垂直厚度或擦边容差。见<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html#%E8%B1%8C%E8%B1%86%E6%89%8B%E6%9E%AA%E8%BF%9E%E5%B0%84%E5%8F%8D%E9%A6%882026-12-21">表现与生命周期</a>。</p>
+<h2 id="普通子弹固定垂直厚度碰撞">普通子弹固定垂直厚度碰撞</h2>
+<p><strong>[用户设计｜2026-12-09，WEAPON-COMBAT / VFX-POOL r12]</strong> 游戏中放大的弹体不应仅因水平方向变大而增加离地空间需求。普通玩家弹、敌弹、Boss 弹及沿平面飞行的子弹（含子弹分裂、附魔和电击子弹）统一使用 <code>CylinderShape3D</code>，而非球形或方盒。Godot 世界 X/Z 是水平面，Y 是高度；碰撞圆柱的局部 Y 长轴永远对齐世界 <code>Vector3.UP</code>，不随视觉俯仰或滚转倾斜。</p>
+<ul>
+<li>水平半径 <code>R = 0.12 m × M</code>，<code>M</code> 仍为原来的弹种 × 命运 × 枪身族 × <code>visual_scale</code> 共用倍率，不拆第二张表。垂直全厚 <code>H = 0.24 m</code>、半厚 <code>H/2 = 0.12 m</code>，不乘 M、面片倍率、纯视觉拉伸、成长动画或枪模缩放。豌豆标准弹 <code>R=0.2808 m</code>、直径 <code>0.5616 m</code>，厚度从 <code>0.5616 m</code> 降至 <code>0.24 m</code>；步枪与霰弹标准弹仍为 <code>R=0.24 m</code>。</li>
+<li>碰撞中心保持实际飞行中心，仍检测原墙、地板及命中对象，不提高枪口、不改变瞄准方向、不忽略地板。枪口中心距平地大于半厚和物理接触余量时，普通弹的水平放大本身不会导致下缘撞地；仍允许真实向下飞行、撞到阶梯或实体时正常接触，不能把这条规则当成穿地或跨楼层命中许可。</li>
+<li>对敌擦边沿用原 <code>+0.08 m</code> 层专属连续查询：其圆柱半径 <code>R+0.08 m</code>、垂直厚度仍 <code>0.24 m</code>，保持原实体优先、遮挡、层及发射者排除规则。电击窄兜底同样按当前判定形状约束投射物垂直范围；其既有目标胶囊最小容差和无形状测试代理兼容仍保留，不以球半径冒充投射物高度。</li>
+<li><strong>特殊体积</strong>：<code>behavior.rock_projectile=true</code> 继续使用半径 <code>0.18 m × M</code> 的球；带 <code>behavior.floor_burst</code> 的主动落地母弹继续使用半径 <code>0.12 m × M</code> 的球，保留真实触地和后续事件。母弹释放的平面子弹回到普通圆柱。返航、接触后炮台等非主动落地的普通飞行阶段按圆柱处理。例外只认行为能力，不按枪型、怪种或关卡 ID 硬编码。</li>
+<li><strong>Owner / 接口 / 生命周期</strong>：<code>Projectile3D</code> 是每发运动及唯一物理形状所有者；<code>configure(config)</code>/<code>activate(config, world_position)</code> 沿既有配置重算形状、半径和厚度，<code>get_orientation_snapshot()</code> 保留 <code>collision_radius</code> 并报告实际 <code>collision_shape</code>（<code>cylinder</code>/<code>sphere</code>）及 <code>collision_height</code>（米）。出生重叠与连续移动读取同一物理节点，对敌擦边是查询资源而非第二实体。复借必须清掉前一发的形状、尺寸和倾斜残留；不新增内容 ID、持久化字段或碰撞层。取消/退场沿原生命周期回收；缺省行为用普通圆柱，旧存档无需迁移，回滚仅涉及运行时与文档/测试，不改用户存档。</li>
+<li><strong>验收</strong>：<code>verify_bullet_aim_alignment</code> 保留原准星及水平边界断言，并验证各倍率固定厚度、俯仰时世界轴、低空实飞、地板/墙仍阻挡、垂直界外不命中、对敌擦边及特殊球形的池化复借。<code>verify_bullet_vfx_profiles</code> 核对真枪尺寸，<code>verify_crosshair_billboard</code> 保留飞行表现，<code>verify_star_physical_mounts</code> 与 <code>verify_arms_taker_tactics</code> 作为特殊能力回归。实际通过范围见开发日志，整体模块仍为 <code>partial</code>。</li>
+</ul>
+<h2 id="枪械构筑的可见性2026-11-16-用户表现设计">枪械构筑的可见性（2026-11-16 用户表现设计）</h2>
+<p><strong>连线补充（2026-11-17；2026-11-18 排版修订）</strong>：根科技线从左侧枪械预览区与卡巢区之间的中线横向接入首个卡巢左中；不从枪身模型起笔，不得由板底升起或用贯穿整板的竖扫描线冒充枪械连接。首巢滚出时连线止于卡巢视口边界；紧凑、标准与教程缩排均按真实局部坐标计算，已刻印才流光。镶嵌保留短促整板脉冲与20个方块散开，能量反馈为枪械区/落巢附近短横段，不新增底部竖线。K 页左右箭头驱动整张构建页退场、从另一侧滑入，购卡页同样切换下方整块武器构建板，上方候选不重排。旧页离开画面后才换快照；翻页位移按画幅归一化，连续点击允许反向，关闭、重开和缩放不继承位移。两页都不实际切枪；星卡进入原确认或飞卡前归回实际装备目标，保证画面与提交实例一致。装备页复用同一套卡巢与交错连线的缩略排版，仍只读显示。</p>
+<p><strong>附魔子弹视觉真源（2026-11-18；2026-12-22 r19 起玩家附魔弹不再替换主体，以下保留为敌方/旧开关回退路径真源）</strong>：有附魔时，七个附魔TSCN是视觉主体唯一可编辑真源；每个场景完整包含<code>BulletRoot/Core/Shell</code>低面CylinderMesh、<code>resource_local_to_scene</code>材质、GPUParticles3D及灯挂点。运行时将实际附魔颜色传给TSCN材质；首属性只决定主体TSCN的挂载宿主，主体颜色取全部去重属性RGB的等权平均。旧<code>VfxBulletBody</code>主体隐藏以避免重复显示，但 <code>Projectile3D</code> 仍独立拥有<a href="#%E6%99%AE%E9%80%9A%E5%AD%90%E5%BC%B9%E5%9B%BA%E5%AE%9A%E5%9E%82%E7%9B%B4%E5%8E%9A%E5%BA%A6%E7%A2%B0%E6%92%9E">固定厚度碰撞</a>、方向、运动和命中；TSCN视觉主体不自动成为碰撞体。无附魔与<code>rock_projectile</code>滚石继续原路径。</p>
+<p>单枪构筑是核心玩法，K 页与命运获得界面必须消费同一套只读构建视图：左侧真实枪械、名字与现有模块，右侧交错科技树卡巢；空巢为塔罗背面，刻印后为原牌面，附属枪分支在对应链路下展示。超出可见宽度允许横拖，悬停/聚焦解释功能；只有已刻印链路有流光。展开从角色枪身全息投影放大，关闭反向收起。</p>
+<p>正式购卡在上方显示原三张候选、下方显示当前枪构筑；星星卡先确认“购买后该枪械命运卡不可更换！”，同意后才进入既有事务，成功才飞卡镶嵌、整体脉冲和方块粒子。角色卡与世界卡不被塞进枪槽，训练与预选仍保留原语义。七种飞行附件各用一份 v004 Prefab。标准弹使用首属性低面弹体与全部去重属性的均色，特殊弹保留模块本身的轮廓。双附魔同时发射两种本色粒子，按各自场景基数分摊数量，共用一盏混色灯。</p>
+<p><strong>击中目标的附魔表现（2026-12-09 用户裁决）</strong>：火焰、弹跳、返航、闪电不额外播放各自的命中动画。冰霜、剧毒、追踪仍各自显示，特殊弹种本身的命中动画照常。没有任何保留动画时，使用按目标材质区分的普通受击碎屑和火星。不改飞行、环境碰撞、实际燃烧与连锁电弧，也不改伤害、弹道或碰撞。<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">特效契约 §3.5a</a></p>
+<p><strong>独立附魔灯补充（2026-11-17）</strong>：用户灯对象随实际附魔切色，并直接挂在粒子特效附件上。七份粒子Prefab自身仍无灯、v002参数和上一轮8项专项validated结论保持；本轮另增七份v001独立灯Prefab（<code>VFX-PROJECTILE-ENCHANT-LIGHT-{KEY}-3D</code>，KEY为FIRE/ICE/POISON/LIGHTNING/BOUNCE/HOMING/RETURN），本轮七灯均为<code>validated</code>（仅双分辨率附魔灯专项），不代签整局压力/Android，不继承旧验收。多属性第一个只选择灯对象与挂载宿主，灯色取全部去重属性RGB均值；每弹仅一盏附魔灯启用并关闭主体旧灯，无附魔恢复主体原灯行为、无附魔滚石不加灯。灯world range=1.75m、energy=1.15、无阴影、照明/投影mask=3、fade=55m/15m；禁止宿主scale/grow放大世界照明范围。只改视觉，不改主体形状或玩法事实；详细接口/登记见<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">14.6 §3.5a</a>，实际结果见<code>development/2026-11-17_projectile_enchant_light.md</code>，专项通过不等于整体模块验收。</p>
+<h3 id="玩家持枪红外线2026-11-24">玩家持枪红外线（2026-11-24）</h3>
+<p><strong>[用户表现设计｜最新口径]</strong> 红线挂在玩家当前手持武器的枪口，不再从角色身上伸出。拔枪完成后显示；开始收枪或切枪时隐藏。空手、近战、背负枪和地面枪不显示。换弹仍持枪，红线跟随枪口移动与俯仰。</p>
+<p><code>Player3D</code> 仍决定显示时机；<code>WeaponModel3D</code> 的实枪口挂点给出起点 <code>P = muzzle.origin</code> 和前向 <code>D = normalize(−muzzle.basis.z)</code>，不取角色中心或鼠标瞄准向量。默认世界长度 4 m，可在预制体调至 3–5 m；遇实体阻挡只缩短表现。归一化长度 <code>t = 距起点 / 实际线长</code>，末段 <code>w = 1 − smoothstep(0.60, 1.0, t)</code> 同时乘线宽与不透明度。不把这条线用作弹道、射程或命中判定，不进存档。<a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html#35c-%E7%8E%A9%E5%AE%B6%E6%8C%81%E6%9E%AA%E7%BA%A2%E5%A4%96%E7%BA%BF2026-11-24">特效与验收契约</a></p>
+<h2 id="所有者与衔接">所有者与衔接</h2>
+<table>
+<thead>
+<tr class="header">
+<th>事实</th>
+<th>唯一写者/协调者</th>
+<th>下游</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>伤害结果</td>
+<td>战斗/受击领域，具体组件见技术施工</td>
+<td>敌人死亡与反馈；奖励不得直接从 VFX 判定</td>
+</tr>
+<tr class="even">
+<td>奖励解析与发放结果</td>
+<td><code>RuntimeRewardCoordinator</code> 协调 <code>RewardService/RewardSink</code></td>
+<td>地面物、拾取、任务结果；报告只表达已确认的 <code>grants[]</code></td>
+</tr>
+<tr class="odd">
+<td>背包/保险格位</td>
+<td><code>InventoryModule/InsuranceModule</code></td>
+<td>UI、商人、结算读快照，不另存平行集合</td>
+</tr>
+<tr class="even">
+<td>武器换装</td>
+<td><code>EquipmentTransactionService</code> 协调完整实例</td>
+<td>装配树是所持枪的运行投影，不是第二把枪</td>
+</tr>
+<tr class="odd">
+<td>世界地面物</td>
+<td>所属关卡场景/房间</td>
+<td>拾取后转入背包；房间快照负责跨重载恢复</td>
+</tr>
+</tbody>
+</table>
+<p>正式链路：<code>攻击意图 → 命中/死亡 → 奖励解析 → 发放口 → 房间地面物 → 拾取 → 背包/武器实例 → 结算/长期档</code>。剧情刷物和商人购买分别从自己的内容源进入同一物品身份规则。<code>weapon_content_id</code> 是枪型，<code>weapon_instance_id</code> 是具体枪，<code>attack_instance_id</code> 是一次攻击；不可混用。</p>
+<h3 id="远征01十三房清房奖励契约2026-11-11-批准实施">远征01十三房清房奖励契约（2026-11-11 批准实施）</h3>
+<p>本节冻结远征01的 <code>clear_drops</code> 数据契约；它是能力段，不在通用服务内按关卡 ID 分支。<code>ClearDropService</code> 在计划生成阶段读取 <code>room_overrides</code>，把该房的确定性奖励、拟态概率、命运机会和追加武器一次冻结进本局房间计划；读档、流送重建只恢复冻结结果，不重新抽取或补发旧局奖励。</p>
+<ul>
+<li><code>room_overrides.&lt;room_id&gt;.grants</code> 是清房小包，沿原地面奖励出口消费；清房小包与宝箱解析分账，不替换普通箱原有随机奖励，也不发金币。</li>
+<li><code>room_overrides.&lt;room_id&gt;.mimic_chance=0</code> 仅覆盖该房，不改变全局拟态概率。关键箱禁拟态只由房间 override 生效。</li>
+<li><strong>2026-12-02 起本节两个命运覆盖键已删除</strong>（<code>fate_card_chance</code> / <code>fate_common_offer</code>）：宝箱不再掉命运卡，普通房命运卡改由清房自动开购买页（见 §房间宝箱点位）。<code>room_guarantees</code> 的首枪教学保底仍在 <code>room_02</code>，但该房已改成「33% 点位出箱」⇒ 用 <code>room_02.chest_chance = 1.0</code> 强制出箱，否则 67% 的局拿不到首枪。</li>
+<li><code>room_07.additional_weapon</code> 为一把 <code>weapon_rifle</code>、<code>grade=purple</code>、绑定 <code>bullet_module_id=mod_bullet_standard</code> 的额外武器。它不自动装备、不继承旧枪命运槽或卡片，也不迁移旧存档；普通随机掉落枪仍按原有弹种权重随机。</li>
+<li><code>room_guarantees</code> 的教学保底继续只在候选房中稳定挑一间，追加一把蓝色 <code>weapon_shotgun</code>/<code>weapon_rifle</code>；<strong>2026-12-03 起不再附带 <code>item_ammo_pack×100</code></strong>（通用弹药退役，见 §弹药消耗口径）。新增 <code>bullet_module_id=mod_bullet_standard</code> 后由 <code>ClearDropService → TreasureChest3D → ChestRewardService → RewardService</code> 传递并绑定。无新物品 ID，不修改资产 XLSX。</li>
+<li><strong>固定弹药退役（2026-12-03）</strong>：本节及关卡计划里的 <code>item_ammo_pack</code> grants 全部删除；固定箱只剩武器与其它物品。旧计划已冻结的弹药条目由退役过滤清掉，不重抽、不折算金币。</li>
+<li><strong>实例编成与收益同源</strong>：命运参考收益只消费 <code>SpawnBoxCatalog.resolve_placement_box(placement)</code> 的normalized有效清单。<code>spawn_overrides</code> 存在时完整替换spawns，缺省沿用共享盒；倍率及首条非elite/boss的bonus在消费端仅应用一次。未知盒或非法覆盖使经济配置返回 <code>ok=false/errors</code>、<code>configured=false</code>，不得回退共享清单或提供部分估值。原 <code>box_catalog</code> 参数仅保留调用兼容，不再作为独立收益事实源。四处失效精英占位替换指定强化不修改共享盒、唯一名册、价格公式、优惠或金币产出；01/02有效编成基础击杀收益累计78—86，02普通正位教学卡正常报价40—50，按自然拾币可负担。</li>
+</ul>
+<p><strong>13房运行交接</strong>：主线程只在新计划生成阶段调用 <code>ClearDropService.roll_room_drop()</code>，将完整返回值冻结为房间 <code>clear_drop_plan</code>，清房消费其中 <code>grants</code>、<code>additional_weapon</code> 和 <code>chest</code>。旧计划没有此字段时不按最新配置补造；<code>Dungeon3D</code> 负责清房幂等、pending、地面生成和实际拾取。<code>grants</code> 是 <code>{item_id,count}</code> 描述，逐项转为 <code>RewardService.resolve()</code> 的 <code>kind=item</code> 条目；<code>additional_weapon</code> 单独传给 <code>ChestRewardService.resolve_additional_weapon(drop,seed,room_id,event_id,floor)</code>，不得再塞进箱子或重复消费。普通箱 <code>resolve()</code> 不解析该追加分账。</p>
+<p><strong>跨局武器身份（P2修订）</strong>：<code>ChestRewardService.resolve(config,seed,room_id,floor=1,run_instance_id="")</code> 与 <code>resolve_additional_weapon(drop,seed,room_id,event_id,floor,run_instance_id="")</code> 的末尾参数接收本局持久化 <code>_run_id</code>。最终武器身份和 <code>created_transaction_id</code> 由 seed、run_instance_id、房间、来源事件/分支、物品及序号共同确定；run_instance_id仅参与身份，不进入奖励Spec、随机salt、候选与概率，不能改变卡/物品随机流。同局读档须复用同一run ID，不得临时生成；新局即使seed相同也须不同run ID。空参数兼容旧纯调用但不保证同seed重复局分离。已冻结pending、地面、背包、明确奖励中的旧武器ID保持原样，恢复时不得重新调用解析器改ID；新参数只服务尚未冻结的新奖励解析。</p>
+<p><code>TreasureChest3D.get_save_data()/from_snapshot()</code> 完整往返箱 ID、档位、池、拟态、<code>guaranteed_items</code>、<code>source_room_id</code>、可选 <code>fate_card_chance</code>、<code>fate_common_offer</code>、明确奖励及外观；<strong>缺少命运概率时按 <code>0</code> 处理</strong>（2026-12-02 起箱内不再产卡，旧存档里已冻结的非零值照原样恢复，不能重掷也不能凭空改小）。追加武器与清房小包属于房间计划/交付账而不是宝箱账。命运凭据 grant 与内层 item 都携带 <code>source_room_id/source_chest_id/fate_common_offer</code>，落地与读档不得丢失。主线程在新 offer 创建时用 <code>FateEconomyService.price_index_for_room(source_room_id)</code> 映射价格基准，未知源返回-1并拒绝新报价；不能用已清房数或报价次数替代来源。标记要求普通候选时，在原关卡白名单过滤后、报价冻结前调用 <code>FateEconomyService.ensure_common_offer()</code>，没有合法普通卡则保留凭据并拒绝创建。已冻结 offer 的序号、候选、价格、已购位沿原快照恢复，不重算；offer ID 仍由购买事务持有，不归宝箱。</p>
+<h3 id="宝箱奖励与命运卡专用凭据2026-11-08-收口">宝箱奖励与命运卡专用凭据（2026-11-08 收口）</h3>
+<p>宝箱是独立的世界奖励系统，不持有命运卡候选、报价、支付或卡牌效果。<code>ChestRewardService</code> 只按宝箱档位、局种子、房间/宝箱稳定ID解析标准 <code>item</code> grants，并使用独立确定性随机流；<code>TreasureChest3D</code> 只负责交互、开箱状态和表现；关卡协调者负责 pending、地面散落、快照恢复及认领后的统一购买事务。</p>
+<ul>
+<li>普通宝箱：生成 2—3 件消耗品。<strong>2026-12-02 起不再生成 <code>item_fate_card_drop</code></strong>。</li>
+<li>高级宝箱：生成 5—8 件非枪物品和 1 把非近战枪；Boss 宝箱显式使用高级档，品质不改变奖励档位。<strong>同上，不再生成命运卡凭据</strong>。</li>
+<li>命运卡供源改为清房自动报价：见 §房间宝箱点位。<code>item_fate_card_drop</code> 仍保留给角色天赋奖励等其它来源，交互契约不变。</li>
+<li><code>item_fate_card_drop</code> 是不进背包的世界交互凭据。靠近不得自动拾取，必须主动点击/按键后复用统一三选一购买事务；创建 offer 失败时保留世界凭据，offer 成功建立并完成认领后才销毁。后续支付失败或取消按冻结 offer 与统一退款规则处理，不重生世界凭据；重复请求仍拒绝且保持幂等。</li>
+<li>开箱奖励必须从箱体爆点飞出并在箱体周围经过净空、支撑面、箱体和其他奖励的间距校验后落地；不得与箱体重叠、堆在同一点或拥挤到无法辨认。箱体爆点前的 pending 账、流送卸载和重载恢复必须不重发。</li>
+<li>命运卡凭据的当前生产表现为悬浮、慢速旋转、流光扫描，并在普通掉落基线之外使用 <code>1.45</code> 倍视觉放大；落地稳定后开启无阴影紫色局部光，并发射 12 个、寿命约 <code>0.95s</code> 的上升发光方块粒子，认领成功立即关闭粒子与局部光。Forward+ 真实窗口已完成命运卡特效与宝箱奖励弧线取证；该证据覆盖生产模型、动画和生命周期，不等同于所有真实关卡奖励数量、摄像机和构图的完整验收。</li>
+</ul>
+<h3 id="房间宝箱点位2026-12-02">房间宝箱点位（2026-12-02）</h3>
+<p>业主口径：「普通宝箱，不会在完成房间的清怪条件后掉落，所有关卡都是一样。给每个房间，放置 3 个刷宝箱的点位，每次只会 2 种情况：1. 3 个点位随机一个点位刷新出宝箱。2. 3 个点位都不刷新。」另一条：「调整宝箱掉落，不会掉落命运卡片。原先清理怪物完成条件完成后，命运卡片的购买页面自动弹出。」</p>
+<ul>
+<li><p><strong>时机</strong>：<code>Dungeon3D._on_room_entered()</code> → <code>_ensure_room_spot_chest()</code>，<strong>进房即结算</strong>，不再等清怪。玩家推门就看见（或看不见）箱子，「这间要不要打」在进门三秒内决定；清怪完成不再产生任何普通箱或地面补给。</p></li>
+<li><p><strong>点位：手摆 prefab（2026-12-03 业主口径）</strong>：「把宝箱刷新的位置，也做成一个 prefab（tscn），然后让我手动去摆放……示意就是用宝箱的外观，包括面朝向都需要一样的」。房间静态布局 TSCN 里拖入 <code>scenes/world3d/ChestSpot3D.tscn</code>，改名 <code>ChestSpot_01 / 02 / 03</code>（<strong>名字即契约，顺序即 <code>spot_index</code></strong>），位置与绕 Y 朝向就是实机出箱的位置与朝向 —— 预览子节点就是 normal 档宝箱正式视觉（<code>front_axis = +Z</code>），不做第二套朝向换算。</p></li>
+<li><p><strong>读取口径</strong>：<code>DungeonRoom3D.get_chest_spots()</code> 每次<strong>现读节点</strong>、不缓存（业主在编辑器里挪一下必须立刻生效）。坐标用 <code>room.global⁻¹ × layout.global × spot.global</code> 回算成房间本地 —— 布局根会按本局门向整体旋转（<code>_align_static_layout_to_room</code>），直读 <code>position</code> 会错一整套坐标系。手摆命中时 <code>spawn_runtime_chest(..., trust_offset = true)</code> <strong>跳过吸附与玩家避让</strong>，只做 Y 贴地；否则业主挪完被代码挪回去。运行时点位自身隐藏并清碰撞层（只隐藏不清碰撞，将来补物理体会撞到看不见的箱子）。</p></li>
+<li><p><strong>点位兜底</strong>：一个 <code>ChestSpot3D</code> 都没摆的房间走 <code>_procedural_chest_spots()</code> —— 沿<strong>较长边</strong>按 <code>22% / 50% / 78%</code> 取三处基准点，逐个吸附可行走地板、避让家具与已选点位（间距 ≥ <code>CHEST_SPOT_MIN_SPACING_M = 1.9 m</code>），按房间缓存。2026-12-03 修正长边方向：原固定沿 X，30×60 的 <code>room_05</code> 三点全挤在房心 ±3.8 m，玩家看到的是「同一个位置出了三次箱」。</p></li>
+<li><p><strong>朝向口径</strong>：只绕 Y，且吸附到 90° 整数倍 —— <code>yaw = round(atan2(dir.x, dir.z) / 90) × 90</code>，<code>dir</code> 是指向房心的水平向量（宝箱正面 <code>+Z</code>，绕 Y 转 yaw 后指向 <code>(sin yaw, 0, cos yaw)</code>）。纯 <code>atan2</code> 会被家具挤偏成 <code>-7.63°</code>、<code>-157.88°</code> 这类斜角，箱子斜着立在房里很怪。⛔ 朝向必须按 <strong>layout 本地坐标</strong> 算：远征01 整层转 180°，按房间坐标系算再写进 TSCN 会让沿 Z 排布的房与房心点全部反 180°（2026-12-03 实测 30 个点里 11 个错，已修）。</p></li>
+<li><p><strong>覆盖范围（2026-12-03）</strong>：远征01 十间普通房逐份摆（<code>f00_&lt;room&gt;_static_layout.tscn</code>，一房一份）；远征03 摆在 <code>runtime_rooms/</code> 的 5 份战斗房美术上（25×25 / 30×40 / 40×30 / 45×40 普通 / 45×40 枢纽），覆盖面是<strong>全部 COMBAT 房</strong>。远征03 的美术按复用键落盘（<code>&lt;template&gt;_&lt;签名前12&gt;_&lt;style指纹&gt;</code>，复用键不含门位），<strong>跨种子稳定</strong> —— seed 77003244 与 2026 两轮实测同族文件一致。</p></li>
+<li><p><strong>一份美术 = 一组点位</strong>：远征03 同一文件被多间房共用，同文件=同家具同地面，一组 layout 坐标对每间宿主房都成立。取值用「逐点取组内中位数 + 选偏差和最小的那间房整组」，不取第一间（房间顺序随 flow 展开次序变，点位会跳）。</p></li>
+<li><p><strong>同族残留文件不要摆</strong>：<code>combat_25x25_..._6110d3</code> / <code>_645a21</code>、<code>combat_45x40_..._684203</code> / <code>_926694</code> 是旧版 style 算法产物，当前代码任何种子都不加载；往它们身上摆点位不会生效。</p></li>
+<li><p><strong>远征03 取路径要读 meta</strong>：<code>room.static_layout_scene_path</code> 只是锚点（<code>f00_&lt;room&gt;_static_layout.tscn</code>，文件可能不存在），实际加载路径写在房间 meta（<code>_build_art_layer_only()</code> 写入）。</p></li>
+<li><p><strong>概率与公式</strong>：<code>clear_drops.content_room.chest_chance = 0.33</code>、<code>spot_count = 3</code>。出箱判定 <code>hash(run_seed|room_id|spot_chest) &lt; 0.33</code>，点位 <code>floor(hash(run_seed|room_id|spot_pick) × spot_count)</code>，两个盐独立（改概率不会改变「左/中/右」的分布）。一层 N 间战斗房 ⇒ <code>E = N × 0.33</code>；远征 7~8 间 ⇒ **2.3~2.6 只/层**。</p></li>
+<li><p><strong>房间范围</strong>：只内容战斗房。<code>authored_layout_peaceful</code>（走廊/商店/入口/撤离）、Boss 房、以及已有 <code>chest_placements</code> 的固定宝箱房都不参与点位刷箱。远征03 的两个 <code>REWARD</code> 房继续走 <code>treasure_chests</code> 手摆箱。</p></li>
+<li><p><strong>Boss 保底不变</strong>：首领阵亡必掉 1 只高级箱，<code>min_quality = rare</code> ⇒ 按 10:2 归一为 <strong>rare 83.3% / epic 16.7%</strong>。它挂在 <code>_mark_room_boss_defeated</code> 上，不参与点位判定。</p></li>
+<li><p><strong>拟态</strong>：每箱独立掷 <code>0.2</code>，与品质用不同盐。箱子回到 2~3 只/层后 <code>P(至少遇见 1 只) = 1 − 0.8^N</code>，N = 2.5 时约 <strong>43%</strong>，回到原设计「两三局一次」的量级。</p></li>
+<li><p><strong>命运卡</strong>：宝箱不再生成 <code>item_fate_card_drop</code>（<code>ChestRewardService.FATE_CHANCE = 0</code>）。清房完成时按 <code>content_room.fate_offer_chance</code>（默认 <code>1.0</code>）自动开三选一购买页，<code>pickup_id = room_clear:&lt;room_id&gt;</code>；<code>_fate_pickup_claimed</code> 保证每房只开一次；读档/重进由 <code>_resume_room_clear_fate_offer()</code> 排队补投（同样等 1 秒），已认领不重开。暂时性阻塞（其它模态/暂停）走 0.5 s 重试队列；报价索引缺失视为配置问题，只警告不重试。</p></li>
+<li><p><strong>存档</strong>：计划字段 <code>kind = spot_chest</code>、<code>spot_index</code>、<code>clear_fate_offer</code> 随 <code>clear_drop_plan</code> 冻结；箱子照旧写 <code>treasure_chests</code> 账并经 <code>spawn_runtime_chest()</code> 落地，走远重建由 <code>_restore_treasure_chests()</code> 按账重造。</p></li>
+<li><p><strong>弹出延迟（2026-12-02 业主追加）</strong>：「打完所有怪不要立刻弹出，间隔个 1 秒再弹出」。<code>_mark_room_cleared()</code> 不再直接开窗，改为 <code>_queue_clear_fate_offer(room_id, 1.0)</code>；队列由 <code>_tick_pending_clear_fate_offer()</code> 逐房倒计时，到 0 才尝试开窗。同一间房重复入队取较晚时刻（清房 1 s 与「被模态挡住 0.5 s 后重试」不会互相缩短）。改用队列而不是 <code>create_timer().timeout</code> 的 await：<code>_mark_room_cleared()</code> 被击杀链<strong>同步</strong>调用，await 会把整段收尾拖到下一帧。</p></li>
+<li><p><strong>触发判据只看「怪物清理完」（2026-12-02 业主修正）</strong>：「命运卡出现的时机跟着房间的逻辑走，每间房间的机制不一样，有部分房间是在开门的那一下判定过关，很奇怪 —— 统一成怪物清理后弹出」。</p>
+<ul>
+<li><code>_mark_room_cleared()</code> 里<strong>不再无条件</strong>入队。清房的 <code>cleared</code> 不是「怪物打完」的同义词：空房与无编排战斗房进房即放行（<code>_commit_room_waves</code> 空波次、<code>authored_layout_peaceful</code>），终波已处理的房要等 <code>_try_open_room_door()</code> → <code>_repair_room_progress()</code> 才补上 clear。照 <code>cleared</code> 弹卡，就会出现「推门那一下弹一张」「一只怪没打也弹」。</li>
+<li>新账 <code>_room_combat_engaged</code>（房 id → true）：只在 <code>_spawn_enemy_batch()</code> <strong>实到</strong>至少一只 <code>_counts_for_room_clear()</code> 的怪时写。<code>_room_had_combat()</code> 只读这本账；清房卡的三处入口（清房收口、进房补投、开窗前）全部改用它。</li>
+<li>旧档没有这本账：<code>_restore_room_runtime_state()</code> 在「已清 + 设计源确有战斗（盒位 / 建过波次 / 踩点触发区）」时反推一次并写进账，之后只认账。快照新增字段 <code>combat_engaged</code>。</li>
+<li>进房补投从「直接开窗」改为「排队 1 秒」，与清怪当场那条路径共用同一倒计时；排队<strong>不再因为玩家走出房间而丢弃</strong>，冻结等待，回到那间房接着走完 —— 否则「清完立刻出门」的房永远拿不到卡，下次推回来才弹，观感仍是「一开门就弹」。</li>
+<li>队列滴答改为「只推进当前房那一条」，不再只看队首：一个永远不满足条件的队首会把其它房间的卡全堵死。</li>
+<li><strong>「怪物清理完」只认实体事实</strong>（2026-12-02 追加，业主报远征00 <code>room_05</code>「打完怪还要去开门才弹卡」）：击杀链原先只信 <code>_alive_by_room</code> 计数器，而开门/重进走的 <code>_repair_hostile_room_progress()</code> 是按节点重算 —— 计数器有七八个写者，漏减一次就永远回不到 0，房间永远判「残余敌对信号」，直到按一次门触发重算才忽然清房。现在击杀链在计数器 &gt; 0 时先调 <code>_synchronize_room_clear_live_count()</code>（在途预约 + 未死节点）复核，与踩点遭遇房共用同一把尺子；修复路径同时跳过 <code>ai_state == "dead"</code> 的 CRT 尸体（尸体节点要留着播碎屏演出，账早已结过）。</li>
+</ul></li>
+</ul>
+<h3 id="金币拾取半径2026-12-02">金币拾取半径（2026-12-02）</h3>
+<p>业主口径：「玩家拾取金币的距离是 15 米半径」（初版说 20 米，当轮改为 15 米）。</p>
+<ul>
+<li>常量 <code>GroundLootPickup3D.CURRENCY_PICKUP_DISTANCE_M = 15.0</code>，在 <code>configure()</code> 里按 <code>is_currency_item_data()</code> 判定后写入，<strong>先于</strong> <code>_build_visual()</code> —— 拾取球的物理半径在那里一次性建出来，建完再改会让「物理触发范围」与「距离判定」短暂不一致。</li>
+<li>只认货币：弹药 / 血包 / 枪械仍是 <code>DEFAULT_PICKUP_DISTANCE_M = 2.0</code>。否则整层物资会自己飞过来，「走过去捡」这个动作就没了。</li>
+<li>15 m 是<strong>半径</strong>（以金币为圆心）；判定用水平距离（<code>_update_player_distance()</code> 里 <code>offset.y = 0</code>），上下层叠的房间不会被隔层吸走。</li>
+<li>拾取链路不变：<code>_process</code> 逐帧比对水平距离 → <code>pickup_requested</code> → <code>Dungeon3D._on_ground_loot_requested()</code> 复核距离后才 <code>_grant_run_currency()</code>。半径拉大只改「多远算进来」，不改「怎么结算」。</li>
+<li><code>MAX_PICKUP_DISTANCE_M</code> 随之开到 15，<code>set_pickup_distance_m()</code> 的钳位上限由 5.0 改为它；默认值、Inspector 滑条范围与其它品类都不变。</li>
+</ul>
+<h3 id="地面掉落物名牌撤销2026-12-02">地面掉落物名牌撤销（2026-12-02）</h3>
+<p>业主口径：「这个文字还在啊 帮我移除掉。」（紧接同轮「所有门的交互文字都去掉，改成圆点」之后）。</p>
+<ul>
+<li>地面掉落物头顶的<strong>物品名 Label3D 不再创建</strong>：<code>GroundLootPickup3D.LABEL_DISPLAY_POLICY = "none"</code>。 <code>_build_visual()</code> 里 <code>_should_show_name_label()</code> 为 false 时直接返回，<code>_label</code> 保持 null。</li>
+<li><strong>只关名字，不关物品</strong>：3D 模型、品质着色底光、货币按数量分档缩放、拾取/飞行/旋转/距离判定全部照旧。 所有 <code>_label.xxx</code> 调用点原本就有空判，不需要新增分支。</li>
+<li>这条<strong>覆盖</strong>了 2026-10-18「掉落地面物必须能看出品质（名牌写『紫｜步枪』并按品质着色）」里 「名牌写字」那一半；「能看出品质」改由模型本身的材质与底光承担。品质推导链 <code>WeaponDropGrade.label_for()</code> / <code>label_tint_for()</code> 一行未删，恢复名牌即可直接用。</li>
+<li>沿革第三次反转（2026-10-10 no_currency → 10-10 none → 10-15 all → <strong>12-02 none</strong>）。 改一个常量即可切换，<code>should_show_name_label_for()</code> 仍是唯一真源， <code>verify_reward_ground_handoff</code> / <code>verify_3d_combat_progression_flow</code> 按它现算期望值，不会假绿。</li>
+</ul>
+<h3 id="宝箱三色与开箱表现2026-12-01">宝箱三色与开箱表现（2026-12-01）</h3>
+<ul>
+<li>普通箱：深海蓝箱体、电蓝护带、青色外灯。高级箱：深酒红箱体、绯红护带、暖金外灯。救援箱：浅灰箱体、冷灰护带，外灯不发光，奖励内灯保持冷白。三款共享几何、层级、转轴和动作；救援箱在普通资产上按实例换材质，既有剧情颜色覆盖继续有效。外观色款不是第四套掉落品质规则。</li>
+<li>高级箱各方向尺寸 <code>D高级 = D普通 × 1.20</code>；包装根保持 <code>scale = 1</code>。运行稳定 Prefab 与 GLB 路径、交互、碰撞、奖励与快照 Schema 不因美术更新而变。材质为宝箱专用色槽，不复制或改动设施公共色盘。</li>
+<li><code>TreasureChest3D</code> 是普通开箱时序的唯一所有者：<code>t_burst = 0.42 + 0.05 + 0.12 = 0.59 s</code>，掉落、音效和内光仍在此拍；<code>t_end = 0.59 + 0.14 + 0.24 = 0.97 s</code>。普通、高级与救援箱正式采样同一套 <code>open</code> 骨骼动作：两次 ±3.8° 侧摇、回正、扣件卸力、盖子反压后过冲回稳至 104°。不再以 Tween 写箱体、盖子或扣件变换；灯光、发光和提示仍由宿主负责。减动在当帧采样同一剪辑末姿态；读档直接采样末姿态，不补播音效或爆点。</li>
+<li>拟态从同一箱体展开，拟态动画契约见<a href="%E6%80%AA%E7%89%A9%E8%AE%BE%E8%AE%A1.html#t1210-%E6%9C%BA%E6%A2%B0%E6%8B%9F%E6%80%81%E8%A1%A8%E7%8E%B0%E4%B8%8E%E5%89%AA%E8%BE%91%E5%A5%91%E7%BA%A6">怪物设计</a>。</li>
+</ul>
+<h3 id="表现层口径2026-11-10-更新">表现层口径（2026-11-10 更新）</h3>
+<p>业主三条口径：「宝箱出来的时候不要很突兀」「宝箱上面的 E 开启宝箱去掉，和靠近后的文字重复了」「宝箱上方加一个灯，和宝箱模型绑定，不然宝箱在里头根本看不见」。三条都落在 <code>TreasureChest3D</code> 一侧，<strong>不改奖励、不改交互协议、不改存档</strong>：</p>
+<table>
+<thead>
+<tr class="header">
+<th>项</th>
+<th>口径</th>
+<th>所有者</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>出现反馈</td>
+<td><code>VFX-TELEPORT-IN-3D</code>（FX01-35），暖金 <code>Color(1.00,0.78,0.32)</code>、尺寸 <code>2.0</code>（= 救援箱消失那档 <code>1.6 × 1.25</code>）、贴地抬 <code>0.05 m</code></td>
+<td><code>TreasureChest3D.play_appear_effect()</code>；由 <code>Dungeon3D._on_room_entered()</code> → <code>DungeonRoom3D.play_chest_appear_effects()</code> 与 <code>spawn_runtime_chest()</code> 触发</td>
+</tr>
+<tr class="even">
+<td>聚光灯</td>
+<td><strong>2026-12-02 起不再绘制锥形光柱</strong>（<code>CHEST_SPOTLIGHT_BEAM_ENABLED = false</code>，圆柱网 + 加法着色器整节点不建；顶部聚光 <code>light_volumetric_fog_energy = 0</code>，免得体积雾里又散出一根）。保留顶部聚光和正面补光；移除贴地圆盘。地面亮区改由一盏真实的 <code>OmniLight3D</code> 照亮地板材质，原型为 <code>f00_room_02_static_layout.tscn</code> 的「东南暖色轮廓灯2」，只复制为独立宝箱节点，不加载或修改房间。新灯放在箱盖上方 <code>0.20 m</code>、水平居中，缩小范围、减弱负衰减，不投影，普通暖金、高级柔酒红。顶部灯的普通金黄/高级酒红及原有档位规则不变；已有暖白近地灯保留。新灯随聚光组渐亮和收灯，已开箱读档不亮，不给拟态怪带灯</td>
+<td><code>ClearDropService._build_chest()</code> / <code>TreasureChest3D._build_chest_spotlight()</code> / <code>_play_chest_spotlight_appear()</code> / <code>_dismiss_chest_spotlight()</code></td>
+</tr>
+<tr class="odd">
+<td>交互反馈</td>
+<td>不显示宝箱上方任何「开启宝箱」文字；只保留与椅子、灯、可搜索组件一致的 <code>InteractionDot3D</code> 圆点。<code>prompt</code> 仅作为动作词协议来源，隐藏 <code>ChestPrompt</code> 不负责画面反馈。<strong>2026-12-02 起全场统一到这个口径</strong>：门、可搜索容器、撤离信标、灯开关等所有走圆点的交互都不再画 <code>(e) 功能词</code> 按键牌（<code>InteractionDot3D.SHOW_KEY_HINT = false</code>），物体前只剩一个白点</td>
+<td><code>TreasureChest3D</code> / <code>InteractionDot3D</code></td>
+</tr>
+<tr class="even">
+<td>实体与落点</td>
+<td>新掉落箱从房心附近的可达空地中取最近合法点；整盒足迹须有承重，并避开实体家具、其它箱子与玩家。玩家距新箱中心至少 <code>2.2 m</code>；无安全落点不摆箱、不标奖励已交付，随后重试。固定/作者锚点优先保留，非法时向附近合法空地回退。闭箱使用静态实体盒，交互探测区独立放大；机械拟态接手时复用同档实体盒规格。交接空间被玩家占用时先保留闭箱，不抬高拟态、不扣奖励</td>
+<td><code>DungeonRoom3D</code> 负责落点，<code>TreasureChest3D</code> 负责箱体，<code>Dungeon3D</code> 负责交接与原房间账</td>
+</tr>
+<tr class="odd">
+<td>自带地面光</td>
+<td><code>OmniLight3D</code> 挂在视觉子树的 <code>ChestVisual</code> 动作骨下（跟随开箱侧摇和上跳），暖白 <code>Color(1.00,0.87,0.64)</code>、能量 <code>1.1</code>、半径 <code>3.0 m</code>、<strong>不投影</strong></td>
+<td><code>TreasureChest3D._build_loot_light()</code></td>
+</tr>
+</tbody>
+</table>
+<p>三条的理由（写在这里，免得后人"顺手优化"回旧样）：</p>
+<ul>
+<li><strong>出现特效必须用 IN 不能用 OUT</strong>。两者是同一个脚本（<code>VfxTeleport3D</code>，<code>mode = out|in</code>）的配对：OUT 的环向内收拢，播在"凭空出现"上读作"被吸走"。业主说的是"用那个消失特效"，指的是那套视觉语言，不是那条曲线。</li>
+<li><strong>宝箱聚光灯必须有出现过渡</strong>。<code>TreasureChest3D</code> 唯一写入聚光组进度 <code>t</code>：<code>0.84 s</code>、<code>SINE EASE_OUT</code> 驱动水平缩放 <code>0.04 → 1</code>；光束先从上方落下，结束后才显示宝箱。三盏演出灯的亮度统一为 <code>配置能量 × t</code>，其中真实地面灯范围 <code>2.35 m</code>、衰减 <code>-0.35</code>、能量 <code>1.15</code>。开箱或拟态接手时中断未完成的开启补间，从当前进度用 <code>0.30 s</code> 收灯并释放节点；已开箱读档不播放。地面灯不使用贴地网格、贴图或地板叠色，不改出现传送金环、箱内自发光、奖励或存档。</li>
+<li><strong>尺寸 2.0 的来历</strong>：箱子碰撞宽 1.45 m、本体 1.28 m，1.6 只够把箱子"包住"；出现时环要超出箱子一圈才能先把视线拽过去。再大（≥2.6）会盖到隔壁家具的交互圆点。</li>
+<li><strong>提示牌是让位不是删除</strong>。没靠近时交互圆点还没聚焦、功能词不显示，玩家仍需要远远就看得出"那是个能开的箱子"；一旦聚焦，近处交给圆点、远处交给牌子。判定用"有没有被聚焦"而不是"距离多少" —— 聚焦与圆点功能词本来就是同一个条件（<code>provider == _focused_provider</code>），本类另算一条距离阈值迟早漂开，会出现"牌没了、白字也没出来"的空档。</li>
+<li><strong>灯必须绑模型、必须不投影</strong>。绑模型是因为箱子会抖动/上跳/被演出 despawn，灯留在原地就成了"箱子跳了、光没动"。不投影是因为本作的阴影只给真正改变空间明暗的顶灯/路灯 —— 2026-11-08 帧时归因那轮实测过：27 盏灯里 24 盏 <code>light_energy == 0</code> 却仍每帧渲一张完整阴影贴图，纯浪费 35% 帧时。</li>
+<li><strong>浅灰救援箱的光跟身板色走</strong>。业主 2026-11-08 专门要求救援箱是浅灰色；给它打一团暖黄光会把它打回彩箱。平涂箱（<code>body_tint</code> 生效）的灯色 = <code>body_tint.lightened(0.5)</code>。</li>
+</ul>
+<p>验收：<code>tests/verification/verify_chest_appear_fx_prompt.tscn</code>（core）。详见 <a href="../14.6_%E7%89%B9%E6%95%88%E7%B3%BB%E7%BB%9F%E4%B8%8E%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">特效规范 §3.10.6</a> 与<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-09_chest_appear_fx_light_prompt.md">开发记录</span>。</p>
+<h2 id="命令查询与事件设计约束">命令、查询与事件（设计约束）</h2>
+<table>
+<thead>
+<tr class="header">
+<th>交接</th>
+<th>必备输入/输出</th>
+<th>拒绝语义</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>解析奖励</td>
+<td>来源ID、事件ID、奖励Spec、确定性上下文 → 已解析项</td>
+<td>无效Spec不伪造发放；相同事件不得重复发放</td>
+</tr>
+<tr class="even">
+<td>发放地面物</td>
+<td>已解析项、房间ID/坐标 → 实际生成结果</td>
+<td>找不到有效房间、实例化失败时报告失败；不得先报 <code>grant</code> 成功</td>
+</tr>
+<tr class="odd">
+<td>拾取/换装/缩容</td>
+<td>完整物品实例ID、目标格位或地面上下文 → 新归属快照</td>
+<td>重复实例、无容量、落地失败时原物归属可恢复，不复制、不丢失</td>
+</tr>
+<tr class="even">
+<td>伤害到奖励</td>
+<td>攻击上下文、目标ID、死亡事件ID → 可追溯奖励事件</td>
+<td>同一死亡只触发一次；统一 DamageContext schema <strong>[设计待冻结]</strong>，目前远近战接口不同</td>
+</tr>
+</tbody>
+</table>
+<h2 id="数据与生命周期">数据与生命周期</h2>
+<p>物品表现遵循<a href="%E7%89%A9%E5%93%81%E9%81%93%E5%85%B7%E5%8F%8C%E6%A8%A1%E5%9E%8B%E5%88%B6%E4%BD%9C%E8%A7%84%E8%8C%83.html">物品道具双模型制作规范</a>：同一物品身份拥有高精度preview与100–200三角面的ground两种模型，分别服务预览和世界地面显示。双源生产不改变拾取事务或库存身份；运行时用途选择尚待正式接入验收。</p>
+<p>枪械实例除内容ID外还带 <code>drop_grade</code>（蓝/紫/金）：内容ID 决定基础数值与命运槽基线，<code>drop_grade</code> 在其上叠加伤害倍率与命运槽格数。<strong>加成只在掉落时落盘一次</strong>（命运槽），伤害倍率由运行时按标签折算 —— 快照里不存倍率，反复读档不得复利。不经奖励链的来源（出厂保底枪、商人购买、训练场借枪）保持蓝色基线。</p>
+<p><strong>豌豆存量安全校正（2026-11-17，用户已选定）</strong>：只匹配 <code>weapon_pistol</code> 按对应品质继承通用基线形成的旧8/10/12巢；已占槽数和最大 <code>slot_index</code> 均未超过新4/6/8上限才降容。有任一卡超上限时保留原容量与全部刻印，不截断、重排或替换。自定义容量、其它枪型不动；ID、弹种、品质、配件、冻结效果与事务ID不变。<code>WeaponInstance.from_item</code>幂等归一并由后续原存档事务保存，不直接改正式用户档；缺容量从canonical内容基线读取，有效存量品质的缺字段仅补该品质增量一次。新奖励先落定品质再ensure水合，保持已有任何有效品质（含蓝）的再应用加槽守卫，不开放洗品质或已有蓝枪扩巢。</p>
+<p>内容ID只定义类型；<code>item_instance_id/weapon_instance_id</code> 定义可流转实物；奖励事件ID定义一次产出。创建、移交、地面化、拾取、撤离/死亡、重载都保持实例身份。共享物品在一个时刻只能有一个有效所有者。全局所有权账本**[设计方向一致、未实现]**；现阶段的集合去重不能声称跨所有场景/长期档闭环。</p>
+<h2 id="弹药消耗口径2026-12-03-取代-2026-11-10">弹药消耗口径（2026-12-03 取代 2026-11-10）</h2>
+<p>业主口径（2026-12-03）：「每把枪的备弹数量和弹夹数量是固定的，备弹跟枪绑定，不要做到包裹里面去；回到主基地时备弹补满；其他时间备弹消耗完了就不能补；掉落的地面通用弹药全部去掉。」</p>
+<ul>
+<li><strong>通用弹药退役</strong>：<code>item_ammo_pack</code> 不是物品，不掉落、不搜索、不进箱、不进商店、不进救援补给、不进背包。旧档残留条目走退役过滤，与普通钥匙 / 蓝图碎片同一条迁移口径。</li>
+<li><strong>备弹跟枪</strong>：每把远程枪自带固定备弹 = <strong>6 个满弹匣</strong>（枪身 <code>reserve_ammo</code>，见 <a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">04 §6.1.1</a>）。备弹随 <code>weapon_instance_id</code> 走，切枪、落地、保险、撤离、存档全程跟随该实例。</li>
+<li><strong>单位</strong>：与弹匣一致 —— 单发枪 1 点 = 1 发；散射类 1 点 = 1 轮扣扳机。装填 1 轮固定扣 1 点，不再按弹丸数折算。</li>
+<li><strong>补给</strong>：只有回到 99F 主基地时补满备弹（弹匣不补）。局内没有备弹补给；命运「月华装填」只补弹匣。</li>
+<li><strong>边界</strong>：手枪保留「备弹无限」（业主 2026-12-03 确认），是唯一例外；其余枪备弹耗尽即打不出子弹，只能撤离回基地。</li>
+</ul>
+<p>验收：<code>verify_weapon_reserve_ammo_flow</code>（内容 6 匣比例 / 换弹扣自身备弹 / 零备弹拒绝 / 基地只补备弹 / 掉落链无 <code>item_ammo_pack</code>）。历史 2026-11-10 的「散射一轮吃 5 发通用子弹」与 <code>verify_shotgun_shell_ammo_flow</code> 的折算层随之退役。</p>
+<h2 id="失败与验收">失败与验收</h2>
+<p>正常路径须追踪从敌人/搜索/剧情到地面、拾取、换装、结算的同一个实例；失败路径须注入无效Spec、无房间、满背包、缩容地面生成失败、写盘失败和重试，断言原物、金币与归属不丢不重。当前地面实体内部仍有旧 item 字典桥，缩容逐件生成失败回滚未验；这些是<a href="../04_%E6%8A%80%E6%9C%AF%E6%96%BD%E5%B7%A5_%E6%88%98%E6%96%97%E4%B8%8E%E5%B1%80%E5%86%85%E6%88%90%E9%95%BF.html">技术施工</a>记录的实施缺口，不是本设计已完成。逻辑入口：<code>verify_reward_ground_handoff</code>、<code>verify_equipment_transaction_service</code>、<code>verify_backpack_equipment_flow</code>、<code>verify_weapon_instance_contract_matrix</code>；正式掉落和命中反馈还须真实渲染验收。</p>
+<h2 id="背包形态关联">背包形态关联</h2>
+<p>背包的目标形态、物品 <code>grid_size</code> 占格表、棋盘放置/旋转/堆叠规则与装备栏解耦边界，见<a href="%E8%A3%85%E5%A4%87%E4%B8%8E%E6%A3%8B%E7%9B%98%E5%BC%8F%E5%8C%85%E8%A3%B9%E8%AE%BE%E8%AE%A1.html">装备与棋盘式包裹设计</a>。本页继续负责物品所有权、奖励、地面物和结算语义；不在此重复定义棋盘 UI。</p>
+<h2 id="关联记录">关联记录</h2>
+<p><span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-24_combat_economy_handoff.md">战斗与经济交接</span>、<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-09-24_design_contract_backfill.md">第五项技术契约对齐</span>。记录是证据，不定义未来玩法。</p>
+<h2 id="近战动作与命中反馈weapon-combat-r4">近战动作与命中反馈（WEAPON-COMBAT r4）</h2>
+<p>来源：2026-10-16 用户要求大幅挥动、明显身体发力、怪物命中硬直及玩家一帧停顿；沿用“优化角色跑步动画”对话的躯干竖轴扭转、头耳滞后及1.25播放倍率约束。以下细节为本次工程补充设计。</p>
+<p>范围为现有 bp_baseball_bat、bp_greatblade、bp_waraxe 的角色动作与反馈，复用已登记武器模型、基础伤害、射程和扇区/遮挡判定；差异攻击参数如下。每类独立待机及三段 windup/active/recovery；持械移动沿用四方向下肢，近战持械上身来自对应 Blender 待机。棒球棍普通横扫，断刃左右交替横扫与持续旋风，战斧慢速头顶下劈与蓄力击退。制作与量化验收见 <a href="../16.1_%E8%A7%92%E8%89%B2%E7%BE%8E%E6%9C%AF%E5%88%B6%E4%BD%9C%E4%B8%8E%E5%8A%A8%E4%BD%9C%E5%AF%BC%E5%85%A5%E6%B5%81%E7%A8%8B.html">16.1动作规范</a>。</p>
+<p>唯一时序Owner为 PlayerMeleeCombat3D：阶段真实进度驱动动作，不乘循环动作的1.25倍率；active 进度到0.45时结算一次命中，对齐武器经过身前。空挥不触发停顿。有效扣血（含击杀）后每个 attack_instance_id 只申请一次玩家局部停顿；命中多目标不累加。Player3D 在下一次物理更新按武器规则跳过1/2/4次移动与近战推进，表现保持对应姿势；不暂停世界、不使用 Engine.time_scale。停顿期间仍处理受伤、死亡与输入锁，中断优先清除停顿，不延长无敌时间。命中事件附 damage_applied 以区分防御拒绝与真实命中。</p>
+<p>Enemy3D.apply_melee_stagger(duration) 是普通敌人的公开硬直入口：有效且未致死的近战命中，前两段0.20秒、第三段0.30秒；既有更长硬直不缩短；重复命中取剩余最大值而非相加。硬直阻止AI移动/攻击、允许重力与既有击退；死亡优先。Boss/monitor_combat 和精英逃跑继续由自身抗打断规则处理，该接口不强制改写。投射物受击规则不变。场景销毁时瞬态计时自然销毁，不持久化。</p>
+<p>验收覆盖三武器九段、阶段边界连续、身体发力与双手握点、真实渲染；逻辑覆盖空挥/遮挡/重复调用/群体命中/击杀/受伤取消、局部一帧停顿及普通怪硬直恢复、Boss例外。入口 verify_player3d_melee_motion、既有 verify_3d_melee_combat_flow；完整工程与设备验收分别登记。</p>
+<h3 id="三类近战输入与动作差异2026-10-16用户要求">三类近战输入与动作差异（2026-10-16用户要求）</h3>
+<p>棒球棍是普通近战：按下攻击即挥棒，维持普通三击、单帧命中停顿和现有简洁风痕。大剑点按松开打出左右交替横扫，连点排队三连；按住0.35秒进入旋风，持有期间每0.55秒转一圈、每0.25秒结算一轮360°扇区伤害（基础伤害×0.55），同轮每个敌人一次、保留逐目标墙体遮挡，松开0.3秒收势，旋转时45%移速。大剑蓄势阶段松开即普通攻击；普通连段期间点击继续排队，避免点击被吞。旋风视觉是蓝白双层断续环带，不能形成遮住玩家的实心光盘。</p>
+<p>大斧按下开始举斧蓄势，松开执行下劈；不足0.3秒为普通重劈，1.0秒满蓄力，超过上限保持姿势与提示直到松开。普通三段预备0.48/0.52/0.65秒、有效0.14/0.16/0.20秒、收势0.40/0.46/0.65秒，明显慢于棍与剑；每段以头顶下劈为主，第三段预备与回收更慢。蓄力释放时使用独立charged动作，伤害倍率1.2→2.0、击退倍率1.4→2.6随蓄力增长，击退接口上限提高至20m/s但只由蓄力斧提供高值，普通攻击沿用原值。蓄力期间55%移速，满蓄力保持举斧；橙金收缩蓄力环、竖向斧刃拖尾、触地冲击环与碎屑相互区分。普通斧命中停顿2帧，蓄力斧4帧，其他近战1帧；这些是局部固定物理帧，不冻结整个游戏。</p>
+<p>状态Owner仍为PlayerMeleeCombat3D，在原四阶段上增加charging/spinning，快照增加attack_mode/charge_ratio/spin_progress；新增阶段不改变Player3D十个移动状态。表现按源动作消费，旋风整身转圈由Blender chest/head/hands/feet动作完成，不改玩法根瞄准。受击、死亡、冲刺、输入锁、收武器、换装、静默必须取消蓄力/旋风并回收持续特效，松开不会误释放已取消攻击。持续特效由动作机借出并显式归还；跟随玩家，场景退出清理。</p>
+<p>新增特效为独立Prefab及AssetID，通过VfxPool3D借还；素材无碰撞、无伤害逻辑。全部参数为本次工程补充初值，必须在逻辑和真实渲染验收后记录，不声称已完成数值平衡。</p>
+</main></body></html>

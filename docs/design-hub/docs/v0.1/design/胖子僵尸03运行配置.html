@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>胖子僵尸03运行配置</title><style>
+:root{color-scheme:dark;--bg:#121820;--panel:#1c2730;--line:#394c5c;--text:#e7edf2;--muted:#a8bac6;--cyan:#8bdbe0;}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.75 system-ui,-apple-system,"Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#1a242deF;backdrop-filter:blur(8px);padding:9px 22px;border-bottom:1px solid var(--line)}
+header a{font-weight:700;color:var(--cyan)}header small{color:var(--muted)}main{max-width:1160px;margin:0 auto;padding:24px 26px 70px}
+.notice{padding:13px 16px;background:#253341;color:#c7d9e6;border-left:4px solid #ddb27b;border-radius:4px;margin:12px 0 25px}
+h1{font-size:32px;line-height:1.22}h2{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:7px;margin-top:35px}h3{font-size:19px;margin-top:25px}
+h1,h2,h3,h4{scroll-margin-top:64px}a{color:#9ce9f0;text-decoration:none}a:hover{text-decoration:underline}pre{white-space:pre-wrap;word-break:break-word;padding:14px;background:#0d1319;border:1px solid #334756;border-radius:7px}
+code{background:#25343c;padding:2px 4px;border-radius:3px;font-size:.94em;overflow-wrap:anywhere}pre code{background:none;padding:0}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%;font-size:14px;margin:18px 0}th,td{padding:8px 12px;border:1px solid #425462;vertical-align:top;min-width:90px}th{color:#cbe7ec;background:#263b47}
+tr:nth-child(even){background:#1b2831}img{max-width:100%;height:auto}blockquote{border-left:4px solid #7799a8;margin-left:0;padding:5px 16px;background:#1c2831}
+.local-ref{color:#aab9c4;border-bottom:1px dotted #6b8795;cursor:help}.local-ref::after{content:"〔本地源〕";font-size:12px;color:#9aacb7}
+details{padding:8px 14px;background:#1c2831;border:1px solid var(--line);border-radius:7px;margin:12px 0}details summary{cursor:pointer;color:var(--cyan)}
+.toc{columns:2;column-gap:18px;margin:8px 0;list-style:none;padding:0}.toc li{break-inside:avoid;font-size:14px;margin-bottom:5px}
+small, .source{color:var(--muted);overflow-wrap:anywhere}.source{font-size:13px}@media(max-width:720px){main{padding:16px 14px 55px}.toc{columns:1}h1{font-size:26px}header{padding:8px 14px}}
+</style></head><body><header><a href="/#catalog">返回设计中枢</a><small>胖子僵尸03运行配置</small></header><main><div class="notice">工程文档静态快照 · 2026-12-22。保留既有设计原文、历史状态和基线；与新单机主线发生冲突时，以最新已确认方向为准。缺失的源码、资产、未同步开发日志以「本地源」标示。</div><details open><summary>本页目录（5项）</summary><ul class="toc"><li><a href="#胖子僵尸03运行配置">胖子僵尸03运行配置</a></li><li><a href="#基础规格">基础规格</a></li><li><a href="#现行21视觉契约">现行2.1视觉契约</a></li><li><a href="#状态表现">状态表现</a></li><li><a href="#正式调用">正式调用</a></li></ul></details><p class="source">来源：docs/v0.1/design/胖子僵尸03运行配置.md</p><h1 id="胖子僵尸03运行配置">胖子僵尸03运行配置</h1>
+<p>内容ID <code>fat_zombie03</code>，兼容资产ID <code>ENM-NORMAL-FAT-ZOMBIE03</code>。本配置复用 Enemy3D 的12态有限状态机。生命、移动、碰撞、伤害、掉落、持久化由 Enemy3D 唯一拥有，动画结束不反写状态。现行视觉映射到 <code>ENM-NORMAL-FAT-ZOMBIE21</code> v006，六段原始动作；旧03的13段动作仅对应保留资源与借皮入口，不代表当前正式胖子视觉，详见“现行2.1视觉契约”。</p>
+<h2 id="基础规格">基础规格</h2>
+<p>运行视觉网格三角面须低于2000。旧03保留资源为512贴图、66骨、13段动作及BellyGroundCompression腹部接地形态键；该规格不外推到现行2.1。现行2.1为597制作顶点/1180三角、41原骨/29原权重组，必须保持原静止骨架、绑定、权重及几何指纹；不得重绑、清洗权重或以运行纠偏冒称源骨架改变。以源级形变采样及Godot真实渲染验收正式视觉。</p>
+<p>标准站立高2.2米，显示缩放0.7；圆柱碰撞源半径1.10米、高3.142857米，世界半径0.77米、高2.2米。圆柱覆盖躯干，张开的手臂不扩大移动碰撞。第一层无主题倍率时生命696、伤害19，生命为普通近战怪的4倍。追击速度0.60米/秒，巡逻0.30米/秒；人工光和减速仍走共用规则。旧注入器基线生命100、伤害8、速度20.5714286，用于还原楼层/主题倍率，不直接覆盖3D基线。</p>
+<blockquote>
+<p>⚠ <strong>远征01 的实际值高于上述基线</strong>（2026-10-14 业主口径，生命 2026-11-08 下调）：该关通过 <code>monster_rules.stats.per_kind</code> 做<strong>关卡级绝对覆盖</strong> —— 生命 <strong>500</strong>（原 800）、伤害 <strong>35</strong>、速度 <strong>1.5 米/秒</strong>。基线（696/19/0.60）<strong>未被修改</strong>， 仍是其它关卡的取值；两者是「基线 ↔︎ 关卡覆盖」关系，不是两套真源。 见 <a href="%E8%BF%9C%E5%BE%81%E5%85%B3%E5%8D%A101%E8%AE%BE%E8%AE%A1.html">远征关卡01设计</a> §4.5.3。</p>
+</blockquote>
+<p>抱扑范围1.55米，前向半角60度，并要求共用视线检查通过；只在 attack 状态结算一次，不能隔墙或攻击背后的玩家。F0—36为1.2秒前摇，F30以后锁定朝向；F36双掌拍合结算伤害，随后1.3秒收势。命中时启动1.3秒冷却，完整攻击最短约2.5秒加状态切换物理帧；人工光额外延长冷却。根节点无突进，错过目标不追踪补拍。</p>
+<p>普通子弹仅闪白并覆盖0.3秒上半身 hit_light，保留腿部基础动作。明确要求打断且暴击、击退≥0.8米/秒或单次伤害达到最大生命8%时进入0.8秒 stagger；轻击不能反复锁死厚血怪。现行死亡不留尸体、不播倒地：无预爆配置时立即爆开回收；启用预爆时先走下述待结算阶段，再爆开、结算掉落并回收。资产保留的2.6秒dead动画仅供独立动作预览，不作为正式死亡时序。</p>
+<h3 id="受力与落地表现修订2026-12-19用户要求">受力与落地表现修订（2026-12-19，用户要求）</h3>
+<p>以下历史站姿约束中，预爆后段改为骨骼失衡、前倾触地，沿用蓄能颜色、结算时刻和立即回收约定。复用 StateVFX 给出本次爆炸伤害的真实边界，亮段随剩余时间缩短。预爆进度 82% 时前掌承重，触地尘与轻微回弹各一次。2.1 保持六段原动作，在蒙皮骨架叠加短暂受力。预爆时由实际剩余比例驱动，读档直接采样，不重放已过去的触地。无预爆立即爆开的种类仅在原爆点给地面冲击，不增加死亡等待。局部反馈失败时保留原动作和全部危险提示。</p>
+<h3 id="死亡自爆2026-10-14-新增仅远征01">死亡自爆（2026-10-14 新增，仅远征01）</h3>
+<p>业主口径：<em>「胖子僵尸被打死后需要能自爆，会影响所有单位，包括敌对单位和玩家，伤害是 180」</em>。</p>
+<p>配置在<strong>关卡级</strong> <code>level_plan.json</code> 的 <code>monster_rules.death_explosion.fat_zombie03</code>：</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span> <span class="dt">"enabled"</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span> <span class="dt">"damage"</span><span class="fu">:</span> <span class="dv">180</span><span class="fu">,</span> <span class="dt">"radius_m"</span><span class="fu">:</span> <span class="fl">5.0</span><span class="fu">,</span> <span class="dt">"sfx_radius_m"</span><span class="fu">:</span> <span class="fl">20.0</span><span class="fu">,</span> <span class="dt">"warning_sec"</span><span class="fu">:</span> <span class="fl">1.0</span> <span class="fu">}</span></span></code></pre></div>
+<h3 id="预爆目标规则与快照契约2026-11-16">预爆目标规则与快照契约（2026-11-16）</h3>
+<ul>
+<li><p>来源：用户最新要求；Owner仍为Enemy3D。仅普通胖子及MonsterVariants登记的强化胖子，且已有启用的<code>death_explosion</code>能力时读取<code>warning_sec</code>；缺省0保持立即死亡自爆，其它怪（包括exploder及仅借用胖子模型的怪）不改变。</p></li>
+<li><p><code>warning_sec=1.0</code>：致死后HP保持0，进入<code>death_warning</code>待死亡结算态；原地停止，禁用物理移动和碰撞、拒绝后续伤害/治疗及非死亡状态切换。保留房间成员及清房计数，不提前发<code>killed</code>、掉落、解封或清房。表现保持idle站姿并颤抖，身体使用自身实例已有材质，不播倒地。预爆额外自发光采用后段提亮的二次曲线：<code>p=clamp(elapsed/duration,0,1)</code>，<code>E_added=0.35*p²</code>，材质能量为原基线加<code>E_added</code>，暖绿<code>Color(0.32,0.55,0.10)</code>；1秒内0/0.25/0.75/0.95/1.0秒对应额外能量0/0.021875/0.196875/0.315875/0.35。普通/强化共用此曲线，仅表现变化，不改变预爆时长、伤害与快照；目标是前段保留身体体积明暗，后段逐渐变亮而不成为纯色平片。</p></li>
+<li><p>满1秒后只调用原死亡流程：原180伤害、半径、敌我过滤、地面持续伤害场不变；爆炸之后再发<code>killed</code>，清房和掉落各恰好一次。级联被炸死的每只胖子均从自己的致死时刻独立等1秒，反向爆炸不能重复引爆待结算者。</p></li>
+<li><p>快照沿用<code>export_runtime_state/import_runtime_state</code>，新增<code>death_warning_remaining_sec</code>（秒，缺省0）、<code>death_warning_duration_sec</code>（冻结本次总时长，缺省0）。<code>ai_state=death_warning/hp=0</code>仍保存于原房间enemies数组，不能因HP为0被丢弃；终态dead仍沿原过滤不保存。剩余时间只由Enemy3D表现帧推进，不受AI休眠影响；流送卸载/暂停/离线不推进，恢复按剩余时间继续，不重置1秒、不重新发致死伤害。重复导入不能延长当前待结算时间，也不能将已死亡实例复活。</p></li>
+<li><p>独立验收必须覆盖预爆中真实房间捕获/恢复、流送、重复调用、级联、能力缺省和exploder不变；实际网格材质及站姿颤抖用真实渲染器核对，不能仅以诊断字段代签。</p></li>
+<li><p><strong>伤害是固定值</strong>，不走 <code>contact_damage</code> ⇒ 不受楼层缩放与主题倍率影响（写 180 就是 180）。</p></li>
+<li><p><strong>敌我通吃</strong>：半径内<strong>所有单位</strong>（相邻敌对怪 ＋ 玩家）都吃 180。</p></li>
+<li><p><strong>可级联</strong>：隔壁残血胖子被牵连炸死 ⇒ 它走自己的死亡流程并自爆；反向炸回已被 <code>take_damage</code> 的 <code>ai_state == "dead"</code> 挡掉 ⇒ <strong>不无限递归</strong>。</p></li>
+<li><p><strong>同房过滤</strong>：<code>query_radius</code> 带 <code>room_filter</code> —— 门关着时跨房的怪不被炸、也不被顺带激活。</p></li>
+<li><p><strong>不转移仇恨</strong>：怪物 AI 目标只从 <code>player_3d</code> 组取 ⇒ 「怪炸怪」只掉血、不互殴。</p></li>
+<li><p>触发点在 <code>Enemy3D._die()</code> 内、<code>killed.emit</code> <strong>之前</strong> ⇒ 被自爆炸死的怪也各自走完掉落结算。</p></li>
+<li><p><strong>不复用</strong> <code>exploder._explode()</code>：那是炸弹果的<strong>主动贴近</strong>自爆，只伤玩家、用 <code>contact_damage</code>、 半径硬编码 3.0 m —— 三条语义都不同。实现见 <code>Enemy3D._detonate_death_explosion()</code>。</p></li>
+</ul>
+<p>⚠ <code>radius_m = 5.0</code>（= 一个 5 m 砖格）与 <code>sfx_radius_m = 20.0</code> 是<strong>默认取值</strong>（业主只指定了伤害 180）， 调整只改这一个 JSON 字段。</p>
+<h2 id="现行21视觉契约">现行2.1视觉契约</h2>
+<p>FeatureID <code>ENEMY-AI / ASSET-PIPELINE</code>，工程0.1.0，视觉版本v006。普通及强化胖子沿 <code>fat_zombie03</code> 入口加载 <code>ENM-NORMAL-FAT-ZOMBIE21</code>。远征03的借皮怪沿用旧03资源。稳定入口为 <code>assets/art/enemies/normal_enemy_3d/fat_zombie21/runtime/enm_normal_fat_zombie21_root_top3d.tscn</code>。</p>
+<ul>
+<li>模型v002、动作v006。六段60fps动作分别为 idle 3.2秒、walking 2.0秒、running 1.2秒、move_start 0.4秒、move_stop 0.6秒、attack 2.5秒。包装缩放3.936738与外层0.7合成参考缩放2.7557166，标准站立高约2.2米。</li>
+<li>巡逻用walking，追击、搜索和归位用running。适配器按状态时间及实际速度与参考速度之比采样，巡逻进出分别使用move_start和move_stop。v006直接采样导入动作，<code>procedural_pose=false</code>。原0.30/0.60米每秒玩法基准经现行全局倍率0.85得到0.255/0.51米每秒，关卡覆盖与强化沿原玩法计算。</li>
+<li>前摇1.2秒末采源F78（1.3秒），恢复1.3秒采至F150。砸地特效每轮一次，伤害归Enemy3D。受击走闪白，预爆走待机首帧、颤抖与原材质发光。待机覆盖dormant、alert、stagger与dead，缺失的独立剪辑沿用v006的回退规则。</li>
+<li>v007世界支撑锚与步幅验收保留在<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-17_fat_zombie21_gait_fix.md">滑步修复历史记录</span>。本轮按用户反馈恢复协调前的播放效果，验收见<span class="local-ref" title="原工程路径（本次未同步）：../development/2026-11-19_fat_zombie21_v006_rollback.md">v006回退记录</span>。</li>
+</ul>
+<h2 id="状态表现">状态表现</h2>
+<p>以下旧03动作状态表仅适用于保留的旧资源；正式2.1视觉按上节六段映射，不得将本表13段动作当成当前能力。</p>
+<p>预爆<code>death_warning</code>保留在原房间成员及视野组（否则既有快照只保存非dead实体会漏掉待结算者），但物理AI停止、碰撞关闭；计时由Enemy3D表现帧推进，AI休眠不重置。暂停/流送卸载不计时，恢复继续剩余时间。满时转dead并沿既有无尸体死亡路径爆开回收；<code>enemy_death_visual_3d</code>仅用于其它确有尸体的敌人，不新增胖子尸体。</p>
+<table>
+<thead>
+<tr class="header">
+<th>状态</th>
+<th>动作与时间</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>dormant</td>
+<td>idle首帧，暂停表现预算</td>
+</tr>
+<tr class="even">
+<td>idle</td>
+<td>idle循环；从休眠激活播放awaken 1.2秒；巡逻停止播放move_stop 0.6秒；原地实际转向触发turn_l/r 0.8秒</td>
+</tr>
+<tr class="odd">
+<td>patrol</td>
+<td>move_start 0.4秒接walking 2秒循环</td>
+</tr>
+<tr class="even">
+<td>alert</td>
+<td>alert 0.6秒，与状态时间同步</td>
+</tr>
+<tr class="odd">
+<td>chase / search / return</td>
+<td>running循环；实际速度影响采样步频，状态决定选段</td>
+</tr>
+<tr class="even">
+<td>telegraph / attack / recovery</td>
+<td>同一attack连续采样0—1.2 / 1.2 / 1.2—2.5秒</td>
+</tr>
+<tr class="odd">
+<td>stagger</td>
+<td>hurt 0—0.8秒</td>
+</tr>
+<tr class="even">
+<td>death_warning</td>
+<td>idle首帧站姿，表现根颤抖、暖绿自发光额外能量<code>0.35*p²</code>（0→0.35）；时间来自Enemy3D剩余秒数</td>
+</tr>
+<tr class="odd">
+<td>dead</td>
+<td>正式死亡即爆开回收；资产dead 0—2.6秒仅保留动作预览</td>
+</tr>
+</tbody>
+</table>
+<p>补充动作会被更高优先级战斗状态取消。hit_light是局部替换轨道，采用导入骨骼旋转的权重混合，不生成程序姿势；攻击、硬直和死亡期间不覆盖主动作。</p>
+<h2 id="正式调用">正式调用</h2>
+<p>独立实体场景：<code>res://scenes/enemies/fat_zombie03.tscn</code>。实例添加到世界后可直接使用标准默认属性；按关卡生成时先调用 <code>MonsterInjector.generate_box_enemy("fat_zombie03", floor, floor_level)</code>，再交给 Dungeon3D 既有生成路径。固定波次可写 <code>{"monsters":[{"type":"fat_zombie03","count":1}]}</code>；触发盒<code>spawns[].type</code>白名单已接纳该type。通用接口<code>generate_enemies({"type":"fat_zombie03","count":1,"floor":1})</code>也可点名生成。按用户最新指令，胖子僵尸接替壳甲卫兵：远征纵列与桥心盒、默认随机池、锈炉与深渊主题池、守卫缺省类型均使用fat_zombie03，原数量、延迟和权重保留。shielded退出新刷怪白名单及编辑器选项，旧存档兼容代码保留；未实装的壳甲精英设计继续保留，不作为现行普通怪投放。</p>
+<p>可玩展示场景：<code>res://tests/verification/preview_fat_zombie03.tscn</code>，用于查看姿势、攻击与死亡。专项门禁：<code>verify_fat_zombie03.tscn</code>；预爆专项<code>verify_fat_death_warning.tscn</code>（必须由工程外Runner在Autoload前隔离APPDATA/LOCALAPPDATA，<code>--integration</code>覆盖正式房间快照/写盘回读/流送，<code>--render</code>采集真实材质截图）。未知种类返回空配置；现有通用类型的默认行为保持原值。保存/恢复沿用 Enemy3D 的enemy_data、状态时间、位置和旋转协议。</p>
+<p>动作美术设计仍以《胖子僵尸03动作设计.md》为主，本文仅登记运行契约。修改数值时同步该文档和专项断言；不通过复制第二套状态机修复表现。</p>
+</main></body></html>

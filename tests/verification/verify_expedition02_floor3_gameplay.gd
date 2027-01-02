@@ -76,7 +76,7 @@ func _run() -> void:
 		and not gate.is_manual_interaction_enabled(), "entry gate is 10m flashlight-only double slide")
 	for key in ["m1", "m2", "t0", "t1", "t2", "b0", "b1", "b2", "v1", "v2", "v3", "v4", "v5", "v6"]:
 		_check(_room(key).get_dimensions() in [Vector2(45, 10), Vector2(10, 45)], "%s is a 45x10 corridor (rotated if vertical)" % key)
-	for key in ["room_20_a1", "room_20_b1", "room_20_b8"]:
+	for key in ["room_20_a1", "room_20_a2", "room_20_b1", "room_20_b3", "room_20_b4", "room_20_b5", "room_20_b6", "room_20_b7", "room_20_b8"]:
 		_check(_room(key).get_dimensions() == Vector2(20, 20), "%s uses the 20x20 template" % key)
 	await _verify_first_wave_and_flashlight()
 	await _kill_first_wave_and_wait_n1()
@@ -145,16 +145,16 @@ func _verify_first_wave_and_flashlight() -> void:
 	_teleport("room_01", Vector3(0.0, 0.0, 8.0), Vector3(0.0, 0.0, 1.0))
 	await _pump(0.15)
 	var snap: Dictionary = _controller.get_snapshot()
-	_check(snap.get("first_wave_spawned") == true and snap.get("first_wave_count") == 5
-		and snap.get("first_wave_alive") == 5,
-		"entering lobby spawns exactly five ordinary first-wave enemies")
+	_check(snap.get("first_wave_spawned") == true and snap.get("first_wave_count") == 15
+		and snap.get("first_wave_alive") == 15,
+		"entering lobby spawns exactly fifteen ordinary first-wave enemies")
 	var first: Array = _living(_room_id("room_01"), FIRST_PREFIX)
-	var all_awake := first.size() == 5
+	var all_awake := first.size() == 15
 	for enemy in first:
 		all_awake = all_awake and enemy.is_runtime_ai_active()
 	_check(all_awake, "first-wave enemies are awake in the formal enemy runtime")
-	var first_simple := first.size() == 5
-	var first_avatar_hidden := first.size() == 5
+	var first_simple := first.size() == 15
+	var first_avatar_hidden := first.size() == 15
 	for enemy in first:
 		first_simple = first_simple and enemy.get_node_or_null("SimplePatientZombie") != null
 		var av := enemy.get_node_or_null("Avatar") as Node3D
@@ -162,8 +162,8 @@ func _verify_first_wave_and_flashlight() -> void:
 	_check(first_simple, "first-wave patient zombies use the simple model placeholder")
 	_check(first_avatar_hidden, "first-wave simple models hide the legacy formal avatar")
 	await _pump(0.2)
-	_check(_controller.get_snapshot().get("first_wave_alive") == 5
-		and _living(_room_id("room_01"), FIRST_PREFIX).size() == 5,
+	_check(_controller.get_snapshot().get("first_wave_alive") == 15
+		and _living(_room_id("room_01"), FIRST_PREFIX).size() == 15,
 		"first wave is not duplicated by later ticks")
 
 	var door := _door("room_01", "room_02")
@@ -202,27 +202,27 @@ func _verify_first_wave_and_flashlight() -> void:
 	snap = _controller.get_snapshot()
 	_check(_scene.is_room_edge_open(_room_id("room_01"), _room_id("room_02")) and snap.get("door_open") == true,
 		"flashlight gate map edge is open")
-	_check(snap.get("rush_spawned") == true and snap.get("rush_count") == 8 and snap.get("rush_alive") == 8,
-		"opening gate spawns exactly eight rushing enemies")
+	_check(snap.get("rush_spawned") == true and snap.get("rush_count") == 24 and snap.get("rush_alive") == 24,
+		"opening gate spawns exactly 24 rushing enemies")
 	var rush: Array = _living(_room_id("room_02"), RUSH_PREFIX)
 	(_scene.player.get_node("PlayerVision3D") as PlayerVision3D).force_refresh()
 	var awake := rush.filter(func(e): return e.is_runtime_ai_active())
 	var held := rush.filter(func(e): return not e.is_runtime_ai_active() and e.visible)
-	_check(awake.size() == 4 and held.size() == 4, "four rush immediately and four remain visible on standby (%d / %d)" % [awake.size(), held.size()])
-	_check(_controller.get_snapshot().get("first_wave_alive") == 5, "early gate entry still allowed with five first-wave survivors")
+	_check(awake.size() == 12 and held.size() == 12, "twelve rush immediately and twelve remain visible on standby (%d / %d)" % [awake.size(), held.size()])
+	_check(_controller.get_snapshot().get("first_wave_alive") == 15, "early gate entry still allowed with fifteen first-wave survivors")
 	var heads := held.map(func(e): return e.get_node("SimplePatientZombie/HeadPivot"))
-	_check(heads.size() == 4 and heads.all(func(h): return h.rotation.x < -0.15), "all four reserves bow their heads before lifting")
+	_check(heads.size() == 12 and heads.all(func(h): return h.rotation.x < -0.15), "all twelve reserves bow their heads before lifting")
 	for i in 4:
 		var target_time := 0.68 + 0.33 * i
 		_controller.tick_for_test(maxf(0.0, target_time - (2.0 - float(_controller._rush_remaining))))
 		var raised := heads.filter(func(h): return h.rotation.x > 0.0)
-		_check(raised.size() == i + 1, "standby head lift %d is staggered" % (i + 1))
+		_check(raised.size() == (i + 1) * 3, "standby head lift %d is staggered" % (i + 1))
 	_check(heads.all(func(h): return (-h.global_basis.z).normalized().dot(h.global_position.direction_to(_scene.player.global_position + Vector3.UP * 1.2)) > 0.95), "raised heads face the player at the door")
-	_check(rush.filter(func(e): return e.is_runtime_ai_active()).size() == 4, "second four wait while player stays outside")
+	_check(rush.filter(func(e): return e.is_runtime_ai_active()).size() == 12, "second twelve wait while player stays outside")
 	await _pump(0.7)
 	_check(rush.all(func(e): return e.is_runtime_ai_active()), "the reserves join after two seconds")
 	_check(heads.all(func(h): return h.rotation.is_zero_approx() and h.get_parent().rotation.is_zero_approx()), "reserve head and model poses released as AI takes over")
-	_check(_living(_room_id("room_02"), RUSH_PREFIX).size() == 8, "rush group is idempotent after repeated ticks")
+	_check(_living(_room_id("room_02"), RUSH_PREFIX).size() == 24, "rush group is idempotent after repeated ticks")
 
 
 func _verify_red_groups_lite() -> void:
@@ -238,7 +238,7 @@ func _verify_red_groups_lite() -> void:
 	_teleport("room_02", Vector3(6.0, 0.0, -10.0))
 	await _pump(0.15)
 	reds = _controller.get_snapshot().get("red_groups", {}) as Dictionary
-	_check(reds["north"].get("activated") == true and int(reds["north"].get("active_alive", 0)) == 4
+	_check(reds["north"].get("activated") == true and int(reds["north"].get("active_alive", 0)) == 12
 		and reds["south"].get("activated") == false,
 		"approaching the north red circle wakes only the north group")
 	tv = _controller.get_snapshot().get("trigger_visuals", {}) as Dictionary
@@ -247,7 +247,7 @@ func _verify_red_groups_lite() -> void:
 	_teleport("room_02", Vector3(5.0, 0.0, 10.0))
 	await _pump(0.15)
 	reds = _controller.get_snapshot().get("red_groups", {}) as Dictionary
-	_check(reds["south"].get("activated") == true and int(reds["south"].get("active_alive", 0)) == 4,
+	_check(reds["south"].get("activated") == true and int(reds["south"].get("active_alive", 0)) == 12,
 		"approaching the south red circle wakes the south group")
 
 
@@ -296,7 +296,7 @@ func _verify_corridors() -> void:
 		var snap: Dictionary = _controller.get_snapshot()
 		var packs: Dictionary = snap.get("corridor_packs", {}) as Dictionary
 		var row: Dictionary = packs.get(key, {}) as Dictionary
-		var expect := 3 if key in ["m2", "b2", "v3", "v6"] else 2
+		var expect := 9 if key in ["m2", "b2", "v3", "v6"] else 6
 		_check(row.get("spawned") == true and int(row.get("alive", 0)) == expect,
 			"corridor %s spawns its node pack of %d patient zombies" % [key, expect])
 		await _pump(0.2)
@@ -320,30 +320,30 @@ func _verify_corridors() -> void:
 	_teleport("v3")
 	await _pump(0.1)
 	var west := _living(_room_id("m0"), "exp02_f03_corridor_m0:")
-	_check(west.size() == 2 and not west.front().has_meta("gameplay_awake"),
+	_check(west.size() == 6 and not west.front().has_meta("gameplay_awake"),
 		"distant corridor releases pursuit when leaving its open neighbors")
 	_teleport("m2")
 	await _pump(0.1)
-	_check(west.size() == 2 and west.front().get_meta("gameplay_awake", "") == "active",
+	_check(west.size() == 6 and west.front().get_meta("gameplay_awake", "") == "active",
 		"open adjacent corridor restores pursuit on return")
 	_check(_living(_room_id("m2"), "exp02_f03_corridor_m2:").is_empty(),
-		"three new pursuers wait while five neighbors remain")
+		"nine new pursuers wait while fifteen neighbors remain")
 	for enemy in west:
 		enemy.take_damage(enemy.current_hp, false, Vector3.FORWARD, 0.0, true, true)
 	await _pump(0.1)
 	var center := _living(_room_id("m2"), "exp02_f03_corridor_m2:")
-	_check(center.size() == 3, "deferred pack joins as a group when six slots suffice")
+	_check(center.size() == 9, "deferred pack joins as a group when all nine slots free up")
 	for enemy in center:
 		_check(enemy.global_position.distance_to(_scene.player.global_position) > 4.25,
 			"side approach shifts the new group away from the player")
 
 
 func _verify_dead_ends() -> void:
-	for key in ["room_20_a1", "room_20_b1", "room_20_b8"]:
+	for key in ["room_20_a1", "room_20_a2", "room_20_b1", "room_20_b3", "room_20_b4", "room_20_b5", "room_20_b6", "room_20_b7", "room_20_b8"]:
 		_teleport(key, Vector3(0.0, 0.0, 0.0))
 		await _pump(0.2)
 		var row: Dictionary = _controller.get_snapshot().get("dead_end_packs", {}).get(key, {}) as Dictionary
-		var expect := 4 if key == "room_20_b8" else 3
+		var expect := 12 if key == "room_20_b8" else 6 if key in ["room_20_a2", "room_20_b4", "room_20_b6"] else 9
 		_check(row.get("spawned") == true and int(row.get("alive", 0)) == expect,
 			"dead-end room %s spawns its guard pack of %d patient zombies" % [key, expect])
 		_check(_room(key).get_dimensions() == Vector2(20, 20), "%s is a 20x20 room" % key)
@@ -369,7 +369,7 @@ func _verify_corner_ambush() -> void:
 	_check(amb.get("sealed") == true and _scene._room_is_sealed(_room_id("corner_hall")),
 		"corner hall seals its exits while the ambush is active")
 	var w1: Array = _ambush_wave_alive(1)
-	_check(w1.size() == 6, "wave 1 spawns four patient zombies + two ceiling-crawling nurse monsters")
+	_check(w1.size() == 18, "wave 1 spawns 12 patient zombies + 6 nurses")
 	var kinds := {}
 	for entry in w1:
 		kinds[str((entry as Enemy3D).enemy_kind)] = true
@@ -393,7 +393,7 @@ func _verify_corner_ambush() -> void:
 	amb = _controller.get_snapshot().get("corner_ambush", {}) as Dictionary
 	_check(int(amb.get("wave", 0)) == 2 and int(amb.get("spawned_wave", 0)) == 2, "clearing wave 1 starts wave 2")
 	var w2: Array = _ambush_wave_alive(2)
-	_check(w2.size() == 4, "wave 2 spawns one heavy patient zombie + three nurse monsters")
+	_check(w2.size() == 12, "wave 2 spawns 3 patient zombies + 9 nurses")
 	_check(_scene._room_is_sealed(_room_id("corner_hall")), "corner hall stays sealed during wave 2 (%s)" % str(_controller.get_snapshot().get("corner_ambush", {})))
 	for enemy in w2:
 		enemy.take_damage(enemy.current_hp, false, Vector3.FORWARD, 0.0, true, true)
@@ -501,12 +501,12 @@ func _verify_miniboss() -> void:
 	var boss_spawn_position := boss.global_position
 	_check(snap.get("boss_sealed") == true and _scene._room_is_sealed(_room_id("room_04")),
 		"entering rescue room seals its exits")
-	_check(snap.get("minions_spawned") == 10 and snap.get("minions_alive") == 10,
-		"rescue room spawns ten companion minions")
-	_check(int(_scene._alive_by_room.get(_room_id("room_04"), 0)) == 11,
-		"formal room alive ledger counts boss plus ten minions")
+	_check(snap.get("minions_spawned") == 30 and snap.get("minions_alive") == 30,
+		"rescue room spawns 30 companion minions")
+	_check(int(_scene._alive_by_room.get(_room_id("room_04"), 0)) == 31,
+		"formal room alive ledger counts boss plus 30 minions")
 	var all_actors: Array = _living(_room_id("room_04"), BOSS_PREFIX)
-	_check(all_actors.size() == 11, "formal encounter registry contains all eleven actors")
+	_check(all_actors.size() == 31, "formal encounter registry contains all 31 actors")
 	await _pump(5.0)
 	snap = _controller.get_snapshot()
 	_check(boss.is_runtime_ai_active() and boss.ai_state in ["chase", "telegraph", "attack", "recovery"]
@@ -514,8 +514,8 @@ func _verify_miniboss() -> void:
 		"temporary miniboss runs the ordinary boss AI: acquires the player and commits attacks")
 	_check(int(snap.get("hooks_cast", 0)) >= 1, "boss casts its hook at a living minion")
 	_check(int(snap.get("minions_eaten", 0)) >= 1, "hooked minion is pulled back and eaten")
-	_check(int(snap.get("minions_alive", 99)) < 10
-		and int(_scene._alive_by_room.get(_room_id("room_04"), 0)) == 11 - int(snap.get("minions_eaten", 0)),
+	_check(int(snap.get("minions_alive", 99)) < 30
+		and int(_scene._alive_by_room.get(_room_id("room_04"), 0)) == 31 - int(snap.get("minions_eaten", 0)),
 		"eating a minion goes through formal damage and decreases the formal alive ledger")
 	_check((snap.get("hook_events", []) as Array).has("hook_cast")
 		and (snap.get("hook_events", []) as Array).has("minion_eaten"),
@@ -537,7 +537,7 @@ func _verify_miniboss() -> void:
 	_check(snap.get("boss_defeated") == true and snap.get("boss_alive") == false
 		and snap.get("boss_sealed") == false and not _scene._room_is_sealed(_room_id("room_04")),
 		"boss defeat exits through formal damage and removes the room seal")
-	_check(_scene._reserved_spawn_count(_room_id("room_04")) == 0 and int(snap.get("minions_spawned", -1)) == 10,
+	_check(_scene._reserved_spawn_count(_room_id("room_04")) == 0 and int(snap.get("minions_spawned", -1)) == 30,
 		"boss phase three does not summon three unplanned minions")
 	var surviving: Array = _living(_room_id("room_04"), BOSS_PREFIX)
 	var surviving_ids: Array[int] = []
